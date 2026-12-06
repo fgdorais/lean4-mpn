@@ -515,9 +515,11 @@ private theorem isDigit_ascii {c : Char} (h : c.isDigit = true ∨ c = '_') : c.
   · decide
 
 /--
-Reads the bytes of `s` from `i` below `stop`, as `step` reads characters, then as `finish`, with
-the limbs so far in place in `acc`, which is zero from limb `u` on: `mulAddIn` multiplies its `u`
-low limbs by `10ᵏ`, and `acc` needs a limb for every `k` digits and one more.
+Reads the bytes of `s` from `i` below `stop` into the limbs so far, in place in `acc`, which is
+zero from limb `u` on, the chunks two at a time: a full chunk of `k` digits is held in `hc` until
+the next is full too, and then `mulAddIn2` multiplies the `u` low limbs of `acc` by `10²ᵏ` and adds
+both, by one pass over the limbs instead of two. `acc` needs a limb for every `k` digits and two
+more. At the end, the held chunk and the digits of the current one go in by `mulAddIn`.
 -/
 @[expose, specialize] public def readBI (s : String) (stop i : Nat) (acc : A) (u : Nat) (hc c : L)
     (n : UInt32) : A :=
