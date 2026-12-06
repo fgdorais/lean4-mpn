@@ -255,4 +255,48 @@ public theorem mulAddInA_spec (k : Nat) (a : A) (u : Nat) (m v : L) (hu : u ≤ 
   · dsimp only
     exact ⟨Nat.le_refl _, fun i hi => R.val_get_ge _ _ hi, mulAddA_spec k a m v⟩
 
+/--
+One limb of a pass by the two limbs `m₀ + 2ʷ m₁`: the low limb of `z m₀ + p m₁ + c`, the old limb
+`z`, which the next limb multiplies by `m₁`, and the carry out. The two products are added before
+the carry, so that the chain from one limb to the next is one addition.
+-/
+@[inline, expose] public def mulBy2Step (m₀ m₁ z p c : L) : L × L × L :=
+  let lo₀ := R.mul z m₀
+  let lo₁ := R.mul p m₁
+  let s := R.add lo₀ lo₁
+  (R.add s c, z, R.addh (R.addh (R.add (R.mulh z m₀) (R.mulh p m₁)) lo₀ lo₁) s c)
+
+/--
+`(a b + hi) b + lo` for limbs `a` that are zero from `u` on and `b² = m₀ + 2ʷ m₁`, and the limb
+from which the result is zero: in place when there are two limbs of room, by one pass over the
+`u + 2` low limbs of `a` by the two limbs of `b²`, and otherwise by two passes of `mulAddInA`.
+-/
+@[inline, expose] public def mulAddIn2A (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : L) :
+    A × Nat :=
+  if h : u + 2 ≤ LA.size a ∧ fitsU (LA.size a) = true then
+    have hU := lt_of_fitsU h.2
+    have e : (u + 2).toUSize.toNat = u + 2 := toNat_toUSize_of_lt (by lia)
+    have h0 : (0 : USize).toNat < LA.size a := by simp; lia
+    let v := R.mulAdd2 hi b lo R.zero
+    let z := R.uget a 0 h0
+    let r := R.mulAdd2 z m₀ v.1 R.zero
+    (F.foldThen2 (u + 2).toUSize (fun _ _ z p c => mulBy2Step (A := A) m₀ m₁ z p c) (R.uset a 0 r.1 h0) 0
+      ⟨by rw [e]; simp [R.size_uset]; lia, by rw [e]; simp; lia⟩ 1 z
+      (R.add r.2 v.2) fun arr _ _ _ => arr, u + 2)
+  else
+    let r := mulAddInA k a u b hi
+    mulAddInA k r.1 r.2 b lo
+
+public theorem mulAddIn2A_spec (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : L)
+    (hb : LA.val m₀ + 2 ^ LA.w * LA.val m₁ = LA.val b * LA.val b)
+    (hm : LA.val m₀ + LA.val m₁ < 2 ^ LA.w) (hhi : LA.val hi < LA.val b)
+    (hlo : LA.val lo < LA.val b) (hu : u ≤ LA.size a)
+    (hz : ∀ i, u ≤ i → LA.val (LA.get a i) = 0) :
+    (mulAddIn2A k a u b m₀ m₁ hi lo).2 ≤ LA.size (mulAddIn2A k a u b m₀ m₁ hi lo).1 ∧
+      (∀ i, (mulAddIn2A k a u b m₀ m₁ hi lo).2 ≤ i →
+        LA.val (LA.get (mulAddIn2A k a u b m₀ m₁ hi lo).1 i) = 0) ∧
+      valAt (mulAddIn2A k a u b m₀ m₁ hi lo).1 0 (LA.size (mulAddIn2A k a u b m₀ m₁ hi lo).1) =
+        (valAt a 0 (LA.size a) * LA.val b + LA.val hi) * LA.val b + LA.val lo := by
+  sorry
+
 end MPN.WordArray

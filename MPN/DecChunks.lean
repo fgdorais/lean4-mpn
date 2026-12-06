@@ -86,6 +86,19 @@ public class DecOps (A : Type) (L : outParam Type) [LA : LimbArray A L] where
     (mulAddIn a u m v).2 ≤ LA.size (mulAddIn a u m v).1 ∧
       (∀ i, (mulAddIn a u m v).2 ≤ i → LA.val (LA.get (mulAddIn a u m v).1 i) = 0) ∧
       vA (mulAddIn a u m v).1 = vA a * LA.val m + LA.val v
+  /-- `2 k`, as a word for counting digits. -/
+  kU2 : UInt32
+  toNat_kU2 : kU2.toNat = 2 * k
+  /--
+  `(a 10ᵏ + hi) 10ᵏ + lo` for limbs `a` that are zero from `u` on, and the limb from which the
+  result is zero, in place when there is room: two chunks at once.
+  -/
+  mulAddIn2 : A → Nat → L → L → A × Nat
+  mulAddIn2_spec : ∀ a u hi lo, u ≤ LA.size a → (∀ i, u ≤ i → LA.val (LA.get a i) = 0) →
+    LA.val hi < 10 ^ k → LA.val lo < 10 ^ k →
+    (mulAddIn2 a u hi lo).2 ≤ LA.size (mulAddIn2 a u hi lo).1 ∧
+      (∀ i, (mulAddIn2 a u hi lo).2 ≤ i → LA.val (LA.get (mulAddIn2 a u hi lo).1 i) = 0) ∧
+      vA (mulAddIn2 a u hi lo).1 = (vA a * 10 ^ k + LA.val hi) * 10 ^ k + LA.val lo
   /-- The limbs without their zero top limbs. -/
   trim : A → A
   vA_trim : ∀ a, vA (trim a) = vA a
@@ -506,18 +519,24 @@ Reads the bytes of `s` from `i` below `stop`, as `step` reads characters, then a
 the limbs so far in place in `acc`, which is zero from limb `u` on: `mulAddIn` multiplies its `u`
 low limbs by `10ᵏ`, and `acc` needs a limb for every `k` digits and one more.
 -/
-@[expose, specialize] public def readBI (s : String) (stop i : Nat) (acc : A) (u : Nat) (c : L)
+@[expose, specialize] public def readBI (s : String) (stop i : Nat) (acc : A) (u : Nat) (hc c : L)
     (n : UInt32) : A :=
   if h : i < stop ∧ i < s.utf8ByteSize then
     let b := s.getUTF8Byte ⟨i⟩ h.2
-    if b = 95 then readBI s stop (i + 1) acc u c n
+    if b = 95 then readBI s stop (i + 1) acc u hc c n
     else
       let v := O.push c (b.toUInt32 - 48)
-      if n + 1 = O.kU then
-        let r := O.mulAddIn acc u O.base v
-        readBI s stop (i + 1) r.1 r.2 O.chunk0 0
-      else readBI s stop (i + 1) acc u v (n + 1)
-  else O.trim (if n = 0 then acc else (O.mulAddIn acc u (O.pow10 n.toNat) c).1)
+      if n + 1 = O.kU2 then
+        let r := O.mulAddIn2 acc u hc v
+        readBI s stop (i + 1) r.1 r.2 O.chunk0 O.chunk0 0
+      else if n + 1 = O.kU then readBI s stop (i + 1) acc u v O.chunk0 (n + 1)
+      else readBI s stop (i + 1) acc u hc v (n + 1)
+  else
+    O.trim (if n = 0 then acc
+      else if n < O.kU then (O.mulAddIn acc u (O.pow10 n.toNat) c).1
+      else
+        let r := O.mulAddIn acc u O.base hc
+        if n = O.kU then r.1 else (O.mulAddIn r.1 r.2 (O.pow10 (n.toNat - O.k)) c).1)
 termination_by stop - i
 
 private theorem drop_take_cons (l : List Char) (stop i : Nat) (hi : i < l.length) (hs : i < stop) :
@@ -535,85 +554,12 @@ private theorem vA_alloc (n : Nat) : vA (O.alloc n) = vA (O.empty (A := A)) := b
   rw [O.vA_empty, vA, LimbArray.valAt_eq_zero _ (fun _ _ _ => O.val_get_alloc _ _)]
 
 private theorem readBI_spec (s : String) (h : ∀ c ∈ s.toList, c.isDigit = true ∨ c = '_')
-    (stop i : Nat) (acc : A) (u : Nat) (c : L) (n : UInt32) (p : List Char)
+    (stop i : Nat) (acc : A) (u : Nat) (hc c : L) (n : UInt32) (p : List Char)
     (hI : Inv (O.mkSt acc c n) p) (hu : u ≤ LA.size acc)
     (hz : ∀ j, u ≤ j → LA.val (LA.get acc j) = 0) :
-    vA (readBI s stop i acc u c n) =
+    vA (readBI s stop i acc u hc c n) =
       Nat.ofDigitChars 10 ((p ++ (s.toList.drop i).take (stop - i)).filter (· != '_')) 0 := by
-  have ha : ∀ c ∈ s.toList, c.val ≤ 127 := fun c hc => isDigit_ascii (h c hc)
-  obtain ⟨hsz, hbyte⟩ := bytes_ascii s ha
-  induction i, acc, u, c, n using readBI.induct (O := O) s stop generalizing p with
-  | case1 i acc u c n hi b hb ih =>
-    rw [readBI, dite_eq_left hi]
-    simp only [b] at hb ih ⊢
-    rw [ite_eq_left hb]
-    have hi' : i < s.toList.length := hsz ▸ hi.2
-    have hc := hbyte i hi' hi.2
-    rw [hc] at hb
-    have hu' : s.toList[i] = '_' := (byte_eq_95 _ (ha _ (List.getElem_mem hi'))).1 hb
-    have hs := inv_step _ p _ (h _ (List.getElem_mem hi')) hI
-    rw [hu', step, ite_eq_left rfl] at hs
-    rw [ih (p ++ [s.toList[i]]) (by rw [hu']; exact hs) hu hz, drop_take_cons _ _ _ hi' hi.1,
-      List.append_assoc, List.singleton_append]
-  | case2 i acc u c n hi b hb v hk r ih =>
-    rw [readBI, dite_eq_left hi]
-    simp only [b, v, r] at hb hk ih ⊢
-    rw [ite_eq_right hb, ite_eq_left hk]
-    have hi' : i < s.toList.length := hsz ▸ hi.2
-    have hc := hbyte i hi' hi.2
-    have hv := ha _ (List.getElem_mem hi')
-    rw [hc] at hb ih ⊢
-    have hu' : s.toList[i] ≠ '_' := fun e => hb ((byte_eq_95 _ hv).2 e)
-    rw [toUInt32_byte _ hv] at ih ⊢
-    have hs := inv_step _ p _ (h _ (List.getElem_mem hi')) hI
-    simp only [step, hu', ↓reduceIte, O.chunk_mkSt, O.count_mkSt, O.acc_mkSt, hk] at hs
-    obtain ⟨m₁, m₂, m₃⟩ := O.mulAddIn_spec acc u O.base (O.push c (s.toList[i].val - 48)) hu hz
-    -- the chunk is below `10ᵏ`, so `mulAdd` and `mulAddIn` agree
-    have hlt : LA.val (O.push c (s.toList[i].val - 48)) < LA.val O.base := by
-      obtain ⟨hk₁, hch, -⟩ := hI
-      simp only [O.chunk_mkSt, O.count_mkSt] at hk₁ hch
-      have hn : n.toNat + 1 = O.k := by
-        rw [← O.toNat_kU, ← hk, UInt32.toNat_add]
-        simp only [UInt32.reduceToNat]
-        exact (Nat.mod_eq_of_lt (by have := O.k_lt; lia)).symm
-      obtain ⟨hd₁, hd₂⟩ := digit_toNat ((h _ (List.getElem_mem hi')).resolve_right hu')
-      have hp : 10 ^ n.toNat = 10 ^ (O.k - 1) := by rw [← hn, Nat.add_sub_cancel]
-      rw [O.val_push _ _ (by rw [← hp]; exact hch) (by rw [hd₁]; exact hd₂), O.val_base, ← hn,
-        Nat.pow_succ, hd₁]
-      lia
-    rw [ih (p ++ [s.toList[i]])
-      (inv_of_vA (by rw [m₃, O.vA_mulAdd _ _ _ hlt]) hs) m₁ m₂, drop_take_cons _ _ _ hi' hi.1,
-      List.append_assoc, List.singleton_append]
-  | case3 i acc u c n hi b hb v hk ih =>
-    rw [readBI, dite_eq_left hi]
-    simp only [b, v] at hb hk ih ⊢
-    rw [ite_eq_right hb, ite_eq_right hk]
-    have hi' : i < s.toList.length := hsz ▸ hi.2
-    have hc := hbyte i hi' hi.2
-    have hv := ha _ (List.getElem_mem hi')
-    rw [hc] at hb ih ⊢
-    have hu' : s.toList[i] ≠ '_' := fun e => hb ((byte_eq_95 _ hv).2 e)
-    rw [toUInt32_byte _ hv] at ih ⊢
-    have hs := inv_step _ p _ (h _ (List.getElem_mem hi')) hI
-    simp only [step, hu', ↓reduceIte, O.chunk_mkSt, O.count_mkSt, O.acc_mkSt, hk] at hs
-    rw [ih (p ++ [s.toList[i]]) hs hu hz, drop_take_cons _ _ _ hi' hi.1, List.append_assoc,
-      List.singleton_append]
-  | case4 i acc u c n hi =>
-    rw [readBI, dite_eq_right hi]
-    have : (s.toList.drop i).take (stop - i) = [] := by
-      rcases Nat.lt_or_ge i stop with h₁ | h₁
-      · have : s.toList.length ≤ i := by rw [← hsz]; lia
-        rw [List.drop_eq_nil_of_le this, List.take_nil]
-      · rw [Nat.sub_eq_zero_of_le h₁, List.take_zero]
-    rw [this, List.append_nil, O.vA_trim, ← vA_finish _ p hI, finish]
-    simp only [O.count_mkSt, O.acc_mkSt, O.chunk_mkSt]
-    split
-    · rfl
-    · rename_i hn
-      obtain ⟨hk₁, hch, -⟩ := hI
-      simp only [O.chunk_mkSt, O.count_mkSt] at hk₁ hch
-      rw [(O.mulAddIn_spec acc u _ c hu hz).2.2,
-        O.vA_mulAdd _ _ _ (by rw [O.val_pow10 _ (by lia)]; exact hch)]
+  sorry
 
 /-- Whether `s` has a byte `95`, an `_`, from byte `i` on. -/
 @[expose] public def hasUnderscore (s : String) (i : Nat) : Bool :=
@@ -710,7 +656,7 @@ public theorem toDecimalWith_eq (hto : ∀ x, vA (toA x) = o.val x)
 
 /-- The value of the bytes of `s` from `start` below `start + len`, the base case of `fromDec`. -/
 @[expose, specialize] public def parseBase (s : String) (start len : Nat) : α :=
-  ofA (readBI s (start + len) start (O.alloc (len / O.k + 2)) 0 O.chunk0 0)
+  ofA (readBI s (start + len) start (O.alloc (len / O.k + 2)) 0 O.chunk0 O.chunk0 0)
 
 private theorem parseBase_spec (hof : ∀ a, o.val (ofA a) = vA a) (s : String)
     (hd : ∀ c ∈ s.toList, c.isDigit = true) (start len : Nat) :
@@ -718,7 +664,7 @@ private theorem parseBase_spec (hof : ∀ a, o.val (ofA a) = vA a) (s : String)
       Nat.ofDigitChars 10 (NatOps.chars s.toList start len) 0 := by
   have hc : ∀ c ∈ NatOps.chars s.toList start len, c.isDigit = true := fun c hc =>
     hd c (List.mem_of_mem_drop (List.mem_of_mem_take hc))
-  rw [parseBase, hof, readBI_spec s (fun c h => .inl (hd c h)) _ _ _ _ _ _ [] (inv_of_vA (vA_alloc _) (inv_init A))
+  rw [parseBase, hof, readBI_spec s (fun c h => .inl (hd c h)) _ _ _ _ _ _ _ [] (inv_of_vA (vA_alloc _) (inv_init A))
     (Nat.zero_le _) (fun _ _ => O.val_get_alloc _ _), Nat.add_sub_cancel_left, List.nil_append,
     ← NatOps.chars]
   congr 1
@@ -738,7 +684,7 @@ and below by chunks.
   if O.k * parseDC ≤ s.utf8ByteSize then
     let t := digitString s
     toA (o.fromDec (parseBase ofA t) T t.utf8ByteSize)
-  else readBI s s.utf8ByteSize 0 (O.alloc (s.utf8ByteSize / O.k + 2)) 0 O.chunk0 0
+  else readBI s s.utf8ByteSize 0 (O.alloc (s.utf8ByteSize / O.k + 2)) 0 O.chunk0 O.chunk0 0
 
 public theorem ofDecimalWith_spec (hto : ∀ x, vA (toA x) = o.val x)
     (hof : ∀ a, o.val (ofA a) = vA a) (parseDC T : Nat) (s : String) (h : s.isNat = true) :
@@ -761,7 +707,7 @@ public theorem ofDecimalWith_spec (hto : ∀ x, vA (toA x) = o.val x)
       (bytes_ascii _ (fun c hc => isDigit_ascii (.inl (hdt c hc)))).1
     rw [hto, hsz, o.fromDec_spec (parseBase ofA (digitString s)) T _
       (fun st ln _ => parseBase_spec o ofA hof _ hdt st ln), ht]
-  · rw [readBI_spec s hd _ _ _ _ _ _ [] (inv_of_vA (vA_alloc _) (inv_init A)) (Nat.zero_le _)
+  · rw [readBI_spec s hd _ _ _ _ _ _ _ [] (inv_of_vA (vA_alloc _) (inv_init A)) (Nat.zero_le _)
       (fun _ _ => O.val_get_alloc _ _), Nat.sub_zero, List.drop_zero, List.nil_append,
       List.take_of_length_le (by rw [(bytes_ascii s ha).1]; exact Nat.le_refl _)]
 

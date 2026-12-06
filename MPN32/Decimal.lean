@@ -68,6 +68,11 @@ public instance dec32 : DecOps UInt32Array UInt32 where
   val_get_alloc := WordArray.val_get_zeros
   mulAddIn := WordArray.mulAddInA 0
   mulAddIn_spec a u m v hu hz := WordArray.mulAddInA_spec 0 a u m v hu hz
+  kU2 := 18
+  toNat_kU2 := rfl
+  mulAddIn2 a u hi lo := WordArray.mulAddIn2A 0 a u chunkBase 2808348672 232830643 hi lo
+  mulAddIn2_spec a u hi lo hu hz hh hl :=
+    WordArray.mulAddIn2A_spec 0 a u chunkBase 2808348672 232830643 hi lo (by decide) (by decide) hh hl hu hz
   trim := WordArray.trimTo 0
   vA_trim := WordArray.valAt_trimTo 0
   chunkWord x := x.toUInt64

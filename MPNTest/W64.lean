@@ -325,6 +325,10 @@ def withUnderscores (x : Nat) : String :=
   10 ^ 38 - 1, 3 * 10 ^ 57 + 7].all checkDec
 #guard [1, 2, 3, 5, 17, 40, 100].all fun n =>
   [randomLimbs n 81, 2 ^ (64 * n) - 1, 10 ^ (19 * n), 10 ^ (19 * n) - 1].all checkDec
+-- Every count of digits up to 120, around the chunks of 19 digits and the pairs of 38.
+#guard (List.range 120).all fun d =>
+  checkDec (10 ^ d - 1) && checkDec (10 ^ d + 3 * 10 ^ (d / 2) + 1) &&
+    (MPN.W64.Num.ofDecimal? (withUnderscores (10 ^ d + 7))).map (·.toNat) == some (10 ^ d + 7)
 #guard (MPN.W64.Num.ofDecimal? "1_000_000").map (·.toNat) == some 1000000 &&
   (MPN.W64.Num.ofDecimal? "12a").isNone && (MPN.W64.Num.ofDecimal? "").isNone
 
