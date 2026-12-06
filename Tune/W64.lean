@@ -177,8 +177,11 @@ end Tune
 open Tune in
 public def main (args : List String) : IO UInt32 := do
   let log := args.contains "--verbose"
-  if args.contains "parse" then
+  if args.contains "parseTable" then
     parseTable
+    return 0
+  if args.contains "parseDC" then
+    IO.println s!"parseDC: {← tuneParseDC log}"
     return 0
   IO.println "Tuning the lean4-mpn thresholds; this takes several minutes."
   let d : Config := {}

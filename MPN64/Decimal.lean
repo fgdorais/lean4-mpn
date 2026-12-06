@@ -122,10 +122,11 @@ arrays themselves.
 public def decBaseSize : Nat := 16
 
 /--
-The size, in digits, below which divide and conquer reads digits by chunks: 1200, from 150 to
-2400 the fastest or within 2% of it on an Apple M2 at every size from 256 to 4096 limbs.
+The size, in digits, below which divide and conquer reads digits by chunks: 9600, from 4800 to
+28800 within 2% of the fastest on an Apple M2 at every size from 1024 to 8192 limbs, the chunks
+going in two at a time.
 -/
-public def parseBaseSize : Nat := 1200
+public def parseBaseSize : Nat := 9600
 
 private theorem hto (x : UInt64Array) : DecChunks.vA (id x) = ops64.val x := by
   rw [ops64_val, id, decVA_eq]
