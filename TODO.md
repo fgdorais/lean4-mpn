@@ -9,26 +9,24 @@ two widths moved into one package is in the history of `MPN32/TODO.md`.
 ## Performance
 
 The target on 64-bit limbs (since 2026-11-09): within 4× of GMP's kernels, the `mpn` column of the
-bench, from 256 limbs (16,384 bits), and within 4× of `Nat` below. Below 256 limbs the gaps to
-`mpn` are fixed costs, mostly the allocation of results and, in the square root's recursion, of
-every step, which call for different work than the algorithms and kernels of large numbers; all
-operations are within 4× of `Nat` there. Against `mpn` from 256 to 16384 limbs, products are
-2.2–2.8× and squares 2.2–3.2× since the Toom passes on one array (`4782391`, 2026-11-13; worst
-at 4096, where Toom-8 hands over to the FFT); from 256 limbs (`0987e74`, `599df9a`) division is
-1.5–3.0×, `gcd` 1.5–2.4× and the square root 2.3–3.0×; subtraction is 3.3–3.4× since `2b3324c`. The items over the target come first.
+bench, from 256 limbs (16,384 bits), and within 4× of `Nat` below. Below 256 limbs the gaps to `mpn`
+are fixed costs, mostly the allocation of results and, in the square root's recursion, of every
+step, which call for different work than the algorithms and kernels of large numbers; all operations
+are within 4× of `Nat` there. Against `mpn` from 256 to 16384 limbs, products are 2.2–2.8× and
+squares 2.2–3.2× since the Toom passes on one array (`4782391`, 2026-11-13; worst at 4096, where
+Toom-8 hands over to the FFT); from 256 limbs (`0987e74`, `599df9a`) division is 1.5–3.0×, `gcd`
+1.5–2.4× and the square root 2.3–3.0×; subtraction is 3.3–3.4× since `2b3324c`. On an Apple M2
+(`de05df3`, 2026-12-06) products are 2.2–3.0× `mpn_mul` from 256 to 3072 limbs and 2.7–3.4× from
+6144 to 65536, squares 2.0–3.1× `mpn_sqr`, both thinnest where Toom-8 hands over to the FFT:
+3.5–3.7× for products at 4096 and 5120 limbs and 3.6–3.9× for squares at 4096, where no threshold or
+`fftKFactor` gains beyond ±5%; the Toom methods alone, which `MPN.mul` does not use there, pass 4×
+from about 12288 limbs. The items over the target come first.
 
 - [ ] **Reading decimal strings** on an Apple M2 is 2.1–3.4× `mpn_set_str` from 64 to 8192 limbs
   (2026-12-06: chunks two at a time, `scanB`, leaves of 9600 digits, `parseDC = 1344`), worst
   from 2048 limbs, where two thirds of the divide and conquer is its products. What is left: the
   products and the squares of the powers, and 32-bit, whose thresholds are untuned. On x86 the
   base case's loop compiles to a separate low product (`imul` and `mul`).
-- [ ] **Products and squares on an Apple M2** are a little over the target from about 3000 limbs
-  (`6c9fe8e`, with the Zen 3 defaults): products 4.0–4.3× `mpn_mul` from 4096 to 16384 limbs (Toom-8
-  at 4096, the FFT from 6144), squares 4.0–4.8× from 3072 (the Toom squares up to 4096). The M2's
-  own thresholds (`tune64`) gain only 2–10%. Toom's ratio grows from 3.3× at 3072 limbs to 5.5× at
-  16384 on the M2, its leaves staying at 2.3–3.0×, so the passes of its levels are slower there.
-  In the FFT the transforms' linear loops (addition and subtraction modulo `2ᴺ + 1`, shifts) take
-  56–58% of the time on the M2 and the pointwise products 34–38%.
 
 Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
 
