@@ -35,6 +35,20 @@ public structure DecState where
 /-- The value of an array, as `DecChunks` reads it. -/
 public theorem decVA_eq (x : UInt64Array) : DecChunks.vA x = x.toNat := (toNat_eq_valAt x).symm
 
+/-- `10ʲ` as a word, by products of words, for `j ≤ 19`. -/
+public def pow10U : Nat → UInt64
+  | 0 => 1
+  | j + 1 => pow10U j * 10
+
+public theorem toNat_pow10U (j : Nat) (hj : j ≤ 19) : (pow10U j).toNat = 10 ^ j := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    have : 10 ^ j ≤ 10 ^ 18 := Nat.pow_le_pow_right (by decide) (by lia)
+    rw [pow10U, UInt64.toNat_mul, ih (by lia), Nat.pow_succ]
+    simp only [UInt64.reduceToNat]
+    exact Nat.mod_eq_of_lt (by lia)
+
 /-- Decimal strings by chunks of nineteen digits, the largest power of ten below `β`. -/
 public instance dec64 : DecOps UInt64Array UInt64 where
   k := 19
@@ -44,11 +58,8 @@ public instance dec64 : DecOps UInt64Array UInt64 where
   toNat_kU := rfl
   base := 10000000000000000000
   val_base := rfl
-  pow10 j := (10 ^ j).toUInt64
-  val_pow10 j hj := by
-    show (10 ^ j).toUInt64.toNat = 10 ^ j
-    have : 10 ^ j ≤ 10 ^ 19 := Nat.pow_le_pow_right (by decide) hj
-    rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by lia)]
+  pow10 := pow10U
+  val_pow10 := toNat_pow10U
   empty := UInt64Array.replicate 0 0
   vA_empty := by rw [decVA_eq]; simp [toNat_eq_valAt]
   isZero := WordArray.isZeroA

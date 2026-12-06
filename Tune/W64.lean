@@ -160,9 +160,9 @@ The times of reading `19 n` digits by the base case alone and by divide and conq
 def parseTable : IO Unit := do
   let digits (n : Nat) : String :=
     String.ofList ((List.range (19 * n)).map fun i => Char.ofNat (48 + (i * 7 + i / 3) % 10))
-  let leaves := [600, 900, 1200, 1500, 1800, 2400, 3000, 3600, 4800]
+  let leaves := [1200, 2400, 4800, 7200, 9600, 14400, 19200, 28800]
   IO.println s!"limbs base {" ".intercalate (leaves.map toString)} (µs)"
-  for n in [512, 640, 768, 896, 1024, 1280, 1536, 2048, 3072, 4096] do
+  for n in [1024, 1536, 2048, 2560, 3072, 4096, 6144, 8192] do
     let s := digits n
     let check := fun (r : Option UInt64Array) => checkArr (r.getD (.replicate 1 0))
     let base ← timeOp (fun s (_ : String) => ofDecimalWithT never parseBaseSize s) check s s
