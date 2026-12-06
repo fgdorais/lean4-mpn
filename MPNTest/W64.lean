@@ -325,6 +325,22 @@ def withUnderscores (x : Nat) : String :=
   10 ^ 38 - 1, 3 * 10 ^ 57 + 7].all checkDec
 #guard [1, 2, 3, 5, 17, 40, 100].all fun n =>
   [randomLimbs n 81, 2 ^ (64 * n) - 1, 10 ^ (19 * n), 10 ^ (19 * n) - 1].all checkDec
+-- Divide and conquer down to leaves of 40 digits, which `parseBaseSize` leaves untested.
+#guard [10 ^ 40 + 7, randomLimbs 50 29, 2 ^ 6400 - 1, 10 ^ 1000 - 1, 10 ^ 999].all fun x =>
+  (MPN.W64.ofDecimalWithT 1 40 (Nat.repr x)).map (·.toNat) == some x &&
+    (MPN.W64.ofDecimalWithT 1 40 (withUnderscores x)).map (·.toNat) == some x
+
+-- Every count of digits up to 120, around the chunks of 19 digits and the pairs of 38.
+#guard (List.range 120).all fun d =>
+  checkDec (10 ^ d - 1) && checkDec (10 ^ d + 3 * 10 ^ (d / 2) + 1) &&
+    (MPN.W64.Num.ofDecimal? (withUnderscores (10 ^ d + 7))).map (·.toNat) == some (10 ^ d + 7)
+-- What `String.toNat?` accepts, short and long (`parseDC = 1`): digits after the first run of them.
+#guard ["", "_", "_1", "1_", "1__0", "abc", "12a", "-1", " 1", "000", "007", "1_000", "1é", "١٢",
+    "12٣", "12_", "1_2_3"].all fun s =>
+  [s, s ++ "0", String.ofList (List.replicate 50 '7') ++ s].all fun t =>
+    (MPN.W64.Num.ofDecimal? t).map (·.toNat) == t.toNat? &&
+      (MPN.W64.ofDecimalWith 1 t).map (·.toNat) == t.toNat?
+
 #guard (MPN.W64.Num.ofDecimal? "1_000_000").map (·.toNat) == some 1000000 &&
   (MPN.W64.Num.ofDecimal? "12a").isNone && (MPN.W64.Num.ofDecimal? "").isNone
 

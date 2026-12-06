@@ -536,6 +536,11 @@ def decimalValues : List Nat :=
   toString x == toString a && reprStr x == reprStr a &&
     (MPN.W32.Nat.ofString? (toString a)).map (·.toNat) == some a
 
+-- Every count of digits up to 60, around the chunks of 9 digits and the pairs of 18.
+#guard (List.range 60).all fun d =>
+  [10 ^ d - 1, 10 ^ d + 3 * 10 ^ (d / 2) + 1].all fun a =>
+    (MPN.W32.Nat.ofString? (toString a)).map (·.toNat) == some a
+
 #guard ["", "_", "_1", "1_", "1__0", "abc", "12a", "-1", " 1", "000", "007", "1_000",
     "18446744073709551616", "18_446_744_073_709_551_615", "123456789012345678901234567890",
     "1é", "١٢", "12٣"].all

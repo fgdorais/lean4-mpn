@@ -22,14 +22,11 @@ Toom-8 hands over to the FFT); from 256 limbs (`0987e74`, `599df9a`) division is
 `fftKFactor` gains beyond ±5%; the Toom methods alone, which `MPN.mul` does not use there, pass 4×
 from about 12288 limbs. The items over the target come first.
 
-- [ ] **Reading decimal strings** on an Apple M2 is 3.3–4.0× `mpn_set_str` from 128 to 4096 limbs
-  (2026-11-25: powers without their zero limbs, the base case in place, `parseDC = 640`), at the
-  target except near the crossover, 3.9–4.0× from 512 to 640 limbs. What is left: the products
-  of the divide and conquer (two thirds of its time), the powers (about 10%), and two passes over
-  the string before the digits, the check (`isNatB`) and the search for `_` (`hasUnderscore`), which
-  one loop could do together, though `GNat.ofString?` checks before it calls `ofDecimal`. On x86
-  the base case's loop compiles to a separate low product (`imul` and `mul`), 25% more
-  instructions than a loop with one `mul`.
+- [ ] **Reading decimal strings** on an Apple M2 is 2.1–3.4× `mpn_set_str` from 64 to 8192 limbs
+  (2026-12-06: chunks two at a time, `scanB`, leaves of 9600 digits, `parseDC = 1344`), worst
+  from 2048 limbs, where two thirds of the divide and conquer is its products. What is left: the
+  products and the squares of the powers, and 32-bit, whose thresholds are untuned. On x86 the
+  base case's loop compiles to a separate low product (`imul` and `mul`).
 
 Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
 
@@ -43,10 +40,9 @@ Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
   in-place division of `Schoolbook.workS` and kernels into one scratch buffer, would come to about
   4.3× at 16 limbs and 3× at 64 by that measurement; the recursion on arrays with the `Num`
   operations directly, without the generic layer, perhaps 1.5–1.8×.
-- [ ] **Decimal strings** below 256 limbs are 3.3–5.5× `mpn_set_str` to read on an Apple M2
-  (2026-11-25, in place) and 2.5–4.1× `mpn_get_str` to write (`81dfc27`): both read and check the
-  UTF-8 bytes (`readBI`, `isNatB`) and write from words, dividing in place. Reading still makes two
-  passes, the check and the digits, which one loop could do together.
+- [ ] **Decimal strings** below 256 limbs are 2.2–3.9× `mpn_set_str` to read on an Apple M2
+  (2026-12-06, 3.9× at 16 limbs) and 2.5–4.1× `mpn_get_str` to write (`81dfc27`). `bofstr`, through
+  `GNat.ofString?`, is still 6.2× at 16 limbs and 4.3× at 64.
 - [ ] **Division on 64-bit limbs**: since `c4bc02b` (Barrett's division by the top half of the
   divisor) `Num.div` runs at 2.3–3.0× `mpn_tdiv_qr` from 1024 limbs (2.9–3.6× `Nat`), worst near
   4096 where the divide-and-conquer division hands over. GMP's division is about 2.1 of its own

@@ -35,6 +35,20 @@ public structure DecState where
 /-- The value of an array, as `DecChunks` reads it. -/
 public theorem decVA_eq (x : UInt64Array) : DecChunks.vA x = x.toNat := (toNat_eq_valAt x).symm
 
+/-- `10ʲ` as a word, by products of words, for `j ≤ 19`. -/
+public def pow10U : Nat → UInt64
+  | 0 => 1
+  | j + 1 => pow10U j * 10
+
+public theorem toNat_pow10U (j : Nat) (hj : j ≤ 19) : (pow10U j).toNat = 10 ^ j := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    have : 10 ^ j ≤ 10 ^ 18 := Nat.pow_le_pow_right (by decide) (by lia)
+    rw [pow10U, UInt64.toNat_mul, ih (by lia), Nat.pow_succ]
+    simp only [UInt64.reduceToNat]
+    exact Nat.mod_eq_of_lt (by lia)
+
 /-- Decimal strings by chunks of nineteen digits, the largest power of ten below `β`. -/
 public instance dec64 : DecOps UInt64Array UInt64 where
   k := 19
@@ -44,11 +58,8 @@ public instance dec64 : DecOps UInt64Array UInt64 where
   toNat_kU := rfl
   base := 10000000000000000000
   val_base := rfl
-  pow10 j := (10 ^ j).toUInt64
-  val_pow10 j hj := by
-    show (10 ^ j).toUInt64.toNat = 10 ^ j
-    have : 10 ^ j ≤ 10 ^ 19 := Nat.pow_le_pow_right (by decide) hj
-    rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by lia)]
+  pow10 := pow10U
+  val_pow10 := toNat_pow10U
   empty := UInt64Array.replicate 0 0
   vA_empty := by rw [decVA_eq]; simp [toNat_eq_valAt]
   isZero := WordArray.isZeroA
@@ -62,6 +73,11 @@ public instance dec64 : DecOps UInt64Array UInt64 where
   val_get_alloc := WordArray.val_get_zeros
   mulAddIn := WordArray.mulAddInA 1
   mulAddIn_spec a u m v hu hz := WordArray.mulAddInA_spec 1 a u m v hu hz
+  kU2 := 38
+  toNat_kU2 := rfl
+  mulAddIn2 a u hi lo := WordArray.mulAddIn2A 1 a u 10000000000000000000 687399551400673280 5421010862427522170 hi lo
+  mulAddIn2_spec a u hi lo hu hz hh hl :=
+    WordArray.mulAddIn2A_spec 1 a u 10000000000000000000 687399551400673280 5421010862427522170 hi lo (by decide) (by decide) hh hl hu hz
   trim := WordArray.trimTo 1
   vA_trim := WordArray.valAt_trimTo 1
   chunkWord x := x
@@ -106,10 +122,11 @@ arrays themselves.
 public def decBaseSize : Nat := 16
 
 /--
-The size, in digits, below which divide and conquer reads digits by chunks: 1200, from 150 to
-2400 the fastest or within 2% of it on an Apple M2 at every size from 256 to 4096 limbs.
+The size, in digits, below which divide and conquer reads digits by chunks: 9600, from 4800 to
+28800 within 2% of the fastest on an Apple M2 at every size from 1024 to 8192 limbs, the chunks
+going in two at a time.
 -/
-public def parseBaseSize : Nat := 1200
+public def parseBaseSize : Nat := 9600
 
 private theorem hto (x : UInt64Array) : DecChunks.vA (id x) = ops64.val x := by
   rw [ops64_val, id, decVA_eq]
@@ -133,15 +150,25 @@ The number that a string of decimal digits denotes, like `String.toNat?`: from `
 digits by divide and conquer (`NatOps.fromDec`), and below by chunks of nineteen digits.
 -/
 public def ofDecimalWith (parseDC : Nat) (s : String) : Option UInt64Array :=
-  if isNatB s then some (DecChunks.ofDecimalWith ops64 id id parseDC parseBaseSize s) else none
+  let q := scanB s
+  if q = 0 then none
+  else some (DecChunks.ofDecimalWith ops64 id id parseDC parseBaseSize (q == 1) s)
+
+/-- `ofDecimalWith` with leaves of `T` digits, for tuning `parseBaseSize`. -/
+public def ofDecimalWithT (parseDC T : Nat) (s : String) : Option UInt64Array :=
+  let q := scanB s
+  if q = 0 then none
+  else some (DecChunks.ofDecimalWith ops64 id id parseDC T (q == 1) s)
 
 public theorem ofDecimalWith_eq (parseDC : Nat) (s : String) :
     (ofDecimalWith parseDC s).map UInt64Array.toNat = s.toNat? := by
   by_cases h : s.isNat = true
-  · rw [ofDecimalWith, isNatB_eq, ite_eq_left h, Option.map_some,
-      DecChunks.ofDecimalWith_spec _ _ _ hto hof _ _ s h, decVA_eq]
-  · rw [ofDecimalWith, isNatB_eq, ite_eq_right h, String.toNat?_eq_none (by simpa using h),
-      Option.map_none]
+  · have hq : scanB s ≠ 0 := fun e => by rw [(scanB_eq_zero_iff s).1 e] at h; contradiction
+    rw [ofDecimalWith, ite_eq_right hq, Option.map_some,
+      DecChunks.ofDecimalWith_spec _ _ _ hto hof _ _ (scanB s == 1) s h
+        (fun e => not_mem_of_scanB s (by simpa using e)), decVA_eq]
+  · rw [ofDecimalWith, ite_eq_left ((scanB_eq_zero_iff s).2 (by simpa using h)),
+      String.toNat?_eq_none (by simpa using h), Option.map_none]
 
 /-- The decimal digits of `a`, like `Nat.repr a.toNat`. -/
 public def Num.toDecimal (a : UInt64Array) : String := toDecimalWith config.strDC a
