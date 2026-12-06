@@ -225,4 +225,186 @@ public theorem isNatB_eq (s : String) : isNatB s = s.isNat := by
     rw [← String.utf8Encode_toList, List.utf8Encode]
   rw [hb, IsNat.foldl_bytes, String.foldl_eq_foldl_toList]
 
+/-! ## By runs of digits
+
+Most strings that are read are digits alone. `scanB` first runs over the digits, by a loop with a
+machine-word index that does one comparison per byte (`digitsEnd`), and runs the automaton of
+`isNatB` only from the first byte that is not a digit, if any. It also tells whether the string
+has an `_`, which reading the digits must then skip: it has one if it is a number and not all of its
+bytes are digits.
+-/
+
+/-- The first index from `i` below `n` whose byte is not a digit, or `n`. -/
+@[expose] public def digitsEnd (s : String) (n : USize) (hn : n.toNat ≤ s.utf8ByteSize)
+    (i : USize) : USize :=
+  if h : i < n then
+    if s.getUTF8Byte ⟨i.toNat⟩ (Nat.lt_of_lt_of_le (USize.lt_iff_toNat_lt.1 h) hn) - 48 < 10 then
+      digitsEnd s n hn (i + 1)
+    else i
+  else i
+termination_by n.toNat - i.toNat
+decreasing_by
+  have := USize.lt_iff_toNat_lt.1 h
+  have h₂ := n.toNat_lt_size
+  rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia)]
+  lia
+
+/-- A size below `2³¹` is a machine word. -/
+public theorem toNat_toUSize_of_lt31 (n : Nat) (h : n < 2147483648) : n.toUSize.toNat = n := by
+  rw [Nat.toUSize, USize.toNat_ofNat', Nat.mod_eq_of_lt (by
+    cases System.Platform.numBits_eq <;> rename_i e <;> rw [e] <;> lia)]
+
+/--
+`String.isNat` by bytes, and whether the string has an `_`: `0` when it is not a number, `1` when
+it is one of digits alone, and `2` when it is one with `_`.
+-/
+@[expose] public def scanB (s : String) : UInt8 :=
+  if h : s.utf8ByteSize < 2147483648 then
+    let n := s.utf8ByteSize.toUSize
+    let j := digitsEnd s n (Nat.le_of_eq (toNat_toUSize_of_lt31 _ h)) 0
+    if j = n then (if n = 0 then 0 else 1)
+    else if isNatBLoop s j.toNat (if j = 0 then 0 else 1) then 2 else 0
+  else if isNatB s then 2 else 0
+
+namespace IsNat
+
+/-- The bytes of a string. -/
+private abbrev bytes (s : String) : List UInt8 := s.toByteArray.data.toList
+
+private theorem length_bytes (s : String) : (bytes s).length = s.utf8ByteSize := by
+  simp only [bytes, Array.length_toList]; rfl
+
+private theorem isDigitB_iff (b : UInt8) : b - 48 < 10 ↔ 48 ≤ b ∧ b ≤ 57 := by
+  revert b; decide
+
+/-- The automaton on digits: state `1` from any state but `2`, when there is one. -/
+private theorem foldl_digits (l : List UInt8) (hl : ∀ b ∈ l, 48 ≤ b ∧ b ≤ 57) (q : UInt8)
+    (hq : q ≠ 2) : l.foldl natStepB q = if l = [] then q else 1 := by
+  induction l generalizing q with
+  | nil => rfl
+  | cons b bs ih =>
+    have hb := hl b (by simp)
+    have h95 : b ≠ 95 := by
+      intro e; rw [e] at hb; exact absurd hb (by decide)
+    have : natStepB q b = 1 := by
+      unfold natStepB
+      simp [hq, h95, hb.1, hb.2]
+    rw [List.foldl_cons, this, ih (fun b' h' => hl b' (by simp [h'])) 1 (by decide)]
+    simp only [reduceCtorEq, ↓reduceIte]
+    split <;> rfl
+
+private theorem digitsEnd_spec (s : String) (n : USize) (hn : n.toNat ≤ s.utf8ByteSize)
+    (i : USize) (hi : i ≤ n) :
+    i ≤ digitsEnd s n hn i ∧ digitsEnd s n hn i ≤ n ∧
+      (∀ k, i.toNat ≤ k → k < (digitsEnd s n hn i).toNat → ∀ hk : k < (bytes s).length,
+        48 ≤ (bytes s)[k] ∧ (bytes s)[k] ≤ 57) ∧
+      (digitsEnd s n hn i < n → ∀ hk : (digitsEnd s n hn i).toNat < (bytes s).length,
+        ¬ (48 ≤ (bytes s)[(digitsEnd s n hn i).toNat] ∧ (bytes s)[(digitsEnd s n hn i).toNat] ≤ 57)) := by
+  induction i using digitsEnd.induct s n hn with
+  | case1 i h hb ih =>
+    have h₁ := USize.lt_iff_toNat_lt.1 h
+    have h₂ := n.toNat_lt_size
+    have e : (i + 1).toNat = i.toNat + 1 := by
+      rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia)]
+    obtain ⟨r₁, r₂, r₃, r₄⟩ := ih (USize.le_iff_toNat_le.2 (by rw [e]; lia))
+    rw [digitsEnd, dite_eq_left h, ite_eq_left hb]
+    refine ⟨USize.le_iff_toNat_le.2 (by have := USize.le_iff_toNat_le.1 r₁; rw [e] at this; lia),
+      r₂, fun k hk₁ hk₂ hk => ?_, r₄⟩
+    rcases Nat.eq_or_lt_of_le hk₁ with e' | e'
+    · subst e'
+      rw [String.getUTF8Byte_eq_getElem] at hb
+      exact (isDigitB_iff _).1 hb
+    · exact r₃ k (by rw [e]; lia) hk₂ hk
+  | case2 i h hb =>
+    rw [digitsEnd, dite_eq_left h, ite_eq_right hb]
+    refine ⟨USize.le_refl _, hi, fun k hk₁ hk₂ => absurd hk₂ (by lia), fun _ hk => ?_⟩
+    rw [String.getUTF8Byte_eq_getElem] at hb
+    exact fun h' => hb ((isDigitB_iff _).2 h')
+  | case3 i h =>
+    rw [digitsEnd, dite_eq_right h]
+    refine ⟨USize.le_refl _, hi, fun k hk₁ hk₂ => absurd hk₂ (by lia), fun h' => absurd h' h⟩
+
+private theorem bytes_eq (s : String) : bytes s = s.toList.flatMap String.utf8EncodeChar := by
+  rw [bytes, ← String.utf8Encode_toList, List.utf8Encode]
+
+private theorem isNatB_bytes (s : String) : isNatB s = ((bytes s).foldl natStepB 0 == 1) := by
+  rw [isNatB, loop_eq, List.drop_zero]
+
+/-- What `scanB` computes: the automaton over the bytes, and the count of digits it starts with. -/
+private theorem scanB_cases (s : String) :
+    (scanB s = if isNatB s then 2 else 0) ∨
+      (scanB s = (if s.utf8ByteSize = 0 then 0 else 1) ∧ isNatB s = (s.utf8ByteSize != 0) ∧
+        ∀ k (hk : k < (bytes s).length), 48 ≤ (bytes s)[k] ∧ (bytes s)[k] ≤ 57) ∨
+      (scanB s = if isNatB s then 2 else 0) := by
+  unfold scanB
+  split
+  · rename_i h
+    dsimp only
+    have hn := toNat_toUSize_of_lt31 _ h
+    obtain ⟨-, r₂, r₃, r₄⟩ := digitsEnd_spec s s.utf8ByteSize.toUSize (Nat.le_of_eq hn) 0
+      (USize.le_iff_toNat_le.2 (by simp))
+    generalize hj : digitsEnd s s.utf8ByteSize.toUSize (Nat.le_of_eq hn) 0 = j at r₂ r₃ r₄
+    have hj' := USize.le_iff_toNat_le.1 r₂
+    rw [hn] at hj'
+    have hlen := length_bytes s
+    have hsplit := (List.take_append_drop j.toNat (bytes s)).symm
+    have htake : ∀ b ∈ (bytes s).take j.toNat, 48 ≤ b ∧ b ≤ 57 := by
+      intro b hb
+      obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hb
+      rw [List.getElem_take]
+      have hk' := hk
+      rw [List.length_take] at hk'
+      exact r₃ k (by simp) (Nat.lt_of_lt_of_le hk' (Nat.min_le_left _ _)) _
+    have hq := foldl_digits _ htake 0 (by decide)
+    have hq' : ((bytes s).take j.toNat = []) ↔ j.toNat = 0 := by
+      rw [List.take_eq_nil_iff, ← List.length_eq_zero_iff, hlen]; lia
+    have hisNat : isNatB s = isNatBLoop s j.toNat (if j = 0 then 0 else 1) := by
+      rw [isNatB_bytes, loop_eq, hsplit, List.foldl_append, hq]
+      congr 2
+      by_cases e : j = 0
+      · subst e; simp
+      · have : j.toNat ≠ 0 := fun h' => e (USize.toNat_inj.1 (by simpa using h'))
+        simp [e, hq', this]
+    by_cases hjn : j = s.utf8ByteSize.toUSize
+    · right; left
+      have e : j.toNat = s.utf8ByteSize := by rw [hjn, hn]
+      have hz : (s.utf8ByteSize.toUSize = 0) ↔ s.utf8ByteSize = 0 := by
+        rw [← USize.toNat_inj, hn]; simp
+      refine ⟨by rw [ite_eq_left hjn]; simp only [hz], ?_, fun k hk => r₃ k (by simp) (by lia) hk⟩
+      rw [isNatB_bytes, hsplit, List.foldl_append, hq, List.drop_of_length_le (by lia),
+        List.foldl_nil]
+      by_cases e0 : s.utf8ByteSize = 0
+      · have : (bytes s).take j.toNat = [] := by rw [hq']; lia
+        simp [this, e0]
+      · have : ¬ (bytes s).take j.toNat = [] := by rw [hq']; lia
+        simp [this, e0]
+    · left
+      rw [ite_eq_right hjn, ← hisNat]
+  · right; right; rfl
+
+end IsNat
+
+open IsNat
+
+/-- `scanB` is `0` exactly when `String.isNat` rejects. -/
+public theorem scanB_eq_zero_iff (s : String) : scanB s = 0 ↔ s.isNat = false := by
+  rw [← isNatB_eq]
+  rcases scanB_cases s with h | ⟨h, h', -⟩ | h <;> rw [h]
+  · split <;> simp_all
+  · rw [h']; split <;> simp_all
+  · split <;> simp_all
+
+/-- When `scanB` is `1`, the string has no `_`. -/
+public theorem not_mem_of_scanB (s : String) (h : scanB s = 1) : '_' ∉ s.toList := by
+  rcases scanB_cases s with h' | ⟨-, -, hd⟩ | h'
+  · rw [h'] at h; split at h <;> simp at h
+  · intro hm
+    have : (95 : UInt8) ∈ bytes s := by
+      rw [bytes_eq, List.mem_flatMap]; exact ⟨'_', hm, by decide⟩
+    obtain ⟨k, hk, e⟩ := List.getElem_of_mem this
+    have := hd k hk
+    rw [e] at this
+    exact absurd this (by decide)
+  · rw [h'] at h; split at h <;> simp at h
+
 end MPN

@@ -153,11 +153,33 @@ def tuneParseDC (log : Bool) : IO Nat :=
     (fun n s _ => ofDecimalWith n s) (fun r => checkArr (r.getD (.replicate 1 0)))
     (fun n => (digits n, digits n)) (range 64 2048 64) (log := log)
 
+/--
+The times of reading `19 n` digits by the base case alone and by divide and conquer with leaves of
+`T` digits, for tuning `parseBaseSize` and `parseDC` together: `tune64 parse`.
+-/
+def parseTable : IO Unit := do
+  let digits (n : Nat) : String :=
+    String.ofList ((List.range (19 * n)).map fun i => Char.ofNat (48 + (i * 7 + i / 3) % 10))
+  let leaves := [600, 900, 1200, 1500, 1800, 2400, 3000, 3600, 4800]
+  IO.println s!"limbs base {" ".intercalate (leaves.map toString)} (µs)"
+  for n in [512, 640, 768, 896, 1024, 1280, 1536, 2048, 3072, 4096] do
+    let s := digits n
+    let check := fun (r : Option UInt64Array) => checkArr (r.getD (.replicate 1 0))
+    let base ← timeOp (fun s (_ : String) => ofDecimalWithT never parseBaseSize s) check s s
+    let mut row := s!"{n} {base.toFloat / 1000}"
+    for T in leaves do
+      let t ← timeOp (fun s (_ : String) => ofDecimalWithT 1 T s) check s s
+      row := row ++ s!" {t.toFloat / 1000}"
+    IO.println row
+
 end Tune
 
 open Tune in
 public def main (args : List String) : IO UInt32 := do
   let log := args.contains "--verbose"
+  if args.contains "parse" then
+    parseTable
+    return 0
   IO.println "Tuning the lean4-mpn thresholds; this takes several minutes."
   let d : Config := {}
   let m ← tuneMul (A := UInt64Array) d.toMulConfig log

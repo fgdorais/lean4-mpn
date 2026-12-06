@@ -466,13 +466,13 @@ The limbs of a string of decimal digits that `String.isNat` accepts, trimmed: fr
 digits by divide and conquer (`NatOps.fromDec`), and below by chunks of nine digits.
 -/
 public def ofDecimalWith (parseDC : Nat) (s : String) : UInt32Array :=
-  trim (DecChunks.ofDecimalWith ops32 id id parseDC parseBaseSize s)
+  trim (DecChunks.ofDecimalWith ops32 id id parseDC parseBaseSize false s)
 
 public theorem ofDecimalWith_spec (parseDC : Nat) (s : String) (h : s.isNat = true) :
     isTrimmed (ofDecimalWith parseDC s) = true ∧
       s.toNat? = some (MPN.W32.toNat (ofDecimalWith parseDC s)) := by
   refine ⟨isTrimmed_trim _, ?_⟩
-  rw [DecChunks.ofDecimalWith_spec _ _ _ hto hof _ _ s h, ofDecimalWith, toNat_trim, decVA_eq]
+  rw [DecChunks.ofDecimalWith_spec _ _ _ hto hof parseDC parseBaseSize false s h (fun e => nomatch e), ofDecimalWith, toNat_trim, decVA_eq]
 
 /-- `a / b` for a nonzero word, trimmed: by `divRem128` for up to four limbs and `2³² ≤ b`. -/
 public def divW (a : UInt32Array) (b : UInt64) : UInt32Array :=

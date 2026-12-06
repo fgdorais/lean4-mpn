@@ -329,6 +329,13 @@ def withUnderscores (x : Nat) : String :=
 #guard (List.range 120).all fun d =>
   checkDec (10 ^ d - 1) && checkDec (10 ^ d + 3 * 10 ^ (d / 2) + 1) &&
     (MPN.W64.Num.ofDecimal? (withUnderscores (10 ^ d + 7))).map (·.toNat) == some (10 ^ d + 7)
+-- What `String.toNat?` accepts, short and long (`parseDC = 1`): digits after the first run of them.
+#guard ["", "_", "_1", "1_", "1__0", "abc", "12a", "-1", " 1", "000", "007", "1_000", "1é", "١٢",
+    "12٣", "12_", "1_2_3"].all fun s =>
+  [s, s ++ "0", String.ofList (List.replicate 50 '7') ++ s].all fun t =>
+    (MPN.W64.Num.ofDecimal? t).map (·.toNat) == t.toNat? &&
+      (MPN.W64.ofDecimalWith 1 t).map (·.toNat) == t.toNat?
+
 #guard (MPN.W64.Num.ofDecimal? "1_000_000").map (·.toNat) == some 1000000 &&
   (MPN.W64.Num.ofDecimal? "12a").isNone && (MPN.W64.Num.ofDecimal? "").isNone
 

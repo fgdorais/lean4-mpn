@@ -680,32 +680,44 @@ The limbs of a string of decimal digits that `String.isNat` accepts: from `k par
 divide and conquer (`NatOps.fromDec`, on the bytes of the digits, by chunks below `T` digits),
 and below by chunks.
 -/
-@[expose, specialize] public def ofDecimalWith (parseDC T : Nat) (s : String) : A :=
+@[expose, specialize] public def ofDecimalWith (parseDC T : Nat) (clean : Bool) (s : String) : A :=
   if O.k * parseDC ≤ s.utf8ByteSize then
-    let t := digitString s
+    let t := if clean then s else digitString s
     toA (o.fromDec (parseBase ofA t) T t.utf8ByteSize)
   else readBI s s.utf8ByteSize 0 (O.alloc (s.utf8ByteSize / O.k + 2)) 0 O.chunk0 O.chunk0 0
 
 public theorem ofDecimalWith_spec (hto : ∀ x, vA (toA x) = o.val x)
-    (hof : ∀ a, o.val (ofA a) = vA a) (parseDC T : Nat) (s : String) (h : s.isNat = true) :
-    s.toNat? = some (vA (ofDecimalWith o toA ofA parseDC T s)) := by
+    (hof : ∀ a, o.val (ofA a) = vA a) (parseDC T : Nat) (clean : Bool) (s : String)
+    (h : s.isNat = true) (hc : clean = true → '_' ∉ s.toList) :
+    s.toNat? = some (vA (ofDecimalWith o toA ofA parseDC T clean s)) := by
   rw [String.toNat?_eq_some_ofDigitChars h, Option.some.injEq]
   have hd := (String.isNat_iff.1 h).2.1
   have ha : ∀ c ∈ s.toList, c.val ≤ 127 := fun c hc => isDigit_ascii (hd c hc)
   unfold ofDecimalWith
   split
   · dsimp only
-    have ht := toList_digitString s ha
-    have hdt : ∀ c ∈ (digitString s).toList, c.isDigit = true := by
+    have ht : (if clean then s else digitString s).toList = s.toList.filter (· != '_') := by
+      split
+      · rename_i hcl
+        have hn := hc hcl
+        symm
+        apply List.filter_eq_self.2
+        intro c hc'
+        simp only [bne_iff_ne, ne_eq]
+        rintro rfl
+        exact hn hc'
+      · exact toList_digitString s ha
+    generalize (if clean then s else digitString s) = t at ht ⊢
+    have hdt : ∀ c ∈ t.toList, c.isDigit = true := by
       intro c hc
       rw [ht] at hc
       simp only [List.mem_filter, bne_iff_ne, ne_eq] at hc
       rcases hd c hc.1 with h' | h'
       · exact h'
       · exact absurd h' hc.2
-    have hsz : (digitString s).utf8ByteSize = (digitString s).toList.length :=
+    have hsz : t.utf8ByteSize = t.toList.length :=
       (bytes_ascii _ (fun c hc => isDigit_ascii (.inl (hdt c hc)))).1
-    rw [hto, hsz, o.fromDec_spec (parseBase ofA (digitString s)) T _
+    rw [hto, hsz, o.fromDec_spec (parseBase ofA t) T _
       (fun st ln _ => parseBase_spec o ofA hof _ hdt st ln), ht]
   · rw [readBI_spec s hd _ _ _ _ _ _ _ [] (inv_of_vA (vA_alloc _) (inv_init A)) (Nat.zero_le _)
       (fun _ _ => O.val_get_alloc _ _), Nat.sub_zero, List.drop_zero, List.nil_append,
