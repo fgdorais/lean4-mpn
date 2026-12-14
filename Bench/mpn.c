@@ -4,9 +4,10 @@ Released under Apache 2.0 license as described in the file LICENSE.
 */
 
 /*
-GMP's own kernels, the `mpn` column of the benches: the `mpn_*` functions of the GMP that Lean
-links into every executable for `Nat`, called on the limbs of `UInt64Array`s. The library does not
-use them; only the bench executables link this file.
+GMP's own kernels, the `mpn` column of the benches: the `mpn_*` functions of GMP, called on the
+limbs of `UInt64Array`s. The bench executables link the GMP of the `gmp` option of the lakefile,
+else `-lgmp`, which up to Lean `v4.37` is the GMP that Lean links into every executable for
+`Nat`. The library does not use them; only the bench executables link this file.
 
 Each function takes its operands borrowed and returns an O(1) check of its result, like the
 checks of the benches, as a `UInt32`, which Lean boxes without allocating, where a `UInt64` would
