@@ -52,7 +52,7 @@ public theorem toNat_ofNat (n : Nat) : (ofNat n).toNat = n := by
   rw [ofNat, toNat_ofNatN, Nat.mod_eq_of_lt]
   rcases Nat.eq_zero_or_pos n with h | h
   · subst h; exact Nat.two_pow_pos _
-  · exact Nat.lt_of_lt_of_le Nat.lt_log2_self (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch))
+  · exact Nat.lt_of_lt_of_le Nat.lt_log2_self (Nat.pow_le_pow_right (by decide) (by lia))
 
 public theorem toNat_lt_pow (x : UInt64Array) : x.toNat < (2 ^ 64) ^ x.size := by
   rw [toNat_eq_valAt, ← Nat.pow_mul]; exact valAt_lt ..
@@ -89,12 +89,12 @@ public theorem trimA_top (x : UInt64Array) (h : 1 ≤ x.size) :
   have hge : 1 ≤ (trimA x).size := by
     have := WordArray.le_size_trimTo 1 x
     rw [trimA]
-    exact Nat.le_trans (by show 1 ≤ min 1 x.size; lia -filterFacts +splitMatch) this
+    exact Nat.le_trans (by show 1 ≤ min 1 x.size; lia) this
   rcases trimA_trimmed x with e | e
-  · exact .inl (by lia -filterFacts +splitMatch)
+  · exact .inl (by lia)
   · rcases Nat.lt_or_ge 1 (trimA x).size with h' | h'
     · exact .inr ⟨h', e⟩
-    · exact .inl (by lia -filterFacts +splitMatch)
+    · exact .inl (by lia)
 
 /-! ## The instance -/
 
@@ -106,11 +106,11 @@ public theorem vA_eq_toNat (x : UInt64Array) : WordArray.vA x = x.toNat := (toNa
   mul := Num.mul
   val_mul x y h := by
     have hU : x.size + y.size + 1 < USize.size := WordArray.lt_of_fitsU h
-    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_mul x y (by lia -filterFacts +splitMatch)
+    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_mul x y (by lia)
   sqr := Num.sqr
   val_sqr x h := by
     have hU : 2 * x.size + 1 < USize.size := WordArray.lt_of_fitsU h
-    rw [vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_sqr x (by lia -filterFacts +splitMatch)
+    rw [vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_sqr x (by lia)
   add := Num.add
   val_add x y h := by
     have hU : x.size + y.size + 1 < USize.size := WordArray.lt_of_fitsU h
@@ -119,7 +119,7 @@ public theorem vA_eq_toNat (x : UInt64Array) : WordArray.vA x = x.toNat := (toNa
   val_sub x y h hle := by
     have hU : x.size + y.size + 1 < USize.size := WordArray.lt_of_fitsU h
     rw [vA_eq_toNat, vA_eq_toNat] at hle
-    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_sub x y hle (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_sub x y hle (by lia) (by lia)
 
 /-- `(x / y, x mod y)` by the schoolbook division `Num.divModBase`. -/
 public def divBase64 (x y : UInt64Array) : UInt64Array × UInt64Array :=
@@ -134,7 +134,7 @@ public theorem val_divBase64 (x y : UInt64Array) (hy : y.toNat ≠ 0) :
   · rename_i h
     dsimp only
     rw [toNat_trimA, toNat_trimA]
-    exact Num.toNat_divModBase _ _ (by lia -filterFacts +splitMatch) (lt_of_fits h)
+    exact Num.toNat_divModBase _ _ (by lia) (lt_of_fits h)
   · exact ⟨toNat_ofNat _, toNat_ofNat _⟩
 
 /--

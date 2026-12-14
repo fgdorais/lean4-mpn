@@ -46,7 +46,7 @@ public theorem UInt8.addWithCarry_spec (x y : UInt8) (c : Bool) :
   have := x.toNat_lt
   have := y.toNat_lt
   rw [addWithCarry]; simp only [high_ne_zero]
-  cases c <;> simp [UInt16.toNat_add, Bool.toUInt16, Bool.toNat] <;> split <;> lia -filterFacts +splitMatch
+  cases c <;> simp [UInt16.toNat_add, Bool.toUInt16, Bool.toNat] <;> split <;> lia
 
 public theorem UInt8.subWithBorrow_spec (x y : UInt8) (b : Bool) :
     (x.subWithBorrow y b).1.toNat + y.toNat + b.toNat =
@@ -57,7 +57,7 @@ public theorem UInt8.subWithBorrow_spec (x y : UInt8) (b : Bool) :
   cases b <;>
     simp only [UInt16.toNat_toUInt8, UInt16.toNat_sub, UInt8.toNat_toUInt16, Bool.toUInt16,
       Bool.toNat, Bool.cond_false, Bool.cond_true, UInt16.toNat_zero, UInt16.toNat_one,
-      Bool.false_eq_true, ↓reduceIte, Bool.cond_decide, Nat.reducePow] <;> split <;> lia -filterFacts +splitMatch
+      Bool.false_eq_true, ↓reduceIte, Bool.cond_decide, Nat.reducePow] <;> split <;> lia
 
 public theorem UInt8.mulAddAdd_spec (x y a b : UInt8) :
     (x.mulAddAdd y a b).1.toNat + (x.mulAddAdd y a b).2.toNat * 2 ^ 8 =
@@ -66,12 +66,12 @@ public theorem UInt8.mulAddAdd_spec (x y a b : UInt8) :
   have := y.toNat_lt
   have := a.toNat_lt
   have := b.toNat_lt
-  have : x.toNat * y.toNat ≤ (2 ^ 8 - 1) * (2 ^ 8 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have : x.toNat * y.toNat ≤ (2 ^ 8 - 1) * (2 ^ 8 - 1) := Nat.mul_le_mul (by lia) (by lia)
   simp only [mulAddAdd, UInt16.toNat_add, UInt16.toNat_mul, UInt16.toNat_toUInt8,
     UInt8.toNat_toUInt16, UInt16.toNat_shiftRight, Nat.shiftRight_eq_div_pow, UInt16.toNat_ofNat,
     Nat.reduceMod, Nat.reducePow] at *
   generalize x.toNat * y.toNat = p at *
-  lia -filterFacts +splitMatch
+  lia
 
 /-! ## `UInt16` -/
 
@@ -100,7 +100,7 @@ public theorem UInt16.addWithCarry_spec (x y : UInt16) (c : Bool) :
   have := x.toNat_lt
   have := y.toNat_lt
   rw [addWithCarry]; simp only [high_ne_zero]
-  cases c <;> simp [UInt32.toNat_add, Bool.toUInt32, Bool.toNat] <;> split <;> lia -filterFacts +splitMatch
+  cases c <;> simp [UInt32.toNat_add, Bool.toUInt32, Bool.toNat] <;> split <;> lia
 
 public theorem UInt16.subWithBorrow_spec (x y : UInt16) (b : Bool) :
     (x.subWithBorrow y b).1.toNat + y.toNat + b.toNat =
@@ -111,7 +111,7 @@ public theorem UInt16.subWithBorrow_spec (x y : UInt16) (b : Bool) :
   cases b <;>
     simp only [UInt32.toNat_toUInt16, UInt32.toNat_sub, UInt16.toNat_toUInt32, Bool.toUInt32,
       Bool.toNat, Bool.cond_false, Bool.cond_true, UInt32.toNat_zero, UInt32.toNat_one,
-      Bool.false_eq_true, ↓reduceIte, Bool.cond_decide, Nat.reducePow] <;> split <;> lia -filterFacts +splitMatch
+      Bool.false_eq_true, ↓reduceIte, Bool.cond_decide, Nat.reducePow] <;> split <;> lia
 
 public theorem UInt16.mulAddAdd_spec (x y a b : UInt16) :
     (x.mulAddAdd y a b).1.toNat + (x.mulAddAdd y a b).2.toNat * 2 ^ 16 =
@@ -120,12 +120,12 @@ public theorem UInt16.mulAddAdd_spec (x y a b : UInt16) :
   have := y.toNat_lt
   have := a.toNat_lt
   have := b.toNat_lt
-  have : x.toNat * y.toNat ≤ (2 ^ 16 - 1) * (2 ^ 16 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have : x.toNat * y.toNat ≤ (2 ^ 16 - 1) * (2 ^ 16 - 1) := Nat.mul_le_mul (by lia) (by lia)
   simp only [mulAddAdd, UInt32.toNat_add, UInt32.toNat_mul, UInt32.toNat_toUInt16,
     UInt16.toNat_toUInt32, UInt32.toNat_shiftRight, Nat.shiftRight_eq_div_pow, UInt32.toNat_ofNat,
     Nat.reduceMod, Nat.reducePow] at *
   generalize x.toNat * y.toNat = p at *
-  lia -filterFacts +splitMatch
+  lia
 
 /-! ## `UInt32` -/
 
@@ -163,7 +163,7 @@ public theorem UInt32.toUInt32_add (p : UInt64) (h : UInt32) :
   apply UInt32.toNat_inj.1
   simp only [UInt32.toNat_add, UInt64.toNat_toUInt32, UInt64.toNat_add, UInt32.toNat_toUInt64]
   have := h.toNat_lt
-  lia -filterFacts +splitMatch
+  lia
 
 /-- The low word of `p - b` from the low word of `p`, as in `toUInt32_add`. -/
 public theorem UInt32.toUInt32_sub (p : UInt64) (b : UInt32) :
@@ -172,7 +172,7 @@ public theorem UInt32.toUInt32_sub (p : UInt64) (b : UInt32) :
   simp only [UInt32.toNat_sub, UInt64.toNat_toUInt32, UInt64.toNat_sub, UInt32.toNat_toUInt64]
   have := b.toNat_lt
   have := p.toNat_lt
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem UInt32.addWithCarry_spec (x y : UInt32) (c : Bool) :
     (x.addWithCarry y c).1.toNat + (x.addWithCarry y c).2.toNat * 2 ^ 32 =
@@ -180,7 +180,7 @@ public theorem UInt32.addWithCarry_spec (x y : UInt32) (c : Bool) :
   have := x.toNat_lt
   have := y.toNat_lt
   rw [addWithCarry]; simp only [high_ne_zero]
-  cases c <;> simp [UInt64.toNat_add, Bool.toUInt64, Bool.toNat] <;> split <;> lia -filterFacts +splitMatch
+  cases c <;> simp [UInt64.toNat_add, Bool.toUInt64, Bool.toNat] <;> split <;> lia
 
 public theorem UInt32.subWithBorrow_spec (x y : UInt32) (b : Bool) :
     (x.subWithBorrow y b).1.toNat + y.toNat + b.toNat =
@@ -191,7 +191,7 @@ public theorem UInt32.subWithBorrow_spec (x y : UInt32) (b : Bool) :
   cases b <;>
     simp only [UInt64.toNat_toUInt32, UInt64.toNat_sub, UInt32.toNat_toUInt64, Bool.toUInt64,
       Bool.toNat, Bool.cond_false, Bool.cond_true, UInt64.toNat_zero, UInt64.toNat_one,
-      Bool.false_eq_true, ↓reduceIte, Bool.cond_decide, Nat.reducePow] <;> split <;> lia -filterFacts +splitMatch
+      Bool.false_eq_true, ↓reduceIte, Bool.cond_decide, Nat.reducePow] <;> split <;> lia
 
 public theorem UInt32.mulAddAdd_spec (x y a b : UInt32) :
     (x.mulAddAdd y a b).1.toNat + (x.mulAddAdd y a b).2.toNat * 2 ^ 32 =
@@ -200,12 +200,12 @@ public theorem UInt32.mulAddAdd_spec (x y a b : UInt32) :
   have := y.toNat_lt
   have := a.toNat_lt
   have := b.toNat_lt
-  have : x.toNat * y.toNat ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have : x.toNat * y.toNat ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul (by lia) (by lia)
   simp only [mulAddAdd, UInt32.toNat_add, UInt64.toNat_add, UInt64.toNat_mul,
     UInt64.toNat_toUInt32, UInt32.toNat_toUInt64, UInt64.toNat_shiftRight,
     Nat.shiftRight_eq_div_pow, UInt64.toNat_ofNat, Nat.reduceMod, Nat.reducePow] at *
   generalize x.toNat * y.toNat = p at *
-  lia -filterFacts +splitMatch
+  lia
 
 /--
 `addWithCarry` with the carry as a word, `0` or `1`. The compiled loops thread this carry, which
@@ -235,7 +235,7 @@ public theorem UInt32.addWithCarryWord_toUInt32 (x y : UInt32) (c : Bool) :
   simp only [addWithCarryWord, addWithCarry, h, Prod.mk.injEq]
   refine ⟨UInt32.toNat_inj.1 ?_, UInt32.toNat_inj.1 ?_⟩
   · -- The low words: `(s mod β + c) mod β = (s + c) mod β`.
-    cases c <;> simp [UInt32.toNat_add, Bool.toUInt64, Bool.toUInt32] <;> lia -filterFacts +splitMatch
+    cases c <;> simp [UInt32.toNat_add, Bool.toUInt64, Bool.toUInt32] <;> lia
   · cases c <;> simp [UInt64.toNat_add, Bool.toUInt64, Bool.toUInt32, bne, ← UInt64.toNat_inj,
       Nat.shiftRight_eq_div_pow] <;> split <;> simp only [UInt32.toNat_zero, UInt32.toNat_one] <;>
       omega -- `lia` and `grind` fail or time out here
@@ -246,20 +246,20 @@ public theorem UInt32.subWithCarryWord_toUInt32 (x y : UInt32) (b : Bool) :
   rw [subWithCarryWord, addWithCarryWord_toUInt32]
   have := x.toNat_lt
   have := y.toNat_lt
-  have hy : (~~~y).toUInt64.toNat = 2 ^ 32 - 1 - y.toNat := by simp; lia -filterFacts +splitMatch
+  have hy : (~~~y).toUInt64.toNat = 2 ^ 32 - 1 - y.toNat := by simp; lia
   simp only [addWithCarry, subWithBorrow, Prod.mk.injEq]
   refine ⟨?_, congrArg Bool.toUInt32 (Bool.eq_iff_iff.2 ?_)⟩
   · -- The low words: `x + (β - 1 - y) + (1 - b) ≡ x - y - b` mod `β`.
     rw [← UInt32.toNat_inj, UInt64.toNat_toUInt32, UInt64.toNat_toUInt32]
     cases b <;> simp only [UInt64.toNat_add, UInt64.toNat_sub, hy, UInt32.toNat_toUInt64,
       Bool.not_false, Bool.not_true, Bool.toUInt64, UInt64.reduceToNat, ite_true, ite_false,
-      Bool.false_eq_true, Nat.reducePow] <;> lia -filterFacts +splitMatch
+      Bool.false_eq_true, Nat.reducePow] <;> lia
   · -- The carry out is `1` exactly when there is no borrow out.
     cases b <;> simp only [bne_iff_ne, ne_eq, ← UInt64.toNat_inj, UInt64.toNat_shiftRight,
       UInt64.toNat_add, UInt64.toNat_sub, hy, UInt32.toNat_toUInt64, Bool.not_false,
       Bool.not_true, Bool.toUInt64, UInt64.reduceToNat, Nat.shiftRight_eq_div_pow,
       Bool.not_eq_eq_eq_not, bne_eq_false_iff_eq, Bool.false_eq_true, ite_true, ite_false,
-      Nat.reducePow, Nat.reduceMod] <;> lia -filterFacts +splitMatch
+      Nat.reducePow, Nat.reduceMod] <;> lia
 
 /--
 `2 x + d + c` as its low word and its high word, the step of `mpn_sqr_diag_addlsh1`-style
@@ -285,7 +285,7 @@ public theorem UInt32.dblAddAdd_spec (x d c : UInt32) :
   simp only [UInt64.toNat_add, UInt64.toNat_toUInt32, UInt32.toNat_toUInt64,
     UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow, UInt64.toNat_ofNat, Nat.reduceMod,
     Nat.reducePow] at *
-  lia -filterFacts +splitMatch
+  lia
 
 /-- Adding a carry alone: `x + 1`, with a carry out exactly when `x` is the largest word. -/
 public theorem UInt32.addWithCarry_zero_true (x : UInt32) :
@@ -298,7 +298,7 @@ public theorem UInt32.addWithCarry_zero_true (x : UInt32) :
   · rw [Bool.eq_iff_iff]
     simp only [bne_iff_ne, ne_eq, beq_iff_eq, ← UInt64.toNat_inj, ← UInt32.toNat_inj]
     simp [UInt64.toNat_add, Nat.shiftRight_eq_div_pow, Bool.toUInt64]
-    lia -filterFacts +splitMatch
+    lia
 
 /-- Subtracting a borrow alone: `x - 1`, with a borrow out exactly when `x` is zero. -/
 public theorem UInt32.subWithBorrow_zero_true (x : UInt32) :
@@ -311,7 +311,7 @@ public theorem UInt32.subWithBorrow_zero_true (x : UInt32) :
   · rw [Bool.eq_iff_iff]
     simp only [bne_iff_ne, ne_eq, beq_iff_eq, ← UInt64.toNat_inj, ← UInt32.toNat_inj]
     simp [UInt64.toNat_sub, Nat.shiftRight_eq_div_pow, Bool.toUInt64]
-    lia -filterFacts +splitMatch
+    lia
 
 /--
 `y - (x * v + c)` as its low word, wrapping, and the borrow word `b`, so that
@@ -329,12 +329,12 @@ public theorem UInt32.subMul_spec (y x v c : UInt32) :
   have := x.toNat_lt
   have := v.toNat_lt
   have := c.toNat_lt
-  have : x.toNat * v.toNat ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have : x.toNat * v.toNat ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul (by lia) (by lia)
   simp only [subMul, UInt64.toNat_sub, UInt64.toNat_add, UInt64.toNat_mul, UInt64.toNat_toUInt32,
     UInt32.toNat_toUInt64, UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow, UInt64.toNat_ofNat,
     Nat.reduceMod, Nat.reducePow] at *
   generalize x.toNat * v.toNat = p at *
-  lia -filterFacts +splitMatch
+  lia
 
 /--
 `subMul` with the borrow `c` carried as `h = 2³² - 1 - c`, which shortens the dependency chain
@@ -358,7 +358,7 @@ public theorem UInt32.subMulBiased_not (y x v c : UInt32) :
   have := x.toNat_lt
   have := v.toNat_lt
   have := c.toNat_lt
-  have : x.toNat * v.toNat ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have : x.toNat * v.toNat ≤ (2 ^ 32 - 1) * (2 ^ 32 - 1) := Nat.mul_le_mul (by lia) (by lia)
   rw [subMulBiased_eq]
   simp only [subMul, Prod.mk.injEq]
   constructor
@@ -367,7 +367,7 @@ public theorem UInt32.subMulBiased_not (y x v c : UInt32) :
       UInt32.toNat_toUInt64, UInt32.toNat_not, UInt64.toNat_ofNat, Nat.reduceMod, Nat.reducePow,
       UInt32.size] at *
     generalize x.toNat * v.toNat = p at *
-    lia -filterFacts +splitMatch
+    lia
   · apply UInt32.toNat_inj.1
     simp only [UInt64.toNat_toUInt32, UInt64.toNat_sub, UInt64.toNat_add, UInt64.toNat_mul,
       UInt32.toNat_toUInt64, UInt32.toNat_not, UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow,
@@ -398,15 +398,15 @@ public theorem UInt32.toNat_div2Rem (hi lo d : UInt32) (h : hi.toNat < d.toNat) 
   refine ⟨UInt32.toNat_div2 hi lo d h, ?_⟩
   have hx := lo.toNat_lt
   have hr' := hi.toNat_lt
-  have hd' : 0 < d.toNat := by lia -filterFacts +splitMatch
+  have hd' : 0 < d.toNat := by lia
   have ht : ((hi.toUInt64 <<< 32) + lo.toUInt64).toNat = hi.toNat * 2 ^ 32 + lo.toNat := by
     simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt32.toNat_toUInt64,
       UInt64.reduceToNat, Nat.reduceMod, Nat.shiftLeft_eq]
-    rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
   simp only [UInt32.div2Rem, UInt64.toNat_toUInt32, UInt64.toNat_mod, UInt32.toNat_toUInt64, ht]
   have := Nat.mod_lt (hi.toNat * 2 ^ 32 + lo.toNat) hd'
   have := d.toNat_lt
-  lia -filterFacts +splitMatch
+  lia
 
 /-! ## Karatsuba's middle term -/
 
@@ -441,4 +441,4 @@ public theorem UInt32.addDiffStep_spec (v x y z c : UInt32) (hc : c.toNat ≤ 3)
   simp only [UInt64.toNat_sub, UInt64.toNat_add, UInt64.toNat_toUInt32,
     UInt32.toNat_toUInt64, UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow, UInt64.toNat_ofNat,
     Nat.reduceMod, Nat.reducePow] at *
-  lia -filterFacts +splitMatch
+  lia

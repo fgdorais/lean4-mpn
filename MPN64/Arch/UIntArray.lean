@@ -115,7 +115,7 @@ public theorem Slice.toNat_eq_valAt (s : UInt64Array.Slice) :
 public theorem Slice.getElem_eq_getElem! (s : UInt64Array.Slice) (i : Nat) (h : i < s.size) :
     s[i] = s.array[s.start + i]! := by
   have := s.stop_le_array_size
-  rw [Slice.getElem_eq, getElem!_eq_getElem _ _ (by rw [Slice.size_eq] at h; lia -filterFacts +splitMatch)]
+  rw [Slice.getElem_eq, getElem!_eq_getElem _ _ (by rw [Slice.size_eq] at h; lia)]
 
 /-! ### `USize` arithmetic -/
 
@@ -159,7 +159,7 @@ public theorem toNat_start_add (s : USlice) {i : USize} (h : i < s.size) :
   have := USize.lt_iff_toNat_lt.1 h
   have := USize.le_iff_toNat_le.1 s.start_le_stop
   have := s.stop.toNat_lt_size
-  exact USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)
+  exact USize.toNat_add_of_lt (by lia)
 
 /-- The element at index `i` of the slice, counted from the start of the slice. -/
 @[inline, expose] public def get (s : USlice) (i : USize) (h : i < s.size) : UInt64 :=
@@ -168,7 +168,7 @@ public theorem toNat_start_add (s : USlice) {i : USize} (h : i < s.size) :
     have := s.toNat_size
     have := USize.lt_iff_toNat_lt.1 h
     have := s.stop_le_size
-    lia -filterFacts +splitMatch)
+    lia)
 
 public instance : GetElem USlice USize UInt64 fun s i => i < s.size where
   getElem s i h := s.get i h
@@ -179,8 +179,8 @@ public theorem getElem_eq_getElem! (s : USlice) (i : USize) (h : i < s.size) :
   have := s.toNat_size
   have := USize.lt_iff_toNat_lt.1 h
   have := s.stop_le_size
-  show s.array[s.start + i]'(by lia -filterFacts +splitMatch) = _
-  rw [getElem_usize, getElem!_eq_getElem _ _ (by lia -filterFacts +splitMatch)]
+  show s.array[s.start + i]'(by lia) = _
+  rw [getElem_usize, getElem!_eq_getElem _ _ (by lia)]
   congr 1
 
 /-- The natural number whose little-endian base `2⁶⁴` limbs are the elements of `s`. -/
@@ -222,7 +222,7 @@ public theorem uslice_start (a : UInt64Array) (start stop : USize) (h₁ : start
     (h₂ : stop.toNat ≤ a.size) : (a.uslice start stop).start = start := by
   simp only [uslice, h₂, ↓reduceIte]
   apply USize.le_antisymm (USize.min_le_left ..)
-  exact USize.le_iff_toNat_le.2 (by rw [USize.toNat_min]; have := USize.le_iff_toNat_le.1 h₁; lia -filterFacts +splitMatch)
+  exact USize.le_iff_toNat_le.2 (by rw [USize.toNat_min]; have := USize.le_iff_toNat_le.1 h₁; lia)
 
 public theorem uslice_stop (a : UInt64Array) (start stop : USize) (h : stop.toNat ≤ a.size) :
     (a.uslice start stop).stop = stop := by
@@ -250,15 +250,13 @@ public theorem LoopBound.of_uset {arr : UInt64Array} {rs n : USize} (hr : LoopBo
 public theorem LoopBound.toNat_add {arr : UInt64Array} {rs n j : USize} (hr : LoopBound arr rs n)
     (h : j < n) : (rs + j).toNat = rs.toNat + j.toNat := by
   have := USize.lt_iff_toNat_lt.1 h
-  have := hr.2
-  exact USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)
+  exact USize.toNat_add_of_lt (by lia)
 
 public theorem LoopBound.uset_bound {arr : UInt64Array} {rs n j : USize}
     (hr : LoopBound arr rs n) (h : j < n) : (rs + j).toNat < arr.size := by
   have := USize.lt_iff_toNat_lt.1 h
-  have := hr.1
   rw [hr.toNat_add h]
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem uget_eq_getElem! (a : UInt64Array) (i : USize) (h : i.toNat < a.size) :
     a.uget i h = a[i.toNat]! := by
@@ -271,7 +269,7 @@ public theorem valAt_uset_of (a : UInt64Array) (i : USize) (v : UInt64) (h : i.t
     (a.uset i v h).valAt lo n = a.valAt lo n :=
   valAt_congr _ fun k h₁ h₂ => by
     rw [getElem!_uset]
-    simp only [show ¬(i.toNat = k) by lia -filterFacts +splitMatch, ↓reduceIte]
+    simp only [show ¬(i.toNat = k) by lia, ↓reduceIte]
 
 /-- The first `n` limbs of `r`, for `n ≤ r.size`, as a loop bound. -/
 public theorem USlice.loopBound (r : USlice) {n : USize} (hn : n ≤ r.size) :
@@ -281,7 +279,7 @@ public theorem USlice.loopBound (r : USlice) {n : USize} (hn : n ≤ r.size) :
   have := USize.le_iff_toNat_le.1 r.start_le_stop
   have := r.stop.toNat_lt_size
   have := r.stop_le_size
-  constructor <;> lia -filterFacts +splitMatch
+  constructor <;> lia
 
 /-! ### Sub-slices -/
 
@@ -299,18 +297,18 @@ Bounds past the end of `s` are clamped to it, and an `i` past `j` to `j`.
       have := s.toNat_size
       have := s.stop.toNat_lt_size
       have := USize.le_iff_toNat_le.1 s.start_le_stop
-      have hj : j'.toNat ≤ s.size.toNat := by simp only [j', USize.toNat_min]; lia -filterFacts +splitMatch
-      have hi : i'.toNat ≤ j'.toNat := by simp only [i', USize.toNat_min]; lia -filterFacts +splitMatch
-      rw [USize.le_iff_toNat_le, USize.toNat_add_of_lt (by lia -filterFacts +splitMatch), USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)]
-      lia -filterFacts +splitMatch
+      have hj : j'.toNat ≤ s.size.toNat := by simp only [j', USize.toNat_min]; lia
+      have hi : i'.toNat ≤ j'.toNat := by simp only [i', USize.toNat_min]; lia
+      rw [USize.le_iff_toNat_le, USize.toNat_add_of_lt (by lia), USize.toNat_add_of_lt (by lia)]
+      lia
     stop_le_size := by
       have := s.toNat_size
       have := s.stop.toNat_lt_size
       have := s.stop_le_size
       have := USize.le_iff_toNat_le.1 s.start_le_stop
-      have hj : j'.toNat ≤ s.size.toNat := by simp only [j', USize.toNat_min]; lia -filterFacts +splitMatch
-      rw [USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)]
-      lia -filterFacts +splitMatch }
+      have hj : j'.toNat ≤ s.size.toNat := by simp only [j', USize.toNat_min]; lia
+      rw [USize.toNat_add_of_lt (by lia)]
+      lia }
 
 @[simp] public theorem USlice.array_slice (s : USlice) (i j : USize) :
     (s.slice i j).array = s.array := rfl
@@ -321,9 +319,9 @@ public theorem USlice.start_slice (s : USlice) {i j : USize} (hij : i.toNat ≤ 
   have := s.stop.toNat_lt_size
   have := USize.le_iff_toNat_le.1 s.start_le_stop
   simp only [slice]
-  rw [USize.toNat_add_of_lt (by rw [USize.toNat_min, USize.toNat_min]; lia -filterFacts +splitMatch),
+  rw [USize.toNat_add_of_lt (by rw [USize.toNat_min, USize.toNat_min]; lia),
     USize.toNat_min, USize.toNat_min]
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem USlice.stop_slice (s : USlice) {j : USize} (i : USize)
     (hj : j.toNat ≤ s.size.toNat) : (s.slice i j).stop.toNat = s.start.toNat + j.toNat := by
@@ -331,13 +329,13 @@ public theorem USlice.stop_slice (s : USlice) {j : USize} (i : USize)
   have := s.stop.toNat_lt_size
   have := USize.le_iff_toNat_le.1 s.start_le_stop
   simp only [slice]
-  rw [USize.toNat_add_of_lt (by rw [USize.toNat_min]; lia -filterFacts +splitMatch), USize.toNat_min]
-  lia -filterFacts +splitMatch
+  rw [USize.toNat_add_of_lt (by rw [USize.toNat_min]; lia), USize.toNat_min]
+  lia
 
 public theorem USlice.size_slice (s : USlice) {i j : USize} (hij : i.toNat ≤ j.toNat)
     (hj : j.toNat ≤ s.size.toNat) : (s.slice i j).size.toNat = j.toNat - i.toNat := by
   rw [(s.slice i j).toNat_size, s.stop_slice i hj, s.start_slice hij hj]
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem USlice.toNat_slice (s : USlice) {i j : USize} (hij : i.toNat ≤ j.toNat)
     (hj : j.toNat ≤ s.size.toNat) :
@@ -399,7 +397,7 @@ termination_by n.toNat - j.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   rw [USize.toNat_add_one_of_lt h]
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem foldUInPlace_lt {β : Type} (n : USize)
     (f : (j : USize) → j < n → UInt64 → β → UInt64 × β) (arr : UInt64Array) (rs : USize)
@@ -490,33 +488,33 @@ private theorem rangeLoop_eq {β : Type} (n : USize)
   induction hd : (n - j₀).toNat - k generalizing k with
   | zero =>
     intro s hs _ hr b
-    rw [Slice.foldlInPlace.loop, dite_eq_right (by lia -filterFacts +splitMatch), foldUInPlace_ge]
+    rw [Slice.foldlInPlace.loop, dite_eq_right (by lia), foldUInPlace_ge]
     intro hlt
     have := USize.lt_iff_toNat_lt.1 hlt
-    rw [USize.toNat_add_of_lt (by rw [toNat_toUSize_of_le hj₀ hkN]; lia -filterFacts +splitMatch),
+    rw [USize.toNat_add_of_lt (by rw [toNat_toUSize_of_le hj₀ hkN]; lia),
       toNat_toUSize_of_le hj₀ hkN] at this
-    lia -filterFacts +splitMatch
+    lia
   | succ d ih =>
     intro s hs hst hr b
-    have hk : k < (n - j₀).toNat := by lia -filterFacts +splitMatch
+    have hk : k < (n - j₀).toNat := by lia
     have hkk := toNat_toUSize_of_le hj₀ (Nat.le_of_lt hk)
     obtain ⟨e, hlt⟩ := toNat_shift hj₀ (k := k.toUSize) (by rw [hkk]; exact hk)
     have hrs : (rs + (j₀ + k.toUSize)).toNat = (rs + j₀).toNat + k := by
-      rw [hr.toNat_add hlt, hr.toNat_add hj₀, e, hkk]; lia -filterFacts +splitMatch
+      rw [hr.toNat_add hlt, hr.toNat_add hj₀, e, hkk]; lia
     rw [Slice.foldlInPlace.loop, dite_eq_left hk, foldUInPlace_lt _ _ _ _ _ _ _ hlt]
     dsimp only
     rw [hf _ _ hlt]
-    have hget : s[k]'(by lia -filterFacts +splitMatch) = s.array.uget (rs + (j₀ + k.toUSize)) (hr.uset_bound hlt) := by
+    have hget : s[k]'(by lia) = s.array.uget (rs + (j₀ + k.toUSize)) (hr.uset_bound hlt) := by
       rw [Slice.getElem_eq, uget_eq_get _ _ _ (s.start + k) (by rw [hrs, hst])]
     simp only [hget]
     have hnext : j₀ + k.toUSize + 1 = j₀ + (k + 1).toUSize := by
       have hk1 := toNat_toUSize_of_le hj₀ (Nat.succ_le_of_lt hk)
       apply USize.toNat_inj.1
-      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, e]; lia -filterFacts +splitMatch), USize.toNat_one, e,
-        USize.toNat_add_of_lt (by rw [hk1]; lia -filterFacts +splitMatch), hk1, hkk]
-      lia -filterFacts +splitMatch
+      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, e]; lia), USize.toNat_one, e,
+        USize.toNat_add_of_lt (by rw [hk1]; lia), hk1, hkk]
+      lia
     rw [hnext]
-    refine (ih (k + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) _ (by simpa using hs) (by simpa using hst)
+    refine (ih (k + 1) (by lia) (by lia) _ (by simpa using hs) (by simpa using hst)
       (by simpa [LoopBound] using hr) _).trans ?_
     congr 1
     rw [Slice.array_set, uset_eq_set _ _ _ _ (s.start + k) (by rw [hrs, hst])]
@@ -529,8 +527,7 @@ private theorem rangeLoop_eq {β : Type} (n : USize)
   if h : j < n then
     arr.foldlInPlaceRangeThen (rs + j) (n - j) (by
         have h₀ := USize.lt_iff_toNat_lt.1 h
-        have := hr.1
-        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia -filterFacts +splitMatch) b
+        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia) b
       (fun k hk x b => f (j + k) (toNat_shift h hk).2 x b) g
   else g arr rfl b
 
@@ -545,8 +542,7 @@ private theorem rangeLoop_eq {β : Type} (n : USize)
   if h : j < n then
     arr.foldlInPlaceRangeWith2AccThen (rs + j) (n - j) (by
         have h₀ := USize.lt_iff_toNat_lt.1 h
-        have := hr.1
-        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia -filterFacts +splitMatch) b₁ b₂
+        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia) b₁ b₂
       (fun k hk x c₁ c₂ => f (j + k) (toNat_shift h hk).2 x c₁ c₂) g
   else g arr rfl b₁ b₂
 
@@ -581,12 +577,12 @@ private theorem g_congr {β γ : Type} {arr : UInt64Array}
     have := hr.1
     have hN : (arr.toSlice (rs + j).toNat ((rs + j).toNat + (n - j).toNat)).size =
         (n - j).toNat := by
-      simp only [size_toSlice]; rw [hrj, hs]; lia -filterFacts +splitMatch
+      simp only [size_toSlice]; rw [hrj, hs]; lia
     have e := rangeLoop_eq n f rs j h _ hN
       (fun k hk => f (j + k) (toNat_shift h (by rw [← hN]; exact hk)).2)
       (fun _ _ _ => rfl) 0 (Nat.zero_le _)
       (arr.toSlice (rs + j).toNat ((rs + j).toNat + (n - j).toNat)) rfl
-      (by simp only [start_toSlice]; rw [hrj, hs]; lia -filterFacts +splitMatch) (by simpa using hr) b
+      (by simp only [start_toSlice]; rw [hrj, hs]; lia) (by simpa using hr) b
     simp only [array_toSlice, show (0 : Nat).toUSize = 0 from rfl, USize.add_zero] at e
     exact (g_congr g (Eq.trans rfl e) _).symm
   · rename_i h
@@ -625,8 +621,8 @@ private theorem toNat_sub_carry (a b : UInt64) :
   have := a.toNat_lt; have := b.toNat_lt
   rw [UInt64.toNat_sub]
   by_cases h : a < b
-  · rw [decide_eq_true h]; rw [UInt64.lt_iff_toNat_lt] at h; simp only [Bool.toUInt64]; lia -filterFacts +splitMatch
-  · rw [decide_eq_false h]; rw [UInt64.lt_iff_toNat_lt] at h; simp only [Bool.toUInt64]; lia -filterFacts +splitMatch
+  · rw [decide_eq_true h]; rw [UInt64.lt_iff_toNat_lt] at h; simp only [Bool.toUInt64]; lia
+  · rw [decide_eq_false h]; rw [UInt64.lt_iff_toNat_lt] at h; simp only [Bool.toUInt64]; lia
 
 private theorem toNat_add_carry (a b : UInt64) :
     (a + b).toNat + 2 ^ 64 * (decide (a + b < b)).toUInt64.toNat = a.toNat + b.toNat := by
@@ -634,9 +630,9 @@ private theorem toNat_add_carry (a b : UInt64) :
   have e := UInt64.toNat_add a b
   by_cases h : a + b < b
   · rw [decide_eq_true h]; rw [UInt64.lt_iff_toNat_lt, e] at h; simp only [Bool.toUInt64]
-    rw [e]; lia -filterFacts +splitMatch
+    rw [e]; lia
   · rw [decide_eq_false h]; rw [UInt64.lt_iff_toNat_lt, e] at h; simp only [Bool.toUInt64]
-    rw [e]; lia -filterFacts +splitMatch
+    rw [e]; lia
 
 public theorem val_subMul2W (z y x₀ x₁ c₀ c₁ : UInt64) :
     (subMul2W z y x₀ x₁ c₀ c₁).1.toNat + y.toNat * (x₀.toNat + 2 ^ 64 * x₁.toNat) +
@@ -647,16 +643,16 @@ public theorem val_subMul2W (z y x₀ x₁ c₀ c₁ : UInt64) :
   -- The products, as two limbs each.
   have m₀ : (y * x₀).toNat + 2 ^ 64 * (y.mulh x₀).toNat = y.toNat * x₀.toNat := by
     rw [UInt64.toNat_mul, UInt64.toNat_mulh]; have := Nat.div_add_mod (y.toNat * x₀.toNat) (2 ^ 64)
-    lia -filterFacts +splitMatch
+    lia
   have m₁ : (y * x₁).toNat + 2 ^ 64 * (y.mulh x₁).toNat = y.toNat * x₁.toNat := by
     rw [UInt64.toNat_mul, UInt64.toNat_mulh]; have := Nat.div_add_mod (y.toNat * x₁.toNat) (2 ^ 64)
-    lia -filterFacts +splitMatch
+    lia
   have hh₀ : (y.mulh x₀).toNat + 2 ≤ 2 ^ 64 := by
     rw [UInt64.toNat_mulh]
-    have : y.toNat * x₀.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+    have : y.toNat * x₀.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia) (by lia)
     have := Nat.div_le_div_right (c := 2 ^ 64) this
     have : (2 ^ 64 - 1) * (2 ^ 64 - 1) / 2 ^ 64 = 2 ^ 64 - 2 := by decide
-    lia -filterFacts +splitMatch
+    lia
   have e : y.toNat * (x₀.toNat + 2 ^ 64 * x₁.toNat) =
       y.toNat * x₀.toNat + 2 ^ 64 * (y.toNat * x₁.toNat) := by
     rw [Nat.mul_add, Nat.mul_left_comm]
@@ -667,7 +663,7 @@ public theorem val_subMul2W (z y x₀ x₁ c₀ c₁ : UInt64) :
   have b₁ : (decide (z < y * x₀)).toUInt64.toNat ≤ 1 := by simp only [Bool.toUInt64]; split <;> simp
   have he : (y.mulh x₀ + (decide (z < y * x₀)).toUInt64).toNat =
       (y.mulh x₀).toNat + (decide (z < y * x₀)).toUInt64.toNat := by
-    rw [UInt64.toNat_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    rw [UInt64.toNat_add, Nat.mod_eq_of_lt (by lia)]
   have a₁ := toNat_add_carry (y.mulh x₀ + (decide (z < y * x₀)).toUInt64) (y * x₁)
   have s₂ := toNat_sub_carry (z - y * x₀) c₀
   have a₂ := toNat_add_carry (y.mulh x₀ + (decide (z < y * x₀)).toUInt64 + y * x₁) c₁
@@ -685,9 +681,9 @@ public theorem val_subMul2W (z y x₀ x₁ c₀ c₁ : UInt64) :
   have ho := (z - y * x₀ - c₀).toNat_lt
   have hl₀ := (y * x₀).toNat_lt; have hl₁ := (y * x₁).toNat_lt
   have hhh := (y.mulh x₁).toNat_lt
-  have hbig : y.toNat * x₁.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have hbig : y.toNat * x₁.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) := Nat.mul_le_mul (by lia) (by lia)
   have hbig₀ : y.toNat * x₀.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) :=
-    Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+    Nat.mul_le_mul (by lia) (by lia)
   rw [UInt64.toNat_add (y.mulh x₁ + _ + _), UInt64.toNat_add (y.mulh x₁ + _),
     UInt64.toNat_add (y.mulh x₁)]
   generalize (decide (y.mulh x₀ + (decide (z < y * x₀)).toUInt64 + y * x₁ < y * x₁)).toUInt64 = K₁
@@ -718,9 +714,9 @@ public theorem val_subMul2W (z y x₀ x₁ c₀ c₁ : UInt64) :
   generalize K₃.toNat = k₃ at *
   generalize y.toNat * x₀.toNat = P₀ at *
   have hid : O + (L₀ + 2 ^ 64 * H₀ + 2 ^ 64 * (L₁ + 2 ^ 64 * H₁)) + (C₀ + 2 ^ 64 * C₁) =
-      Z + 2 ^ 64 * (H + 2 ^ 64 * (H₁ + k₁ + k₂ + k₃)) := by lia -filterFacts +splitMatch
-  have htop : H₁ + k₁ + k₂ + k₃ < 2 ^ 64 := by lia -filterFacts +splitMatch
-  rw [Nat.mod_eq_of_lt (a := H₁ + k₁) (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (a := H₁ + k₁ + k₂) (by lia -filterFacts +splitMatch),
+      Z + 2 ^ 64 * (H + 2 ^ 64 * (H₁ + k₁ + k₂ + k₃)) := by lia
+  have htop : H₁ + k₁ + k₂ + k₃ < 2 ^ 64 := by lia
+  rw [Nat.mod_eq_of_lt (a := H₁ + k₁) (by lia), Nat.mod_eq_of_lt (a := H₁ + k₁ + k₂) (by lia),
     Nat.mod_eq_of_lt htop]
   exact hid
 
@@ -748,14 +744,14 @@ public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
   get_pop a i h := by
     replace h : i < a.size - 1 := h
     show a.pop[i]! = a[i]!
-    rw [getElem!_eq_getElem _ _ (by rw [UInt64Array.size_pop]; lia -filterFacts +splitMatch),
-      getElem!_eq_getElem _ _ (by lia -filterFacts +splitMatch), UInt64Array.getElem_pop]
+    rw [getElem!_eq_getElem _ _ (by rw [UInt64Array.size_pop]; lia),
+      getElem!_eq_getElem _ _ (by lia), UInt64Array.getElem_pop]
   extract a i j := a.extract i j
   size_extract a i j := UInt64Array.size_extract a i j
   get_extract a i j k h := by
     replace h : k < (a.extract i j).size := h
     show (a.extract i j)[k]! = a[i + k]!
-    rw [getElem!_eq_getElem _ _ h, getElem!_eq_getElem _ _ (by simp at h; lia -filterFacts +splitMatch),
+    rw [getElem!_eq_getElem _ _ h, getElem!_eq_getElem _ _ (by simp at h; lia),
       UInt64Array.getElem_extract]
   zero := 0
   one := 1
@@ -817,26 +813,26 @@ public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
         2 ^ 64 * (UInt64.addh (UInt64.addh (y.mulh x) (y * x) c) (y * x + c) z).toNat =
       y.toNat * x.toNat + z.toNat + c.toNat
     have : y.toNat * x.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) :=
-      Nat.mul_le_mul (by have := y.toNat_lt; lia -filterFacts +splitMatch) (by have := x.toNat_lt; lia -filterFacts +splitMatch)
+      Nat.mul_le_mul (by have := y.toNat_lt; lia) (by have := x.toNat_lt; lia)
     have := c.toNat_lt; have := z.toNat_lt
     simp only [UInt64.toNat_addh, UInt64.toNat_mulh, UInt64.toNat_add, UInt64.toNat_mul]
     generalize y.toNat * x.toNat = p at *
     generalize c.toNat = c at *
     generalize z.toNat = z at *
-    lia -filterFacts +splitMatch
+    lia
   val_unB_b0 := rfl
   val_subMulB z y x c := by
     show (z - (y * x + c)).toNat + y.toNat * x.toNat + c.toNat =
       z.toNat + 2 ^ 64 * (UInt64.subh (UInt64.addh (y.mulh x) (y * x) c) z (y * x + c)).toNat
     have : y.toNat * x.toNat ≤ (2 ^ 64 - 1) * (2 ^ 64 - 1) :=
-      Nat.mul_le_mul (by have := y.toNat_lt; lia -filterFacts +splitMatch) (by have := x.toNat_lt; lia -filterFacts +splitMatch)
+      Nat.mul_le_mul (by have := y.toNat_lt; lia) (by have := x.toNat_lt; lia)
     have := c.toNat_lt; have := z.toNat_lt
     simp only [UInt64.toNat_subh, UInt64.toNat_addh, UInt64.toNat_mulh, UInt64.toNat_add,
       UInt64.toNat_sub, UInt64.toNat_mul]
     generalize y.toNat * x.toNat = p at *
     generalize c.toNat = c at *
     generalize z.toNat = z at *
-    split <;> lia -filterFacts +splitMatch
+    split <;> lia
   val_addC x y c := by
     show (x + y + c).toNat + 2 ^ 64 * (UInt64.addh (UInt64.addh 0 x y) (x + y) c).toNat =
       x.toNat + y.toNat + c.toNat
@@ -845,7 +841,7 @@ public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
     generalize x.toNat = x at *
     generalize y.toNat = y at *
     generalize c.toNat = c at *
-    lia -filterFacts +splitMatch
+    lia
   ltB_iff x y := by
     show decide (x < y) = true ↔ x.toNat < y.toNat
     rw [decide_eq_true_iff, UInt64.lt_iff_toNat_lt]
@@ -857,35 +853,35 @@ public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
     generalize x.toNat = x at *
     generalize y.toNat = y at *
     generalize c.toNat = c at *
-    split <;> split <;> lia -filterFacts +splitMatch
+    split <;> split <;> lia
   val_addDiffC v x y z c hc := by
     have := UInt64.addDiff_step v x y z c hc
     show (v + x + c - 2 - y - z).toNat + 2 ^ 64 * (UInt64.addDiffh v x y z c).toNat + y.toNat +
         z.toNat + 2 = v.toNat + x.toNat + c.toNat + 2 * 2 ^ 64 ∧
       (UInt64.addDiffh v x y z c).toNat ≤ 3
-    exact ⟨by lia -filterFacts +splitMatch, this.2⟩
+    exact ⟨by lia, this.2⟩
   size_copyIn d o s so n hd := by
     replace hd : o + n ≤ d.size := hd
     show (s.copySlice so d o n).size = d.size
-    rw [UInt64Array.size_copySlice]; lia -filterFacts +splitMatch
+    rw [UInt64Array.size_copySlice]; lia
   get_copyIn d o s so n i hd hs := by
     replace hd : o + n ≤ d.size := hd
     replace hs : so + n ≤ s.size := hs
     show (s.copySlice so d o n)[i]! = if o ≤ i ∧ i < o + n then s[so + (i - o)]! else d[i]!
-    have hm₁ : min o d.size = o := Nat.min_eq_left (by lia -filterFacts +splitMatch)
-    have hm₂ : min n (s.size - so) = n := Nat.min_eq_left (by lia -filterFacts +splitMatch)
+    have hm₁ : min o d.size = o := Nat.min_eq_left (by lia)
+    have hm₂ : min n (s.size - so) = n := Nat.min_eq_left (by lia)
     by_cases hi : i < d.size
-    · rw [getElem!_pos _ i (by rw [UInt64Array.size_copySlice]; lia -filterFacts +splitMatch), UInt64Array.getElem_copySlice]
+    · rw [getElem!_pos _ i (by rw [UInt64Array.size_copySlice]; lia), UInt64Array.getElem_copySlice]
       simp only [hm₁, hm₂]
       by_cases h₁ : o ≤ i ∧ i < o + n
-      · rw [dite_eq_right (by lia -filterFacts +splitMatch), dite_eq_left (by lia -filterFacts +splitMatch), ite_eq_left h₁,
-          getElem!_pos s _ (by lia -filterFacts +splitMatch)]
+      · rw [dite_eq_right (by lia), dite_eq_left (by lia), ite_eq_left h₁,
+          getElem!_pos s _ (by lia)]
       · rw [ite_eq_right h₁, getElem!_pos d i hi]
         split
         · rfl
-        · rw [dite_eq_right (by lia -filterFacts +splitMatch)]
-    · rw [getElem!_neg _ i (by rw [UInt64Array.size_copySlice]; lia -filterFacts +splitMatch), getElem!_neg d i hi,
-        ite_eq_right (by lia -filterFacts +splitMatch)]
+        · rw [dite_eq_right (by lia)]
+    · rw [getElem!_neg _ i (by rw [UInt64Array.size_copySlice]; lia), getElem!_neg d i hi,
+        ite_eq_right (by lia)]
   val_subMul2B := val_subMul2W
   eqB_iff x y := by
     show (x == y) = true ↔ x.toNat = y.toNat
@@ -921,21 +917,21 @@ private theorem loop2_eq {β : Type} (n : USize)
   induction hd : (n - j₀).toNat - k generalizing k with
   | zero =>
     intro arr hr hx hy hx' hy' hr' b
-    rw [foldlInPlace2.loop, dite_eq_right (by lia -filterFacts +splitMatch), MPN.WordArray.foldUInPlace2]
+    rw [foldlInPlace2.loop, dite_eq_right (by lia), MPN.WordArray.foldUInPlace2]
     rw [dite_eq_right]
     intro hlt
     have := USize.lt_iff_toNat_lt.1 hlt
-    rw [USize.toNat_add_of_lt (by rw [toNat_toUSize_of_le hj₀ hkN]; lia -filterFacts +splitMatch),
+    rw [USize.toNat_add_of_lt (by rw [toNat_toUSize_of_le hj₀ hkN]; lia),
       toNat_toUSize_of_le hj₀ hkN] at this
-    lia -filterFacts +splitMatch
+    lia
   | succ d ih =>
     intro arr hr hx hy hx' hy' hr' b
-    have hk : k < (n - j₀).toNat := by lia -filterFacts +splitMatch
+    have hk : k < (n - j₀).toNat := by lia
     have hkk := toNat_toUSize_of_le hj₀ (Nat.le_of_lt hk)
     obtain ⟨e, hlt⟩ := toNat_shift hj₀ (k := k.toUSize) (by rw [hkk]; exact hk)
     have off (o : USize) (ho : LoopBound arr o n) :
         (o + (j₀ + k.toUSize)).toNat = (o + j₀).toNat + k := by
-      rw [ho.toNat_add hlt, ho.toNat_add hj₀, e, hkk]; lia -filterFacts +splitMatch
+      rw [ho.toNat_add hlt, ho.toNat_add hj₀, e, hkk]; lia
     rw [foldlInPlace2.loop, dite_eq_left hk, MPN.WordArray.foldUInPlace2, dite_eq_left hlt]
     simp only [show ∀ (a : UInt64Array) i h, MPN.WordArray.uget a i h = a.uget i h from
         fun _ _ _ => rfl,
@@ -947,12 +943,12 @@ private theorem loop2_eq {β : Type} (n : USize)
     have hnext : j₀ + k.toUSize + 1 = j₀ + (k + 1).toUSize := by
       have hk1 := toNat_toUSize_of_le hj₀ (Nat.succ_le_of_lt hk)
       apply USize.toNat_inj.1
-      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, e]; lia -filterFacts +splitMatch), USize.toNat_one, e,
-        USize.toNat_add_of_lt (by rw [hk1]; lia -filterFacts +splitMatch), hk1, hkk]
-      lia -filterFacts +splitMatch
+      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, e]; lia), USize.toNat_one, e,
+        USize.toNat_add_of_lt (by rw [hk1]; lia), hk1, hkk]
+      lia
     have su := fun v => uset_eq_set arr (rs + (j₀ + k.toUSize)) v (hr.uset_bound hlt) _ (off rs hr)
     simp only [hnext, su]
-    exact ih (k + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) _ _ _ _ _ _ _ _
+    exact ih (k + 1) (by lia) (by lia) _ _ _ _ _ _ _ _
 
 /--
 `main`'s `foldUInPlace2Then` by `foldlInPlace2Then` on the windows from `xs + j`, `ys + j`,
@@ -967,9 +963,9 @@ private theorem loop2_eq {β : Type} (n : USize)
     have hs := USize.toNat_sub_of_le _ _ (USize.le_of_lt h)
     have h₀ := USize.lt_iff_toNat_lt.1 h
     arr.foldlInPlace2Then (xs + j) (ys + j) (rs + j) (n - j)
-      (by rw [hx.toNat_add h, hs]; have := hx.1; lia -filterFacts +splitMatch)
-      (by rw [hy.toNat_add h, hs]; have := hy.1; lia -filterFacts +splitMatch)
-      (by rw [hr.toNat_add h, hs]; have := hr.1; lia -filterFacts +splitMatch) b
+      (by rw [hx.toNat_add h, hs]; have := hx.1; lia)
+      (by rw [hy.toNat_add h, hs]; have := hy.1; lia)
+      (by rw [hr.toNat_add h, hs]; have := hr.1; lia) b
       (fun k hk x y b => f (j + k) (toNat_shift h hk).2 x y b) g
   else g arr rfl b
 
@@ -1038,19 +1034,19 @@ private theorem run_fold2x2 {β₁ β₂ γ : Type} (n lo : USize)
   induction hd : n.toNat - j.toNat generalizing arr j with
   | zero =>
     intro hlo b₁ b₂ hr' ht' hx' hy'
-    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia -filterFacts +splitMatch
+    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia
     have hf := MPN.WordArray.foldUInPlace2x2.eq_1 n f₁ f₂ arr rs ts xs ys hr' ht' hx' hy' j b₁ b₂
     rw [dite_eq_right_of_eq_false (eq_false h)] at hf
     rw [InPlace.Tail.forIn2From_eq, dite_eq_right_of_eq_false (eq_false h)]
     simp only [hf]
   | succ d ih =>
     intro hlo b₁ b₂ hr' ht' hx' hy'
-    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia -filterFacts +splitMatch)
+    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia)
     rw [InPlace.Tail.forIn2From_eq, dite_eq_left_of_eq_true (eq_true h)]
     have hf := MPN.WordArray.foldUInPlace2x2.eq_1 n f₁ f₂ arr rs ts xs ys hr' ht' hx' hy' j b₁ b₂
     rw [dite_eq_left_of_eq_true (eq_true h)] at hf
     simp only [InPlace.Tail.run_readThen, InPlace.Tail.run_writeThen, hf]
-    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia -filterFacts +splitMatch) _ _ _ _ _ _ _
+    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia) _ _ _ _ _ _ _
 
 /--
 Three passes of updates over three windows in one, as an `inplace` program with three loop
@@ -1107,19 +1103,19 @@ private theorem run_fold3 {β₁ β₂ β₃ γ : Type} (n lo : USize)
   induction hd : n.toNat - j.toNat generalizing arr j with
   | zero =>
     intro hlo b₁ b₂ b₃ hr' ht' hu'
-    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia -filterFacts +splitMatch
+    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia
     have hf := MPN.WordArray.foldUInPlace3.eq_1 n f₁ f₂ f₃ arr rs ts us hr' ht' hu' j b₁ b₂ b₃
     rw [dite_eq_right_of_eq_false (eq_false h)] at hf
     rw [InPlace.Tail.forIn3From_eq, dite_eq_right_of_eq_false (eq_false h)]
     simp only [hf]
   | succ d ih =>
     intro hlo b₁ b₂ b₃ hr' ht' hu'
-    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia -filterFacts +splitMatch)
+    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia)
     rw [InPlace.Tail.forIn3From_eq, dite_eq_left_of_eq_true (eq_true h)]
     have hf := MPN.WordArray.foldUInPlace3.eq_1 n f₁ f₂ f₃ arr rs ts us hr' ht' hu' j b₁ b₂ b₃
     rw [dite_eq_left_of_eq_true (eq_true h)] at hf
     simp only [InPlace.Tail.run_readThen, InPlace.Tail.run_writeThen, hf]
-    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia -filterFacts +splitMatch) _ _ _ _ _ _ _
+    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia) _ _ _ _ _ _ _
 
 /--
 `foldUInPlace3Chain` in the `inplace` notation: four reads, and three writes each from its own
@@ -1180,7 +1176,7 @@ private theorem run_fold3Chain {β₁ β₂ β₃ γ : Type} (n lo : USize)
   induction hd : n.toNat - j.toNat generalizing arr j with
   | zero =>
     intro hlo b₁ b₂ b₃ hr' ht' hu' hv'
-    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia -filterFacts +splitMatch
+    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia
     have hf := MPN.WordArray.foldUInPlace3Chain.eq_1 n f₁ f₂ f₃ arr rs ts us vs hr' ht' hu' hv' j
       b₁ b₂ b₃
     rw [dite_eq_right_of_eq_false (eq_false h)] at hf
@@ -1188,13 +1184,13 @@ private theorem run_fold3Chain {β₁ β₂ β₃ γ : Type} (n lo : USize)
     simp only [hf]
   | succ d ih =>
     intro hlo b₁ b₂ b₃ hr' ht' hu' hv'
-    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia -filterFacts +splitMatch)
+    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia)
     rw [InPlace.Tail.forIn3From_eq, dite_eq_left_of_eq_true (eq_true h)]
     have hf := MPN.WordArray.foldUInPlace3Chain.eq_1 n f₁ f₂ f₃ arr rs ts us vs hr' ht' hu' hv' j
       b₁ b₂ b₃
     rw [dite_eq_left_of_eq_true (eq_true h)] at hf
     simp only [InPlace.Tail.run_readThen, InPlace.Tail.run_writeThen, hf]
-    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia -filterFacts +splitMatch) _ _ _ _ _ _ _ _
+    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia) _ _ _ _ _ _ _ _
 
 /--
 `main`'s `foldUInPlace3RThen` with an accumulator of four parts, as an `inplace` program: each
@@ -1255,7 +1251,7 @@ private theorem run_fold3R4 {β₁ β₂ β₃ β₄ γ : Type} (n lo : USize)
   induction hd : n.toNat - j.toNat generalizing arr j with
   | zero =>
     intro hlo b₁ b₂ b₃ b₄ hr' hx' hy' hz'
-    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia -filterFacts +splitMatch
+    have h : ¬ j < n := fun h => by have := USize.lt_iff_toNat_lt.1 h; lia
     have hf := MPN.WordArray.foldUInPlace3R.eq_1 n
       (fun j h x y z c => f j h x y z c.1 c.2.1 c.2.2.1 c.2.2.2) arr rs xs ys zs hr' hx' hy' hz' j
       (b₁, b₂, b₃, b₄)
@@ -1264,14 +1260,14 @@ private theorem run_fold3R4 {β₁ β₂ β₃ β₄ γ : Type} (n lo : USize)
     simp only [hf]
   | succ d ih =>
     intro hlo b₁ b₂ b₃ b₄ hr' hx' hy' hz'
-    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia -filterFacts +splitMatch)
+    have h : j < n := USize.lt_iff_toNat_lt.2 (by lia)
     rw [InPlace.Tail.forIn4From_eq, dite_eq_left_of_eq_true (eq_true h)]
     have hf := MPN.WordArray.foldUInPlace3R.eq_1 n
       (fun j h x y z c => f j h x y z c.1 c.2.1 c.2.2.1 c.2.2.2) arr rs xs ys zs hr' hx' hy' hz' j
       (b₁, b₂, b₃, b₄)
     rw [dite_eq_left_of_eq_true (eq_true h)] at hf
     simp only [InPlace.Tail.run_readThen, InPlace.Tail.run_writeThen, hf]
-    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia -filterFacts +splitMatch) _ _ _ _ _ _ _ _ _
+    exact ih _ _ _ (by rw [USize.toNat_add_one_of_lt h]; lia) _ _ _ _ _ _ _ _ _
 
 /-- `main`'s in-place loops on `UInt64Array`, by `foldlInPlaceRangeThen` and `foldlInPlace2Then`. -/
 public instance wordFolds64 : MPN.WordFolds UInt64Array UInt64 where

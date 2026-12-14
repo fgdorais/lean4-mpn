@@ -52,9 +52,9 @@ public theorem setW_spec (a : A) (i : Nat) (x : L) (h : i < LA.size a) :
   · rename_i hc
     have e : i.toUSize.toNat = i := toNat_toUSize (by have := USize.size_eq; omega)
     refine ⟨⟨R.size_uset .., fun j hj => ?_⟩, ?_⟩
-    · rw [R.get_uset, ite_eq_right (by rw [e]; lia -filterFacts +splitMatch)]
+    · rw [R.get_uset, ite_eq_right (by rw [e]; lia)]
     · rw [valAt_one, R.get_uset, ite_eq_left e]
-  · refine ⟨⟨LA.size_set .., fun j hj => LA.get_set_ne _ _ _ _ (by lia -filterFacts +splitMatch)⟩, ?_⟩
+  · refine ⟨⟨LA.size_set .., fun j hj => LA.get_set_ne _ _ _ _ (by lia)⟩, ?_⟩
     rw [valAt_one, LA.val_get_set_self _ _ _ h, Nat.mod_eq_of_lt (LA.val_lt x)]
 
 omit R F in
@@ -64,11 +64,11 @@ public theorem valAt_shift {a b : A} {lo lo' : Nat} :
       valAt a lo n = valAt b lo' n
   | 0, _ => by simp
   | n + 1, h => by
-    have h0 := h 0 (by lia -filterFacts +splitMatch)
+    have h0 := h 0 (by lia)
     simp only [Nat.add_zero] at h0
     rw [valAt_succ, valAt_succ, h0, valAt_shift (lo := lo + 1) (lo' := lo' + 1) n fun i hi => by
-      have := h (i + 1) (by lia -filterFacts +splitMatch)
-      rwa [show lo + (i + 1) = lo + 1 + i by lia -filterFacts +splitMatch, show lo' + (i + 1) = lo' + 1 + i by lia -filterFacts +splitMatch] at this]
+      have := h (i + 1) (by lia)
+      rwa [show lo + (i + 1) = lo + 1 + i by lia, show lo' + (i + 1) = lo' + 1 + i by lia] at this]
 
 omit F in
 /-- `copyIn` writes its window, with the value of the window read. -/
@@ -76,10 +76,10 @@ public theorem copyIn_spec (d : A) (o : Nat) (s : A) (so n : Nat) (hd : o + n �
     (hs : so + n ≤ LA.size s) :
     Writes (R.copyIn d o s so n) d o n ∧ valAt (R.copyIn d o s so n) o n = valAt s so n := by
   refine ⟨⟨R.size_copyIn _ _ _ _ _ hd, fun i hi => ?_⟩, ?_⟩
-  · rw [R.get_copyIn _ _ _ _ _ _ hd hs, ite_eq_right (by lia -filterFacts +splitMatch)]
+  · rw [R.get_copyIn _ _ _ _ _ _ hd hs, ite_eq_right (by lia)]
   · refine valAt_shift _ fun i hi => ?_
-    rw [R.get_copyIn _ _ _ _ _ _ hd hs, ite_eq_left (by lia -filterFacts +splitMatch)]
-    congr 1; lia -filterFacts +splitMatch
+    rw [R.get_copyIn _ _ _ _ _ _ hd hs, ite_eq_left (by lia)]
+    congr 1; lia
 
 /-- One more in the window `[o, o + len)`, by `FFT.incrAt`. -/
 @[inline, expose] public def incrW (d : A) (o len : Nat) : A :=
@@ -108,7 +108,7 @@ public theorem incrW_spec (d : A) (o len : Nat) (hw : o + len ≤ LA.size d)
     rcases Nat.eq_zero_or_pos c with hc | hc
     · rw [hc, Nat.mul_zero, Nat.add_zero] at i₃; exact i₃
     · have := Nat.le_mul_of_pos_right (2 ^ (LA.w * len)) hc
-      lia -filterFacts +splitMatch
+      lia
   · refine ⟨writes_writeNat .., ?_⟩
     rw [valAt_writeNat _ _ _ _ hw, Nat.mod_eq_of_lt hv]
 
@@ -130,13 +130,13 @@ public theorem decrW_spec (d : A) (o len : Nat) (hw : o + len ≤ LA.size d) :
     generalize valAt d o len = v at i₃ hlt' ⊢
     generalize 2 ^ (LA.w * len) = M at i₃ hlt hlt' ⊢
     rcases Nat.lt_or_ge c 1 with hc | hc
-    · rw [show c = 0 by lia -filterFacts +splitMatch, Nat.mul_zero, Nat.add_zero] at i₃
-      rw [show v + M - 1 = x + M * 1 by lia -filterFacts +splitMatch, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+    · rw [show c = 0 by lia, Nat.mul_zero, Nat.add_zero] at i₃
+      rw [show v + M - 1 = x + M * 1 by lia, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
     · rcases Nat.lt_or_ge c 2 with hc' | hc'
-      · rw [show c = 1 by lia -filterFacts +splitMatch, Nat.mul_one] at i₃
-        rw [show v + M - 1 = x by lia -filterFacts +splitMatch, Nat.mod_eq_of_lt hlt]
+      · rw [show c = 1 by lia, Nat.mul_one] at i₃
+        rw [show v + M - 1 = x by lia, Nat.mod_eq_of_lt hlt]
       · have := Nat.mul_le_mul_left M hc'
-        lia -filterFacts +splitMatch
+        lia
   · refine ⟨writes_writeNat .., ?_⟩
     rw [valAt_writeNat _ _ _ _ hw, Nat.mod_mod_of_dvd _ (Nat.dvd_refl _)]
 
@@ -162,17 +162,17 @@ public theorem base1_spec (W : A) (o : Nat) (S : A) (so : Nat) (hW : o + 2 ≤ L
   have hN : valAt W o 2 = LA.val (LA.get W o) + 2 ^ LA.w * LA.val (LA.get W (o + 1)) := by
     rw [valAt_succ, valAt_one]
   have hs : LA.val (sqrt2W A (LA.get W (o + 1)) (LA.get W o)) = Nat.sqrt (valAt W o 2) := by
-    rw [val_sqrt2W, hN]; congr 1; lia -filterFacts +splitMatch
+    rw [val_sqrt2W, hN]; congr 1; lia
   simp only [base1]
   generalize sqrt2W A (LA.get W (o + 1)) (LA.get W o) = s at hs
-  obtain ⟨w₁, v₁⟩ := setW_spec W o (R.subC (LA.get W o) (R.mul s s) R.zero).1 (by lia -filterFacts +splitMatch)
+  obtain ⟨w₁, v₁⟩ := setW_spec W o (R.subC (LA.get W o) (R.mul s s) R.zero).1 (by lia)
   obtain ⟨w₂, v₂⟩ := setW_spec (setW W o (R.subC (LA.get W o) (R.mul s s) R.zero).1) (o + 1)
     (R.subC (LA.get W (o + 1)) (R.mulh s s) (R.subC (LA.get W o) (R.mul s s) R.zero).2).1
-    (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  obtain ⟨w₃, v₃⟩ := setW_spec S so s (by lia -filterFacts +splitMatch)
-  refine ⟨(w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)), w₃, by rw [v₃, hs], ?_⟩
+    (by rw [w₁.1]; lia)
+  obtain ⟨w₃, v₃⟩ := setW_spec S so s (by lia)
+  refine ⟨(w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia)), w₃, by rw [v₃, hs], ?_⟩
   rw [valAt_one] at v₁ v₂
-  rw [valAt_succ, valAt_one, w₂.2 o (.inl (by lia -filterFacts +splitMatch)), v₁, v₂]
+  rw [valAt_succ, valAt_one, w₂.2 o (.inl (by lia)), v₁, v₂]
   -- The double product, subtracted with a borrow.
   have e₁ := R.val_subC (LA.get W o) (R.mul s s) R.zero
   have e₂ := R.val_subC (LA.get W (o + 1)) (R.mulh s s) (R.subC (LA.get W o) (R.mul s s) R.zero).2
@@ -207,9 +207,9 @@ public theorem base1_spec (W : A) (o : Nat) (S : A) (so : Nat) (hW : o + 2 ≤ L
     rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left B hhi
   rcases Nat.eq_zero_or_pos b₂ with hb | hb
   · rw [hb, Nat.mul_zero, Nat.mul_zero, Nat.add_zero] at e₂'
-    lia -filterFacts +splitMatch
+    lia
   · have := Nat.mul_le_mul_left B (Nat.le_mul_of_pos_right B hb)
-    lia -filterFacts +splitMatch
+    lia
 
 /-! ## The division -/
 
@@ -236,7 +236,7 @@ public theorem divW_spec (t t₂ : USize) (D S : A) (so h i : Nat) (hD : i + h �
   · rename_i hc
     obtain ⟨-, e₁, e₂, hS⟩ := winOK_spec hc.1
     have hU : LA.size D < USize.size := by have := USize.size_eq; omega
-    have e₃ : i.toUSize.toNat = i := toNat_toUSize (by lia -filterFacts +splitMatch)
+    have e₃ : i.toUSize.toNat = i := toNat_toUSize (by lia)
     obtain ⟨l₁, l₂, l₃⟩ := Schoolbook.loopN_spec t t₂ D S so.toUSize h.toUSize hS
       (by rw [e₂]; exact hc.2.1) i.toUSize (by rw [e₂, e₃]; exact hD) hU (by rw [e₁, e₂]; exact hT)
       (by rw [e₁, e₂, e₃]; exact hX)
@@ -247,7 +247,7 @@ public theorem divW_spec (t t₂ : USize) (D S : A) (so h i : Nat) (hD : i + h �
     generalize valAt (Schoolbook.loopN A t t₂ D S so.toUSize h.toUSize hS _ i.toUSize) 0 h = Rm
       at l₂ l₃ ⊢
     obtain ⟨d₁, d₂⟩ := (Nat.div_mod_unique hT (a := valAt D 0 (i + h)) (d := Q) (c := Rm)).2
-      ⟨by rw [← l₂]; lia -filterFacts +splitMatch, l₃⟩
+      ⟨by rw [← l₂]; lia, l₃⟩
     exact ⟨d₂.symm, d₁.symm⟩
   · have hr := Nat.mod_lt (valAt D 0 (i + h)) hT
     have hTlt := valAt_lt S so h
@@ -257,8 +257,8 @@ public theorem divW_spec (t t₂ : USize) (D S : A) (so h i : Nat) (hD : i + h �
     have w₂ := writes_writeNat (writeNat D 0 h (valAt D 0 (i + h) % valAt S so h)) h i
       (valAt D 0 (i + h) / valAt S so h)
     refine ⟨by rw [w₂.1, w₁.1], ?_, ?_⟩
-    · rw [w₂.valAt_eq (.inl (by lia -filterFacts +splitMatch)), valAt_writeNat _ _ _ _ (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
-    · rw [valAt_writeNat _ _ _ _ (by rw [w₁.1]; lia -filterFacts +splitMatch), Nat.mod_eq_of_lt hq]
+    · rw [w₂.valAt_eq (.inl (by lia)), valAt_writeNat _ _ _ _ (by lia), Nat.mod_eq_of_lt (by lia)]
+    · rw [valAt_writeNat _ _ _ _ (by rw [w₁.1]; lia), Nat.mod_eq_of_lt hq]
 
 /--
 The three limbs `X` of `W` from `o` by the limb `d` of `S` at `so`, for a top limb below `d`, by two
@@ -277,7 +277,7 @@ public theorem divTop_spec (W : A) (o : Nat) (S : A) (so : Nat) (D : A) (hD : 3 
       valAt (divTop W o S so D) 0 1 = valAt W o 3 % valAt S so 1 ∧
       valAt (divTop W o S so D) 1 2 = valAt W o 3 / valAt S so 1 := by
   simp only [divTop]
-  have hdpos : 0 < LA.val (LA.get S so) := by lia -filterFacts +splitMatch
+  have hdpos : 0 < LA.val (LA.get S so) := by lia
   obtain ⟨p₁, p₂⟩ := R.val_div2Rem (LA.get W (o + 2)) (LA.get W (o + 1)) (LA.get S so) hd
   have hr₁ := Nat.mod_lt (LA.val (LA.get W (o + 2)) * 2 ^ LA.w + LA.val (LA.get W (o + 1))) hdpos
   rw [← p₂] at hr₁
@@ -285,16 +285,16 @@ public theorem divTop_spec (W : A) (o : Nat) (S : A) (so : Nat) (D : A) (hD : 3 
     (LA.get W o) (LA.get S so) hr₁
   generalize R.div2Rem (LA.get W (o + 2)) (LA.get W (o + 1)) (LA.get S so) = p at *
   generalize R.div2Rem p.2 (LA.get W o) (LA.get S so) = p' at *
-  obtain ⟨w₁, v₁⟩ := setW_spec D 0 p'.2 (by lia -filterFacts +splitMatch)
-  obtain ⟨w₂, v₂⟩ := setW_spec (setW D 0 p'.2) 1 p'.1 (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  obtain ⟨w₃, v₃⟩ := setW_spec (setW (setW D 0 p'.2) 1 p'.1) 2 p.1 (by rw [w₂.1, w₁.1]; lia -filterFacts +splitMatch)
+  obtain ⟨w₁, v₁⟩ := setW_spec D 0 p'.2 (by lia)
+  obtain ⟨w₂, v₂⟩ := setW_spec (setW D 0 p'.2) 1 p'.1 (by rw [w₁.1]; lia)
+  obtain ⟨w₃, v₃⟩ := setW_spec (setW (setW D 0 p'.2) 1 p'.1) 2 p.1 (by rw [w₂.1, w₁.1]; lia)
   have hX : valAt W o 3 = LA.val (LA.get W o) +
       2 ^ LA.w * (LA.val (LA.get W (o + 1)) + 2 ^ LA.w * LA.val (LA.get W (o + 2))) := by
     rw [valAt_succ, valAt_succ, valAt_one]
   have hQ : valAt (setW (setW (setW D 0 p'.2) 1 p'.1) 2 p.1) 1 2 =
       LA.val p'.1 + 2 ^ LA.w * LA.val p.1 := by
-    rw [valAt_succ, ← valAt_one, w₃.valAt_eq (.inl (by lia -filterFacts +splitMatch)), v₂, show 1 + 1 = 2 from rfl, v₃]
-  rw [hQ, w₃.valAt_eq (.inl (by lia -filterFacts +splitMatch)), w₂.valAt_eq (.inl (by lia -filterFacts +splitMatch)), v₁, valAt_one, hX]
+    rw [valAt_succ, ← valAt_one, w₃.valAt_eq (.inl (by lia)), v₂, show 1 + 1 = 2 from rfl, v₃]
+  rw [hQ, w₃.valAt_eq (.inl (by lia)), w₂.valAt_eq (.inl (by lia)), v₁, valAt_one, hX]
   refine ⟨by rw [w₃.1, w₂.1, w₁.1], ?_⟩
   have hd₁ := Nat.div_add_mod (LA.val (LA.get W (o + 2)) * 2 ^ LA.w + LA.val (LA.get W (o + 1)))
     (LA.val (LA.get S so))
@@ -336,15 +336,15 @@ public theorem sqrIn_spec (D S : A) (so l : Nat) (hD : l + l ≤ LA.size D) :
   split
   · rename_i hl
     subst hl
-    obtain ⟨w₁, v₁⟩ := setW_spec D 0 (R.mul (LA.get S so) (LA.get S so)) (by lia -filterFacts +splitMatch)
+    obtain ⟨w₁, v₁⟩ := setW_spec D 0 (R.mul (LA.get S so) (LA.get S so)) (by lia)
     obtain ⟨w₂, v₂⟩ := setW_spec (setW D 0 (R.mul (LA.get S so) (LA.get S so))) 1
-      (R.mulh (LA.get S so) (LA.get S so)) (by rw [w₁.1]; lia -filterFacts +splitMatch)
-    refine ⟨(w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)), ?_⟩
+      (R.mulh (LA.get S so) (LA.get S so)) (by rw [w₁.1]; lia)
+    refine ⟨(w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia)), ?_⟩
     rw [valAt_one] at v₁ v₂
-    rw [valAt_succ, valAt_one, w₂.2 0 (.inl (by lia -filterFacts +splitMatch)), v₁, show 0 + 1 = 1 from rfl, v₂,
+    rw [valAt_succ, valAt_one, w₂.2 0 (.inl (by lia)), v₁, show 0 + 1 = 1 from rfl, v₂,
       R.val_mul, R.val_mulh, valAt_one, Nat.add_comm, Nat.mul_comm (2 ^ LA.w)]
     exact Nat.div_add_mod' _ _
-  · exact TB.sqrBase_spec D 0 S so l (by lia -filterFacts +splitMatch)
+  · exact TB.sqrBase_spec D 0 S so l (by lia)
 
 /-- `W + S` in the `h + 1` limbs of `W` from `o`, for the `h` limbs of `S` from `so`, when `odd`. -/
 @[inline, expose] public def addOdd (W : A) (o : Nat) (S : A) (so h : Nat) (odd : Bool) : A :=
@@ -379,16 +379,16 @@ public theorem corrW_spec (W : A) (o : Nat) (S : A) (so l n : Nat) (hW : o + (n 
       valAt (corrW W o S so l n).1 o (n + 1) =
         valAt W o (n + 1) + 2 * valAt (decrW S so l) so n + 1 := by
   have h2 : LA.val (R.add R.one R.one) = 2 := by
-    rw [R.val_add, R.val_one, Nat.mod_eq_of_lt (by have := four_le (R := R); lia -filterFacts +splitMatch)]
-  obtain ⟨e₁, -⟩ := decrW_spec S so l (by lia -filterFacts +splitMatch)
+    rw [R.val_add, R.val_one, Nat.mod_eq_of_lt (by have := four_le (R := R); lia)]
+  obtain ⟨e₁, -⟩ := decrW_spec S so l (by lia)
   obtain ⟨a₁, a₂⟩ := addMulIntoL_spec W o (n + 1) (decrW S so l) so n (R.add R.one R.one)
-    (by lia -filterFacts +splitMatch) (by rw [h2]; lia -filterFacts +splitMatch)
+    (by lia) (by rw [h2]; lia)
   rw [h2] at a₂
   obtain ⟨i₁, i₂⟩ := incrW_spec (addMulIntoL W o (n + 1) (decrW S so l) so n (R.add R.one R.one))
-    o (n + 1) (by rw [a₁.1]; lia -filterFacts +splitMatch) (by rw [a₂]; lia -filterFacts +splitMatch)
+    o (n + 1) (by rw [a₁.1]; lia) (by rw [a₂]; lia)
   refine ⟨i₁.trans a₁, e₁, rfl, ?_⟩
   simp only [corrW]
-  rw [i₂, a₂]; lia -filterFacts +splitMatch
+  rw [i₂, a₂]; lia
 
 /--
 The end of a level of `dcW`, from the remainder `r` of `X` by `T` in the `h` limbs of `D` from `0`
@@ -436,14 +436,14 @@ public theorem fixW_spec (W : A) (o : Nat) (S : A) (so : Nat) (D : A) (l h : Nat
           (r + Q % 2 * T) * 2 ^ (LA.w * l) + a₀ + (2 * (T * 2 ^ (LA.w * l) + Q / 2) - 1) -
             Q / 2 * (Q / 2)) := by
   have hB4 := four_le (R := R)
-  have hw1 : 1 ≤ LA.w := by have := R.w_ge; lia -filterFacts +splitMatch
+  have hw1 : 1 ≤ LA.w := by have := R.w_ge; lia
   have hTlt : T < 2 ^ (LA.w * h) := hT ▸ valAt_lt ..
   simp only [Nat.mul_comm T (2 ^ (LA.w * l))] at hfix ⊢
   -- The parity of `Q`, from its low limb.
   have hpar : (!R.isZero (R.land (LA.get D h) R.one)) = decide (Q % 2 = 1) := by
     have e : LA.val (R.land (LA.get D h) R.one) = Q % 2 := by
       rw [R.val_land, R.val_one, Nat.and_one_is_mod, ← hQ, valAt_succ,
-        show 2 ^ LA.w = 2 * 2 ^ (LA.w - 1) by rw [← Nat.pow_succ']; congr 1; lia -filterFacts +splitMatch, Nat.mul_assoc,
+        show 2 ^ LA.w = 2 * 2 ^ (LA.w - 1) by rw [← Nat.pow_succ']; congr 1; lia, Nat.mul_assoc,
         Nat.add_mul_mod_self_left]
     rcases Nat.mod_two_eq_zero_or_one Q with hq0 | hq1
     · have : R.isZero (R.land (LA.get D h) R.one) = true := (R.isZero_iff _).2 (by rw [e, hq0])
@@ -457,42 +457,42 @@ public theorem fixW_spec (W : A) (o : Nat) (S : A) (so : Nat) (D : A) (l h : Nat
   dsimp only
   rw [hpar]
   -- `q = ⌊Q / 2⌋` in the `l + 1` limbs of `D₁` from `h`.
-  obtain ⟨d₁, d₂⟩ := shrK_spec D h (l + 1) 1 (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨d₁, d₂⟩ := shrK_spec D h (l + 1) 1 (by lia) (by lia) (by lia)
   rw [hQ, Nat.pow_one] at d₂
   generalize shrK D h (l + 1) 1 = D₁ at d₁ d₂ ⊢
-  have hr₁ : valAt D₁ 0 h = r := by rw [d₁.valAt_eq (.inl (by lia -filterFacts +splitMatch)), hr]
+  have hr₁ : valAt D₁ 0 h = r := by rw [d₁.valAt_eq (.inl (by lia)), hr]
   have hsplit : Q / 2 = valAt D₁ h l + 2 ^ (LA.w * l) * LA.val (LA.get D₁ (h + l)) := by
     rw [← d₂, valAt_add, valAt_one]
   have hqlo := valAt_lt D₁ h l
   -- `S₁`: the low limbs of the root.
-  obtain ⟨s₁, s₂⟩ := copyIn_spec S so D₁ h l (by lia -filterFacts +splitMatch) (by rw [d₁.1]; lia -filterFacts +splitMatch)
+  obtain ⟨s₁, s₂⟩ := copyIn_spec S so D₁ h l (by lia) (by rw [d₁.1]; lia)
   generalize R.copyIn S so D₁ h l = S₁ at s₁ s₂ ⊢
-  have hT₁ : valAt S₁ (so + l) h = T := by rw [s₁.valAt_eq (.inr (by lia -filterFacts +splitMatch)), hT]
+  have hT₁ : valAt S₁ (so + l) h = T := by rw [s₁.valAt_eq (.inr (by lia)), hT]
   -- `W₃`: `u βˡ + a₀` in the `l + h + 1` limbs from `o`.
-  obtain ⟨c₁, c₂⟩ := copyIn_spec W (o + l) D₁ 0 h (by lia -filterFacts +splitMatch) (by rw [d₁.1]; lia -filterFacts +splitMatch)
+  obtain ⟨c₁, c₂⟩ := copyIn_spec W (o + l) D₁ 0 h (by lia) (by rw [d₁.1]; lia)
   generalize R.copyIn W (o + l) D₁ 0 h = W₁ at c₁ c₂ ⊢
-  obtain ⟨z₁, z₂⟩ := setW_spec W₁ (o + (l + h)) R.zero (by rw [c₁.1]; lia -filterFacts +splitMatch)
+  obtain ⟨z₁, z₂⟩ := setW_spec W₁ (o + (l + h)) R.zero (by rw [c₁.1]; lia)
   rw [valAt_one, R.val_zero] at z₂
   generalize setW W₁ (o + (l + h)) R.zero = W₂ at z₁ z₂ ⊢
   have hW₂ : valAt W₂ (o + l) (h + 1) = r := by
-    rw [valAt_add, valAt_one, z₁.valAt_eq (.inl (by lia -filterFacts +splitMatch)), c₂, hr₁,
-      show o + l + h = o + (l + h) by lia -filterFacts +splitMatch, z₂, Nat.mul_zero, Nat.add_zero]
+    rw [valAt_add, valAt_one, z₁.valAt_eq (.inl (by lia)), c₂, hr₁,
+      show o + l + h = o + (l + h) by lia, z₂, Nat.mul_zero, Nat.add_zero]
   have hu2 : r + T < 2 ^ (LA.w * (h + 1)) := by
     rw [Nat.mul_succ, Nat.pow_add]
-    have := Nat.mul_le_mul_left (2 ^ (LA.w * h)) (show 2 ≤ 2 ^ LA.w by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch
+    have := Nat.mul_le_mul_left (2 ^ (LA.w * h)) (show 2 ≤ 2 ^ LA.w by lia)
+    lia
   obtain ⟨o₁, o₂⟩ := addOdd_spec W₂ (o + l) S₁ (so + l) h (decide (Q % 2 = 1))
-    (by rw [z₁.1, c₁.1]; lia -filterFacts +splitMatch) (by rw [hW₂, hT₁]; exact hu2)
+    (by rw [z₁.1, c₁.1]; lia) (by rw [hW₂, hT₁]; exact hu2)
   rw [hW₂, hT₁] at o₂
   generalize addOdd W₂ (o + l) S₁ (so + l) h (decide (Q % 2 = 1)) = W₃ at o₁ o₂ ⊢
   have hu : (if decide (Q % 2 = 1) = true then T else 0) = Q % 2 * T := by
     rcases Nat.mod_two_eq_zero_or_one Q with hq0 | hq0 <;> simp [hq0]
   rw [hu] at o₂
   have hW₃u : Writes W₃ W (o + l) (h + 1) :=
-    o₁.trans ((z₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (c₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)))
-  have hW₃w : Writes W₃ W o (l + h + 1) := hW₃u.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+    o₁.trans ((z₁.mono (by lia) (by lia)).trans (c₁.mono (by lia) (by lia)))
+  have hW₃w : Writes W₃ W o (l + h + 1) := hW₃u.mono (by lia) (by lia)
   have hU : valAt W₃ o (l + h + 1) = (r + Q % 2 * T) * 2 ^ (LA.w * l) + a₀ := by
-    rw [show l + h + 1 = l + (h + 1) by lia -filterFacts +splitMatch, valAt_add, o₂, hW₃u.valAt_eq (.inl (by lia -filterFacts +splitMatch)), ha₀,
+    rw [show l + h + 1 = l + (h + 1) by lia, valAt_add, o₂, hW₃u.valAt_eq (.inl (by lia)), ha₀,
       Nat.mul_comm (2 ^ (LA.w * l)), Nat.add_comm]
   generalize (r + Q % 2 * T) * 2 ^ (LA.w * l) + a₀ = U at hU hqP hfix ⊢
   -- Sizes and bounds.
@@ -500,29 +500,29 @@ public theorem fixW_spec (W : A) (o : Nat) (S : A) (so : Nat) (D : A) (l h : Nat
   have hP2 : 2 ^ (LA.w * (l + l)) = 2 ^ (LA.w * l) * 2 ^ (LA.w * l) := by
     rw [Nat.mul_add, Nat.pow_add]
   have hPn : 2 ^ (LA.w * l) * 2 ^ (LA.w * l) ≤ 2 ^ (LA.w * (l + h)) := by
-    rw [← hP2]; exact Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch))
+    rw [← hP2]; exact Nat.pow_le_pow_right (by lia) (Nat.mul_le_mul_left _ (by lia))
   have hn3 : 3 * 2 ^ (LA.w * (l + h)) < 2 ^ (LA.w * (l + h + 1)) := by
     rw [Nat.mul_succ, Nat.pow_add]
     have := Nat.mul_le_mul_left (2 ^ (LA.w * (l + h))) hB4
     have := Nat.two_pow_pos (LA.w * (l + h))
-    lia -filterFacts +splitMatch
+    lia
   have hqq : Q / 2 * (Q / 2) ≤ 2 ^ (LA.w * l) * 2 ^ (LA.w * l) := Nat.mul_le_mul hq hq
   have hdS : ∀ v, valAt S₁ so l = v → 1 ≤ v → valAt (decrW S₁ so l) so l = v - 1 := by
     intro v hv hv1
-    rw [(decrW_spec S₁ so l (by rw [s₁.1]; lia -filterFacts +splitMatch)).2, hv,
-      show v + 2 ^ (LA.w * l) - 1 = (v - 1) + 2 ^ (LA.w * l) * 1 by rw [Nat.mul_one]; lia -filterFacts +splitMatch,
-      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := valAt_lt S₁ so l; lia -filterFacts +splitMatch)]
+    rw [(decrW_spec S₁ so l (by rw [s₁.1]; lia)).2, hv,
+      show v + 2 ^ (LA.w * l) - 1 = (v - 1) + 2 ^ (LA.w * l) * 1 by rw [Nat.mul_one]; lia,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by have := valAt_lt S₁ so l; lia)]
   have hdSn : valAt (decrW S₁ so l) so (l + h) =
       valAt (decrW S₁ so l) so l + 2 ^ (LA.w * l) * T := by
-    rw [valAt_add, (decrW_spec S₁ so l (by rw [s₁.1]; lia -filterFacts +splitMatch)).1.valAt_eq (lo := so + l) (n := h) (.inr (by lia -filterFacts +splitMatch)),
+    rw [valAt_add, (decrW_spec S₁ so l (by rw [s₁.1]; lia)).1.valAt_eq (lo := so + l) (n := h) (.inr (by lia)),
       hT₁]
-  have hdecw : Writes (decrW S₁ so l) S so l := (decrW_spec S₁ so l (by rw [s₁.1]; lia -filterFacts +splitMatch)).1.trans s₁
+  have hdecw : Writes (decrW S₁ so l) S so l := (decrW_spec S₁ so l (by rw [s₁.1]; lia)).1.trans s₁
   split
   · -- `q < βˡ`: the square of `q` from its `l` limbs.
     rename_i htop
     rw [R.isZero_iff] at htop
     rw [htop, Nat.mul_zero, Nat.add_zero] at hsplit
-    obtain ⟨q₁, q₂⟩ := sqrIn_spec D₁ S₁ so l (by rw [d₁.1]; lia -filterFacts +splitMatch)
+    obtain ⟨q₁, q₂⟩ := sqrIn_spec D₁ S₁ so l (by rw [d₁.1]; lia)
     rw [s₂, ← hsplit] at q₂
     generalize sqrIn D₁ S₁ so l = D₂ at q₁ q₂ ⊢
     have hsD₂ : LA.size D₂ = LA.size D := by rw [q₁.1, d₁.1]
@@ -532,60 +532,60 @@ public theorem fixW_spec (W : A) (o : Nat) (S : A) (so : Nat) (D : A) (l h : Nat
       obtain ⟨hq1, hfx⟩ := hfix hlt
       have hd := hdS (Q / 2) (by rw [s₂, ← hsplit]) hq1
       rw [hd] at hdSn
-      obtain ⟨k₁, k₂, k₃, k₄⟩ := corrW_spec W₃ o S₁ so l (l + h) (by rw [hsW₃]; lia -filterFacts +splitMatch)
-        (by rw [s₁.1]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by
+      obtain ⟨k₁, k₂, k₃, k₄⟩ := corrW_spec W₃ o S₁ so l (l + h) (by rw [hsW₃]; lia)
+        (by rw [s₁.1]; lia) (by lia) (by
           rw [hU, hdSn]
           have := valAt_lt (decrW S₁ so l) so (l + h)
           rw [hdSn] at this
-          lia -filterFacts +splitMatch)
+          lia)
       rw [hU, hdSn] at k₄
       generalize corrW W₃ o S₁ so l (l + h) = p at k₁ k₂ k₃ k₄ ⊢
       obtain ⟨b₁, b₂⟩ := subIntoK_spec p.1 o (l + h + 1) D₂ 0 (l + l)
-        (by rw [k₁.1, hsW₃]; lia -filterFacts +splitMatch) (by rw [q₂, k₄]; lia -filterFacts +splitMatch)
-      refine ⟨b₁.trans (k₁.trans hW₃w), k₂.trans s₁, hsD₂, fun h' => absurd h' (by lia -filterFacts +splitMatch),
-        fun _ => ⟨by rw [k₃, hd], by rw [b₂, k₄, q₂]; lia -filterFacts +splitMatch⟩⟩
+        (by rw [k₁.1, hsW₃]; lia) (by rw [q₂, k₄]; lia)
+      refine ⟨b₁.trans (k₁.trans hW₃w), k₂.trans s₁, hsD₂, fun h' => absurd h' (by lia),
+        fun _ => ⟨by rw [k₃, hd], by rw [b₂, k₄, q₂]; lia⟩⟩
     · rename_i hlt
       rw [ltWin_iff, hU, q₂] at hlt
       obtain ⟨b₁, b₂⟩ := subIntoK_spec W₃ o (l + h + 1) D₂ 0 (l + l)
-        (by rw [hsW₃]; lia -filterFacts +splitMatch) (by rw [q₂, hU]; lia -filterFacts +splitMatch)
+        (by rw [hsW₃]; lia) (by rw [q₂, hU]; lia)
       refine ⟨b₁.trans hW₃w, s₁, hsD₂, fun _ => ⟨by rw [s₂, ← hsplit], by rw [b₂, hU, q₂]⟩,
-        fun h' => absurd h' (by lia -filterFacts +splitMatch)⟩
+        fun h' => absurd h' (by lia)⟩
   · -- `q = βˡ`: always the correction, and the square is `β^(2l)`.
     rename_i htop
     have htop' : LA.val (LA.get D₁ (h + l)) ≠ 0 := fun e => htop ((R.isZero_iff _).2 e)
     have hqv : Q / 2 = 2 ^ (LA.w * l) := by
       have := Nat.mul_le_mul_left (2 ^ (LA.w * l)) (Nat.one_le_iff_ne_zero.2 htop')
-      lia -filterFacts +splitMatch
+      lia
     have hlo0 : valAt D₁ h l = 0 := by
       have := Nat.mul_le_mul_left (2 ^ (LA.w * l)) (Nat.one_le_iff_ne_zero.2 htop')
-      lia -filterFacts +splitMatch
+      lia
     have hlt := hqP hqv
     obtain ⟨hq1, hfx⟩ := hfix hlt
     have hd : valAt (decrW S₁ so l) so l = Q / 2 - 1 := by
-      rw [(decrW_spec S₁ so l (by rw [s₁.1]; lia -filterFacts +splitMatch)).2, s₂, hlo0, hqv, Nat.zero_add,
-        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+      rw [(decrW_spec S₁ so l (by rw [s₁.1]; lia)).2, s₂, hlo0, hqv, Nat.zero_add,
+        Nat.mod_eq_of_lt (by lia)]
     rw [hd] at hdSn
-    obtain ⟨k₁, k₂, k₃, k₄⟩ := corrW_spec W₃ o S₁ so l (l + h) (by rw [hsW₃]; lia -filterFacts +splitMatch)
-      (by rw [s₁.1]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by
+    obtain ⟨k₁, k₂, k₃, k₄⟩ := corrW_spec W₃ o S₁ so l (l + h) (by rw [hsW₃]; lia)
+      (by rw [s₁.1]; lia) (by lia) (by
         rw [hU, hdSn]
         have := valAt_lt (decrW S₁ so l) so (l + h)
         rw [hdSn] at this
         rw [hqv] at hlt
-        lia -filterFacts +splitMatch)
+        lia)
     rw [hU, hdSn] at k₄
     generalize corrW W₃ o S₁ so l (l + h) = p at k₁ k₂ k₃ k₄ ⊢
     -- `V - β^(2l)`: one less in the limbs from `2 l`.
     have hsplitV := valAt_add p.1 o (l + l) (l + h + 1 - (l + l))
-    rw [show l + l + (l + h + 1 - (l + l)) = l + h + 1 by lia -filterFacts +splitMatch, k₄] at hsplitV
+    rw [show l + l + (l + h + 1 - (l + l)) = l + h + 1 by lia, k₄] at hsplitV
     have hlowV := valAt_lt p.1 o (l + l)
-    obtain ⟨e₁, e₂⟩ := decrW_spec p.1 (o + (l + l)) (l + h + 1 - (l + l)) (by rw [k₁.1, hsW₃]; lia -filterFacts +splitMatch)
+    obtain ⟨e₁, e₂⟩ := decrW_spec p.1 (o + (l + l)) (l + h + 1 - (l + l)) (by rw [k₁.1, hsW₃]; lia)
     have hhiV := valAt_lt p.1 (o + (l + l)) (l + h + 1 - (l + l))
-    refine ⟨(e₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (k₁.trans hW₃w), k₂.trans s₁, d₁.1,
-      fun h' => absurd h' (by lia -filterFacts +splitMatch), fun _ => ⟨by rw [k₃, hd], ?_⟩⟩
+    refine ⟨(e₁.mono (by lia) (by lia)).trans (k₁.trans hW₃w), k₂.trans s₁, d₁.1,
+      fun h' => absurd h' (by lia), fun _ => ⟨by rw [k₃, hd], ?_⟩⟩
     have hsplitE := valAt_add (decrW p.1 (o + (l + l)) (l + h + 1 - (l + l))) o (l + l)
       (l + h + 1 - (l + l))
-    rw [show l + l + (l + h + 1 - (l + l)) = l + h + 1 by lia -filterFacts +splitMatch,
-      e₁.valAt_eq (lo := o) (n := l + l) (.inl (by lia -filterFacts +splitMatch)), e₂] at hsplitE
+    rw [show l + l + (l + h + 1 - (l + l)) = l + h + 1 by lia,
+      e₁.valAt_eq (lo := o) (n := l + l) (.inl (by lia)), e₂] at hsplitE
     dsimp only
     rw [hsplitE]
     rw [hP2] at hlowV hsplitV ⊢
@@ -597,12 +597,12 @@ public theorem fixW_spec (W : A) (o : Nat) (S : A) (so : Nat) (D : A) (l h : Nat
     -- `hi ≥ 1`, since `V ≥ P²` and `lo < P²`.
     have hhi1 : 1 ≤ hi := by
       rcases Nat.eq_zero_or_pos hi with e | e
-      · rw [e, Nat.mul_zero, Nat.add_zero] at hsplitV; lia -filterFacts +splitMatch
+      · rw [e, Nat.mul_zero, Nat.add_zero] at hsplitV; lia
       · exact e
-    rw [show hi + M - 1 = (hi - 1) + M * 1 by lia -filterFacts +splitMatch, Nat.add_mul_mod_self_left,
-      Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mul_sub_one]
+    rw [show hi + M - 1 = (hi - 1) + M * 1 by lia, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt (by lia), Nat.mul_sub_one]
     have := Nat.le_mul_of_pos_right (P * P) hhi1
-    lia -filterFacts +splitMatch
+    lia
 
 /-! ## The recursion -/
 
@@ -625,7 +625,7 @@ GMP's `mpn_dc_sqrtrem` in place: `⌊√N⌋` of the `2 n` limbs `N` of `W` from
         else divW A t t₂ (R.copyIn D 0 W (o + l) (n + 1)) S (so + l) h (l + 1)
       fixW W o S so D l h
 termination_by n
-decreasing_by lia -filterFacts +splitMatch
+decreasing_by lia
 
 set_option maxHeartbeats 400000 in
 public theorem dcW_spec (t t₂ : USize) (n : Nat) : ∀ (W : A) (o : Nat) (S : A) (so : Nat) (D : A),
@@ -640,38 +640,38 @@ public theorem dcW_spec (t t₂ : USize) (n : Nat) : ∀ (W : A) (o : Nat) (S : 
   | _ n ih =>
   intro W o S so D hn hW hS hD hN
   have hB4 := four_le (R := R)
-  have hw1 : 1 ≤ LA.w := by have := R.w_ge; lia -filterFacts +splitMatch
+  have hw1 : 1 ≤ LA.w := by have := R.w_ge; lia
   rw [dcW]
   split
   · -- One limb of root.
-    have e : n = 1 := by lia -filterFacts +splitMatch
+    have e : n = 1 := by lia
     subst e
-    obtain ⟨b₁, b₂, b₃, b₄⟩ := base1_spec W o S so (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+    obtain ⟨b₁, b₂, b₃, b₄⟩ := base1_spec W o S so (by lia) (by lia)
     exact ⟨b₁, b₂, rfl, b₃, b₄⟩
   · dsimp only
-    obtain ⟨hlo, hhi⟩ : 2 * (n / 2) ≤ n ∧ n ≤ 2 * (n / 2) + 1 := by lia -filterFacts +splitMatch
-    have hl : 1 ≤ n / 2 := by lia -filterFacts +splitMatch
+    obtain ⟨hlo, hhi⟩ : 2 * (n / 2) ≤ n ∧ n ≤ 2 * (n / 2) + 1 := by lia
+    have hl : 1 ≤ n / 2 := by lia
     generalize n / 2 = l at *
     generalize hh : n - l = h at *
-    have hlh : l ≤ h := by lia -filterFacts +splitMatch
-    have hhn : h < n := by lia -filterFacts +splitMatch
-    have hnl : n = l + h := by lia -filterFacts +splitMatch
+    have hlh : l ≤ h := by lia
+    have hhn : h < n := by lia
+    have hnl : n = l + h := by lia
     subst hnl
     -- The pieces `N = N' B² + a₁ B + a₀`.
     have e₁ := valAt_add W o l (l + 2 * h)
     have e₂ := valAt_add W (o + l) l (2 * h)
-    rw [show l + (l + 2 * h) = 2 * (l + h) by lia -filterFacts +splitMatch] at e₁
-    rw [show o + l + l = o + 2 * l by lia -filterFacts +splitMatch] at e₂
+    rw [show l + (l + 2 * h) = 2 * (l + h) by lia] at e₁
+    rw [show o + l + l = o + 2 * l by lia] at e₂
     have ha₀ := valAt_lt W o l
     have ha₁ := valAt_lt W (o + l) l
     have hw2 : ∀ k, 2 ^ (LA.w * (2 * k)) = 2 ^ (LA.w * k) * 2 ^ (LA.w * k) := by
       intro k; rw [Nat.two_mul, Nat.mul_add, Nat.pow_add]
     have hHh : 2 ^ (LA.w * h) = 2 * 2 ^ (LA.w * h - 1) := by
-      rw [← Nat.pow_succ']; congr 1; have := Nat.mul_le_mul hw1 (show 1 ≤ h by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch
+      rw [← Nat.pow_succ']; congr 1; have := Nat.mul_le_mul hw1 (show 1 ≤ h by lia); lia
     have hBH : 2 ^ (LA.w * l) ≤ 2 ^ (LA.w * h) :=
-      Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (Nat.mul_le_mul_left _ hlh)
-    rw [show 2 * (l + h) = 2 * l + 2 * h by lia -filterFacts +splitMatch, Nat.mul_add, Nat.pow_add, hw2 l, hw2 h,
-      show 2 * l + 2 * h = 2 * (l + h) by lia -filterFacts +splitMatch] at hN
+      Nat.pow_le_pow_right (by lia) (Nat.mul_le_mul_left _ hlh)
+    rw [show 2 * (l + h) = 2 * l + 2 * h by lia, Nat.mul_add, Nat.pow_add, hw2 l, hw2 h,
+      show 2 * l + 2 * h = 2 * (l + h) by lia] at hN
     -- The recursion on the top `2 h` limbs.
     have hN' : 2 ^ (LA.w * (2 * h)) ≤ 4 * valAt W (o + 2 * l) (2 * h) := by
       rw [hw2 h, hHh]
@@ -682,17 +682,17 @@ public theorem dcW_spec (t t₂ : USize) (n : Nat) : ∀ (W : A) (o : Nat) (S : 
       generalize 2 ^ (LA.w * l) = B at *
       generalize 2 ^ (LA.w * h - 1) = H at *
       have hlow : a₀ + B * a₁ < B * B := by
-        have := Nat.mul_le_mul_left B (show a₁ + 1 ≤ B from ha₁); lia -filterFacts +splitMatch
+        have := Nat.mul_le_mul_left B (show a₁ + 1 ≤ B from ha₁); lia
       have : B * B * (H * H) < B * B * (N' + 1) := by
         have : B * B * (2 * H * (2 * H)) = 4 * (B * B * (H * H)) := by
           simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
-        lia -filterFacts +splitMatch
+        lia
       have := Nat.lt_of_mul_lt_mul_left this
       have : 2 * H * (2 * H) = 4 * (H * H) := by
         simp only [Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
-      lia -filterFacts +splitMatch
-    obtain ⟨r₁, r₂, r₃, r₄, r₅⟩ := ih h hhn W (o + 2 * l) S (so + l) D (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
-      (by lia -filterFacts +splitMatch) hN'
+      lia
+    obtain ⟨r₁, r₂, r₃, r₄, r₅⟩ := ih h hhn W (o + 2 * l) S (so + l) D (by lia) (by lia) (by lia)
+      (by lia) hN'
     generalize dcW t t₂ W (o + 2 * l) S (so + l) D h = p at r₁ r₂ r₃ r₄ r₅ ⊢
     obtain ⟨W₁, S₁, D₁⟩ := p
     dsimp only at r₁ r₂ r₃ r₄ r₅ ⊢
@@ -703,21 +703,21 @@ public theorem dcW_spec (t t₂ : USize) (n : Nat) : ∀ (W : A) (o : Nat) (S : 
       have : 2 * 2 ^ (LA.w * h - 1) * (2 * 2 ^ (LA.w * h - 1)) =
           4 * (2 ^ (LA.w * h - 1) * 2 ^ (LA.w * h - 1)) := by
         rw [Nat.mul_mul_mul_comm]
-      lia -filterFacts +splitMatch
+      lia
     have hrem := sqrt_rem_le (valAt W (o + 2 * l) (2 * h))
     have hsq := Nat.sqrt_le (valAt W (o + 2 * l) (2 * h))
     have hH1 := Nat.one_le_two_pow (n := LA.w * h - 1)
     generalize hte : Nat.sqrt (valAt W (o + 2 * l) (2 * h)) = s at *
-    have hBt : 2 ^ (LA.w * l) ≤ 2 * s := by lia -filterFacts +splitMatch
-    have ht1 : 0 < s := by lia -filterFacts +splitMatch
+    have hBt : 2 ^ (LA.w * l) ≤ 2 * s := by lia
+    have ht1 : 0 < s := by lia
     -- `X = (N' - t²) B + a₁` in the `n + 1` limbs of `W₁` from `o + l`.
     have hX : valAt W₁ (o + l) (l + h + 1) =
         (valAt W (o + 2 * l) (2 * h) - s * s) * 2 ^ (LA.w * l) + valAt W (o + l) l := by
       have := valAt_add W₁ (o + l) l (h + 1)
-      rw [show l + (h + 1) = l + h + 1 by lia -filterFacts +splitMatch, show o + l + l = o + 2 * l by lia -filterFacts +splitMatch, r₅,
-        r₁.valAt_eq (lo := o + l) (n := l) (.inl (by lia -filterFacts +splitMatch))] at this
+      rw [show l + (h + 1) = l + h + 1 by lia, show o + l + l = o + 2 * l by lia, r₅,
+        r₁.valAt_eq (lo := o + l) (n := l) (.inl (by lia))] at this
       rw [this, Nat.mul_comm (2 ^ (LA.w * l)), Nat.add_comm]
-    have ha₀W : valAt W₁ o l = valAt W o l := r₁.valAt_eq (.inl (by lia -filterFacts +splitMatch))
+    have ha₀W : valAt W₁ o l = valAt W o l := r₁.valAt_eq (.inl (by lia))
     -- The division of `X` by `s`.
     have hdiv : ∃ D₂, (if h = 1 then divTop W₁ (o + 1) S₁ (so + 1) D₁
         else divW A t t₂ (R.copyIn D₁ 0 W₁ (o + l) (l + h + 1)) S₁ (so + l) h (l + 1)) = D₂ ∧
@@ -726,37 +726,37 @@ public theorem dcW_spec (t t₂ : USize) (n : Nat) : ∀ (W : A) (o : Nat) (S : 
       split
       · rename_i h1
         subst h1
-        have l1 : l = 1 := by lia -filterFacts +splitMatch
+        have l1 : l = 1 := by lia
         subst l1
         have hd : LA.val (LA.get W₁ (o + 1 + 2)) < LA.val (LA.get S₁ (so + 1)) := by
           have e₃ := r₅
-          rw [valAt_succ, valAt_one, show o + 2 * 1 + 1 = o + 1 + 2 by lia -filterFacts +splitMatch] at e₃
+          rw [valAt_succ, valAt_one, show o + 2 * 1 + 1 = o + 1 + 2 by lia] at e₃
           have e₄ := r₄
           rw [valAt_one] at e₄
           rw [e₄]
           refine Nat.lt_of_not_le fun hge => ?_
           have := Nat.mul_le_mul_left (2 ^ LA.w) hge
           have := Nat.mul_le_mul_right s hB4
-          lia -filterFacts +splitMatch
-        obtain ⟨v₁, v₂, v₃⟩ := divTop_spec W₁ (o + 1) S₁ (so + 1) D₁ (by rw [r₃]; lia -filterFacts +splitMatch) hd
+          lia
+        obtain ⟨v₁, v₂, v₃⟩ := divTop_spec W₁ (o + 1) S₁ (so + 1) D₁ (by rw [r₃]; lia) hd
         rw [r₄] at v₂ v₃
         exact ⟨_, rfl, v₁.trans r₃, v₂, v₃⟩
-      · obtain ⟨c₁, c₂⟩ := copyIn_spec D₁ 0 W₁ (o + l) (l + h + 1) (by rw [r₃]; lia -filterFacts +splitMatch)
-          (by rw [r₁.1]; lia -filterFacts +splitMatch)
+      · obtain ⟨c₁, c₂⟩ := copyIn_spec D₁ 0 W₁ (o + l) (l + h + 1) (by rw [r₃]; lia)
+          (by rw [r₁.1]; lia)
         have hXb : valAt (R.copyIn D₁ 0 W₁ (o + l) (l + h + 1)) 0 (l + 1 + h) <
             valAt S₁ (so + l) h * 2 ^ (LA.w * (l + 1)) := by
-          rw [show l + 1 + h = l + h + 1 by lia -filterFacts +splitMatch, c₂, hX, r₄, Nat.mul_succ, Nat.pow_add]
+          rw [show l + 1 + h = l + h + 1 by lia, c₂, hX, r₄, Nat.mul_succ, Nat.pow_add]
           generalize valAt W (o + 2 * l) (2 * h) - s * s = u at *
           generalize 2 ^ (LA.w * l) = B at *
           have := Nat.mul_le_mul_right B hrem
           have := Nat.mul_le_mul_left s hB4
-          have := Nat.mul_le_mul_right B (show 2 * s + 1 ≤ s * 2 ^ LA.w by lia -filterFacts +splitMatch)
+          have := Nat.mul_le_mul_right B (show 2 * s + 1 ≤ s * 2 ^ LA.w by lia)
           have : s * (B * 2 ^ LA.w) = s * 2 ^ LA.w * B := by
             simp only [Nat.mul_comm, Nat.mul_left_comm]
-          lia -filterFacts +splitMatch
+          lia
         obtain ⟨v₁, v₂, v₃⟩ := divW_spec t t₂ (R.copyIn D₁ 0 W₁ (o + l) (l + h + 1)) S₁ (so + l)
-          h (l + 1) (by rw [c₁.1, r₃]; lia -filterFacts +splitMatch) (by rw [r₄]; exact ht1) hXb
-        rw [show l + 1 + h = l + h + 1 by lia -filterFacts +splitMatch, c₂, r₄] at v₂ v₃
+          h (l + 1) (by rw [c₁.1, r₃]; lia) (by rw [r₄]; exact ht1) hXb
+        rw [show l + 1 + h = l + h + 1 by lia, c₂, r₄] at v₂ v₃
         exact ⟨_, rfl, v₁.trans (c₁.1.trans r₃), v₂, v₃⟩
     obtain ⟨D₂, hD₂, d₁, d₂, d₃⟩ := hdiv
     rw [hD₂]
@@ -771,29 +771,29 @@ public theorem dcW_spec (t t₂ : USize) (n : Nat) : ∀ (W : A) (o : Nat) (S : 
     obtain ⟨k₁, k₂⟩ := karatsuba_sqrt hte.symm ha₁ ha₀ hBt hq2 hu2
     -- `q ≤ B`, and `u B + a₀ < q²` when `q = B`.
     have hXle : X ≤ 2 * s * 2 ^ (LA.w * l) + valAt W (o + l) l := by
-      rw [hX]; have := Nat.mul_le_mul_right (2 ^ (LA.w * l)) hrem; lia -filterFacts +splitMatch
+      rw [hX]; have := Nat.mul_le_mul_right (2 ^ (LA.w * l)) hrem; lia
     have hdm := Nat.div_add_mod X (2 * s)
     rw [Nat.mul_comm 2 s, Nat.mod_mul, ← Nat.div_div_eq_div_mul, Nat.mul_comm s 2] at hdm
     have hq : X / s / 2 ≤ 2 ^ (LA.w * l) := by
       refine Nat.le_of_not_lt fun hlt => ?_
       have := Nat.mul_le_mul_left (2 * s) (show 2 ^ (LA.w * l) + 1 ≤ X / s / 2 from hlt)
-      lia -filterFacts +splitMatch
+      lia
     have hqP : X / s / 2 = 2 ^ (LA.w * l) →
         (X % s + X / s % 2 * s) * 2 ^ (LA.w * l) + valAt W o l < X / s / 2 * (X / s / 2) := by
       intro e
       rw [e] at hdm ⊢
       have hu : X % s + X / s % 2 * s + 1 ≤ 2 ^ (LA.w * l) := by
         have : X % s + s * (X / s % 2) = X % s + X / s % 2 * s := by rw [Nat.mul_comm]
-        lia -filterFacts +splitMatch
+        lia
       have := Nat.mul_le_mul_right (2 ^ (LA.w * l)) hu
-      lia -filterFacts +splitMatch
-    obtain ⟨f₁, f₂, f₃, f₄, f₅⟩ := fixW_spec W₁ o S₁ so D₂ l h hl hlh (by rw [r₁.1]; lia -filterFacts +splitMatch)
-      (by rw [r₂.1]; lia -filterFacts +splitMatch) (by rw [d₁]; lia -filterFacts +splitMatch) r₄ d₃ d₂ ha₀W (Nat.mod_lt _ ht1) hq hqP
+      lia
+    obtain ⟨f₁, f₂, f₃, f₄, f₅⟩ := fixW_spec W₁ o S₁ so D₂ l h hl hlh (by rw [r₁.1]; lia)
+      (by rw [r₂.1]; lia) (by rw [d₁]; lia) r₄ d₃ d₂ ha₀W (Nat.mod_lt _ ht1) hq hqP
       (fun hlt => (k₂ hlt).2.2)
-    refine ⟨(f₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (r₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)),
-      (f₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (r₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)), f₃.trans d₁, ?_⟩
+    refine ⟨(f₁.mono (by lia) (by lia)).trans (r₁.mono (by lia) (by lia)),
+      (f₂.mono (by lia) (by lia)).trans (r₂.mono (by lia) (by lia)), f₃.trans d₁, ?_⟩
     have hS₂ := valAt_add (fixW W₁ o S₁ so D₂ l h).2.1 so l h
-    rw [f₂.valAt_eq (lo := so + l) (n := h) (.inr (by lia -filterFacts +splitMatch)), r₄] at hS₂
+    rw [f₂.valAt_eq (lo := so + l) (n := h) (.inr (by lia)), r₄] at hS₂
     have hNe : valAt W o (2 * (l + h)) = valAt W (o + 2 * l) (2 * h) * 2 ^ (LA.w * l) *
         2 ^ (LA.w * l) + valAt W (o + l) l * 2 ^ (LA.w * l) + valAt W o l := by
       rw [e₁, e₂]
@@ -812,7 +812,7 @@ public theorem dcW_spec (t t₂ : USize) (n : Nat) : ∀ (W : A) (o : Nat) (S : 
       constructor
       · generalize X / s / 2 = q at m₃ ⊢
         generalize s * 2 ^ (LA.w * l) = y
-        lia -filterFacts +splitMatch
+        lia
       · rfl
 
 /-! ## The square root of an array -/
@@ -844,7 +844,7 @@ public theorem valAt_low_of_lt (x : A) (lo j i : Nat) (h : valAt x lo (j + i) < 
   rcases Nat.eq_zero_or_pos (valAt x (lo + j) i) with h0 | h0
   · rw [h0, Nat.mul_zero, Nat.add_zero] at e; exact e.symm
   · have := Nat.le_mul_of_pos_right (2 ^ (LA.w * j)) h0
-    lia -filterFacts +splitMatch
+    lia
 
 omit TB in
 public theorem shlIn_spec (W : A) (o : Nat) (a : A) (m s : Nat) (hW : o + (m + 1) ≤ LA.size W)
@@ -853,16 +853,16 @@ public theorem shlIn_spec (W : A) (o : Nat) (a : A) (m s : Nat) (hW : o + (m + 1
       valAt (shlIn W o a m s) o (m + 1) = valAt a 0 m * 2 ^ s := by
   have hX := valAt_lt a 0 m
   have hlt : valAt a 0 m * 2 ^ s < 2 ^ (LA.w * (m + 1)) := by
-    have : 2 ^ s < 2 ^ LA.w := Nat.pow_lt_pow_right (by lia -filterFacts +splitMatch) hs
+    have : 2 ^ s < 2 ^ LA.w := Nat.pow_lt_pow_right (by lia) hs
     rw [Nat.mul_succ, Nat.pow_add]
     exact Nat.mul_lt_mul'' hX this
   unfold shlIn
   split
   · rename_i h0
     subst h0
-    obtain ⟨c₁, c₂⟩ := copyIn_spec W o a 0 m (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
-    refine ⟨c₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), ?_⟩
-    rw [valAt_add, c₂, valAt_one, c₁.2 (o + m) (.inr (by lia -filterFacts +splitMatch)), hz, Nat.pow_zero, Nat.mul_one,
+    obtain ⟨c₁, c₂⟩ := copyIn_spec W o a 0 m (by lia) (by lia)
+    refine ⟨c₁.mono (by lia) (by lia), ?_⟩
+    rw [valAt_add, c₂, valAt_one, c₁.2 (o + m) (.inr (by lia)), hz, Nat.pow_zero, Nat.mul_one,
       Nat.mul_zero, Nat.add_zero]
   · split
     · rename_i hs0 h
@@ -870,14 +870,14 @@ public theorem shlIn_spec (W : A) (o : Nat) (a : A) (m s : Nat) (hW : o + (m + 1
       obtain ⟨-, e₃, -, ha'⟩ := winOK_spec h.2.1
       have hsv := val_ofUSize_w (R := R) h.2.2
       obtain ⟨l₁, l₂, l₃⟩ := lshiftW_spec W o.toUSize a (0 : Nat).toUSize m.toUSize
-        (R.ofUSize s.toUSize) hd ha' (by rw [hsv]; lia -filterFacts +splitMatch) (by rw [hsv]; exact h.2.2)
+        (R.ofUSize s.toUSize) hd ha' (by rw [hsv]; lia) (by rw [hsv]; exact h.2.2)
       simp only [e₁, e₂, e₃, hsv] at l₂ l₃
       generalize lshiftW W o.toUSize a (0 : Nat).toUSize m.toUSize (R.ofUSize s.toUSize) hd ha' = p
         at l₁ l₂ l₃ ⊢
       have hp : Writes p.1 W o m := ⟨l₁, l₂⟩
-      obtain ⟨z₁, z₂⟩ := setW_spec p.1 (o + m) p.2 (by rw [l₁]; lia -filterFacts +splitMatch)
-      refine ⟨(z₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (hp.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)), ?_⟩
-      rw [valAt_add, z₁.valAt_eq (.inl (by lia -filterFacts +splitMatch)), z₂, ← l₃]
+      obtain ⟨z₁, z₂⟩ := setW_spec p.1 (o + m) p.2 (by rw [l₁]; lia)
+      refine ⟨(z₁.mono (by lia) (by lia)).trans (hp.mono (by lia) (by lia)), ?_⟩
+      rw [valAt_add, z₁.valAt_eq (.inl (by lia)), z₂, ← l₃]
     · refine ⟨writes_writeNat .., ?_⟩
       rw [valAt_writeNat _ _ _ _ hW, Nat.mod_eq_of_lt hlt]
 
@@ -887,7 +887,7 @@ public theorem rem_renorm (x k S : Nat) (hS : S * S ≤ x * 2 ^ (2 * k)) :
     (x * 2 ^ (2 * k) - S * S + S * (2 * (S % 2 ^ k)) - S % 2 ^ k * (S % 2 ^ k)) / 2 ^ (2 * k) =
       x - S / 2 ^ k * (S / 2 ^ k) := by
   have hd := Nat.div_add_mod S (2 ^ k)
-  have hP : 2 ^ (2 * k) = 2 ^ k * 2 ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+  have hP : 2 ^ (2 * k) = 2 ^ k * 2 ^ k := by rw [← Nat.pow_add]; congr 1; lia
   rw [hP]
   rw [hP] at hS
   have hP0 : 0 < 2 ^ k := Nat.two_pow_pos k
@@ -898,14 +898,14 @@ public theorem rem_renorm (x k S : Nat) (hS : S * S ≤ x * 2 ^ (2 * k)) :
   have h1 : (P * s + s₀) * (P * s + s₀) = s * s * (P * P) + (P * s + s₀) * (2 * s₀) - s₀ * s₀ := by
     have : (P * s + s₀) * (2 * s₀) = s * s₀ * (2 * P) + 2 * (s₀ * s₀) := by grind
     have : (P * s + s₀) * (P * s + s₀) = s * s * (P * P) + s * s₀ * (2 * P) + s₀ * s₀ := by grind
-    lia -filterFacts +splitMatch
+    lia
   have e : x * (P * P) - (P * s + s₀) * (P * s + s₀) + (P * s + s₀) * (2 * s₀) - s₀ * s₀ =
       (x - s * s) * (P * P) := by
     have h2 : (x - s * s) * (P * P) = x * (P * P) - s * s * (P * P) := Nat.sub_mul ..
     have : (P * s + s₀) * (2 * s₀) ≥ s₀ * s₀ := by
-      have := Nat.mul_le_mul (Nat.le_add_left s₀ (P * s)) (show s₀ ≤ 2 * s₀ by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch
+      have := Nat.mul_le_mul (Nat.le_add_left s₀ (P * s)) (show s₀ ≤ 2 * s₀ by lia); lia
     rw [h1] at hS ⊢
-    lia -filterFacts +splitMatch
+    lia
   rw [e]
   exact Nat.mul_div_cancel _ (Nat.mul_pos hP0 hP0)
 
@@ -946,7 +946,7 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
       valAt (sqrtRemW A t t₂ a).2 0 (LA.size (sqrtRemW A t t₂ a).2) =
         valAt a 0 (LA.size a) - Nat.sqrt (valAt a 0 (LA.size a)) * Nat.sqrt (valAt a 0 (LA.size a)) := by
   have hB4 := four_le (R := R)
-  have hw1 : 1 ≤ LA.w := by have := R.w_ge; lia -filterFacts +splitMatch
+  have hw1 : 1 ≤ LA.w := by have := R.w_ge; lia
   have hsqX : ∀ x, Nat.sqrt x ≤ x := fun x =>
     Nat.le_trans (Nat.le_mul_self _) (Nat.sqrt_le x)
   unfold sqrtRemW
@@ -967,9 +967,9 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
     have hgL := Nat.log2_self_le hg
     have hgL' := Nat.lt_log2_self (n := g)
     generalize g.log2 = Lg at *
-    have hLw : Lg < LA.w := (Nat.pow_lt_pow_iff_right (by lia -filterFacts +splitMatch)).1 (Nat.lt_of_le_of_lt hgL hglt)
+    have hLw : Lg < LA.w := (Nat.pow_lt_pow_iff_right (by lia)).1 (Nat.lt_of_le_of_lt hgL hglt)
     obtain ⟨hc₁, hc₂⟩ : 2 * ((LA.w - 1 - Lg) / 2) + Lg + 1 ≤ LA.w ∧
-        LA.w ≤ 2 * ((LA.w - 1 - Lg) / 2) + Lg + 2 := by lia -filterFacts +splitMatch
+        LA.w ≤ 2 * ((LA.w - 1 - Lg) / 2) + Lg + 2 := by lia
     generalize (LA.w - 1 - Lg) / 2 = c at *
     generalize hXd : valAt a 0 m = X at *
     -- `X 4ᶜ` fits in `m` limbs, with `β^m ≤ 4 X 4ᶜ`.
@@ -977,45 +977,45 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
       rw [← Nat.pow_add]; congr 1
       rw [← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel hm]
     have hE₁ : 2 ^ (Lg + 1) * 2 ^ (2 * c) ≤ 2 ^ LA.w := by
-      rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia) (by lia)
     have hE₂ : 2 ^ LA.w ≤ 4 * (2 ^ Lg * 2 ^ (2 * c)) := by
       rw [show (4 : Nat) = 2 ^ 2 from rfl, ← Nat.pow_add, ← Nat.pow_add]
-      exact Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      exact Nat.pow_le_pow_right (by lia) (by lia)
     have hup : X * 2 ^ (2 * c) < 2 ^ (LA.w * m) := by
       rw [hP]
       have h₁ : X < 2 ^ (LA.w * (m - 1)) * 2 ^ (Lg + 1) := by
         have := Nat.mul_le_mul_left (2 ^ (LA.w * (m - 1))) (show g + 1 ≤ 2 ^ (Lg + 1) from hgL')
-        rw [Nat.mul_succ] at this; lia -filterFacts +splitMatch
+        rw [Nat.mul_succ] at this; lia
       have h₂ := Nat.mul_lt_mul_of_pos_right h₁ (Nat.two_pow_pos (2 * c))
       have h₃ := Nat.mul_le_mul_left (2 ^ (LA.w * (m - 1))) hE₁
       rw [Nat.mul_assoc] at h₂
-      lia -filterFacts +splitMatch
+      lia
     have hlo : 2 ^ (LA.w * m) ≤ 4 * (X * 2 ^ (2 * c)) := by
       rw [hP]
       have h₁ := Nat.mul_le_mul_left (2 ^ (LA.w * (m - 1))) hgL
       have h₂ := Nat.mul_le_mul_left (2 ^ (LA.w * (m - 1))) hE₂
-      have h₃ := Nat.mul_le_mul_right (2 ^ (2 * c)) (show 2 ^ (LA.w * (m - 1)) * 2 ^ Lg ≤ X by lia -filterFacts +splitMatch)
+      have h₃ := Nat.mul_le_mul_right (2 ^ (2 * c)) (show 2 ^ (LA.w * (m - 1)) * 2 ^ Lg ≤ X by lia)
       have : 2 ^ (LA.w * (m - 1)) * (4 * (2 ^ Lg * 2 ^ (2 * c))) =
           4 * (2 ^ (LA.w * (m - 1)) * 2 ^ Lg * 2 ^ (2 * c)) := by
         ac_rfl
-      lia -filterFacts +splitMatch
+      lia
     -- `N = X 4ᵏ` in the `2 n` limbs from `0`.
-    obtain ⟨ho, h2n⟩ : (m % 2 = 0 ∨ m % 2 = 1) ∧ 2 * ((m + 1) / 2) = m % 2 + m := by lia -filterFacts +splitMatch
-    have hn1 : 1 ≤ (m + 1) / 2 := by lia -filterFacts +splitMatch
+    obtain ⟨ho, h2n⟩ : (m % 2 = 0 ∨ m % 2 = 1) ∧ 2 * ((m + 1) / 2) = m % 2 + m := by lia
+    have hn1 : 1 ≤ (m + 1) / 2 := by lia
     generalize (m + 1) / 2 = n at *
     generalize m % 2 = o at *
     have h2k : 2 * (c + o * (LA.w / 2)) = 2 * c + LA.w * o := by
-      rcases ho with rfl | rfl <;> lia -filterFacts +splitMatch
+      rcases ho with rfl | rfl <;> lia
     generalize c + o * (LA.w / 2) = k at *
-    obtain ⟨w₁, w₂⟩ := shlIn_spec (R.zeros (2 * n + 1)) o a m (2 * c) (by rw [R.size_zeros]; lia -filterFacts +splitMatch)
-      (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (R.val_get_zeros ..)
+    obtain ⟨w₁, w₂⟩ := shlIn_spec (R.zeros (2 * n + 1)) o a m (2 * c) (by rw [R.size_zeros]; lia)
+      (by lia) (by lia) (R.val_get_zeros ..)
     rw [hXd] at w₂
     have hWo : valAt (shlIn (R.zeros (2 * n + 1)) o a m (2 * c)) o m = X * 2 ^ (2 * c) := by
       rw [valAt_low_of_lt _ o m 1 (by rw [w₂]; exact hup), w₂]
     have hN : valAt (shlIn (R.zeros (2 * n + 1)) o a m (2 * c)) 0 (2 * n) = X * 2 ^ (2 * k) := by
       have e := valAt_add (shlIn (R.zeros (2 * n + 1)) o a m (2 * c)) 0 o m
       rw [← h2n] at e
-      rw [e, w₁.valAt_eq (lo := 0) (n := o) (.inl (by lia -filterFacts +splitMatch)),
+      rw [e, w₁.valAt_eq (lo := 0) (n := o) (.inl (by lia)),
         valAt_of_vals_zero _ (R.val_get_zeros _)]
       simp only [Nat.zero_add]
       rw [hWo, h2k, Nat.pow_add]
@@ -1028,10 +1028,10 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
       have := Nat.mul_le_mul_left (2 ^ (LA.w * o)) hlo
       have e : 2 ^ (LA.w * o) * (4 * (X * 2 ^ (2 * c))) = 4 * (X * (2 ^ (2 * c) * 2 ^ (LA.w * o))) := by
         ac_rfl
-      lia -filterFacts +splitMatch
+      lia
     obtain ⟨r₁, r₂, r₃, r₄, r₅⟩ := dcW_spec t t₂ n (shlIn (R.zeros (2 * n + 1)) o a m (2 * c)) 0
-      (R.zeros n) 0 (R.zeros (n + 1)) hn1 (by rw [hsW]; lia -filterFacts +splitMatch) (by rw [R.size_zeros]; lia -filterFacts +splitMatch)
-      (by rw [R.size_zeros]; lia -filterFacts +splitMatch) hnorm
+      (R.zeros n) 0 (R.zeros (n + 1)) hn1 (by rw [hsW]; lia) (by rw [R.size_zeros]; lia)
+      (by rw [R.size_zeros]; lia) hnorm
     rw [hN] at r₄ r₅
     rw [R.size_zeros] at r₃
     have hsS : LA.size (dcW t t₂ (shlIn (R.zeros (2 * n + 1)) o a m (2 * c)) 0 (R.zeros n) 0
@@ -1056,26 +1056,26 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
       obtain ⟨p₁, p₂⟩ := Schoolbook.popTo_spec (n + 1) W₁
       dsimp only
       rw [(trimTo_spec 1 S₁).1, (trimTo_spec 1 _).1, hsS, r₄, p₁, hsW₁,
-        Nat.min_eq_left (by lia -filterFacts +splitMatch), valAt_congr (n + 1) fun i _ hi => p₂ i (by lia -filterFacts +splitMatch), r₅]
+        Nat.min_eq_left (by lia), valAt_congr (n + 1) fun i _ hi => p₂ i (by lia), r₅]
       exact ⟨rfl, rfl⟩
     · rename_i hk
-      have hkw : k < LA.w := by rcases ho with rfl | rfl <;> lia -filterFacts +splitMatch
-      have hk2 : 2 ^ k ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
-      have hk1 : 2 ^ (k + 1) ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      have hkw : k < LA.w := by rcases ho with rfl | rfl <;> lia
+      have hk2 : 2 ^ k ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by lia) (by lia)
+      have hk1 : 2 ^ (k + 1) ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by lia) (by lia)
       have hk0 := Nat.two_pow_pos k
       -- `s₀ = S mod 2ᵏ`.
       have hs0 : LA.val (R.land (LA.get S₁ 0) (R.sub (R.shl R.one (R.ofUSize k.toUSize)) R.one)) =
           Sq % 2 ^ k := by
         have e₁ : LA.val (R.shl R.one (R.ofUSize k.toUSize) : L) = 2 ^ k := by
           rw [R.val_shl, R.val_one, val_ofUSize_w hkw, Nat.mod_eq_of_lt hkw, Nat.one_mul,
-            Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by lia -filterFacts +splitMatch) hkw)]
+            Nat.mod_eq_of_lt (Nat.pow_lt_pow_right (by lia) hkw)]
         have e₂ : LA.val (R.sub (R.shl R.one (R.ofUSize k.toUSize)) R.one : L) = 2 ^ k - 1 := by
           rw [R.val_sub, e₁, R.val_one,
-            show 2 ^ k + (2 ^ LA.w - 1) = (2 ^ k - 1) + 2 ^ LA.w * 1 by lia -filterFacts +splitMatch,
-            Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+            show 2 ^ k + (2 ^ LA.w - 1) = (2 ^ k - 1) + 2 ^ LA.w * 1 by lia,
+            Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia)]
         rw [R.val_land, e₂, Nat.and_two_pow_sub_one_eq_mod, ← r₄,
-          show n = (n - 1) + 1 by lia -filterFacts +splitMatch, valAt_succ,
-          show 2 ^ LA.w = 2 ^ k * 2 ^ (LA.w - k) by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch,
+          show n = (n - 1) + 1 by lia, valAt_succ,
+          show 2 ^ LA.w = 2 ^ k * 2 ^ (LA.w - k) by rw [← Nat.pow_add]; congr 1; lia,
           Nat.mul_assoc, Nat.add_mul_mod_self_left]
       generalize R.land (LA.get S₁ 0) (R.sub (R.shl R.one (R.ofUSize k.toUSize)) R.one) = s₀
         at hs0 ⊢
@@ -1083,39 +1083,39 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
       have hs0le := Nat.mod_le Sq (2 ^ k)
       generalize Sq % 2 ^ k = v₀ at *
       have h2s : LA.val (R.add s₀ s₀) = 2 * v₀ := by
-        rw [R.val_add, hs0, Nat.mod_eq_of_lt (by rw [Nat.pow_succ] at hk1; lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+        rw [R.val_add, hs0, Nat.mod_eq_of_lt (by rw [Nat.pow_succ] at hk1; lia)]; lia
       -- `R + 2 S s₀ - s₀²` in the `n + 2` limbs from `0`.
-      obtain ⟨z₁, z₂⟩ := setW_spec W₁ (n + 1) R.zero (by lia -filterFacts +splitMatch)
+      obtain ⟨z₁, z₂⟩ := setW_spec W₁ (n + 1) R.zero (by lia)
       rw [valAt_one, R.val_zero] at z₂
       have hR₂ : valAt (setW W₁ (n + 1) R.zero) 0 (n + 2) = X * 2 ^ (2 * k) - Sq * Sq := by
-        rw [show n + 2 = (n + 1) + 1 by lia -filterFacts +splitMatch, valAt_add, z₁.valAt_eq (.inl (by lia -filterFacts +splitMatch)), r₅,
+        rw [show n + 2 = (n + 1) + 1 by lia, valAt_add, z₁.valAt_eq (.inl (by lia)), r₅,
           valAt_one, Nat.zero_add, z₂, Nat.mul_zero, Nat.add_zero]
       generalize X * 2 ^ (2 * k) - Sq * Sq = Rr at *
       have hbig : Rr + Sq * (2 * v₀) < 2 ^ (LA.w * (n + 2)) := by
         have h₁ : Rr + Sq * (2 * v₀) ≤ Sq * 2 ^ (k + 1) := by
-          have := Nat.mul_le_mul_left Sq (show 2 + 2 * v₀ ≤ 2 ^ (k + 1) by rw [Nat.pow_succ]; lia -filterFacts +splitMatch)
-          rw [Nat.mul_add] at this; lia -filterFacts +splitMatch
+          have := Nat.mul_le_mul_left Sq (show 2 + 2 * v₀ ≤ 2 ^ (k + 1) by rw [Nat.pow_succ]; lia)
+          rw [Nat.mul_add] at this; lia
         have h₂ := Nat.mul_le_mul_left Sq hk1
         have h₃ : Sq * 2 ^ LA.w < 2 ^ (LA.w * n) * 2 ^ LA.w :=
           Nat.mul_lt_mul_of_pos_right hSlt (Nat.two_pow_pos _)
         have h₄ : 2 ^ (LA.w * n) * 2 ^ LA.w ≤ 2 ^ (LA.w * (n + 2)) := by
-          rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by rw [Nat.mul_add]; lia -filterFacts +splitMatch)
-        lia -filterFacts +splitMatch
+          rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia) (by rw [Nat.mul_add]; lia)
+        lia
       obtain ⟨m₁, m₂⟩ := addMulIntoL_spec (setW W₁ (n + 1) R.zero) 0 (n + 2) S₁ 0 n (R.add s₀ s₀)
-        (by rw [z₁.1]; lia -filterFacts +splitMatch) (by rw [hR₂, r₄, h2s]; exact hbig)
+        (by rw [z₁.1]; lia) (by rw [hR₂, r₄, h2s]; exact hbig)
       rw [hR₂, r₄, h2s] at m₂
       generalize addMulIntoL (setW W₁ (n + 1) R.zero) 0 (n + 2) S₁ 0 n (R.add s₀ s₀) = W₃
         at m₁ m₂ ⊢
-      obtain ⟨y₁, y₂⟩ := setW_spec D₁ 0 (R.mul s₀ s₀) (by lia -filterFacts +splitMatch)
-      obtain ⟨y₃, y₄⟩ := setW_spec (setW D₁ 0 (R.mul s₀ s₀)) 1 (R.mulh s₀ s₀) (by rw [y₁.1]; lia -filterFacts +splitMatch)
+      obtain ⟨y₁, y₂⟩ := setW_spec D₁ 0 (R.mul s₀ s₀) (by lia)
+      obtain ⟨y₃, y₄⟩ := setW_spec (setW D₁ 0 (R.mul s₀ s₀)) 1 (R.mulh s₀ s₀) (by rw [y₁.1]; lia)
       have hD₂ : valAt (setW (setW D₁ 0 (R.mul s₀ s₀)) 1 (R.mulh s₀ s₀)) 0 2 = v₀ * v₀ := by
-        rw [valAt_succ, ← valAt_one, y₃.valAt_eq (.inl (by lia -filterFacts +splitMatch)), y₂, show 0 + 1 = 1 from rfl, y₄,
+        rw [valAt_succ, ← valAt_one, y₃.valAt_eq (.inl (by lia)), y₂, show 0 + 1 = 1 from rfl, y₄,
           R.val_mul, R.val_mulh, hs0]
-        have := Nat.mod_add_div (v₀ * v₀) (2 ^ LA.w); lia -filterFacts +splitMatch
+        have := Nat.mod_add_div (v₀ * v₀) (2 ^ LA.w); lia
       have hsq0 : v₀ * v₀ ≤ Sq * (2 * v₀) :=
-        Nat.mul_le_mul hs0le (by lia -filterFacts +splitMatch)
+        Nat.mul_le_mul hs0le (by lia)
       obtain ⟨u₁, u₂⟩ := subIntoK_spec W₃ 0 (n + 2) (setW (setW D₁ 0 (R.mul s₀ s₀)) 1 (R.mulh s₀ s₀))
-        0 2 (by rw [m₁.1, z₁.1]; lia -filterFacts +splitMatch) (by rw [hD₂, m₂]; lia -filterFacts +splitMatch)
+        0 2 (by rw [m₁.1, z₁.1]; lia) (by rw [hD₂, m₂]; lia)
       rw [hD₂, m₂] at u₂
       generalize subIntoK W₃ 0 (n + 2) (setW (setW D₁ 0 (R.mul s₀ s₀)) 1 (R.mulh s₀ s₀)) 0 2 = W₄
         at u₁ u₂ ⊢
@@ -1129,18 +1129,18 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
           rw [← hroot]; exact Nat.lt_of_le_of_lt (Nat.div_le_self _ _) hSlt
         have h₃ : 2 ^ (LA.w * n) * 2 ≤ 2 ^ (LA.w * (n + 1)) := by
           rw [show LA.w * (n + 1) = LA.w * n + LA.w by rw [Nat.mul_add, Nat.mul_one], Nat.pow_add]
-          exact Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)
-        lia -filterFacts +splitMatch
+          exact Nat.mul_le_mul_left _ (by lia)
+        lia
       have hext : ∀ x : A, LA.size x = 2 * n + 1 →
           LA.size (R.extract x 1 (n + 2)) = n + 1 ∧
             valAt (R.extract x 1 (n + 2)) 0 (n + 1) = valAt x 0 (n + 2) / 2 ^ LA.w := by
         intro x hx
         have hs : LA.size (R.extract x 1 (n + 2)) = n + 1 := by
-          rw [R.size_extract, hx, Nat.min_eq_left (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+          rw [R.size_extract, hx, Nat.min_eq_left (by lia)]; lia
         refine ⟨hs, ?_⟩
         rw [valAt_shift (b := x) (lo' := 1) (n + 1) fun i hi => by
-            rw [R.get_extract _ _ _ _ (by rw [hs]; lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch,
-          show n + 2 = n + 1 + 1 by lia -filterFacts +splitMatch, valAt_succ x 0 (n + 1), Nat.zero_add,
+            rw [R.get_extract _ _ _ _ (by rw [hs]; lia)]; lia,
+          show n + 2 = n + 1 + 1 by lia, valAt_succ x 0 (n + 1), Nat.zero_add,
           Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
           Nat.div_eq_of_lt (by have := valAt_lt x 0 1; rwa [valAt_one, Nat.mul_one] at this),
           Nat.zero_add]
@@ -1150,11 +1150,11 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
           valAt Rm 0 (LA.size Rm) = (Rr + Sq * (2 * v₀) - v₀ * v₀) / 2 ^ (2 * k) := by
         split
         · rename_i h2
-          obtain ⟨q₁, q₂⟩ := shrK_spec W₄ 0 (n + 2) (2 * k) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) h2
+          obtain ⟨q₁, q₂⟩ := shrK_spec W₄ 0 (n + 2) (2 * k) (by lia) (by lia) h2
           rw [u₂] at q₂
           obtain ⟨p₁, p₂⟩ := Schoolbook.popTo_spec (n + 1) (shrK W₄ 0 (n + 2) (2 * k))
           refine ⟨_, rfl, ?_⟩
-          rw [p₁, q₁.1, hsW₄, Nat.min_eq_left (by lia -filterFacts +splitMatch), valAt_congr (n + 1) fun i _ hi => p₂ i (by lia -filterFacts +splitMatch),
+          rw [p₁, q₁.1, hsW₄, Nat.min_eq_left (by lia), valAt_congr (n + 1) fun i _ hi => p₂ i (by lia),
             valAt_low_of_lt _ 0 (n + 1) 1 (by rw [q₂]; exact hVlt), q₂]
         · split
           · rename_i _ h2
@@ -1164,13 +1164,13 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
           · rename_i h2 h3
             obtain ⟨e₁, e₂⟩ := hext W₄ hsW₄
             obtain ⟨q₁, q₂⟩ := shrK_spec (R.extract W₄ 1 (n + 2)) 0 (n + 1) (2 * k - LA.w)
-              (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+              (by lia) (by lia) (by lia)
             refine ⟨_, rfl, ?_⟩
             rw [q₁.1, e₁, q₂, e₂, u₂, Nat.div_div_eq_div_mul, ← Nat.pow_add,
-              show LA.w + (2 * k - LA.w) = 2 * k by lia -filterFacts +splitMatch]
+              show LA.w + (2 * k - LA.w) = 2 * k by lia]
       obtain ⟨Rm, hRm₁, hRm₂⟩ := hRm
       rw [hRm₁]
-      obtain ⟨q₁, q₂⟩ := shrK_spec S₁ 0 n k (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) hkw
+      obtain ⟨q₁, q₂⟩ := shrK_spec S₁ 0 n k (by lia) (by lia) hkw
       rw [(trimTo_spec 1 _).1, (trimTo_spec 1 _).1, q₁.1, hsS, q₂, r₄, hroot, hRm₂, hren]
       exact ⟨rfl, rfl⟩
   · -- The fallback.
@@ -1179,9 +1179,9 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
       (Nat.sqrt (valAt a 0 (LA.size a)) * Nat.sqrt (valAt a 0 (LA.size a)))
     have hs := hsqX (valAt a 0 (LA.size a))
     simp only [size_writeNat, R.size_zeros]
-    rw [valAt_writeNat _ _ _ _ (by rw [R.size_zeros]; lia -filterFacts +splitMatch),
-      valAt_writeNat _ _ _ _ (by rw [R.size_zeros]; lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch),
-      Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    rw [valAt_writeNat _ _ _ _ (by rw [R.size_zeros]; lia),
+      valAt_writeNat _ _ _ _ (by rw [R.size_zeros]; lia), Nat.mod_eq_of_lt (by lia),
+      Nat.mod_eq_of_lt (by lia)]
     exact ⟨rfl, rfl⟩
 
 end MPN.SqrtW

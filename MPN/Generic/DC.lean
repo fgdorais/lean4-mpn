@@ -37,7 +37,7 @@ public def allOnes (s : Nat) : α := o.sub (o.pow s) o.one
 
 public theorem val_allOnes (s : Nat) : o.val (o.allOnes s) = o.B ^ s - 1 := by
   have := Nat.one_le_two_pow (n := s)
-  have hB : 1 ≤ o.B ^ s := Nat.one_le_pow _ _ (by have := o.one_lt_B; lia -filterFacts +splitMatch)
+  have hB : 1 ≤ o.B ^ s := Nat.one_le_pow _ _ (by have := o.one_lt_B; lia)
   rw [allOnes, o.val_sub _ _ (by rw [o.val_pow, o.val_one]; exact hB), o.val_pow, o.val_one]
 
 /-! ## The correction -/
@@ -55,7 +55,7 @@ decreasing_by
   have := (o.le_iff _ _).1 _h.2
   rw [o.val_one] at this
   rw [o.val_sub _ _ (by rw [o.val_one]; exact this), o.val_one]
-  lia -filterFacts +splitMatch
+  lia
 
 private theorem dcFix_spec (V P : α) (W : Nat) (hV : 0 < o.val V) :
     ∀ Q T : α, o.val T + o.val Q * o.val V = W + o.val P → W / o.val V ≤ o.val Q →
@@ -77,31 +77,31 @@ private theorem dcFix_spec (V P : α) (W : Nat) (hV : 0 < o.val V) :
       have h₂ := Nat.div_mul_le_self W (o.val V)
       generalize o.val Q * o.val V = QV at *
       generalize W / o.val V * o.val V = DV at *
-      lia -filterFacts +splitMatch
+      lia
     have hQ' : o.val (o.sub Q o.one) = o.val Q - 1 := by
       rw [o.val_sub _ _ (by rw [o.val_one]; exact hq1), o.val_one]
     have hT' : o.val (o.add T (V)) = o.val T + o.val V := o.val_add _ _
     exact ih (by
       rw [hQ', hT', Nat.sub_mul, Nat.one_mul]
-      have : o.val V ≤ o.val Q * o.val V := Nat.le_mul_of_pos_left _ (by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch) (by rw [hQ']; lia -filterFacts +splitMatch)
+      have : o.val V ≤ o.val Q * o.val V := Nat.le_mul_of_pos_left _ (by lia)
+      lia) (by rw [hQ']; lia)
   | case2 Q T h =>
     intro hinv hQ
     rw [dcFix, dite_eq_right h]
     -- The loop stopped with `T ≥ P`, or with `Q = 0`; either way `Q V ≤ W`.
     have hQV : o.val Q * o.val V ≤ W := by
       by_cases hPT : o.le P T = true
-      · have := (o.le_iff _ _).1 hPT; lia -filterFacts +splitMatch
+      · have := (o.le_iff _ _).1 hPT; lia
       · have hq : ¬o.le o.one Q = true := fun hq => h ⟨by simpa using hPT, hq⟩
         rw [o.le_iff, o.val_one] at hq
-        rw [show o.val Q = 0 by lia -filterFacts +splitMatch, Nat.zero_mul]; exact Nat.zero_le _
+        rw [show o.val Q = 0 by lia, Nat.zero_mul]; exact Nat.zero_le _
     have : o.val Q ≤ W / o.val V := (Nat.le_div_iff_mul_le hV).2 hQV
-    have hQe : o.val Q = W / o.val V := by lia -filterFacts +splitMatch
+    have hQe : o.val Q = W / o.val V := by lia
     refine ⟨hQe, ?_⟩
     have := Nat.div_add_mod W (o.val V)
     rw [hQe] at hinv
     rw [Nat.mul_comm] at this
-    lia -filterFacts +splitMatch
+    lia
 
 /-! ## The recursion -/
 
@@ -110,7 +110,7 @@ private theorem dcFix_spec (V P : α) (W : Nat) (hV : 0 < o.val V) :
 
 private theorem dcDigit_spec (k m : Nat) (hm : 1 ≤ m) (hk : 1 ≤ k) :
     1 ≤ dcDigit k m ∧ dcDigit k m ≤ m ∧ dcDigit k m ≤ k := by
-  have := Nat.mod_lt k (show 0 < m by lia -filterFacts +splitMatch)
+  have := Nat.mod_lt k (show 0 < m by lia)
   have := Nat.mod_le k m
   unfold dcDigit
   split
@@ -120,11 +120,11 @@ private theorem dcDigit_spec (k m : Nat) (hm : 1 ≤ m) (hk : 1 ≤ k) :
     rw [h, Nat.add_zero] at this
     have : 1 ≤ k / m := by
       rcases Nat.eq_zero_or_pos (k / m) with h0 | h0
-      · rw [h0] at this; lia -filterFacts +splitMatch
+      · rw [h0] at this; lia
       · exact h0
     have := Nat.mul_le_mul_left m this
-    lia -filterFacts +splitMatch
-  · lia -filterFacts +splitMatch
+    lia
+  · lia
 
 /--
 `(U / V, U % V)` for `0 < V < Bⁿ` and `U < V Bᵏ`: one digit of `s ≤ ⌊n / 2⌋` limbs from the top,
@@ -148,9 +148,9 @@ public def divNorm (base : α → α → α × α) (T : Nat) (U V : α) (n k : N
     (o.add (o.shl j f.1) r.1, r.2)
 termination_by (n, k)
 decreasing_by
-  all_goals have ht := dcDigit_spec k (n / 2) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
-  · exact Prod.Lex.left _ _ (by lia -filterFacts +splitMatch)
-  · exact Prod.Lex.right _ (by lia -filterFacts +splitMatch)
+  all_goals have ht := dcDigit_spec k (n / 2) (by lia) (by lia)
+  · exact Prod.Lex.left _ _ (by lia)
+  · exact Prod.Lex.right _ (by lia)
 
 /-- The top limbs bound the digit: `D V ≤ W` gives `D Vₕ ≤ Wₕ` for the parts above `P`. -/
 private theorem dc_est {D V W P : Nat} (hP : 0 < P) (hD : D * V ≤ W) :
@@ -159,9 +159,9 @@ private theorem dc_est {D V W P : Nat} (hP : 0 < P) (hD : D * V ≤ W) :
     rw [Nat.mul_left_comm]
     exact Nat.mul_le_mul_left D (Nat.mul_div_le V P)
   have h₂ := Nat.lt_mul_div_succ W hP
-  have : P * (D * (V / P)) < P * (W / P + 1) := by lia -filterFacts +splitMatch
+  have : P * (D * (V / P)) < P * (W / P + 1) := by lia
   have := Nat.lt_of_mul_lt_mul_left this
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem divNorm_spec (base : α → α → α × α)
     (hbase : ∀ U V, 0 < o.val V →
@@ -170,7 +170,7 @@ public theorem divNorm_spec (base : α → α → α × α)
       o.val U < o.val V * o.B ^ k →
       o.val (o.divNorm base T U V n k).1 = o.val U / o.val V ∧
         o.val (o.divNorm base T U V n k).2 = o.val U % o.val V := by
-  have hBpos : ∀ m, 0 < o.B ^ m := fun _ => Nat.pow_pos (by have := o.one_lt_B; lia -filterFacts +splitMatch)
+  have hBpos : ∀ m, 0 < o.B ^ m := fun _ => Nat.pow_pos (by have := o.one_lt_B; lia)
   induction n using Nat.strongRecOn with
   | ind n ihn =>
   intro k
@@ -184,14 +184,14 @@ public theorem divNorm_spec (base : α → α → α × α)
   · exact hbase U V hV0
   · rename_i h
     dsimp only
-    have hm : 1 ≤ n / 2 := by lia -filterFacts +splitMatch
-    obtain ⟨hs1, hsm, hsk⟩ := dcDigit_spec k (n / 2) hm (by lia -filterFacts +splitMatch)
+    have hm : 1 ≤ n / 2 := by lia
+    obtain ⟨hs1, hsm, hsk⟩ := dcDigit_spec k (n / 2) hm (by lia)
     generalize dcDigit k (n / 2) = s at hs1 hsm hsk ⊢
-    have hsn : s < n := by lia -filterFacts +splitMatch
+    have hsn : s < n := by lia
     generalize hj : k - s = j
-    have hkj : k = j + s := by lia -filterFacts +splitMatch
+    have hkj : k = j + s := by lia
     subst hkj
-    have hjk : j < j + s := by lia -filterFacts +splitMatch
+    have hjk : j < j + s := by lia
     -- The window `W = U / Bʲ`.
     have hPk : o.B ^ (j + s) = o.B ^ s * o.B ^ j := by rw [Nat.pow_add, Nat.mul_comm]
     have hWlt : o.val U / o.B ^ j < o.val V * o.B ^ s :=
@@ -202,7 +202,7 @@ public theorem divNorm_spec (base : α → α → α × α)
     -- The top limbs `Wₕ` and `Vₕ`.
     have hPn := hBpos (n - s)
     have hPns : o.B ^ n = o.B ^ s * o.B ^ (n - s) := by
-      rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+      rw [← Nat.pow_add]; congr 1; lia
     have hWhv : o.val (o.hi (n - s) W) = o.val W / o.B ^ (n - s) := o.val_hi _ _
     have hVhv : o.val (o.hi (n - s) V) = o.val V / o.B ^ (n - s) := o.val_hi _ _
     have hD : o.val W / o.val V * (o.val V / o.B ^ (n - s)) ≤ o.val W / o.B ^ (n - s) :=
@@ -239,20 +239,20 @@ public theorem divNorm_spec (base : α → α → α × α)
         rw [hsub, hVhv] at hadd
         have hB := hBpos s
         refine ⟨_, _, rfl, ?_, ?_, ?_, ?_⟩
-        · rw [o.val_allOnes]; lia -filterFacts +splitMatch
-        · rw [o.val_allOnes]; lia -filterFacts +splitMatch
+        · rw [o.val_allOnes]; lia
+        · rw [o.val_allOnes]; lia
         · rw [hadd]
           rw [Nat.add_mul, Nat.one_mul] at hWh
-          lia -filterFacts +splitMatch
+          lia
         · rw [o.val_allOnes, hadd, Nat.sub_mul, Nat.one_mul, Nat.mul_comm (o.B ^ s)]
           have := Nat.le_mul_of_pos_left (o.val V / o.B ^ (n - s)) hB
-          lia -filterFacts +splitMatch
+          lia
       · rename_i hc
         rw [o.le_iff, hVhv, o.val_hi, hWhv, Nat.le_div_iff_mul_le (hBpos _)] at hc
-        have hc' : o.val W / o.B ^ (n - s) < o.val V / o.B ^ (n - s) * o.B ^ s := by lia -filterFacts +splitMatch
+        have hc' : o.val W / o.B ^ (n - s) < o.val V / o.B ^ (n - s) * o.B ^ s := by lia
         have hVh0 : 0 < o.val V / o.B ^ (n - s) := by
           rcases Nat.eq_zero_or_pos (o.val V / o.B ^ (n - s)) with e | e
-          · rw [e, Nat.zero_mul] at hc'; lia -filterFacts +splitMatch
+          · rw [e, Nat.zero_mul] at hc'; lia
           · exact e
         obtain ⟨r₃, r₄⟩ := ihn s hsn s _ _ (by rw [hVhv]; exact hVh0) (by rw [hVhv]; exact hVhlt)
           (by rw [hWhv, hVhv]; exact hc')
@@ -260,7 +260,7 @@ public theorem divNorm_spec (base : α → α → α × α)
         refine ⟨_, _, rfl, ?_, ?_, ?_, ?_⟩
         · rw [r₃]; exact (Nat.le_div_iff_mul_le hVh0).2 hD
         · rw [r₃]; exact (Nat.div_lt_iff_lt_mul hVh0).2 (Nat.lt_of_lt_of_eq hc' (Nat.mul_comm _ _))
-        · rw [r₄]; have := Nat.mod_lt (o.val W / o.B ^ (n - s)) hVh0; lia -filterFacts +splitMatch
+        · rw [r₄]; have := Nat.mod_lt (o.val W / o.B ^ (n - s)) hVh0; lia
         · rw [r₃, r₄, Nat.mul_comm]; exact Nat.div_add_mod _ _
     obtain ⟨Q₀, R₀, hedef, hQ₀v, hQ₀lt, hR₀lt, hQR⟩ := he
     rw [hedef]
@@ -289,8 +289,8 @@ public theorem divNorm_spec (base : α → α → α × α)
       (o.add (o.shl (n - s) R₀) (o.lo (n - s) W)) = f at f₃ f₄ ⊢
     have hdm := Nat.div_add_mod (o.val W) (o.val V)
     have hWr : o.val (o.sub f.2 (o.mul Q₀ (o.lo (n - s) V))) = o.val W % o.val V := by
-      rw [o.val_sub _ _ (by rw [f₄]; lia -filterFacts +splitMatch), f₄]
-      lia -filterFacts +splitMatch
+      rw [o.val_sub _ _ (by rw [f₄]; lia), f₄]
+      lia
     generalize o.sub f.2 (o.mul Q₀ (o.lo (n - s) V)) = Wr at hWr ⊢
     -- The rest `U' = U mod Bʲ + (W mod V) Bʲ < V Bʲ`.
     have hB := hBpos j
@@ -300,9 +300,9 @@ public theorem divNorm_spec (base : α → α → α × α)
         o.val U % o.B ^ j + o.val W % o.val V * o.B ^ j := by
       rw [o.val_add, o.val_lo, o.val_shl, hWr]
     have hU'lt : o.val U % o.B ^ j + o.val W % o.val V * o.B ^ j < o.val V * o.B ^ j := by
-      have := Nat.mul_le_mul_right (o.B ^ j) (show o.val W % o.val V + 1 ≤ o.val V by lia -filterFacts +splitMatch)
+      have := Nat.mul_le_mul_right (o.B ^ j) (show o.val W % o.val V + 1 ≤ o.val V by lia)
       rw [Nat.add_mul, Nat.one_mul] at this
-      lia -filterFacts +splitMatch
+      lia
     obtain ⟨r₃, r₄⟩ := ihk j hjk _ V hV0 hVlt (by rw [hU'v]; exact hU'lt)
     clear ihk
     generalize o.divNorm base T (o.add (o.lo j U) (o.shl j Wr)) V n j = r at r₃ r₄
@@ -324,7 +324,7 @@ public theorem divNorm_spec (base : α → α → α × α)
     have hQ : o.val U / o.val V = o.val W / o.val V * o.B ^ j +
         (o.val U % o.B ^ j + o.val W % o.val V * o.B ^ j) / o.val V := by
       conv => lhs; rw [hUsplit]
-      rw [Nat.add_mul_div_left _ _ hV0]; lia -filterFacts +splitMatch
+      rw [Nat.add_mul_div_left _ _ hV0]; lia
     have hR : o.val U % o.val V =
         (o.val U % o.B ^ j + o.val W % o.val V * o.B ^ j) % o.val V := by
       conv => lhs; rw [hUsplit]

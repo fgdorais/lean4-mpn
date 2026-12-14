@@ -96,20 +96,20 @@ private theorem sqrtZ_bounds (w X : Nat) (hw : 1 ≤ w) (hx : X ≠ 0) :
         4 * (X * 2 ^ (2 * ((2 * w * (X.log2 / (2 * w) + 1) - 1 - X.log2) / 2))) := by
   have hlo : 2 ^ X.log2 ≤ X := Nat.log2_self_le hx
   have hhi : X < 2 ^ (X.log2 + 1) := Nat.lt_log2_self
-  have hM := Nat.lt_mul_div_succ X.log2 (show 0 < 2 * w by lia -filterFacts +splitMatch)
+  have hM := Nat.lt_mul_div_succ X.log2 (show 0 < 2 * w by lia)
   generalize X.log2 = L at *
   generalize 2 * w * (L / (2 * w) + 1) = M at *
   generalize hc : (M - 1 - L) / 2 = c
-  have hc₁ : M - 2 ≤ L + 2 * c := by lia -filterFacts +splitMatch
-  have hc₂ : L + 2 * c + 1 ≤ M := by lia -filterFacts +splitMatch
+  have hc₁ : M - 2 ≤ L + 2 * c := by lia
+  have hc₂ : L + 2 * c + 1 ≤ M := by lia
   constructor
   · calc X * 2 ^ (2 * c) < 2 ^ (L + 1) * 2 ^ (2 * c) :=
           Nat.mul_lt_mul_of_pos_right hhi (Nat.two_pow_pos _)
-      _ = 2 ^ (L + 2 * c + 1) := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+      _ = 2 ^ (L + 2 * c + 1) := by rw [← Nat.pow_add]; congr 1; lia
       _ ≤ 2 ^ M := Nat.pow_le_pow_right (by decide) hc₂
-  · calc 2 ^ M ≤ 2 ^ (L + 2 * c + 2) := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
+  · calc 2 ^ M ≤ 2 ^ (L + 2 * c + 2) := Nat.pow_le_pow_right (by decide) (by lia)
       _ = 4 * (2 ^ L * 2 ^ (2 * c)) := by
-          rw [show (4 : Nat) = 2 ^ 2 by rfl, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+          rw [show (4 : Nat) = 2 ^ 2 by rfl, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia
       _ ≤ 4 * (X * 2 ^ (2 * c)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hlo)
 
 public theorem toNat_sqrtZ (base : α → α × α) (T : Nat)
@@ -121,7 +121,7 @@ public theorem toNat_sqrtZ (base : α → α × α) (T : Nat)
     (b.sqrtZ base T x).toNat = _root_.Nat.sqrt x.toNat := by
   obtain ⟨h₁, h₂⟩ := sqrtZ_bounds b.w x.toNat b.one_le_w hx
   have hB2 : 2 ∣ b.o.B := ⟨2 ^ (b.w - 1), by
-    rw [b.B_eq, ← Nat.pow_succ']; congr 1; have := b.one_le_w; lia -filterFacts +splitMatch⟩
+    rw [b.B_eq, ← Nat.pow_succ']; congr 1; have := b.one_le_w; lia⟩
   unfold sqrtZ
   dsimp only
   rw [GNat.log2_eq]
@@ -130,12 +130,12 @@ public theorem toNat_sqrtZ (base : α → α × α) (T : Nat)
   have hNv : b.o.val (b.toO (GNat.shiftLeft x (2 * c)).limbs) = x.toNat * 2 ^ (2 * c) := by
     rw [b.val_toO, GNat.val_limbs, GNat.toNat_shiftLeft]
   have hBn : b.o.B ^ (2 * n) = 2 ^ (2 * b.w * n) := by
-    rw [b.B_eq, ← Nat.pow_mul]; congr 1; lia -filterFacts +splitMatch
+    rw [b.B_eq, ← Nat.pow_mul]; congr 1; lia
   have hn : 1 ≤ n := by
     refine Nat.pos_of_ne_zero fun h => ?_
     rw [h] at h₁
     have := Nat.le_mul_of_pos_right x.toNat (Nat.two_pow_pos (2 * c))
-    simp at h₁; lia -filterFacts +splitMatch
+    simp at h₁; lia
   obtain ⟨i₃, -⟩ := b.o.sqrtRemAux_spec base T hbase hB2 n _ hn
     (by rw [hNv, hBn]; exact h₁) (by rw [hNv, hBn]; exact h₂)
   rw [GNat.toNat_shiftRight, b.toNat_ofO, i₃, hNv, sqrt_mul_four_pow]
@@ -172,10 +172,10 @@ private theorem rem_renorm (x c S R : Nat) (hS : S * S ≤ x * 2 ^ (2 * c))
       x - S / 2 ^ c * (S / 2 ^ c) := by
   have hd := Nat.div_add_mod S (2 ^ c)
   have hm : S - S / 2 ^ c * 2 ^ c = S % 2 ^ c := by
-    rw [Nat.mul_comm]; lia -filterFacts +splitMatch
+    rw [Nat.mul_comm]; lia
   rw [hm]
-  have hP : 2 ^ (2 * c) = 2 ^ c * 2 ^ c := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
-  have hP1 : 2 ^ (c + 1) = 2 * 2 ^ c := by rw [Nat.pow_succ]; lia -filterFacts +splitMatch
+  have hP : 2 ^ (2 * c) = 2 ^ c * 2 ^ c := by rw [← Nat.pow_add]; congr 1; lia
+  have hP1 : 2 ^ (c + 1) = 2 * 2 ^ c := by rw [Nat.pow_succ]; lia
   rw [hP, hP1]
   rw [hP] at hS hR
   have hP0 : 0 < 2 ^ c := Nat.two_pow_pos c
@@ -190,7 +190,7 @@ private theorem rem_renorm (x c S R : Nat) (hS : S * S ≤ x * 2 ^ (2 * c))
       grind
     rw [h1] at hS ⊢
     have h2 : (x - s * s) * (P * P) = x * (P * P) - s * s * (P * P) := Nat.sub_mul ..
-    lia -filterFacts +splitMatch
+    lia
   rw [e]
   exact Nat.mul_div_cancel _ (Nat.mul_pos hP0 hP0)
 
@@ -205,7 +205,7 @@ public theorem toNat_sqrtRemZ (base : α → α × α) (T RT : Nat)
         x.toNat - _root_.Nat.sqrt x.toNat * _root_.Nat.sqrt x.toNat := by
   obtain ⟨h₁, h₂⟩ := sqrtZ_bounds b.w x.toNat b.one_le_w hx
   have hB2 : 2 ∣ b.o.B := ⟨2 ^ (b.w - 1), by
-    rw [b.B_eq, ← Nat.pow_succ']; congr 1; have := b.one_le_w; lia -filterFacts +splitMatch⟩
+    rw [b.B_eq, ← Nat.pow_succ']; congr 1; have := b.one_le_w; lia⟩
   unfold sqrtRemZ
   dsimp only
   rw [GNat.log2_eq]
@@ -214,12 +214,12 @@ public theorem toNat_sqrtRemZ (base : α → α × α) (T RT : Nat)
   have hNv : b.o.val (b.toO (GNat.shiftLeft x (2 * c)).limbs) = x.toNat * 2 ^ (2 * c) := by
     rw [b.val_toO, GNat.val_limbs, GNat.toNat_shiftLeft]
   have hBn : b.o.B ^ (2 * n) = 2 ^ (2 * b.w * n) := by
-    rw [b.B_eq, ← Nat.pow_mul]; congr 1; lia -filterFacts +splitMatch
+    rw [b.B_eq, ← Nat.pow_mul]; congr 1; lia
   have hn : 1 ≤ n := by
     refine Nat.pos_of_ne_zero fun h => ?_
     rw [h] at h₁
     have := Nat.le_mul_of_pos_right x.toNat (Nat.two_pow_pos (2 * c))
-    simp at h₁; lia -filterFacts +splitMatch
+    simp at h₁; lia
   obtain ⟨i₃, i₄⟩ := b.o.sqrtRemAux_spec base T hbase hB2 n _ hn
     (by rw [hNv, hBn]; exact h₁) (by rw [hNv, hBn]; exact h₂)
   rw [hNv] at i₃ i₄

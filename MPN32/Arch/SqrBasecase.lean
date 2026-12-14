@@ -46,7 +46,7 @@ private theorem getD_of_lt (a : UInt32Array.Slice) {i : Nat} (h : i < a.size) :
 def sqrRowsLoop (a : UInt32Array.Slice) (r : UInt32Array) (i : Nat) (h : r.size = 2 * a.size) :
     UInt32Array :=
   if hi : i < a.size then
-    sqrRowsLoop a (addMul1SetPre r i a i a[i] (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)) (i + 1)
+    sqrRowsLoop a (addMul1SetPre r i a i a[i] (by lia) (by lia)) (i + 1)
       (by simp [h])
   else
     r
@@ -63,16 +63,16 @@ private theorem sqrRowsLoop_spec (a : UInt32Array.Slice) (r : UInt32Array) (i : 
   | case1 r i h hi' ih =>
     rw [sqrRowsLoop]
     simp only [hi', ↓reduceDIte]
-    apply ih (by lia -filterFacts +splitMatch)
+    apply ih (by lia)
     -- The limb at `i + i` is zero, since the rows so far are below `2^(32 (i + i))`.
     have hA := UInt32Array.valAt_lt a.array a.start i
     have hlt : r.valAt 0 r.size < 2 ^ (32 * (i + i)) := by
       have : a.array.valAt a.start i * a.array.valAt a.start i < 2 ^ (32 * i) * 2 ^ (32 * i) :=
         Nat.mul_lt_mul'' hA hA
       rw [Nat.mul_add, Nat.pow_add]
-      lia -filterFacts +splitMatch
-    have hz := UInt32Array.getElem_eq_zero_of_valAt_lt r (k := i + i) (by lia -filterFacts +splitMatch) hlt
-    have hadd := (toNat_addMul1SetPre r i a i a[i] (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by simpa using hz)).2
+      lia
+    have hz := UInt32Array.getElem_eq_zero_of_valAt_lt r (k := i + i) (by lia) hlt
+    have hadd := (toNat_addMul1SetPre r i a i a[i] (by lia) (by lia) (by simpa using hz)).2
     rw [toNat_array_eq_valAt, toNat_array_eq_valAt] at hadd
     have hA1 : a.array.valAt a.start (i + 1) =
         a.array.valAt a.start i + 2 ^ (32 * i) * a[i].toNat := by
@@ -81,7 +81,7 @@ private theorem sqrRowsLoop_spec (a : UInt32Array.Slice) (r : UInt32Array) (i : 
     have hpow : 2 ^ (64 * i) = 2 ^ (32 * i) * 2 ^ (32 * i) := by
       rw [← Nat.pow_add]
       congr 1
-      lia -filterFacts +splitMatch
+      lia
     rw [hpow] at *
     generalize r.valAt 0 r.size = R at *
     generalize a.array.valAt a.start i = A at *
@@ -93,7 +93,7 @@ private theorem sqrRowsLoop_spec (a : UInt32Array.Slice) (r : UInt32Array) (i : 
     rw [sqrRowsLoop]
     simp only [hi', ↓reduceDIte]
     refine ⟨h, ?_⟩
-    have : i = a.size := by lia -filterFacts +splitMatch
+    have : i = a.size := by lia
     rw [this] at hr
     rw [hr, toNat_eq_valAt]
 
@@ -123,8 +123,8 @@ private theorem diagVal_add (a : UInt32Array.Slice) : ∀ (m k n : Nat),
     diagVal a k (m + n) = diagVal a k m + 2 ^ (32 * m) * diagVal a (k + m) n
   | 0, k, n => by simp [diagVal_zero]
   | m + 1, k, n => by
-    rw [show m + 1 + n = (m + n) + 1 by lia -filterFacts +splitMatch, diagVal_succ, diagVal_succ, diagVal_add a m (k + 1) n,
-      show k + 1 + m = k + (m + 1) by lia -filterFacts +splitMatch, Nat.mul_succ, Nat.pow_add]
+    rw [show m + 1 + n = (m + n) + 1 by lia, diagVal_succ, diagVal_succ, diagVal_add a m (k + 1) n,
+      show k + 1 + m = k + (m + 1) by lia, Nat.mul_succ, Nat.pow_add]
     generalize diagVal a (k + 1) m = X
     generalize diagVal a (k + (m + 1)) n = Y
     generalize 2 ^ (32 * m) = P
@@ -137,40 +137,40 @@ private theorem diagLimb_pair (a : UInt32Array.Slice) (i : Nat) :
       (a.getD i 0).toNat * (a.getD i 0).toNat := by
   have := UInt32.mulAddAdd_spec (a.getD i 0) (a.getD i 0) 0 0
   simp only [UInt32.toNat_zero, Nat.add_zero] at this
-  simp only [diagLimb, show 2 * i / 2 = i by lia -filterFacts +splitMatch, show (2 * i + 1) / 2 = i by lia -filterFacts +splitMatch,
-    show 2 * i % 2 = 0 by lia -filterFacts +splitMatch, show (2 * i + 1) % 2 = 1 by lia -filterFacts +splitMatch, ↓reduceIte]
+  simp only [diagLimb, show 2 * i / 2 = i by lia, show (2 * i + 1) / 2 = i by lia,
+    show 2 * i % 2 = 0 by lia, show (2 * i + 1) % 2 = 1 by lia, ↓reduceIte]
   simp only [Nat.reduceEqDiff, ↓reduceIte]
-  lia -filterFacts +splitMatch
+  lia
 
 /-- The diagonal is zero past twice the size of `a`. -/
 private theorem diagLimb_of_le (a : UInt32Array.Slice) {k : Nat} (h : 2 * a.size ≤ k) :
     diagLimb a k = 0 := by
   have hx : a.getD (k / 2) 0 = 0 := by
-    rw [UInt32Array.Slice.getD_eq, dite_eq_right (by lia -filterFacts +splitMatch)]
+    rw [UInt32Array.Slice.getD_eq, dite_eq_right (by lia)]
   have := UInt32.mulAddAdd_spec 0 0 0 0
   simp only [UInt32.toNat_zero, Nat.mul_zero, Nat.add_zero] at this
   simp only [diagLimb, hx]
-  split <;> exact UInt32.toNat_inj.1 (by rw [UInt32.toNat_zero]; lia -filterFacts +splitMatch)
+  split <;> exact UInt32.toNat_inj.1 (by rw [UInt32.toNat_zero]; lia)
 
 private theorem diagVal_of_le (a : UInt32Array.Slice) :
     ∀ (n k : Nat), 2 * a.size ≤ k → diagVal a k n = 0
   | 0, _, _ => rfl
   | n + 1, k, h => by
-    rw [diagVal_succ, diagLimb_of_le a h, diagVal_of_le a n (k + 1) (by lia -filterFacts +splitMatch)]
+    rw [diagVal_succ, diagLimb_of_le a h, diagVal_of_le a n (k + 1) (by lia)]
     rfl
 
 private theorem diagVal_two_mul (a : UInt32Array.Slice) : ∀ m, diagVal a 0 (2 * m) = sqDiag a m
   | 0 => rfl
   | m + 1 => by
-    rw [show 2 * (m + 1) = 2 * m + 2 by lia -filterFacts +splitMatch, diagVal_add, diagVal_two_mul a m, Nat.zero_add,
+    rw [show 2 * (m + 1) = 2 * m + 2 by lia, diagVal_add, diagVal_two_mul a m, Nat.zero_add,
       diagVal_succ, diagVal_succ, diagVal_zero, sqDiag_succ, ← diagLimb_pair a m,
-      show 32 * (2 * m) = 64 * m by lia -filterFacts +splitMatch, Nat.mul_zero, Nat.add_zero]
+      show 32 * (2 * m) = 64 * m by lia, Nat.mul_zero, Nat.add_zero]
 
 /-- The whole diagonal is the value of the squares of the limbs. -/
 private theorem diagVal_full (a : UInt32Array.Slice) {n : Nat} (h : 2 * a.size ≤ n) :
     diagVal a 0 n = sqDiag a a.size := by
-  rw [show n = 2 * a.size + (n - 2 * a.size) by lia -filterFacts +splitMatch, diagVal_add, diagVal_two_mul,
-    diagVal_of_le a _ _ (by lia -filterFacts +splitMatch), Nat.mul_zero, Nat.add_zero]
+  rw [show n = 2 * a.size + (n - 2 * a.size) by lia, diagVal_add, diagVal_two_mul,
+    diagVal_of_le a _ _ (by lia), Nat.mul_zero, Nat.add_zero]
 
 /-- Replaces limbs `r[k...]` by `2 rᵢ + dᵢ` with the carry `c`, where `dᵢ = diagLimb a i`. -/
 def sqrAddDiagLoop (a : UInt32Array.Slice) (r : UInt32Array) (k : Nat) (c : UInt32) :
@@ -193,22 +193,22 @@ private theorem sqrAddDiagLoop_spec (a : UInt32Array.Slice) (r : UInt32Array) (k
   | case1 r k c h p ih =>
     rw [sqrAddDiagLoop]
     simp only [h, ↓reduceDIte]
-    obtain ⟨ih₁, ih₂⟩ := ih (by simp; lia -filterFacts +splitMatch)
+    obtain ⟨ih₁, ih₂⟩ := ih (by simp; lia)
     simp only [UInt32Array.size_set] at ih₁ ih₂
     refine ⟨ih₁, ?_⟩
-    have hset := UInt32Array.valAt_set r k p.1 h 0 r.size (Nat.zero_le _) (by lia -filterFacts +splitMatch)
+    have hset := UInt32Array.valAt_set r k p.1 h 0 r.size (Nat.zero_le _) (by lia)
     rw [Nat.sub_zero] at hset
     have hstep := UInt32.dblAddAdd_spec r[k] (diagLimb a k) c
     have hc : (r.set k p.1 h).valAt (k + 1) (r.size - (k + 1)) =
         r.valAt (k + 1) (r.size - (k + 1)) :=
       UInt32Array.valAt_congr _ fun i h₁ _ => by
-        rw [UInt32Array.getElem!_set, ite_eq_right (by lia -filterFacts +splitMatch)]
+        rw [UInt32Array.getElem!_set, ite_eq_right (by lia)]
     have hr' : r.valAt k (r.size - k) = r[k].toNat + 2 ^ 32 * r.valAt (k + 1) (r.size - (k + 1)) :=
-      by rw [show r.size - k = (r.size - (k + 1)) + 1 by lia -filterFacts +splitMatch, UInt32Array.valAt_succ,
+      by rw [show r.size - k = (r.size - (k + 1)) + 1 by lia, UInt32Array.valAt_succ,
         UInt32Array.getElem!_eq_getElem _ _ h]
     have hd : diagVal a k (r.size - k) =
         (diagLimb a k).toNat + 2 ^ 32 * diagVal a (k + 1) (r.size - (k + 1)) := by
-      rw [show r.size - k = (r.size - (k + 1)) + 1 by lia -filterFacts +splitMatch, diagVal_succ]
+      rw [show r.size - k = (r.size - (k + 1)) + 1 by lia, diagVal_succ]
     rw [hc] at ih₂
     rw [ih₂, Nat.mul_add 32 k 1, Nat.mul_one, Nat.pow_add, hr', hd]
     generalize (r.set k p.1 h).valAt 0 r.size = R₁ at *
@@ -224,7 +224,7 @@ private theorem sqrAddDiagLoop_spec (a : UInt32Array.Slice) (r : UInt32Array) (k
   | case2 r k c h =>
     rw [sqrAddDiagLoop]
     simp only [h, ↓reduceDIte]
-    have h₃ : k = r.size := by lia -filterFacts +splitMatch
+    have h₃ : k = r.size := by lia
     rw [h₃, Nat.sub_self, UInt32Array.valAt_zero, diagVal_zero]
     simp
 
@@ -250,8 +250,8 @@ Limb `k` of the diagonal of the `n` limbs of `arr` from `st`, read with `USize` 
     (h : st.toNat + n.toNat ≤ arr.size) (len : USize) (hlen : len.toNat ≤ 2 * n.toNat)
     (k : USize) (hk : k.toNat < len.toNat) : UInt32 :=
   let x := arr.uget (st + (k >>> 1)) (by
-    rw [toNat_add_usize (by rw [toNat_shiftRight_one]; lia -filterFacts +splitMatch), toNat_shiftRight_one]
-    lia -filterFacts +splitMatch)
+    rw [toNat_add_usize (by rw [toNat_shiftRight_one]; lia), toNat_shiftRight_one]
+    lia)
   if k &&& 1 = 0 then (x.mulAddAdd x 0 0).1 else (x.mulAddAdd x 0 0).2
 
 /-- The step of the fold of `sqrAddDiagFast`. -/
@@ -269,13 +269,13 @@ private theorem diagLimbU_eq (a : UInt32Array.Slice) (has : a.array.size < USize
   have := a.start_le_stop
   have := a.size_eq
   have hsh : (k.toUSize >>> 1).toNat = k / 2 := by rw [toNat_shiftRight_one, toNat_toUSize hk₀]
-  have hst : a.start.toUSize.toNat = a.start := toNat_toUSize (by lia -filterFacts +splitMatch)
+  have hst : a.start.toUSize.toNat = a.start := toNat_toUSize (by lia)
   have hidx : (a.start.toUSize + k.toUSize >>> 1).toNat = a.start + k / 2 := by
-    rw [toNat_add_usize (by rw [hsh, hst]; lia -filterFacts +splitMatch), hsh, hst]
-  have hx : a.array.uget (a.start.toUSize + k.toUSize >>> 1) (by rw [hidx]; lia -filterFacts +splitMatch) =
+    rw [toNat_add_usize (by rw [hsh, hst]; lia), hsh, hst]
+  have hx : a.array.uget (a.start.toUSize + k.toUSize >>> 1) (by rw [hidx]; lia) =
       a.getD (k / 2) 0 := by
     rw [uget_eq_getElem _ _ _ hidx, UInt32Array.Slice.getD_eq]
-    simp only [show k / 2 < a.size by lia -filterFacts +splitMatch, ↓reduceDIte]
+    simp only [show k / 2 < a.size by lia, ↓reduceDIte]
     rfl
   have hp : (k.toUSize &&& 1 = 0) ↔ k % 2 = 0 := by
     rw [and_one_eq_zero_iff, toNat_toUSize hk₀]
@@ -307,7 +307,7 @@ public def sqrAddDiagFast (a : UInt32Array.Slice) (r : UInt32Array) : UInt32Arra
         have := a.stop_le_array_size
         have := a.start_le_stop
         have := a.size_eq
-        rw [toNat_toUSize hrs, toNat_toUSize (by lia -filterFacts +splitMatch)]
+        rw [toNat_toUSize hrs, toNat_toUSize (by lia)]
         exact hs.2.2)) r 0
       (by simp only [UInt32Array.LoopBound, USize.toNat_zero, Nat.zero_add, toNat_toUSize hrs]
           exact ⟨Nat.le_refl _, hrs⟩) 0 0 fun r' _ c => (r', c)
@@ -326,11 +326,11 @@ private theorem fold_sqrAddDiag (a : UInt32Array.Slice) (has : a.array.size < US
   induction r, k, c using sqrAddDiagLoop.induct a with
   | case1 r k c h p ih =>
     intro j hr hj
-    have hlt : j < len := USize.lt_iff_toNat_lt.2 (by lia -filterFacts +splitMatch)
-    have hjr : j.toNat < r.size := by lia -filterFacts +splitMatch
+    have hlt : j < len := USize.lt_iff_toNat_lt.2 (by lia)
+    have hjr : j.toNat < r.size := by lia
     have hstep : sqrAddDiagStep a.array a.start.toUSize a.size.toUSize has (limbU_bound a has) len
         hl j hlt r[j.toNat] c = p := by
-      simp only [sqrAddDiagStep, p, diagLimbU_eq' a has len hl j k hj _ (by lia -filterFacts +splitMatch)]
+      simp only [sqrAddDiagStep, p, diagLimbU_eq' a has len hl j k hj _ (by lia)]
       simp only [hj]
     have hr' : UInt32Array.LoopBound (r.set j.toNat (sqrAddDiagStep a.array a.start.toUSize
         a.size.toUSize has (limbU_bound a has) len hl j hlt r[j.toNat] c).1 hjr) 0 len := by
@@ -345,7 +345,7 @@ private theorem fold_sqrAddDiag (a : UInt32Array.Slice) (has : a.array.size < US
   | case2 r k c h =>
     intro j hr hj
     rw [UInt32Array.foldUInPlace_ge _ _ _ _ _ _ _ (fun e => by
-      have := USize.lt_iff_toNat_lt.1 e; lia -filterFacts +splitMatch), sqrAddDiagLoop]
+      have := USize.lt_iff_toNat_lt.1 e; lia), sqrAddDiagLoop]
     simp only [h, ↓reduceDIte]
 
 @[csimp] public theorem sqrAddDiag_eq_sqrAddDiagFast : @sqrAddDiag = @sqrAddDiagFast := by
@@ -373,7 +373,7 @@ private theorem sqrAddDiag_spec (a : UInt32Array.Slice) (r : UInt32Array)
   simp only [Nat.mul_zero, Nat.pow_zero, Nat.one_mul, UInt32.toNat_zero, Nat.zero_add,
     Nat.sub_zero, diagVal_full a hD] at h₂
   rw [sqrAddDiag, h₂]
-  lia -filterFacts +splitMatch
+  lia
 
 /-- All `2 * a.size` limbs of `a * a`, untrimmed, by the schoolbook algorithm. -/
 public def sqrBasecase (a : UInt32Array.Slice) : UInt32Array :=
@@ -386,9 +386,9 @@ public theorem sqrBasecase_spec (a : UInt32Array.Slice) :
   obtain ⟨hss, hs⟩ := sqrRowsLoop_spec a (.replicate (2 * a.size) 0) 0 (by simp) (Nat.zero_le _)
     (by simp [sqDiag])
   generalize sqrRowsLoop a (.replicate (2 * a.size) 0) 0 (by simp) = s at *
-  obtain ⟨hds, hd⟩ := sqrAddDiag_spec a s (by lia -filterFacts +splitMatch)
+  obtain ⟨hds, hd⟩ := sqrAddDiag_spec a s (by lia)
   have hlt : toNat a * toNat a < 2 ^ (32 * s.size) := by
-    rw [hss, show 32 * (2 * a.size) = 32 * a.size + 32 * a.size by lia -filterFacts +splitMatch, Nat.pow_add]
+    rw [hss, show 32 * (2 * a.size) = 32 * a.size + 32 * a.size by lia, Nat.pow_add]
     exact Nat.mul_lt_mul'' (toNat_lt a) (toNat_lt a)
   -- The square fits in `2 n` limbs, so the carry out is zero.
   have hc : (sqrAddDiag a s).2.toNat = 0 := by
@@ -396,8 +396,8 @@ public theorem sqrBasecase_spec (a : UInt32Array.Slice) :
     · exact h
     · have : 2 ^ (32 * s.size) * 1 ≤ 2 ^ (32 * s.size) * (sqrAddDiag a s).2.toNat :=
         Nat.mul_le_mul_left _ h
-      lia -filterFacts +splitMatch
-  refine ⟨by rw [hds, hss]; lia -filterFacts +splitMatch, ?_⟩
+      lia
+  refine ⟨by rw [hds, hss]; lia, ?_⟩
   rw [hds, ← hs]
   rw [hc, Nat.mul_zero, Nat.add_zero] at hd
   exact hd
@@ -414,7 +414,7 @@ private theorem slice_from_start (a : UInt32Array.Slice) (k : Nat) (hk : k ≤ a
     (a.slice k a.size).start = a.start + k := by
   have := a.stop_le_array_size; have := a.start_le_stop; have := a.size_eq
   simp only [UInt32Array.Slice.slice, UInt32Array.start_toSlice]
-  lia -filterFacts +splitMatch
+  lia
 
 private theorem slice_from_array (a : UInt32Array.Slice) (k : Nat) :
     (a.slice k a.size).array = a.array := by
@@ -430,46 +430,46 @@ def sqrRowsAcc (a : UInt32Array.Slice) (ha : a.array.size < USize.size)
     (hna : na = a.size.toUSize) (acc : UInt64Array) (hacc : acc.size = 2 * a.size)
     (i : USize) : UInt64Array :=
   if hi : i < na then
-    have hna' : na.toNat = a.size := by rw [hna, toNat_toUSize (by lia -filterFacts +splitMatch)]
+    have hna' : na.toNat = a.size := by rw [hna, toNat_toUSize (by lia)]
     have hi' : i.toNat < a.size := by rw [USize.lt_iff_toNat_lt, hna'] at hi; exact hi
     have hst : a.start + a.size < USize.size := by
-      have := a.stop_le_array_size; have := a.start_le_stop; have := a.size_eq; lia -filterFacts +splitMatch
+      have := a.stop_le_array_size; have := a.start_le_stop; have := a.size_eq; lia
     let x := limbU a.array sa na ha (hsa ▸ hna ▸ limbU_bound a ha) i hi
     sqrRowsAcc a ha hn sa na hsa hna
       (addRow (a.slice (i.toNat + 1) a.size) a.array (slice_from_array a _).symm ha
         (sa + i + 1) (na - i - 1)
         (by
           apply USize.toNat_inj.1
-          rw [slice_from_start a _ hi', toNat_toUSize (by lia -filterFacts +splitMatch), toNat_add_usize, toNat_add_usize,
-            hsa, toNat_toUSize (by lia -filterFacts +splitMatch)]
-          · lia -filterFacts +splitMatch
-          · rw [hsa, toNat_toUSize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
-          · rw [toNat_add_usize] <;> rw [hsa, toNat_toUSize (by lia -filterFacts +splitMatch)] <;> (try simp) <;> lia -filterFacts +splitMatch)
+          rw [slice_from_start a _ hi', toNat_toUSize (by lia), toNat_add_usize, toNat_add_usize,
+            hsa, toNat_toUSize (by lia)]
+          · lia
+          · rw [hsa, toNat_toUSize (by lia)]; lia
+          · rw [toNat_add_usize] <;> rw [hsa, toNat_toUSize (by lia)] <;> (try simp) <;> lia)
         (by
           apply USize.toNat_inj.1
-          rw [UInt32Array.Slice.size_slice, toNat_toUSize (by lia -filterFacts +splitMatch), USize.toNat_sub_of_le,
+          rw [UInt32Array.Slice.size_slice, toNat_toUSize (by lia), USize.toNat_sub_of_le,
             USize.toNat_sub_of_le, hna']
-          · (try simp) <;> lia -filterFacts +splitMatch
-          · rw [USize.le_iff_toNat_le]; (try simp) <;> lia -filterFacts +splitMatch
+          · (try simp) <;> lia
+          · rw [USize.le_iff_toNat_le]; (try simp) <;> lia
           · rw [USize.le_iff_toNat_le, USize.toNat_sub_of_le _ _ (by
-                rw [USize.le_iff_toNat_le]; lia -filterFacts +splitMatch)]
-            (try simp) <;> lia -filterFacts +splitMatch)
+                rw [USize.le_iff_toNat_le]; lia)]
+            (try simp) <;> lia)
         x acc (i + i + 1) (by
           rw [toNat_add_usize, toNat_add_usize, USize.toNat_sub_of_le, USize.toNat_sub_of_le,
             hna', hacc]
-          · (try simp) <;> lia -filterFacts +splitMatch
-          · rw [USize.le_iff_toNat_le]; (try simp) <;> lia -filterFacts +splitMatch
+          · (try simp) <;> lia
+          · rw [USize.le_iff_toNat_le]; (try simp) <;> lia
           · rw [USize.le_iff_toNat_le, USize.toNat_sub_of_le _ _ (by
-                rw [USize.le_iff_toNat_le]; lia -filterFacts +splitMatch)]
-            (try simp) <;> lia -filterFacts +splitMatch
-          · (try simp) <;> lia -filterFacts +splitMatch
-          · rw [toNat_add_usize (by lia -filterFacts +splitMatch)]; (try simp) <;> lia -filterFacts +splitMatch))
+                rw [USize.le_iff_toNat_le]; lia)]
+            (try simp) <;> lia
+          · (try simp) <;> lia
+          · rw [toNat_add_usize (by lia)]; (try simp) <;> lia))
       (by rw [size_addRow, hacc]) (i + 1)
   else acc
 termination_by na.toNat - i.toNat
 decreasing_by
   have : i.toNat < na.toNat := hi
-  rw [toNat_add_usize (by have := na.toNat_lt_size; simp; lia -filterFacts +splitMatch)]; simp; lia -filterFacts +splitMatch
+  rw [toNat_add_usize (by have := na.toNat_lt_size; simp; lia)]; simp; lia
 
 
 /-- The arithmetic of one row of the square, with `Q = β²ⁱ`. -/
@@ -481,7 +481,7 @@ private theorem sqr_row_arith (S V Q x T₁ D : Nat) (hS : S = V + Q * 2 ^ 32 * 
   rw [h64]
   generalize (2 : Nat) ^ 32 = β
   simp only [Nat.mul_add, Nat.add_mul, Nat.mul_assoc, Nat.mul_comm, Nat.mul_left_comm]
-  lia -filterFacts +splitMatch
+  lia
 
 private theorem sqrRowsAcc_spec (a : UInt32Array.Slice) (ha : a.array.size < USize.size)
     (hn : 2 * a.size < USize.size) (ha31 : a.size < 2 ^ 30) (sa na : USize)
@@ -496,38 +496,38 @@ private theorem sqrRowsAcc_spec (a : UInt32Array.Slice) (ha : a.array.size < USi
       let res := sqrRowsAcc a ha hn sa na hsa hna acc hacc i
       res.size = 2 * a.size ∧ 2 * accVal res 0 res.size + sqDiag a a.size = toNat a * toNat a ∧
         ∀ k (hk : k < res.size), res[k].toNat ≤ 2 ^ 33 * a.size := by
-  have hna' : na.toNat = a.size := by rw [hna, toNat_toUSize (by lia -filterFacts +splitMatch)]
+  have hna' : na.toNat = a.size := by rw [hna, toNat_toUSize (by lia)]
   intro d
   induction d with
   | zero =>
     intro i acc hacc hd hi hall hval
-    have hia : i.toNat = a.size := by lia -filterFacts +splitMatch
-    rw [sqrRowsAcc, dite_eq_right (by rw [USize.lt_iff_toNat_lt, hna']; lia -filterFacts +splitMatch)]
+    have hia : i.toNat = a.size := by lia
+    rw [sqrRowsAcc, dite_eq_right (by rw [USize.lt_iff_toNat_lt, hna']; lia)]
     simp only [hia, Nat.sub_self, UInt32Array.valAt_zero, Nat.mul_zero, Nat.add_zero] at hval
     exact ⟨hacc, hval, by rw [← hia]; exact hall⟩
   | succ d ih =>
     intro i acc hacc hd hi hall hval
-    have hia : i.toNat < a.size := by clear ih; lia -filterFacts +splitMatch
+    have hia : i.toNat < a.size := by clear ih; lia
     have hlt : i < na := by rw [USize.lt_iff_toNat_lt, hna']; exact hia
     rw [sqrRowsAcc, dite_eq_left hlt]
     dsimp only
     have hxa : limbU a.array sa na ha (hsa ▸ hna ▸ limbU_bound a ha) i hlt = a[i.toNat] := by
       subst hsa hna; exact limbU_eq' a ha i hlt hia
     have hi1 : (i + 1).toNat = i.toNat + 1 := by
-      rw [toNat_add_usize (by have := na.toNat_lt_size; simp; clear ih; lia -filterFacts +splitMatch)]; simp
+      rw [toNat_add_usize (by have := na.toNat_lt_size; simp; clear ih; lia)]; simp
     have hbase : (i + i + 1).toNat = 2 * i.toNat + 1 := by
-      have h1 : (i + i).toNat = i.toNat + i.toNat := toNat_add_usize (by clear ih; lia -filterFacts +splitMatch)
-      rw [toNat_add_usize (by rw [h1, USize.toNat_one]; clear ih; lia -filterFacts +splitMatch), h1, USize.toNat_one]
-      lia -filterFacts +splitMatch
+      have h1 : (i + i).toNat = i.toNat + i.toNat := toNat_add_usize (by clear ih; lia)
+      rw [toNat_add_usize (by rw [h1, USize.toNat_one]; clear ih; lia), h1, USize.toNat_one]
+      lia
     obtain ⟨hv, hbd⟩ := addRow_spec (a.slice (i.toNat + 1) a.size) a.array _ ha _ _ _ _ _ acc
       (i + i + 1) (2 ^ 33 * i.toNat)
       (by
         clear ih
-        have h1 : i.toNat + 1 < 2 ^ 31 := by lia -filterFacts +splitMatch
+        have h1 : i.toNat + 1 < 2 ^ 31 := by lia
         have := Nat.mul_lt_mul_of_pos_left h1 (show 0 < 2 ^ 33 by decide)
         rw [Nat.mul_succ] at this
-        lia -filterFacts +splitMatch)
-      (by rw [hbase, hacc, UInt32Array.Slice.size_slice]; clear ih; lia -filterFacts +splitMatch)
+        lia)
+      (by rw [hbase, hacc, UInt32Array.Slice.size_slice]; clear ih; lia)
       (by rw [hacc]; exact hn) hall _
     have hd' : a.size - (i + 1).toNat = d := by rw [hi1, Nat.sub_succ, hd]; rfl
     refine ih (i + 1) _ _ hd' (by rw [hi1]; exact hia)
@@ -535,7 +535,7 @@ private theorem sqrRowsAcc_spec (a : UInt32Array.Slice) (ha : a.array.size < USi
     rw [size_addRow, hv, hi1, ← hval, hxa, hbase, toNat_slice_from,
       valAt_from_of_lt a hia, sqDiag_succ, getD_of_lt a hia]
     have hp1 : 2 ^ (32 * (2 * i.toNat + 1)) = 2 ^ (64 * i.toNat) * 2 ^ 32 := by
-      rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+      rw [← Nat.pow_add]; congr 1; lia
     have hp2 : 2 ^ (64 * (i.toNat + 1)) = 2 ^ (64 * i.toNat) * 2 ^ 64 := by
       rw [Nat.mul_succ, Nat.pow_add]
     rw [hp1, hp2]
@@ -548,7 +548,7 @@ private theorem sqrRowsAcc_spec (a : UInt32Array.Slice) (ha : a.array.size < USi
     (h : st.toNat + na.toNat ≤ arr.size) (hlen : n.toNat ≤ 2 * na.toNat) (k : USize)
     (hk : k < n) (_ : UInt32) (c : UInt64) : UInt32 × UInt64 :=
   have hk' := USize.lt_iff_toNat_lt.1 hk
-  let v := acc.uget k (by lia -filterFacts +splitMatch) + acc.uget k (by lia -filterFacts +splitMatch) +
+  let v := acc.uget k (by lia) + acc.uget k (by lia) +
     (diagLimbU arr st na has h n hlen k hk').toUInt64 + c
   (v.toUInt32, v >>> 32)
 
@@ -560,9 +560,9 @@ private theorem carry_sq_arith (S R Q A d c v T E : Nat) (hv : v = A + A + d + c
   rw [hset]
   have : Q * (v % 2 ^ 32) + Q * 2 ^ 32 * (v / 2 ^ 32 + (2 * T + E)) =
       Q * (v % 2 ^ 32 + 2 ^ 32 * (v / 2 ^ 32)) + Q * (2 ^ 32 * (2 * T + E)) := by
-    simp only [Nat.mul_add, Nat.mul_assoc]; lia -filterFacts +splitMatch
+    simp only [Nat.mul_add, Nat.mul_assoc]; lia
   rw [Nat.add_assoc, this, Nat.mod_add_div, hv]
-  simp only [Nat.mul_add]; lia -filterFacts +splitMatch
+  simp only [Nat.mul_add]; lia
 
 private theorem carrySqLoop_spec (a : UInt32Array.Slice) (has : a.array.size < USize.size)
     (acc : UInt64Array) (N : Nat) (hN : N = acc.size) (hN2 : N = 2 * a.size)
@@ -572,9 +572,9 @@ private theorem carrySqLoop_spec (a : UInt32Array.Slice) (has : a.array.size < U
       N - j.toNat = d → j.toNat ≤ N → c.toNat ≤ 2 ^ 35 →
       (∀ k (hk : k < r.size), j.toNat ≤ k → r[k] = 0) →
       let res := UInt32Array.foldUInPlace N.toUSize
-        (carrySqStep acc N.toUSize (by rw [toNat_toUSize hNU]; lia -filterFacts +splitMatch) a.array a.start.toUSize
+        (carrySqStep acc N.toUSize (by rw [toNat_toUSize hNU]; lia) a.array a.start.toUSize
           a.size.toUSize has (limbU_bound a has)
-          (by rw [toNat_toUSize hNU, toNat_toUSize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch)) r 0 hr j c
+          (by rw [toNat_toUSize hNU, toNat_toUSize (by lia)]; lia)) r 0 hr j c
       res.1.size = r.size ∧
         res.1.valAt 0 r.size + 2 ^ (32 * N) * res.2.toNat =
           r.valAt 0 r.size + 2 ^ (32 * j.toNat) * (c.toNat + (2 * accVal acc j.toNat (N - j.toNat) +
@@ -584,30 +584,30 @@ private theorem carrySqLoop_spec (a : UInt32Array.Slice) (has : a.array.size < U
   induction d with
   | zero =>
     intro j r c hr hd hj hc hz
-    have hjN : j.toNat = N := by lia -filterFacts +splitMatch
+    have hjN : j.toNat = N := by lia
     rw [UInt32Array.foldUInPlace_ge _ _ _ _ _ _ _ (fun h => by
-      have := USize.lt_iff_toNat_lt.1 h; lia -filterFacts +splitMatch)]
+      have := USize.lt_iff_toNat_lt.1 h; lia)]
     simp only [hjN, Nat.sub_self, accVal, diagVal_zero, Nat.mul_zero, Nat.add_zero]
     exact ⟨trivial, trivial⟩
   | succ d ih =>
     intro j r c hr hd hj hc hz
-    have hjN : j.toNat < N := by clear ih; lia -filterFacts +splitMatch
+    have hjN : j.toNat < N := by clear ih; lia
     have hlt : j < N.toUSize := USize.lt_iff_toNat_lt.2 (by rw [hNu]; exact hjN)
-    have hjr : j.toNat < r.size := by have := hr.1; clear ih; simp at this; lia -filterFacts +splitMatch
+    have hjr : j.toNat < r.size := by have := hr.1; clear ih; simp at this; lia
     have hj1 : (j + 1).toNat = j.toNat + 1 := USize.toNat_add_one_of_lt hlt
-    have hjacc : j.toNat < acc.size := by clear ih; lia -filterFacts +splitMatch
+    have hjacc : j.toNat < acc.size := by clear ih; lia
     have hdg := diagLimbU_eq' a has N.toUSize
-      (by rw [hNu, toNat_toUSize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch) j j.toNat rfl
-      (by rw [hNu]; exact hjN) (by clear ih; lia -filterFacts +splitMatch)
-    have hstep : carrySqStep acc N.toUSize (by rw [hNu]; lia -filterFacts +splitMatch) a.array a.start.toUSize
-        a.size.toUSize has (limbU_bound a has) (by rw [hNu, toNat_toUSize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch) j hlt
+      (by rw [hNu, toNat_toUSize (by lia)]; lia) j j.toNat rfl
+      (by rw [hNu]; exact hjN) (by clear ih; lia)
+    have hstep : carrySqStep acc N.toUSize (by rw [hNu]; lia) a.array a.start.toUSize
+        a.size.toUSize has (limbU_bound a has) (by rw [hNu, toNat_toUSize (by lia)]; lia) j hlt
         r[j.toNat] c =
         ((acc[j.toNat] + acc[j.toNat] + (diagLimb a j.toNat).toUInt64 + c).toUInt32,
           (acc[j.toNat] + acc[j.toNat] + (diagLimb a j.toNat).toUInt64 + c) >>> 32) := by
       simp only [carrySqStep, UInt64Array.uget_eq_getElem, hdg]
-    have hr' : UInt32Array.LoopBound (r.set j.toNat (carrySqStep acc N.toUSize (by rw [hNu]; lia -filterFacts +splitMatch)
+    have hr' : UInt32Array.LoopBound (r.set j.toNat (carrySqStep acc N.toUSize (by rw [hNu]; lia)
         a.array a.start.toUSize a.size.toUSize has (limbU_bound a has)
-        (by rw [hNu, toNat_toUSize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch) j hlt r[j.toNat] c).1 hjr) 0 N.toUSize := by
+        (by rw [hNu, toNat_toUSize (by lia)]; lia) j hlt r[j.toNat] c).1 hjr) 0 N.toUSize := by
       simp only [UInt32Array.LoopBound, UInt32Array.size_set]; exact hr
     rw [foldUInPlace_lt0 _ _ _ _ _ _ hlt hjr hr']
     have hA := hall _ hjacc
@@ -615,30 +615,30 @@ private theorem carrySqLoop_spec (a : UInt32Array.Slice) (has : a.array.size < U
     have hv : (acc[j.toNat] + acc[j.toNat] + (diagLimb a j.toNat).toUInt64 + c).toNat =
         acc[j.toNat].toNat + acc[j.toNat].toNat + (diagLimb a j.toNat).toNat + c.toNat := by
       rw [UInt64.toNat_add, UInt64.toNat_add, UInt64.toNat_add, UInt32.toNat_toUInt64]
-      rw [Nat.mod_eq_of_lt (by clear ih; lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by clear ih; lia -filterFacts +splitMatch),
-        Nat.mod_eq_of_lt (by clear ih; lia -filterFacts +splitMatch)]
+      rw [Nat.mod_eq_of_lt (by clear ih; lia), Nat.mod_eq_of_lt (by clear ih; lia),
+        Nat.mod_eq_of_lt (by clear ih; lia)]
     have hc' : ((acc[j.toNat] + acc[j.toNat] + (diagLimb a j.toNat).toUInt64 + c) >>> 32).toNat ≤
         2 ^ 35 := by
       rw [UInt64.toNat_shiftRight, hv]
       simp only [UInt64.reduceToNat, Nat.reduceMod, Nat.shiftRight_eq_div_pow]
-      exact Nat.le_of_lt (Nat.div_lt_of_lt_mul (by clear ih; lia -filterFacts +splitMatch))
+      exact Nat.le_of_lt (Nat.div_lt_of_lt_mul (by clear ih; lia))
     obtain ⟨ih₁, ih₂⟩ := ih (j + 1) _
-      (carrySqStep acc N.toUSize (by rw [hNu]; lia -filterFacts +splitMatch) a.array a.start.toUSize a.size.toUSize has
-        (limbU_bound a has) (by rw [hNu, toNat_toUSize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch) j hlt r[j.toNat] c).2 hr'
-      (by rw [hj1]; clear ih; lia -filterFacts +splitMatch) (by rw [hj1]; lia -filterFacts +splitMatch) (by rw [hstep]; exact hc')
+      (carrySqStep acc N.toUSize (by rw [hNu]; lia) a.array a.start.toUSize a.size.toUSize has
+        (limbU_bound a has) (by rw [hNu, toNat_toUSize (by lia)]; lia) j hlt r[j.toNat] c).2 hr'
+      (by rw [hj1]; clear ih; lia) (by rw [hj1]; lia) (by rw [hstep]; exact hc')
       (fun k hk hjk => by
-        rw [UInt32Array.getElem_set, ite_eq_right (by rw [hj1] at hjk; clear ih; lia -filterFacts +splitMatch)]
-        exact hz k (by simpa using hk) (by rw [hj1] at hjk; clear ih; lia -filterFacts +splitMatch))
+        rw [UInt32Array.getElem_set, ite_eq_right (by rw [hj1] at hjk; clear ih; lia)]
+        exact hz k (by simpa using hk) (by rw [hj1] at hjk; clear ih; lia))
     simp only [hstep, UInt32Array.size_set] at ih₁ ih₂ ⊢
     refine ⟨ih₁, ?_⟩
     rw [ih₂, hj1]
     have hset := UInt32Array.valAt_set r j.toNat
       (acc[j.toNat] + acc[j.toNat] + (diagLimb a j.toNat).toUInt64 + c).toUInt32 hjr 0 r.size
-      (Nat.zero_le _) (by lia -filterFacts +splitMatch)
+      (Nat.zero_le _) (by lia)
     have hr0 : r[j.toNat] = 0 := hz _ hjr (Nat.le_refl _)
     rw [hr0, UInt32.toNat_zero, Nat.mul_zero, Nat.add_zero, UInt64.toNat_toUInt32, hv,
       Nat.sub_zero] at hset
-    rw [show N - j.toNat = (N - (j.toNat + 1)) + 1 by clear ih; lia -filterFacts +splitMatch, accVal_succ,
+    rw [show N - j.toNat = (N - (j.toNat + 1)) + 1 by clear ih; lia, accVal_succ,
       getElem!_pos acc j.toNat hjacc, diagVal_succ, UInt64.toNat_shiftRight, hv]
     simp only [UInt64.reduceToNat, Nat.reduceMod, Nat.shiftRight_eq_div_pow]
     have hpow : 2 ^ (32 * (j.toNat + 1)) = 2 ^ (32 * j.toNat) * 2 ^ 32 := by
@@ -661,19 +661,19 @@ private theorem size_sqrRowsAcc (a : UInt32Array.Slice) (ha : a.array.size < USi
   induction d with
   | zero =>
     intro i acc hacc hd
-    rw [sqrRowsAcc, dite_eq_right (by rw [USize.lt_iff_toNat_lt]; lia -filterFacts +splitMatch)]
+    rw [sqrRowsAcc, dite_eq_right (by rw [USize.lt_iff_toNat_lt]; lia)]
     exact hacc
   | succ d ih =>
     intro i acc hacc hd
-    have hlt : i < na := by rw [USize.lt_iff_toNat_lt]; clear ih; lia -filterFacts +splitMatch
+    have hlt : i < na := by rw [USize.lt_iff_toNat_lt]; clear ih; lia
     rw [sqrRowsAcc, dite_eq_left hlt]
     exact ih _ _ _ (by
-      rw [toNat_add_usize (by have := na.toNat_lt_size; simp; clear ih; lia -filterFacts +splitMatch)]; simp; clear ih; lia -filterFacts +splitMatch)
+      rw [toNat_add_usize (by have := na.toNat_lt_size; simp; clear ih; lia)]; simp; clear ih; lia)
 
 /-- All `2 * a.size` limbs of `a * a`, by rows into wide accumulators, then `2 S + D`. -/
 public def sqrRowsMul (a : UInt32Array.Slice) (h : SqrRowsOK a) : UInt32Array :=
   have ha := lt_usizeSize h.2.2
-  have hn : 2 * a.size < USize.size := lt_usizeSize (by have := h.2.1; lia -filterFacts +splitMatch)
+  have hn : 2 * a.size < USize.size := lt_usizeSize (by have := h.2.1; lia)
   UInt32Array.foldUInPlaceThen (2 * a.size).toUSize
     (carrySqStep (sqrRowsAcc a ha hn a.start.toUSize a.size.toUSize rfl rfl
         (UInt64Array.replicate (2 * a.size) 0) (by simp) 0)
@@ -681,7 +681,7 @@ public def sqrRowsMul (a : UInt32Array.Slice) (h : SqrRowsOK a) : UInt32Array :=
       (by rw [toNat_toUSize hn, size_sqrRowsAcc a ha hn _ _ _ _ _ 0 _ _ rfl]
           exact Nat.le_refl _)
       a.array a.start.toUSize a.size.toUSize ha (limbU_bound a ha)
-      (by rw [toNat_toUSize hn, toNat_toUSize (by lia -filterFacts +splitMatch)]; exact Nat.le_refl _))
+      (by rw [toNat_toUSize hn, toNat_toUSize (by lia)]; exact Nat.le_refl _))
     (UInt32Array.replicate (2 * a.size) 0) 0
     (by simp only [UInt32Array.LoopBound, UInt32Array.size_replicate, USize.toNat_zero,
       Nat.zero_add, toNat_toUSize hn]; exact ⟨Nat.le_refl _, hn⟩)
@@ -690,8 +690,8 @@ public def sqrRowsMul (a : UInt32Array.Slice) (h : SqrRowsOK a) : UInt32Array :=
 public theorem sqrRowsMul_spec (a : UInt32Array.Slice) (h : SqrRowsOK a) :
     (sqrRowsMul a h).size = a.size + a.size ∧ toNat (sqrRowsMul a h) = toNat a * toNat a := by
   have ha := lt_usizeSize h.2.2
-  have hn : 2 * a.size < USize.size := lt_usizeSize (by have := h.2.1; lia -filterFacts +splitMatch)
-  have ha30 : a.size < 2 ^ 30 := by have := h.2.1; lia -filterFacts +splitMatch
+  have hn : 2 * a.size < USize.size := lt_usizeSize (by have := h.2.1; lia)
+  have ha30 : a.size < 2 ^ 30 := by have := h.2.1; lia
   obtain ⟨hs, hv, hbd⟩ := sqrRowsAcc_spec a ha hn ha30 _ _ rfl rfl a.size 0
     (UInt64Array.replicate (2 * a.size) 0) (by simp) (by simp) (Nat.zero_le _)
     (fun k hk => by simp)
@@ -700,7 +700,7 @@ public theorem sqrRowsMul_spec (a : UInt32Array.Slice) (h : SqrRowsOK a) :
   have hE : 2 * (2 ^ 33 * a.size) + 2 ^ 36 < 2 ^ 64 := by
     have h1 : a.size < 2 ^ 26 := h.2.1
     have := Nat.mul_lt_mul_of_pos_left h1 (show 0 < 2 * 2 ^ 33 by decide)
-    lia -filterFacts +splitMatch
+    lia
   obtain ⟨h₁, h₂⟩ := carrySqLoop_spec a ha
     (sqrRowsAcc a ha hn a.start.toUSize a.size.toUSize rfl rfl
       (UInt64Array.replicate (2 * a.size) 0) (by simp) 0)
@@ -721,16 +721,16 @@ public theorem sqrRowsMul_spec (a : UInt32Array.Slice) (h : SqrRowsOK a) :
     (UInt32Array.replicate (2 * a.size) 0) 0 _ 0 0 = R
   intro h₁ h₂
   have hlt : toNat a * toNat a < 2 ^ (32 * (2 * a.size)) := by
-    rw [show 32 * (2 * a.size) = 32 * a.size + 32 * a.size by lia -filterFacts +splitMatch, Nat.pow_add]
+    rw [show 32 * (2 * a.size) = 32 * a.size + 32 * a.size by lia, Nat.pow_add]
     exact Nat.mul_lt_mul'' (toNat_lt a) (toNat_lt a)
   have hR2 : R.2.toNat = 0 := by
     rcases Nat.eq_zero_or_pos R.2.toNat with h0 | h0
     · exact h0
     · have : 2 ^ (32 * (2 * a.size)) ≤ 2 ^ (32 * (2 * a.size)) * R.2.toNat :=
         Nat.le_mul_of_pos_right _ h0
-      lia -filterFacts +splitMatch
+      lia
   rw [hR2, Nat.mul_zero, Nat.add_zero] at h₂
-  refine ⟨by rw [h₁]; simp; lia -filterFacts +splitMatch, ?_⟩
+  refine ⟨by rw [h₁]; simp; lia, ?_⟩
   rw [toNat_array_eq_valAt, h₁, UInt32Array.size_replicate]
   exact h₂
 

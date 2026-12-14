@@ -47,8 +47,8 @@ private theorem topSize_bound (s : UInt32Array.Slice) (hs : s.array.size < 42949
   have := s.stop_le_array_size; have := s.start_le_stop; have := s.size_eq
   have := USize.le_size
   simp only [WordArray.LoopBound]
-  rw [toNat_toUSize (by lia -filterFacts +splitMatch), toNat_toUSize (by lia -filterFacts +splitMatch)]
-  exact ⟨show s.start + s.size ≤ s.array.size by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
+  rw [toNat_toUSize (by lia), toNat_toUSize (by lia)]
+  exact ⟨show s.start + s.size ≤ s.array.size by lia, by lia⟩
 
 /--
 The number of limbs of `s` without its trailing zero limbs: by `WordArray.topLenW` on machine
@@ -69,12 +69,12 @@ private theorem topSizeLoop_spec (s : UInt32Array.Slice) (i : Nat) :
     simp only [topSizeLoop]
     split
     · rename_i h
-      refine ⟨by lia -filterFacts +splitMatch, fun k hk hki => ?_, ih.2.2⟩
+      refine ⟨by lia, fun k hk hki => ?_, ih.2.2⟩
       by_cases hk' : k = i
       · rw [hk']; exact h
-      · exact ih.2.1 k hk (by lia -filterFacts +splitMatch)
+      · exact ih.2.1 k hk (by lia)
     · rename_i h
-      exact ⟨Nat.le_refl _, fun k hk hki => by lia -filterFacts +splitMatch, fun _ => h⟩
+      exact ⟨Nat.le_refl _, fun k hk hki => by lia, fun _ => h⟩
 
 private theorem topSize_spec (s : UInt32Array.Slice) :
     topSize s ≤ s.size ∧ (∀ k, topSize s ≤ k → k < s.size → s.getD k 0 = 0) ∧
@@ -85,14 +85,14 @@ private theorem topSize_spec (s : UInt32Array.Slice) :
     have := s.stop_le_array_size; have := s.start_le_stop; have := s.size_eq
     have := USize.le_size
     obtain ⟨h₁, h₂, h₃⟩ := WordArray.topLenW_spec s.array _ _ (topSize_bound s hs)
-    have e₁ : s.start.toUSize.toNat = s.start := toNat_toUSize (by lia -filterFacts +splitMatch)
-    have e₂ : s.size.toUSize.toNat = s.size := toNat_toUSize (by lia -filterFacts +splitMatch)
+    have e₁ : s.start.toUSize.toNat = s.start := toNat_toUSize (by lia)
+    have e₂ : s.size.toUSize.toNat = s.size := toNat_toUSize (by lia)
     simp only [e₁, e₂] at h₁ h₂ h₃
     have e : ∀ k, k < s.size → s.getD k 0 = s.array[s.start + k]! := fun k hk => by
       rw [UInt32Array.Slice.getD_eq, dite_eq_left hk, UInt32Array.Slice.getElem_eq_getElem!]
     refine ⟨h₁, fun k hk hks => ?_, fun hp => ?_⟩
     · rw [e k hks]; exact UInt32.toNat_inj.1 (h₂ k hk hks)
-    · rw [e _ (by lia -filterFacts +splitMatch), ← Nat.add_sub_assoc hp]
+    · rw [e _ (by lia), ← Nat.add_sub_assoc hp]
       exact fun h => h₃ hp (by change UInt32.toNat s.array[_]! = 0; rw [h]; rfl)
   · exact topSizeLoop_spec s s.size
 
@@ -114,9 +114,9 @@ public theorem toNat_slice_topSize (s : UInt32Array.Slice) :
     rw [toNat_slice, Nat.min_self]
     refine MPN.LimbArray.valAt_eq_zero _ fun i h₁ h₂ => ?_
     change s.array[i]!.toNat = 0
-    have := hz (i - s.start) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
-    rw [UInt32Array.Slice.getD_eq, dite_eq_left (by lia -filterFacts +splitMatch), UInt32Array.Slice.getElem_eq_getElem!,
-      show s.start + (i - s.start) = i by lia -filterFacts +splitMatch] at this
+    have := hz (i - s.start) (by lia) (by lia)
+    rw [UInt32Array.Slice.getD_eq, dite_eq_left (by lia), UInt32Array.Slice.getElem_eq_getElem!,
+      show s.start + (i - s.start) = i by lia] at this
     rw [this]
     rfl
   rw [h0, Nat.mul_zero, Nat.add_zero] at h
@@ -132,11 +132,11 @@ public theorem toNat_slice_topSize (s : UInt32Array.Slice) :
 /-- The top limb of `s` cut to `topSize s` limbs is not zero. -/
 private theorem top_slice_topSize_ne_zero (s : UInt32Array.Slice) (h : 0 < topSize s) :
     (s.slice 0 (topSize s))[(s.slice 0 (topSize s)).size - 1]'(by
-      simp only [UInt32Array.Slice.size_slice]; have := topSize_le s; lia -filterFacts +splitMatch) ≠ 0 := by
+      simp only [UInt32Array.Slice.size_slice]; have := topSize_le s; lia) ≠ 0 := by
   have hle := topSize_le s
   have := getD_topSize_ne_zero s h
   rw [UInt32Array.Slice.getD_eq] at this
-  simp only [show topSize s - 1 < s.size by lia -filterFacts +splitMatch, ↓reduceDIte] at this
+  simp only [show topSize s - 1 < s.size by lia, ↓reduceDIte] at this
   simp only [UInt32Array.Slice.getElem_slice, UInt32Array.Slice.size_slice, Nat.zero_add,
     Nat.min_eq_left hle, Nat.sub_zero]
   exact this
@@ -144,7 +144,7 @@ private theorem top_slice_topSize_ne_zero (s : UInt32Array.Slice) (h : 0 < topSi
 private theorem div_mod_eq {q r N D : Nat} (hD : 0 < D) (h : q * D + r = N) (hr : r < D) :
     q = N / D ∧ r = N % D := by
   have := (Nat.div_mod_unique (a := N) (b := D) (d := q) (c := r) hD).2
-    ⟨by rw [Nat.mul_comm D q]; lia -filterFacts +splitMatch, hr⟩
+    ⟨by rw [Nat.mul_comm D q]; lia, hr⟩
   exact ⟨this.1.symm, this.2.symm⟩
 
 private theorem toNat_slice_lo (s : UInt32Array.Slice) (k : Nat) :
@@ -152,8 +152,8 @@ private theorem toNat_slice_lo (s : UInt32Array.Slice) (k : Nat) :
   rw [toNat_slice, toNat_eq_valAt, Nat.sub_zero, Nat.add_zero, ← Nat.pow_mul]
   by_cases hk : k ≤ s.size
   · rw [Nat.min_eq_left hk, UInt32Array.valAt_mod _ _ hk]
-  · rw [Nat.min_eq_right (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le
-      (UInt32Array.valAt_lt ..) (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)))]
+  · rw [Nat.min_eq_right (by lia), Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le
+      (UInt32Array.valAt_lt ..) (Nat.pow_le_pow_right (by decide) (by lia)))]
 
 /--
 `(u / v, u % v)` by the schoolbook method alone: the divisor is cut to its nonzero limbs, then
@@ -166,24 +166,24 @@ public def divBase32 (u v : UInt32Array) : UInt32Array × UInt32Array :=
     (p.1, UInt32Array.mk #[p.2])
   else if h : 2 ≤ n then
     divRemBasecase div32RecipU u.toSlice (v.toSlice.slice 0 n)
-      (by have := topSize_le v.toSlice; simp at this ⊢; lia -filterFacts +splitMatch)
+      (by have := topSize_le v.toSlice; simp at this ⊢; lia)
   else (UInt32Array.empty, u)
 
 public theorem val_divBase32 (u v : UInt32Array) (hv : toNat v ≠ 0) :
     toNat (divBase32 u v).1 = toNat u / toNat v ∧ toNat (divBase32 u v).2 = toNat u % toNat v := by
   have hb := toNat_slice_topSize v.toSlice
   have hle : topSize v.toSlice ≤ v.size := by have := topSize_le v.toSlice; simpa using this
-  have hV : 0 < toNat v := by lia -filterFacts +splitMatch
+  have hV : 0 < toNat v := by lia
   by_cases h₁ : topSize v.toSlice = 1
   · have e : divBase32 u v = ((divRem1 u.toSlice (v.toSlice.getD 0 0)).1,
         UInt32Array.mk #[(divRem1 u.toSlice (v.toSlice.getD 0 0)).2]) := by
       simp only [divBase32, h₁, ↓reduceIte]
     rw [e]
-    have hd := getD_topSize_ne_zero v.toSlice (by lia -filterFacts +splitMatch)
+    have hd := getD_topSize_ne_zero v.toSlice (by lia)
     rw [h₁] at hd
     have hb1 : toNat v = (v.toSlice.getD 0 0).toNat := by
-      rw [← hb, toNat_of_size_eq_one (by simp [h₁]; lia -filterFacts +splitMatch)]
-      simp [UInt32Array.Slice.getD_eq, show 0 < v.size by lia -filterFacts +splitMatch]
+      rw [← hb, toNat_of_size_eq_one (by simp [h₁]; lia)]
+      simp [UInt32Array.Slice.getD_eq, show 0 < v.size by lia]
     obtain ⟨h₂, h₃⟩ := divRem1_spec u.toSlice (v.toSlice.getD 0 0) hd
     rw [← hb1] at h₂ h₃
     obtain ⟨hq, hr⟩ := div_mod_eq hV h₂ h₃
@@ -192,17 +192,17 @@ public theorem val_divBase32 (u v : UInt32Array) (hv : toNat v ≠ 0) :
     simp
   · by_cases h : 2 ≤ topSize v.toSlice
     · have e : divBase32 u v = divRemBasecase div32RecipU u.toSlice
-          (v.toSlice.slice 0 (topSize v.toSlice)) (by simp; lia -filterFacts +splitMatch) := by
+          (v.toSlice.slice 0 (topSize v.toSlice)) (by simp; lia) := by
         simp only [divBase32, h₁, h, ↓reduceIte, ↓reduceDIte]
       rw [e]
       obtain ⟨h₂, h₃⟩ := divRemBasecase_spec div32RecipU u.toSlice
-        (v.toSlice.slice 0 (topSize v.toSlice)) (by simp; lia -filterFacts +splitMatch)
-        (top_slice_topSize_ne_zero v.toSlice (by lia -filterFacts +splitMatch))
+        (v.toSlice.slice 0 (topSize v.toSlice)) (by simp; lia)
+        (top_slice_topSize_ne_zero v.toSlice (by lia))
       rw [hb] at h₂ h₃
       exact div_mod_eq hV h₂ h₃
-    · have h₀ : topSize v.toSlice = 0 := by lia -filterFacts +splitMatch
+    · have h₀ : topSize v.toSlice = 0 := by lia
       have : toNat v = 0 := by rw [← hb, toNat_of_size_eq_zero (by simp [h₀])]
-      lia -filterFacts +splitMatch
+      lia
 
 /-- The value of `main`'s shared instances is `toNat`. -/
 public theorem vA_eq_toNat (x : UInt32Array) : WordArray.vA x = toNat x :=
@@ -249,7 +249,7 @@ private theorem hbase32 : ∀ U V, 0 < ops32B.val V →
       ops32B.val (divBase32 U V).2 = ops32B.val U % ops32B.val V :=
   fun U V h => by
     simp only [ops32B_val] at h ⊢
-    exact val_divBase32 U V (by lia -filterFacts +splitMatch)
+    exact val_divBase32 U V (by lia)
 
 /-- `main`'s `Div.divRemG` on `ops32B`: the numbers are the arrays themselves. -/
 private theorem driverOK : MPN.Div.DriverOK ops32B divBase32 id id where
@@ -284,16 +284,16 @@ public def modLimbsWith (c : Dispatch.DivConfig) (u v : UInt32Array.Slice) : UIn
 
 /-- The top limb of a slice, as a limb of its array. -/
 private theorem top_get (v : UInt32Array.Slice) (hn : 2 ≤ v.size)
-    (hvt : v[v.size - 1]'(by lia -filterFacts +splitMatch) ≠ 0) :
+    (hvt : v[v.size - 1]'(by lia) ≠ 0) :
     LimbArray.val UInt32Array (LimbArray.get v.array (v.start + v.size - 1)) ≠ 0 := by
   intro e
   apply hvt
   rw [UInt32Array.Slice.getElem_eq_getElem!,
-    show v.start + (v.size - 1) = v.start + v.size - 1 by lia -filterFacts +splitMatch]
+    show v.start + (v.size - 1) = v.start + v.size - 1 by lia]
   exact UInt32.toNat_inj.1 e
 
 public theorem divModLimbsWith_spec (c : Dispatch.DivConfig) (u v : UInt32Array.Slice)
-    (hn : 2 ≤ v.size) (hvt : v[v.size - 1]'(by lia -filterFacts +splitMatch) ≠ 0) :
+    (hn : 2 ≤ v.size) (hvt : v[v.size - 1]'(by lia) ≠ 0) :
     toNat (divModLimbsWith c u v).1 = toNat u / toNat v ∧
       toNat (divModLimbsWith c u v).2 = toNat u % toNat v := by
   have h := MPN.Div.divRemG_spec driverOK c div32RecipU div2RowsU u.array u.start u.size v.array
@@ -302,7 +302,7 @@ public theorem divModLimbsWith_spec (c : Dispatch.DivConfig) (u v : UInt32Array.
   exact h
 
 public theorem toNat_divQLimbsWith (c : Dispatch.DivConfig) (u v : UInt32Array.Slice)
-    (hn : 2 ≤ v.size) (hvt : v[v.size - 1]'(by lia -filterFacts +splitMatch) ≠ 0) :
+    (hn : 2 ≤ v.size) (hvt : v[v.size - 1]'(by lia) ≠ 0) :
     toNat (divQLimbsWith c u v) = toNat u / toNat v := by
   have h := MPN.Div.divQG_spec driverOK c div32RecipU div2RowsU u.array u.start u.size v.array
     v.start v.size hn (top_get v hn hvt)
@@ -310,7 +310,7 @@ public theorem toNat_divQLimbsWith (c : Dispatch.DivConfig) (u v : UInt32Array.S
   exact h
 
 public theorem toNat_modLimbsWith (c : Dispatch.DivConfig) (u v : UInt32Array.Slice)
-    (hn : 2 ≤ v.size) (hvt : v[v.size - 1]'(by lia -filterFacts +splitMatch) ≠ 0) :
+    (hn : 2 ≤ v.size) (hvt : v[v.size - 1]'(by lia) ≠ 0) :
     toNat (modLimbsWith c u v) = toNat u % toNat v := by
   have h := MPN.Div.divRG_spec driverOK c div32RecipU div2RowsU u.array u.start u.size v.array
     v.start v.size hn (top_get v hn hvt)
@@ -388,8 +388,8 @@ private theorem divModSlow_of_topSize_eq_two (a b : UInt32Array.Slice) (h : topS
 private theorem divModSlow_of_two_le_topSize (a b : UInt32Array.Slice) (h : 3 ≤ topSize b) :
     divModSlow a b = (trim (divModLimbs a (b.slice 0 (topSize b))).1,
       trim (divModLimbs a (b.slice 0 (topSize b))).2) := by
-  simp [divModSlow, show topSize b ≠ 0 by lia -filterFacts +splitMatch, show topSize b ≠ 1 by lia -filterFacts +splitMatch,
-    show topSize b ≠ 2 by lia -filterFacts +splitMatch]
+  simp [divModSlow, show topSize b ≠ 0 by lia, show topSize b ≠ 1 by lia,
+    show topSize b ≠ 2 by lia]
 
 /-- `divModSlow` divides, with `Nat`'s conventions for a zero divisor. -/
 public theorem toNat_divModSlow (a b : UInt32Array.Slice) :
@@ -400,18 +400,18 @@ public theorem toNat_divModSlow (a b : UInt32Array.Slice) :
   rcases Nat.lt_or_ge (topSize b) 2 with h | h
   · rcases Nat.lt_or_ge (topSize b) 1 with h' | h'
     · -- A zero divisor.
-      have h₀ : topSize b = 0 := by lia -filterFacts +splitMatch
+      have h₀ : topSize b = 0 := by lia
       have : toNat b = 0 := by
         rw [← hb, toNat_of_size_eq_zero (by simp [h₀])]
       rw [divModSlow_of_topSize_eq_zero a b h₀, this, Nat.div_zero, Nat.mod_zero]
       exact ⟨rfl, by rw [toNat_trim, toNat_copy]⟩
     · -- A divisor of one limb.
-      have h₁ : topSize b = 1 := by lia -filterFacts +splitMatch
-      have hd := getD_topSize_ne_zero b (by lia -filterFacts +splitMatch)
+      have h₁ : topSize b = 1 := by lia
+      have hd := getD_topSize_ne_zero b (by lia)
       rw [h₁] at hd
       have hb1 : toNat b = (b.getD 0 0).toNat := by
-        rw [← hb, toNat_of_size_eq_one (by simp [h₁]; lia -filterFacts +splitMatch)]
-        simp [UInt32Array.Slice.getD_eq, show 0 < b.size by lia -filterFacts +splitMatch]
+        rw [← hb, toNat_of_size_eq_one (by simp [h₁]; lia)]
+        simp [UInt32Array.Slice.getD_eq, show 0 < b.size by lia]
       have hd' : 0 < (b.getD 0 0).toNat := by
         rcases Nat.eq_zero_or_pos (b.getD 0 0).toNat with h | h
         · exact absurd (UInt32.toNat_inj.1 (by simpa using h)) hd
@@ -424,25 +424,25 @@ public theorem toNat_divModSlow (a b : UInt32Array.Slice) :
       simp
   · rcases Nat.lt_or_ge (topSize b) 3 with h₃ | h₃
     · -- A divisor of two limbs.
-      have h₂ : topSize b = 2 := by lia -filterFacts +splitMatch
-      have hd := getD_topSize_ne_zero b (by lia -filterFacts +splitMatch)
+      have h₂ : topSize b = 2 := by lia
+      have hd := getD_topSize_ne_zero b (by lia)
       rw [h₂] at hd
       have hb2 : toNat b = (b.getD 1 0).toNat * 2 ^ 32 + (b.getD 0 0).toNat := by
-        rw [← hb, toNat_of_size_eq_two (by simp [h₂]; lia -filterFacts +splitMatch)]
+        rw [← hb, toNat_of_size_eq_two (by simp [h₂]; lia)]
         simp only [UInt32Array.Slice.getD_eq, UInt32Array.Slice.size_slice,
           UInt32Array.Slice.getElem_slice]
-        simp [show 0 < min 2 b.size by lia -filterFacts +splitMatch, show 1 < min 2 b.size by lia -filterFacts +splitMatch, h₂,
-          show 0 < b.size by lia -filterFacts +splitMatch, show 1 < b.size by lia -filterFacts +splitMatch]
-        lia -filterFacts +splitMatch
+        simp [show 0 < min 2 b.size by lia, show 1 < min 2 b.size by lia, h₂,
+          show 0 < b.size by lia, show 1 < b.size by lia]
+        lia
       have hd' : b.getD 1 0 ≠ 0 := by simpa using hd
       obtain ⟨h₄, h₅⟩ := divRem2_spec a (b.getD 1 0) (b.getD 0 0) hd'
       rw [← hb2] at h₄ h₅
-      obtain ⟨hq, hr⟩ := div_mod_eq (by lia -filterFacts +splitMatch) h₄ h₅
+      obtain ⟨hq, hr⟩ := div_mod_eq (by lia) h₄ h₅
       rw [divModSlow_of_topSize_eq_two a b h₂, toNat_trim, toNat_ofWord64, ← hq, ← hr]
       exact ⟨rfl, rfl⟩
     -- A divisor of at least three limbs.
     have hs := divModLimbsWith_spec config.toDivConfig a (b.slice 0 (topSize b))
-      (by simp; lia -filterFacts +splitMatch) (top_slice_topSize_ne_zero b (by lia -filterFacts +splitMatch))
+      (by simp; lia) (top_slice_topSize_ne_zero b (by lia))
     rw [hb] at hs
     rw [divModSlow_of_two_le_topSize a b h₃, toNat_trim, toNat_trim]
     exact hs
@@ -463,12 +463,12 @@ private theorem isTrimmed_divModSlow_fst (a b : UInt32Array.Slice) :
     isTrimmed (divModSlow a b).1 = true := by
   rcases Nat.lt_or_ge (topSize b) 2 with h | h
   · rcases Nat.lt_or_ge (topSize b) 1 with h' | h'
-    · rw [divModSlow_of_topSize_eq_zero a b (by lia -filterFacts +splitMatch)]
+    · rw [divModSlow_of_topSize_eq_zero a b (by lia)]
       exact isTrimmed_empty
-    · rw [divModSlow_of_topSize_eq_one a b (by lia -filterFacts +splitMatch)]
+    · rw [divModSlow_of_topSize_eq_one a b (by lia)]
       exact isTrimmed_trim _
   · rcases Nat.lt_or_ge (topSize b) 3 with h₃ | h₃
-    · rw [divModSlow_of_topSize_eq_two a b (by lia -filterFacts +splitMatch)]
+    · rw [divModSlow_of_topSize_eq_two a b (by lia)]
       exact isTrimmed_trim _
     · rw [divModSlow_of_two_le_topSize a b h₃]
       exact isTrimmed_trim _
@@ -477,12 +477,12 @@ private theorem isTrimmed_divModSlow_snd (a b : UInt32Array.Slice) :
     isTrimmed (divModSlow a b).2 = true := by
   rcases Nat.lt_or_ge (topSize b) 2 with h | h
   · rcases Nat.lt_or_ge (topSize b) 1 with h' | h'
-    · rw [divModSlow_of_topSize_eq_zero a b (by lia -filterFacts +splitMatch)]
+    · rw [divModSlow_of_topSize_eq_zero a b (by lia)]
       exact isTrimmed_trim _
-    · rw [divModSlow_of_topSize_eq_one a b (by lia -filterFacts +splitMatch)]
+    · rw [divModSlow_of_topSize_eq_one a b (by lia)]
       exact isTrimmed_trim _
   · rcases Nat.lt_or_ge (topSize b) 3 with h₃ | h₃
-    · rw [divModSlow_of_topSize_eq_two a b (by lia -filterFacts +splitMatch)]
+    · rw [divModSlow_of_topSize_eq_two a b (by lia)]
       exact isTrimmed_ofWord64 _
     · rw [divModSlow_of_two_le_topSize a b h₃]
       exact isTrimmed_trim _
@@ -502,10 +502,10 @@ private theorem toNat_divSlow (a b : UInt32Array.Slice) :
       simp [divSlow, h₂, div2_eq]
     rw [e, divModSlow_of_topSize_eq_two a b h₂]
   have e : divSlow a b = trim (divLimbsQ a (b.slice 0 (topSize b))) := by
-    simp [divSlow, h₀, h₁, h₂, show 2 ≤ topSize b by lia -filterFacts +splitMatch]
-  have hn : 2 ≤ (b.slice 0 (topSize b)).size := by simp; have := topSize_le b; lia -filterFacts +splitMatch
-  have ht := top_slice_topSize_ne_zero b (show 0 < topSize b by lia -filterFacts +splitMatch)
-  rw [e, divModSlow_of_two_le_topSize a b (by lia -filterFacts +splitMatch), toNat_trim, toNat_trim]
+    simp [divSlow, h₀, h₁, h₂, show 2 ≤ topSize b by lia]
+  have hn : 2 ≤ (b.slice 0 (topSize b)).size := by simp; have := topSize_le b; lia
+  have ht := top_slice_topSize_ne_zero b (show 0 < topSize b by lia)
+  rw [e, divModSlow_of_two_le_topSize a b (by lia), toNat_trim, toNat_trim]
   exact (toNat_divQLimbsWith _ _ _ hn ht).trans (divModLimbsWith_spec _ _ _ hn ht).1.symm
 
 /-! ## Division -/
@@ -545,7 +545,7 @@ public theorem toNat_divMod (a b : UInt32Array.Slice) :
     toNat (mod a b) = toNat a % toNat b := by
   by_cases h₃ : 3 ≤ topSize b
   · have hs := toNat_modLimbsWith config.toDivConfig a (b.slice 0 (topSize b))
-      (by have := topSize_le b; simp; lia -filterFacts +splitMatch) (top_slice_topSize_ne_zero b (by lia -filterFacts +splitMatch))
+      (by have := topSize_le b; simp; lia) (top_slice_topSize_ne_zero b (by lia))
     rw [toNat_slice_topSize b] at hs
     rw [mod, ite_eq_left h₃, toNat_trim]
     exact hs

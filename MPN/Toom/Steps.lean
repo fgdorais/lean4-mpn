@@ -35,16 +35,16 @@ the values of the other windows carry over; `subMulWin_val` subtracts a window o
 public theorem subW_val {q : A} {o len : Nat} (h : o + len ≤ LA.size q) (s : A) (so sl : Nat)
     {Q S V : Nat} (hq : valAt q o len = Q) (hs : valAt s so sl = S) (hV : Q = S + V) :
     Writes (R.subInto q o len s so sl) q o len ∧ valAt (R.subInto q o len s so sl) o len = V := by
-  obtain ⟨w, e⟩ := R.subInto_spec q o len s so sl h (by lia -filterFacts +splitMatch)
-  exact ⟨w, by rw [e]; lia -filterFacts +splitMatch⟩
+  obtain ⟨w, e⟩ := R.subInto_spec q o len s so sl h (by lia)
+  exact ⟨w, by rw [e]; lia⟩
 
 public theorem subMulW_val {q : A} {o len : Nat} (h : o + len ≤ LA.size q) (s : A) (so sl m : Nat)
     (hm : m < 2 ^ 32) {Q S V : Nat} (hq : valAt q o len = Q) (hs : valAt s so sl = S)
     (hV : Q = m * S + V) :
     Writes (R.subMulInto q o len s so sl m) q o len ∧
       valAt (R.subMulInto q o len s so sl m) o len = V := by
-  obtain ⟨w, e⟩ := R.subMulInto_spec q o len s so sl m h (lt_limb hm) (by rw [hq, hs]; lia -filterFacts +splitMatch)
-  exact ⟨w, by rw [e, hq, hs]; lia -filterFacts +splitMatch⟩
+  obtain ⟨w, e⟩ := R.subMulInto_spec q o len s so sl m h (lt_limb hm) (by rw [hq, hs]; lia)
+  exact ⟨w, by rw [e, hq, hs]; lia⟩
 
 /-- Three windows minus `S + mᵢ T` in one pass, by `sub3Lin`. -/
 public theorem sub3W_val {q : A} {o₁ o₂ o₃ len : Nat} (h : o₃ + len ≤ LA.size q)
@@ -59,13 +59,13 @@ public theorem sub3W_val {q : A} {o₁ o₂ o₃ len : Nat} (h : o₃ + len ≤ 
   rw [Nat.mul_comm m₁] at hV₁
   rw [Nat.mul_comm m₂] at hV₂
   rw [Nat.mul_comm m₃] at hV₃
-  obtain ⟨a, b, c₁, c₂, c₃⟩ := R.sub3Lin_spec q o₁ o₂ o₃ len s so sl to tl m₁ m₂ m₃ (by lia -filterFacts +splitMatch)
-    (by lia -filterFacts +splitMatch) h h₁₂ h₂₃ (by rw [hq₁, hs, ht]; lia -filterFacts +splitMatch)
-    (by rw [hq₂, hs, ht]; lia -filterFacts +splitMatch) (by rw [hq₃, hs, ht]; lia -filterFacts +splitMatch)
-  refine ⟨⟨a, fun i hi => b i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)⟩, ?_, ?_, ?_⟩
-  · rw [c₁, hq₁, hs, ht]; lia -filterFacts +splitMatch
-  · rw [c₂, hq₂, hs, ht]; lia -filterFacts +splitMatch
-  · rw [c₃, hq₃, hs, ht]; lia -filterFacts +splitMatch
+  obtain ⟨a, b, c₁, c₂, c₃⟩ := R.sub3Lin_spec q o₁ o₂ o₃ len s so sl to tl m₁ m₂ m₃ (by lia)
+    (by lia) h h₁₂ h₂₃ (by rw [hq₁, hs, ht]; lia)
+    (by rw [hq₂, hs, ht]; lia) (by rw [hq₃, hs, ht]; lia)
+  refine ⟨⟨a, fun i hi => b i (by lia) (by lia) (by lia)⟩, ?_, ?_, ?_⟩
+  · rw [c₁, hq₁, hs, ht]; lia
+  · rw [c₂, hq₂, hs, ht]; lia
+  · rw [c₃, hq₃, hs, ht]; lia
 
 /--
 A chain of three windows each minus `m` times the old value of the next, of four disjoint windows,
@@ -88,11 +88,11 @@ public theorem sub3ChainW_val {q : A} {o₁ o₂ o₃ o₄ len : Nat} (lo span :
       valAt (R.sub3Chain q o₁ o₂ o₃ o₄ len m) o₃ len = V₃ := by
   obtain ⟨a, b, c₁, c₂, c₃⟩ := R.sub3Chain_spec q o₁ o₂ o₃ o₄ len m h.1 h.2.1 h.2.2.1 h.2.2.2
     hd.1 hd.2.1 hd.2.2.1 hd.2.2.2.1 hd.2.2.2.2.1 hd.2.2.2.2.2
-    (by rw [hq₁, hq₂]; lia -filterFacts +splitMatch) (by rw [hq₂, hq₃]; lia -filterFacts +splitMatch) (by rw [hq₃, hq₄]; lia -filterFacts +splitMatch)
-  refine ⟨⟨a, fun i hi => b i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)⟩, ?_, ?_, ?_⟩
-  · rw [c₁, hq₁, hq₂]; lia -filterFacts +splitMatch
-  · rw [c₂, hq₂, hq₃]; lia -filterFacts +splitMatch
-  · rw [c₃, hq₃, hq₄]; lia -filterFacts +splitMatch
+    (by rw [hq₁, hq₂]; lia) (by rw [hq₂, hq₃]; lia) (by rw [hq₃, hq₄]; lia)
+  refine ⟨⟨a, fun i hi => b i (by lia) (by lia) (by lia)⟩, ?_, ?_, ?_⟩
+  · rw [c₁, hq₁, hq₂]; lia
+  · rw [c₂, hq₂, hq₃]; lia
+  · rw [c₃, hq₃, hq₄]; lia
 
 public theorem subMulWin_val {q : A} {o len : Nat} (h : o + len ≤ LA.size q) (so sl m : Nat)
     (hs : so + sl ≤ LA.size q) (hds : o + len ≤ so ∨ so + sl ≤ o) (hsl : sl ≤ len)
@@ -101,20 +101,20 @@ public theorem subMulWin_val {q : A} {o len : Nat} (h : o + len ≤ LA.size q) (
     Writes (R.subMulWin q o len so sl m) q o len ∧
       valAt (R.subMulWin q o len so sl m) o len = V := by
   obtain ⟨w, e⟩ := R.subMulWin_spec q o len so sl m h hs hds hsl (lt_limb hm)
-    (by rw [hq, hS]; lia -filterFacts +splitMatch)
-  exact ⟨w, by rw [e, hq, hS]; lia -filterFacts +splitMatch⟩
+    (by rw [hq, hS]; lia)
+  exact ⟨w, by rw [e, hq, hS]; lia⟩
 
 public theorem divW_val {q : A} {o len : Nat} (h : o + len ≤ LA.size q) (d : Nat) (hd : d % 2 = 1)
     (hd' : d < 2 ^ 32) {Q V : Nat} (hq : valAt q o len = Q) (hV : Q = d * V) :
     Writes (R.divExact q o len d) q o len ∧ valAt (R.divExact q o len d) o len = V := by
-  have hd0 : 0 < d := by lia -filterFacts +splitMatch
+  have hd0 : 0 < d := by lia
   obtain ⟨w, e⟩ := R.divExact_spec q o len d h hd (lt_limb hd') (by rw [hq, hV]; simp)
   exact ⟨w, by rw [e, hq, hV, Nat.mul_div_cancel_left _ hd0]⟩
 
 public theorem shrW_val {q : A} {o len : Nat} (h : o + len ≤ LA.size q) (s : Nat) (hs₀ : 0 < s)
     (hs : s < 32) {Q V : Nat} (hq : valAt q o len = Q) (hV : Q = 2 ^ s * V) :
     Writes (R.shr q o len s) q o len ∧ valAt (R.shr q o len s) o len = V := by
-  obtain ⟨w, e⟩ := R.shr_spec q o len s h hs₀ (by have := R.w_ge; lia -filterFacts +splitMatch)
+  obtain ⟨w, e⟩ := R.shr_spec q o len s h hs₀ (by have := R.w_ge; lia)
   exact ⟨w, by rw [e, hq, hV, Nat.mul_div_cancel_left _ (Nat.two_pow_pos _)]⟩
 
 /--
@@ -128,16 +128,16 @@ public theorem halfW_val {q : A} {b len : Nat} (h : b + len ≤ LA.size q) (h₁
   refine ⟨w, ?_⟩
   have hw := LA.w_pos
   have hB : 2 ^ LA.w = 2 * 2 ^ (LA.w - 1) := by
-    rw [← Nat.pow_succ']; congr 1; lia -filterFacts +splitMatch
+    rw [← Nat.pow_succ']; congr 1; lia
   have hP : 2 ^ (LA.w * len) = 2 ^ LA.w * 2 ^ (LA.w * (len - 1)) := by
     rw [← Nat.pow_add]; congr 1
-    conv => lhs; rw [show len = (len - 1) + 1 by lia -filterFacts +splitMatch]
+    conv => lhs; rw [show len = (len - 1) + 1 by lia]
     rw [Nat.mul_succ, Nat.add_comm]
   have hfit : Q * 2 ^ (LA.w - 1) = 2 ^ LA.w * V := by rw [hV, hB]; grind
-  have hVlt : V < 2 ^ (LA.w * (len - 1)) := by lia -filterFacts +splitMatch
+  have hVlt : V < 2 ^ (LA.w * (len - 1)) := by lia
   rw [hq, hfit, hP, Nat.mod_eq_of_lt (Nat.mul_lt_mul_of_pos_left hVlt (Nat.two_pow_pos _))] at e
   have hs := valAt_add (R.shlTop q b len) b 1 (len - 1)
-  rw [show 1 + (len - 1) = len by lia -filterFacts +splitMatch, e, valAt_one, Nat.mul_one] at hs
+  rw [show 1 + (len - 1) = len by lia, e, valAt_one, Nat.mul_one] at hs
   have hlo := LA.val_lt (LA.get (R.shlTop q b len) b)
   have h0 : LA.val (LA.get (R.shlTop q b len) b) = 0 := by
     have := congrArg (· % 2 ^ LA.w) hs
@@ -156,7 +156,7 @@ public theorem lowW_val {q : A} {b len : Nat} (_hlen : 1 ≤ len) {Q : Nat} (hq 
 
 /-- The sum of the terms is at least each of them. -/
 public theorem coeff_lt {P Q c x : Nat} (_hP : 0 < P) (h : P * c ≤ x) (hx : x < P * Q) : c < Q :=
-  Nat.lt_of_mul_lt_mul_left (a := P) (by lia -filterFacts +splitMatch)
+  Nat.lt_of_mul_lt_mul_left (a := P) (by lia)
 
 /--
 Clearing limbs `[o + i, o + j)` of the window of `n` limbs from `o`: its value keeps its low `i`
@@ -167,13 +167,13 @@ public theorem zero_mid (d : A) (o n i j : Nat) (hd : o + n ≤ LA.size d) (hij 
     Writes (R.zeroInto d (o + i) (j - i)) d (o + i) (j - i) ∧
       valAt (R.zeroInto d (o + i) (j - i)) o n =
         valAt d o i + 2 ^ (LA.w * j) * valAt d (o + j) (n - j) := by
-  obtain ⟨w, e⟩ := R.zeroInto_spec d (o + i) (j - i) (by lia -filterFacts +splitMatch)
+  obtain ⟨w, e⟩ := R.zeroInto_spec d (o + i) (j - i) (by lia)
   refine ⟨w, ?_⟩
   have s₁ := valAt_add (R.zeroInto d (o + i) (j - i)) o i (j - i)
   have s₂ := valAt_add (R.zeroInto d (o + i) (j - i)) o j (n - j)
-  rw [show i + (j - i) = j by lia -filterFacts +splitMatch, e, Nat.mul_zero, Nat.add_zero] at s₁
-  rw [show j + (n - j) = n by lia -filterFacts +splitMatch, s₁] at s₂
-  rw [s₂, w.valAt_eq (lo := o) (n := i) (by lia -filterFacts +splitMatch), w.valAt_eq (lo := o + j) (n := n - j) (by lia -filterFacts +splitMatch)]
+  rw [show i + (j - i) = j by lia, e, Nat.mul_zero, Nat.add_zero] at s₁
+  rw [show j + (n - j) = n by lia, s₁] at s₂
+  rw [s₂, w.valAt_eq (lo := o) (n := i) (by lia), w.valAt_eq (lo := o + j) (n := n - j) (by lia)]
 
 /--
 Adding a coefficient `c`, the window of `s` from `so` to its end at `sl`, at limb `off` of the
@@ -186,11 +186,11 @@ public theorem add_coef (d : A) (o n off : Nat) (hd : o + n ≤ LA.size d) (hoff
       valAt (R.addInto d (o + off) (n - off) s so (min (n - off) sl)) o n =
         valAt d o n + 2 ^ (LA.w * off) * c := by
   have hP : 2 ^ (LA.w * n) = 2 ^ (LA.w * off) * 2 ^ (LA.w * (n - off)) := by
-    rw [← Nat.pow_add]; congr 1; rw [← Nat.mul_add]; congr 1; lia -filterFacts +splitMatch
+    rw [← Nat.pow_add]; congr 1; rw [← Nat.mul_add]; congr 1; lia
   have hpos := Nat.two_pow_pos (LA.w * off)
   have hsplit : ∀ a : A, valAt a o n =
       valAt a o off + 2 ^ (LA.w * off) * valAt a (o + off) (n - off) := by
-    intro a; rw [← valAt_add, show off + (n - off) = n by lia -filterFacts +splitMatch]
+    intro a; rw [← valAt_add, show off + (n - off) = n by lia]
   have hcl : c < 2 ^ (LA.w * (n - off)) :=
     coeff_lt hpos (Nat.le_add_left _ _) (by rw [← hP]; exact hlt)
   -- The limbs read hold all of `c`.
@@ -200,16 +200,16 @@ public theorem add_coef (d : A) (o n off : Nat) (hd : o + n ≤ LA.size d) (hoff
     · rw [Nat.min_eq_right hle, hc]
   have hlo : valAt d o off < 2 ^ (LA.w * off) := by
     have := valAt_lt d o off; rw [Nat.mul_comm] at this ⊢; exact this
-  obtain ⟨w, e⟩ := R.addInto_spec d (o + off) (n - off) s so (min (n - off) sl) (by lia -filterFacts +splitMatch) (by
+  obtain ⟨w, e⟩ := R.addInto_spec d (o + off) (n - off) s so (min (n - off) sl) (by lia) (by
     rw [hsplit d, hP] at hlt
     rw [hC]
     refine Nat.lt_of_mul_lt_mul_left (a := 2 ^ (LA.w * off)) ?_
     rw [Nat.mul_add]
     generalize valAt d o off = L₀ at *
     generalize 2 ^ (LA.w * off) = P at *
-    lia -filterFacts +splitMatch)
+    lia)
   refine ⟨w, ?_⟩
-  rw [hsplit, hsplit d, e, hC, w.valAt_eq (lo := o) (n := off) (by lia -filterFacts +splitMatch), Nat.mul_add,
+  rw [hsplit, hsplit d, e, hC, w.valAt_eq (lo := o) (n := off) (by lia), Nat.mul_add,
     Nat.add_assoc]
 
 end MPN.Toom

@@ -54,7 +54,7 @@ private theorem divRem1With_full (t tu : USize) (r a : USlice) (d : UInt64) (hd 
   obtain ⟨-, -, i₃, i₄⟩ := WordArray.divRem1W_spec (A := UInt64Array) t tu r.array r.start a.array
     a.start (min a.size r.size) (r.loopBound (USize.min_le_right ..))
     (a.loopBound (USize.min_le_left ..)) d hd
-  simp only [USize.toNat_min, show min a.size.toNat r.size.toNat = a.size.toNat by lia -filterFacts +splitMatch] at i₃
+  simp only [USize.toNat_min, show min a.size.toNat r.size.toNat = a.size.toNat by lia] at i₃
   exact ⟨by rw [USlice.toNat_eq_valAt]; exact i₃, i₄⟩
 
 public theorem valAt_divRem1With (t tu : USize) (r a : USlice) (d : UInt64) (hd : 0 < d.toNat)

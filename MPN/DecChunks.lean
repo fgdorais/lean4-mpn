@@ -146,8 +146,8 @@ public theorem toList_pushDigits (s : String) (k d : Nat) :
     left
     rw [UInt32.toNat_add, UInt64.toNat_toUInt32]
     simp only [UInt32.reduceToNat]
-    rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
-    lia -filterFacts +splitMatch⟩
+    rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+    lia⟩
 
 /-- `pushDigits` on a word: its digits by word arithmetic, each the character `48 + d`. -/
 @[expose] public def pushDigitsW (s : String) : Nat → UInt64 → String
@@ -166,7 +166,7 @@ private theorem digitW_eq (d : UInt64) (h : d < 10) : digitW d h = Nat.digitChar
   show (48 + d.toUInt32).toNat = 48 + d.toNat
   rw [UInt32.toNat_add, UInt64.toNat_toUInt32]
   simp only [UInt32.reduceToNat]
-  rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+  rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
 
 public theorem pushDigitsW_eq (s : String) (k : Nat) (d : UInt64) :
     pushDigitsW s k d = pushDigits s k d.toNat := by
@@ -205,7 +205,7 @@ termination_by vA a
 decreasing_by
   rw [(O.divRem_spec a).1]
   rw [O.isZero_iff] at _hz
-  exact Nat.div_lt_self (by lia -filterFacts +splitMatch) (Nat.one_lt_pow (by have := O.one_le_k; lia -filterFacts +splitMatch) (by decide))
+  exact Nat.div_lt_self (by lia) (Nat.one_lt_pow (by have := O.one_le_k; lia) (by decide))
 
 private theorem chunksLoop_spec (a : A) (acc : List Nat) (hacc : ∀ d ∈ acc, d < 10 ^ O.k) :
     (∀ d ∈ chunksLoop a acc, d < 10 ^ O.k) ∧
@@ -222,7 +222,7 @@ private theorem chunksLoop_spec (a : A) (acc : List Nat) (hacc : ∀ d ∈ acc, 
     rw [chunksLoop, dite_eq_right hz]
     have ⟨hq, hr⟩ := O.divRem_spec a
     have hpos : 0 < vA a := by
-      rw [O.isZero_iff] at hz; lia -filterFacts +splitMatch
+      rw [O.isZero_iff] at hz; lia
     have hmod : vA a % 10 ^ O.k < 10 ^ O.k := Nat.mod_lt _ hb
     obtain ⟨ih₁, ih₂, ih₃⟩ := ih (fun d hd => by
       rcases List.mem_cons.1 hd with rfl | hd
@@ -244,8 +244,8 @@ private theorem chunksLoop_spec (a : A) (acc : List Nat) (hacc : ∀ d ∈ acc, 
       · have hs : O.isZero (O.divRem a).1 = true := by
           rw [O.isZero_iff, hq, hq0]
         rw [chunksLoop, dite_eq_left_of_eq_true (eq_true hs)]
-        exact ⟨_, _, rfl, by rw [hr]; have := Nat.div_add_mod (vA a) (10 ^ O.k); lia -filterFacts +splitMatch⟩
-      · exact ih₃ (by rw [hq]; lia -filterFacts +splitMatch)
+        exact ⟨_, _, rfl, by rw [hr]; have := Nat.div_add_mod (vA a) (10 ^ O.k); lia⟩
+      · exact ih₃ (by rw [hq]; lia)
 
 /-- `chunksLoop` with the chunks as words (`chunkWord`), which stay unboxed. -/
 @[expose, specialize] public def chunksLoopW (a : A) (acc : List UInt64) : List UInt64 :=
@@ -257,7 +257,7 @@ termination_by vA a
 decreasing_by
   rw [(O.divRem_spec a).1]
   rw [O.isZero_iff] at _hz
-  exact Nat.div_lt_self (by lia -filterFacts +splitMatch) (Nat.one_lt_pow (by have := O.one_le_k; lia -filterFacts +splitMatch) (by decide))
+  exact Nat.div_lt_self (by lia) (Nat.one_lt_pow (by have := O.one_le_k; lia) (by decide))
 
 private theorem chunksLoopW_eq (a : A) (acc : List UInt64) :
     (chunksLoopW a acc).map UInt64.toNat = chunksLoop a (acc.map UInt64.toNat) := by
@@ -283,7 +283,7 @@ private theorem toList_foldl_pushDigits (cs : List Nat) (s : String) (v : Nat) (
   | nil => simpa [ofChunks] using hs
   | cons d ds ih =>
     rw [List.foldl_cons, show ofChunks A (d :: ds) v = ofChunks A ds (10 ^ O.k * v + d) from rfl]
-    apply ih _ _ (by have := Nat.mul_pos (Nat.pow_pos (n := O.k) (by decide : 0 < 10)) hv; lia -filterFacts +splitMatch)
+    apply ih _ _ (by have := Nat.mul_pos (Nat.pow_pos (n := O.k) (by decide : 0 < 10)) hv; lia)
     · rw [toList_pushDigits, hs, toDigits_pow_mul_add O.k hv (hcs d (by simp))]
     · exact fun d' hd' => hcs d' (by simp [hd'])
 
@@ -319,7 +319,7 @@ public theorem toDecimal_eq (a : A) : toDecimal a = Nat.repr (vA a) := by
     rw [hz, renderChunks, Nat.toDigits_zero]
     rfl
   · obtain ⟨hlt, hv, hpos⟩ := chunksLoop_spec a [] (by simp)
-    obtain ⟨c, cs, he, hc⟩ := hpos (by rw [O.isZero_iff] at hz; lia -filterFacts +splitMatch)
+    obtain ⟨c, cs, he, hc⟩ := hpos (by rw [O.isZero_iff] at hz; lia)
     rw [he] at hlt hv
     simp only [List.length_nil, Nat.mul_zero, Nat.pow_zero, Nat.one_mul,
       show ofChunks A [] 0 = 0 from rfl, Nat.add_zero] at hv
@@ -363,18 +363,18 @@ private theorem digit_toNat {c : Char} (h : c.isDigit = true) :
   have hv : c.val.toNat = c.toNat := rfl
   have hle : (48 : UInt32) ≤ c.val := by rw [UInt32.le_iff_toNat_le, hv]; exact this.1
   rw [UInt32.toNat_sub_of_le _ _ hle, hv]
-  exact ⟨rfl, by lia -filterFacts +splitMatch⟩
+  exact ⟨rfl, by lia⟩
 
 omit [LimbArray A L] in
 private theorem toNat_succ (n : UInt32) (h : n.toNat < 256) : (n + 1).toNat = n.toNat + 1 := by
   rw [UInt32.toNat_add]
   simp only [UInt32.reduceToNat]
-  exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
+  exact Nat.mod_eq_of_lt (by lia)
 
 private theorem inv_step (st : O.St) (p : List Char) (c : Char)
     (hc : c.isDigit = true ∨ c = '_') (h : Inv st p) : Inv (step st c) (p ++ [c]) := by
   obtain ⟨hk, hch, hv⟩ := h
-  have hk' := toNat_succ (O.count st) (by have := O.k_lt; lia -filterFacts +splitMatch)
+  have hk' := toNat_succ (O.count st) (by have := O.k_lt; lia)
   by_cases hu : c = '_'
   · subst hu
     rw [step, ite_eq_left rfl, Inv, List.filter_append]
@@ -389,12 +389,12 @@ private theorem inv_step (st : O.St) (p : List Char) (c : Char)
       rw [List.filter_append, Nat.ofDigitChars_append]
       simp [List.filter, hne, Nat.ofDigitChars_cons]
     have hpow : 10 ^ (O.count st).toNat ≤ 10 ^ (O.k - 1) :=
-      Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
+      Nat.pow_le_pow_right (by decide) (by lia)
     have hv' : LA.val (O.push (O.chunk st) (c.val - 48)) =
         LA.val (O.chunk st) * 10 + (c.toNat - 48) := by
-      rw [O.val_push _ _ (by lia -filterFacts +splitMatch) (by rw [hd₁]; exact hd₂), hd₁]
+      rw [O.val_push _ _ (by lia) (by rw [hd₁]; exact hd₂), hd₁]
     have hlt : LA.val (O.chunk st) * 10 + (c.toNat - 48) < 10 ^ ((O.count st).toNat + 1) := by
-      rw [Nat.pow_succ]; lia -filterFacts +splitMatch
+      rw [Nat.pow_succ]; lia
     have hval : vA (O.acc st) * 10 ^ ((O.count st).toNat + 1) +
         (LA.val (O.chunk st) * 10 + (c.toNat - 48)) =
           Nat.ofDigitChars 10 ((p ++ [c]).filter (· != '_')) 0 := by
@@ -409,7 +409,7 @@ private theorem inv_step (st : O.St) (p : List Char) (c : Char)
     · have h8' := hiff.1 h8
       rw [step, ite_eq_right hu]
       simp only [h8, ↓reduceIte]
-      refine ⟨by rw [O.count_mkSt]; have := O.one_le_k; simp; lia -filterFacts +splitMatch, by
+      refine ⟨by rw [O.count_mkSt]; have := O.one_le_k; simp; lia, by
         rw [O.chunk_mkSt, O.count_mkSt, O.val_chunk0]; decide, ?_⟩
       rw [O.acc_mkSt, O.chunk_mkSt, O.count_mkSt, O.vA_mulAdd _ _ _ (by
         rw [O.val_base, hv', ← h8']; exact hlt), O.val_base, ← hval, hv', h8', O.val_chunk0]
@@ -417,7 +417,7 @@ private theorem inv_step (st : O.St) (p : List Char) (c : Char)
     · have h8' : ¬(O.count st).toNat + 1 = O.k := fun e => h8 (hiff.2 e)
       rw [step, ite_eq_right hu]
       simp only [h8, ↓reduceIte]
-      refine ⟨by rw [O.count_mkSt, hk']; lia -filterFacts +splitMatch,
+      refine ⟨by rw [O.count_mkSt, hk']; lia,
         by rw [O.chunk_mkSt, O.count_mkSt, hk', hv']; exact hlt, ?_⟩
       rw [O.acc_mkSt, O.chunk_mkSt, O.count_mkSt, hk', hv', hval]
 
@@ -437,9 +437,9 @@ private theorem vA_finish (st : O.St) (p : List Char) (h : Inv st p) :
   · rw [h0] at hch hv
     rw [finish, ite_eq_left h0, ← hv]
     simp only [UInt32.toNat_zero, Nat.pow_zero] at hch
-    simp [show LA.val (O.chunk st) = 0 by lia -filterFacts +splitMatch]
-  · rw [finish, ite_eq_right h0, O.vA_mulAdd _ _ _ (by rw [O.val_pow10 _ (by lia -filterFacts +splitMatch)]; exact hch),
-      O.val_pow10 _ (by lia -filterFacts +splitMatch), hv]
+    simp [show LA.val (O.chunk st) = 0 by lia]
+  · rw [finish, ite_eq_right h0, O.vA_mulAdd _ _ _ (by rw [O.val_pow10 _ (by lia)]; exact hch),
+      O.val_pow10 _ (by lia), hv]
 
 variable (A) in
 private theorem inv_init : Inv (O.mkSt O.empty O.chunk0 0) ([] : List Char) :=
@@ -496,7 +496,7 @@ private theorem bytes_ascii (s : String) (h : ∀ c ∈ s.toList, c.val ≤ 127)
 private theorem toUInt32_byte (c : Char) (h : c.val ≤ 127) : c.val.toUInt8.toUInt32 = c.val := by
   apply UInt32.toNat_inj.1
   rw [UInt8.toNat_toUInt32, UInt32.toNat_toUInt8,
-    Nat.mod_eq_of_lt (by have := UInt32.le_iff_toNat_le.1 h; simp at this; lia -filterFacts +splitMatch)]
+    Nat.mod_eq_of_lt (by have := UInt32.le_iff_toNat_le.1 h; simp at this; lia)]
 
 /-- The byte of an ASCII character is `95` exactly for `_`. -/
 private theorem byte_eq_95 (c : Char) (h : c.val ≤ 127) : c.val.toUInt8 = 95 ↔ c = '_' := by
@@ -511,7 +511,7 @@ omit [DecOps A L] in
 private theorem isDigit_ascii {c : Char} (h : c.isDigit = true ∨ c = '_') : c.val ≤ 127 := by
   rcases h with h' | rfl
   · simp only [Char.isDigit, Bool.and_eq_true, decide_eq_true_eq] at h'
-    exact UInt32.le_iff_toNat_le.2 (by have := UInt32.le_iff_toNat_le.1 h'.2; simp at this ⊢; lia -filterFacts +splitMatch)
+    exact UInt32.le_iff_toNat_le.2 (by have := UInt32.le_iff_toNat_le.1 h'.2; simp at this ⊢; lia)
   · decide
 
 /--
@@ -543,7 +543,7 @@ termination_by stop - i
 
 private theorem drop_take_cons (l : List Char) (stop i : Nat) (hi : i < l.length) (hs : i < stop) :
     (l.drop i).take (stop - i) = l[i] :: (l.drop (i + 1)).take (stop - (i + 1)) := by
-  rw [List.drop_eq_getElem_cons hi, show stop - i = stop - (i + 1) + 1 by lia -filterFacts +splitMatch, List.take_succ_cons]
+  rw [List.drop_eq_getElem_cons hi, show stop - i = stop - (i + 1) + 1 by lia, List.take_succ_cons]
 
 private theorem vA_alloc (n : Nat) : vA (O.alloc n) = vA (O.empty (A := A)) := by
   rw [O.vA_empty, vA, LimbArray.valAt_eq_zero _ (fun _ _ _ => O.val_get_alloc _ _)]
@@ -561,8 +561,8 @@ private def InvB (acc : A) (hc c : L) (n : UInt32) (p : List Char) : Prop :=
         Nat.ofDigitChars 10 (p.filter (· != '_')) 0)
 
 private theorem invB_alloc (m : Nat) : InvB (O.alloc m) O.chunk0 O.chunk0 0 ([] : List Char) := by
-  refine ⟨by have := O.one_le_k; simp; lia -filterFacts +splitMatch, fun _ => ?_, fun h => absurd h (by
-    have := O.one_le_k; simp; lia -filterFacts +splitMatch)⟩
+  refine ⟨by have := O.one_le_k; simp; lia, fun _ => ?_, fun h => absurd h (by
+    have := O.one_le_k; simp; lia)⟩
   rw [O.val_chunk0, vA_alloc, O.vA_empty]
   simp
 
@@ -619,31 +619,31 @@ private theorem readBI_spec (s : String) (h : ∀ c ∈ s.toList, c.isDigit = tr
     have hf := ofDigitChars_snoc p _ hu'
     obtain ⟨hm, hlo, hhi⟩ := hI
     have hn1 : (n + 1).toNat = n.toNat + 1 := by
-      rw [UInt32.toNat_add]; simp only [UInt32.reduceToNat]; exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
+      rw [UInt32.toNat_add]; simp only [UInt32.reduceToNat]; exact Nat.mod_eq_of_lt (by lia)
     have hpush : ∀ j, j ≤ O.k - 1 → LA.val c < 10 ^ j →
         LA.val (O.push c (s.toList[i].val - 48)) = LA.val c * 10 + (s.toList[i].toNat - 48) ∧
         LA.val (O.push c (s.toList[i].val - 48)) < 10 ^ (j + 1) := by
       intro j hj hcj
       have : 10 ^ j ≤ 10 ^ (O.k - 1) := Nat.pow_le_pow_right (by decide) hj
-      rw [O.val_push _ _ (by lia -filterFacts +splitMatch) (by rw [hd₁]; exact hd₂), hd₁, Nat.pow_succ]
-      exact ⟨rfl, by lia -filterFacts +splitMatch⟩
+      rw [O.val_push _ _ (by lia) (by rw [hd₁]; exact hd₂), hd₁, Nat.pow_succ]
+      exact ⟨rfl, by lia⟩
     -- two chunks go into the limbs
     have hm2 : n.toNat + 1 = 2 * O.k := by rw [← hn1, ← hkU2, hk]
-    obtain ⟨hhc, hcl, hval⟩ := hhi (by lia -filterFacts +splitMatch)
-    have hmk : n.toNat - O.k = O.k - 1 := by lia -filterFacts +splitMatch
+    obtain ⟨hhc, hcl, hval⟩ := hhi (by lia)
+    have hmk : n.toNat - O.k = O.k - 1 := by lia
     rw [hmk] at hcl hval
     obtain ⟨hp₁, hp₂⟩ := hpush (O.k - 1) (Nat.le_refl _) hcl
     rw [Nat.sub_add_cancel hk1] at hp₂
     obtain ⟨m₁, m₂, m₃⟩ := O.mulAddIn2_spec acc u hc (O.push c (s.toList[i].val - 48)) hu hz hhc hp₂
     have hI' : InvB (O.mulAddIn2 acc u hc (O.push c (s.toList[i].val - 48))).1 O.chunk0 O.chunk0 0
         (p ++ [s.toList[i]]) := by
-      refine ⟨by simp; lia -filterFacts +splitMatch, fun _ => ⟨by rw [O.val_chunk0]; simp, ?_⟩, fun h' => absurd h' (by
-        simp; lia -filterFacts +splitMatch)⟩
+      refine ⟨by simp; lia, fun _ => ⟨by rw [O.val_chunk0]; simp, ?_⟩, fun h' => absurd h' (by
+        simp; lia)⟩
       rw [m₃, O.val_chunk0, hp₁, hf, ← hval]
       have e₁ : 10 ^ n.toNat * 10 = 10 ^ O.k * 10 ^ O.k := by
-        rw [← Nat.pow_succ, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+        rw [← Nat.pow_succ, ← Nat.pow_add]; congr 1; lia
       have e₂ : 10 ^ (O.k - 1) * 10 = 10 ^ O.k := by
-        rw [← Nat.pow_succ]; congr 1; lia -filterFacts +splitMatch
+        rw [← Nat.pow_succ]; congr 1; lia
       simp only [UInt32.toNat_zero, Nat.pow_zero, Nat.mul_one, Nat.add_zero]
       generalize 10 ^ n.toNat = P at e₁ ⊢
       generalize 10 ^ (O.k - 1) = Q at e₂ ⊢
@@ -666,21 +666,21 @@ private theorem readBI_spec (s : String) (h : ∀ c ∈ s.toList, c.isDigit = tr
     have hf := ofDigitChars_snoc p _ hu'
     obtain ⟨hm, hlo, hhi⟩ := hI
     have hn1 : (n + 1).toNat = n.toNat + 1 := by
-      rw [UInt32.toNat_add]; simp only [UInt32.reduceToNat]; exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
+      rw [UInt32.toNat_add]; simp only [UInt32.reduceToNat]; exact Nat.mod_eq_of_lt (by lia)
     have hpush : ∀ j, j ≤ O.k - 1 → LA.val c < 10 ^ j →
         LA.val (O.push c (s.toList[i].val - 48)) = LA.val c * 10 + (s.toList[i].toNat - 48) ∧
         LA.val (O.push c (s.toList[i].val - 48)) < 10 ^ (j + 1) := by
       intro j hj hcj
       have : 10 ^ j ≤ 10 ^ (O.k - 1) := Nat.pow_le_pow_right (by decide) hj
-      rw [O.val_push _ _ (by lia -filterFacts +splitMatch) (by rw [hd₁]; exact hd₂), hd₁, Nat.pow_succ]
-      exact ⟨rfl, by lia -filterFacts +splitMatch⟩
+      rw [O.val_push _ _ (by lia) (by rw [hd₁]; exact hd₂), hd₁, Nat.pow_succ]
+      exact ⟨rfl, by lia⟩
     -- the chunk is full: it is held
     have hm1 : n.toNat + 1 = O.k := by rw [← hn1, ← hkU, hk]
-    obtain ⟨hcl, hval⟩ := hlo (by lia -filterFacts +splitMatch)
-    obtain ⟨hp₁, hp₂⟩ := hpush n.toNat (by lia -filterFacts +splitMatch) hcl
+    obtain ⟨hcl, hval⟩ := hlo (by lia)
+    obtain ⟨hp₁, hp₂⟩ := hpush n.toNat (by lia) hcl
     rw [hm1] at hp₂
     have hI' : InvB acc (O.push c (s.toList[i].val - 48)) O.chunk0 (n + 1) (p ++ [s.toList[i]]) := by
-      refine ⟨by rw [hn1]; lia -filterFacts +splitMatch, fun h' => absurd h' (by lia -filterFacts +splitMatch), fun _ => ⟨hp₂, ?_, ?_⟩⟩
+      refine ⟨by rw [hn1]; lia, fun h' => absurd h' (by lia), fun _ => ⟨hp₂, ?_, ?_⟩⟩
       · rw [O.val_chunk0, hn1, hm1, Nat.sub_self]; decide
       · rw [O.val_chunk0, hn1, hm1, Nat.sub_self, hp₁, hf, ← hval, ← hm1, Nat.pow_succ]
         simp only [Nat.pow_zero, Nat.mul_one, Nat.add_zero]
@@ -701,32 +701,32 @@ private theorem readBI_spec (s : String) (h : ∀ c ∈ s.toList, c.isDigit = tr
     have hf := ofDigitChars_snoc p _ hu'
     obtain ⟨hm, hlo, hhi⟩ := hI
     have hn1 : (n + 1).toNat = n.toNat + 1 := by
-      rw [UInt32.toNat_add]; simp only [UInt32.reduceToNat]; exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
+      rw [UInt32.toNat_add]; simp only [UInt32.reduceToNat]; exact Nat.mod_eq_of_lt (by lia)
     have hpush : ∀ j, j ≤ O.k - 1 → LA.val c < 10 ^ j →
         LA.val (O.push c (s.toList[i].val - 48)) = LA.val c * 10 + (s.toList[i].toNat - 48) ∧
         LA.val (O.push c (s.toList[i].val - 48)) < 10 ^ (j + 1) := by
       intro j hj hcj
       have : 10 ^ j ≤ 10 ^ (O.k - 1) := Nat.pow_le_pow_right (by decide) hj
-      rw [O.val_push _ _ (by lia -filterFacts +splitMatch) (by rw [hd₁]; exact hd₂), hd₁, Nat.pow_succ]
-      exact ⟨rfl, by lia -filterFacts +splitMatch⟩
+      rw [O.val_push _ _ (by lia) (by rw [hd₁]; exact hd₂), hd₁, Nat.pow_succ]
+      exact ⟨rfl, by lia⟩
     -- the digit goes into the chunk
     have hm2 : n.toNat + 1 ≠ 2 * O.k := fun e => hk₂ (by
       rw [← UInt32.toNat_inj, hn1, hkU2]; exact e)
     have hm1 : n.toNat + 1 ≠ O.k := fun e => hk (by rw [← UInt32.toNat_inj, hn1, hkU]; exact e)
     have hI' : InvB acc hc (O.push c (s.toList[i].val - 48)) (n + 1) (p ++ [s.toList[i]]) := by
-      refine ⟨by rw [hn1]; lia -filterFacts +splitMatch, ?_, ?_⟩
+      refine ⟨by rw [hn1]; lia, ?_, ?_⟩
       · intro h'
         rw [hn1] at h' ⊢
-        obtain ⟨hcl, hval⟩ := hlo (by lia -filterFacts +splitMatch)
-        obtain ⟨hp₁, hp₂⟩ := hpush n.toNat (by lia -filterFacts +splitMatch) hcl
+        obtain ⟨hcl, hval⟩ := hlo (by lia)
+        obtain ⟨hp₁, hp₂⟩ := hpush n.toNat (by lia) hcl
         refine ⟨hp₂, ?_⟩
         rw [hp₁, hf, ← hval, Nat.pow_succ]
         grind
       · intro h'
         rw [hn1] at h' ⊢
-        obtain ⟨hhc, hcl, hval⟩ := hhi (by lia -filterFacts +splitMatch)
-        obtain ⟨hp₁, hp₂⟩ := hpush (n.toNat - O.k) (by lia -filterFacts +splitMatch) hcl
-        have e : n.toNat + 1 - O.k = n.toNat - O.k + 1 := by lia -filterFacts +splitMatch
+        obtain ⟨hhc, hcl, hval⟩ := hhi (by lia)
+        obtain ⟨hp₁, hp₂⟩ := hpush (n.toNat - O.k) (by lia) hcl
+        have e : n.toNat + 1 - O.k = n.toNat - O.k + 1 := by lia
         rw [e]
         refine ⟨hhc, hp₂, ?_⟩
         rw [hp₁, hf, ← hval, Nat.pow_succ, Nat.pow_succ]
@@ -737,7 +737,7 @@ private theorem readBI_spec (s : String) (h : ∀ c ∈ s.toList, c.isDigit = tr
     rw [readBI, dite_eq_right hi]
     have : (s.toList.drop i).take (stop - i) = [] := by
       rcases Nat.lt_or_ge i stop with h₁ | h₁
-      · have : s.toList.length ≤ i := by rw [← hsz]; lia -filterFacts +splitMatch
+      · have : s.toList.length ≤ i := by rw [← hsz]; lia
         rw [List.drop_eq_nil_of_le this, List.take_nil]
       · rw [Nat.sub_eq_zero_of_le h₁, List.take_zero]
     rw [this, List.append_nil, O.vA_trim]
@@ -746,17 +746,17 @@ private theorem readBI_spec (s : String) (h : ∀ c ∈ s.toList, c.isDigit = tr
     have hnk' : n = O.kU ↔ n.toNat = O.k := by rw [← UInt32.toNat_inj, hkU]
     split
     · rename_i h0
-      obtain ⟨hcl, hval⟩ := hlo (by rw [h0]; simp; lia -filterFacts +splitMatch)
+      obtain ⟨hcl, hval⟩ := hlo (by rw [h0]; simp; lia)
       rw [h0] at hcl hval
       simp only [UInt32.toNat_zero, Nat.pow_zero] at hcl hval
-      rw [← hval]; lia -filterFacts +splitMatch
+      rw [← hval]; lia
     split
     · rename_i _ hlt
       have hlt' := hnk.1 hlt
       obtain ⟨hcl, hval⟩ := hlo hlt'
-      rw [(O.mulAddIn_spec acc u _ c hu hz).2.2, O.val_pow10 _ (by lia -filterFacts +splitMatch), hval]
+      rw [(O.mulAddIn_spec acc u _ c hu hz).2.2, O.val_pow10 _ (by lia), hval]
     · rename_i _ hge
-      have hge' : O.k ≤ n.toNat := by have := mt hnk.2 hge; lia -filterFacts +splitMatch
+      have hge' : O.k ≤ n.toNat := by have := mt hnk.2 hge; lia
       obtain ⟨hhc, hcl, hval⟩ := hhi hge'
       obtain ⟨r₁, r₂, r₃⟩ := O.mulAddIn_spec acc u O.base hc hu hz
       rw [O.val_base] at r₃
@@ -765,10 +765,10 @@ private theorem readBI_spec (s : String) (h : ∀ c ∈ s.toList, c.isDigit = tr
       · rename_i he
         rw [hnk'.1 he, Nat.sub_self, Nat.pow_zero] at hcl hval
         rw [r₃, ← hval]
-        lia -filterFacts +splitMatch
-      · rw [(O.mulAddIn_spec _ _ _ c r₁ r₂).2.2, O.val_pow10 _ (by lia -filterFacts +splitMatch), r₃, ← hval]
+        lia
+      · rw [(O.mulAddIn_spec _ _ _ c r₁ r₂).2.2, O.val_pow10 _ (by lia), r₃, ← hval]
         have e : 10 ^ n.toNat = 10 ^ O.k * 10 ^ (n.toNat - O.k) := by
-          rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+          rw [← Nat.pow_add]; congr 1; lia
         rw [e]
         grind
 
@@ -795,7 +795,7 @@ private theorem not_mem_of_hasUnderscore (s : String) (h : ∀ c ∈ s.toList, c
     rw [hbyte i hi' hi]
     exact (byte_eq_95 _ (h _ (List.getElem_mem hi'))).2 e.symm
   | case3 i hi =>
-    have : s.toList.length ≤ i := by rw [← hsz]; lia -filterFacts +splitMatch
+    have : s.toList.length ≤ i := by rw [← hsz]; lia
     rw [List.drop_eq_nil_of_le this]
     simp
 

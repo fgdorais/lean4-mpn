@@ -31,7 +31,7 @@ public theorem twelve_le_toomMin (cfg : Config) : 12 ≤ toomMin cfg := by
   have := cfg.twelve_le_mulToom3; have := cfg.twelve_le_mulToom32
   have := cfg.twelve_le_mulToom42; have := cfg.thirtytwo_le_mulToom43
   have := cfg.thirtytwo_le_mulToom4; have := cfg.thirtytwo_le_mulToom6
-  simp only [toomMin]; lia -filterFacts +splitMatch
+  simp only [toomMin]; lia
 
 /-- `mulToom`, recursively, the methods chosen when `bl ≤ al`. -/
 @[expose, specialize] public def mulToomAux (cfg : Config) (d : A) (o : Nat) (a : A) (ao al : Nat)
@@ -43,28 +43,28 @@ public theorem twelve_le_toomMin (cfg : Config) : 12 ≤ toomMin cfg := by
     have := Nat.le_trans (twelve_le_toomMin cfg) h.1
     if h₈₈ : cfg.mulToom8 ≤ bl ∧ 7 * ((al + 7) / 8) < bl then
       toom88 d o a ao al b bo bl ((al + 7) / 8) (by
-        have := cfg.sixtyfour_le_mulToom8; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) mul
+        have := cfg.sixtyfour_le_mulToom8; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia) mul
     else if h₆₆ : cfg.mulToom6 ≤ bl ∧ 5 * ((al + 5) / 6) < bl then
       toom66 d o a ao al b bo bl ((al + 5) / 6) (by
-        have := cfg.thirtytwo_le_mulToom6; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) mul
+        have := cfg.thirtytwo_le_mulToom6; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia) mul
     else if h₄₄ : cfg.mulToom4 ≤ bl ∧ 3 * ((al + 3) / 4) < bl then
       toom44 d o a ao al b bo bl ((al + 3) / 4) (by
-        have := cfg.thirtytwo_le_mulToom4; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) mul
+        have := cfg.thirtytwo_le_mulToom4; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia) mul
     else if h₄₃ : cfg.mulToom43 ≤ bl ∧ 2 * ((al + 3) / 4) < bl ∧ bl ≤ 3 * ((al + 3) / 4) then
       toom43 d o a ao al b bo bl ((al + 3) / 4) (by
-        have := cfg.thirtytwo_le_mulToom43; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) mul
+        have := cfg.thirtytwo_le_mulToom43; refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia) mul
     else if h₃₃ : cfg.mulToom3 ≤ bl ∧ 2 * ((al + 2) / 3) < bl then
-      toom33 d o a ao al b bo bl ((al + 2) / 3) (by refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) mul
+      toom33 d o a ao al b bo bl ((al + 2) / 3) (by refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia) mul
     else if h₃₂ : cfg.mulToom32 ≤ bl ∧ (al + 2) / 3 < bl ∧ bl ≤ 2 * ((al + 2) / 3) then
-      toom32 d o a ao al b bo bl ((al + 2) / 3) (by refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) mul
+      toom32 d o a ao al b bo bl ((al + 2) / 3) (by refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia) mul
     else if h₄₂ : cfg.mulToom42 ≤ bl ∧ (al + 3) / 4 < bl ∧ bl ≤ 2 * ((al + 3) / 4) then
-      toom42 d o a ao al b bo bl ((al + 3) / 4) (by refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) mul
+      toom42 d o a ao al b bo bl ((al + 3) / 4) (by refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> lia) mul
     else
       mulKaratsuba cfg d o a ao al b bo bl
   else
     mulKaratsuba cfg d o a ao al b bo bl
 termination_by al + bl
-decreasing_by all_goals lia -filterFacts +splitMatch
+decreasing_by all_goals lia
 
 /-- Writes `a b` into the `al + bl` limbs of `d` from `o`, by the Toom methods. -/
 @[expose, specialize] public def mulToom (cfg : Config) (d : A) (o : Nat) (a : A) (ao al : Nat)
@@ -92,8 +92,8 @@ private theorem mulToomAux_spec (cfg : Config) : ∀ N (d : A) (o : Nat) (a : A)
     intro d' o' a' ao' al' b' bo' bl' h' hd'
     dsimp only
     split
-    · exact ih _ (by lia -filterFacts +splitMatch) _ _ _ _ _ _ _ _ rfl hd'
-    · exact swap (ih _ (by lia -filterFacts +splitMatch) _ _ _ _ _ _ _ _ rfl (by lia -filterFacts +splitMatch))
+    · exact ih _ (by lia) _ _ _ _ _ _ _ _ rfl hd'
+    · exact swap (ih _ (by lia) _ _ _ _ _ _ _ _ rfl (by lia))
   have hk := fun h => mulKaratsuba_spec (A := A) cfg al d o a ao al b bo bl rfl h
   rw [mulToomAux]
   dsimp only
@@ -122,7 +122,7 @@ public theorem mulToom_spec (cfg : Config) (d : A) (o : Nat) (a : A) (ao al : Na
   rw [mulToom]
   split
   · exact mulToomAux_spec cfg _ _ _ _ _ _ _ _ _ rfl hd
-  · exact swap (mulToomAux_spec cfg _ _ _ _ _ _ _ _ _ rfl (by lia -filterFacts +splitMatch))
+  · exact swap (mulToomAux_spec cfg _ _ _ _ _ _ _ _ _ rfl (by lia))
 
 /-! ## Squares -/
 
@@ -134,19 +134,19 @@ public theorem mulToom_spec (cfg : Config) (d : A) (o : Nat) (a : A) (ao al : Na
     have := cfg.twelve_le_sqrToom3
     if h₈ : cfg.sqrToom8 ≤ al then
       toom8Sqr d o a ao al ((al + 7) / 8) (by
-        have := cfg.sixtyfour_le_sqrToom8; refine ⟨?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) sq
+        have := cfg.sixtyfour_le_sqrToom8; refine ⟨?_, ?_, ?_⟩ <;> lia) sq
     else if h₆ : cfg.sqrToom6 ≤ al then
       toom6Sqr d o a ao al ((al + 5) / 6) (by
-        have := cfg.thirtytwo_le_sqrToom6; refine ⟨?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) sq
+        have := cfg.thirtytwo_le_sqrToom6; refine ⟨?_, ?_, ?_⟩ <;> lia) sq
     else if h₄ : cfg.sqrToom4 ≤ al then
       toom4Sqr d o a ao al ((al + 3) / 4) (by
-        have := cfg.thirtytwo_le_sqrToom4; refine ⟨?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) sq
+        have := cfg.thirtytwo_le_sqrToom4; refine ⟨?_, ?_, ?_⟩ <;> lia) sq
     else
-      toom3Sqr d o a ao al ((al + 2) / 3) (by refine ⟨?_, ?_, ?_⟩ <;> lia -filterFacts +splitMatch) sq
+      toom3Sqr d o a ao al ((al + 2) / 3) (by refine ⟨?_, ?_, ?_⟩ <;> lia) sq
   else
     sqrKaratsuba cfg d o a ao al
 termination_by al
-decreasing_by all_goals lia -filterFacts +splitMatch
+decreasing_by all_goals lia
 
 private theorem sqrToom_spec' (cfg : Config) : ∀ N (d : A) (o : Nat) (a : A) (ao al : Nat),
     al = N → o + (al + al) ≤ LA.size d →
@@ -157,7 +157,7 @@ private theorem sqrToom_spec' (cfg : Config) : ∀ N (d : A) (o : Nat) (a : A) (
   | _ N ih =>
   intro d o a ao al hN hd
   have hsq : IsSqr (A := A) (N := al) fun d' o' a' ao' al' _ => sqrToom cfg d' o' a' ao' al' :=
-    fun d' o' a' ao' al' h' hd' => ih _ (by lia -filterFacts +splitMatch) _ _ _ _ _ rfl hd'
+    fun d' o' a' ao' al' h' hd' => ih _ (by lia) _ _ _ _ _ rfl hd'
   rw [sqrToom]
   dsimp only
   split

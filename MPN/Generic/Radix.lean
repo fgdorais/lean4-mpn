@@ -32,14 +32,14 @@ public theorem toDigits_pow_mul_add (k : Nat) {n d : Nat} (hn : 0 < n) (hd : d <
   induction k generalizing d with
   | zero =>
     rw [Nat.pow_zero] at hd
-    rw [show d = 0 by lia -filterFacts +splitMatch, padDigits, Nat.pow_zero, Nat.one_mul, Nat.add_zero, List.append_nil]
+    rw [show d = 0 by lia, padDigits, Nat.pow_zero, Nat.one_mul, Nat.add_zero, List.append_nil]
   | succ k ih =>
     have hpos : 0 < 10 ^ k * n := Nat.mul_pos (Nat.pow_pos (by decide)) hn
     have e : 10 ^ (k + 1) * n + d = 10 * (10 ^ k * n + d / 10) + d % 10 := by
-      rw [Nat.pow_succ, Nat.mul_comm (10 ^ k) 10, Nat.mul_assoc]; lia -filterFacts +splitMatch
-    rw [e, ← Nat.toDigits_append_toDigits (by decide) (by lia -filterFacts +splitMatch) (Nat.mod_lt _ (by decide)),
+      rw [Nat.pow_succ, Nat.mul_comm (10 ^ k) 10, Nat.mul_assoc]; lia
+    rw [e, ← Nat.toDigits_append_toDigits (by decide) (by lia) (Nat.mod_lt _ (by decide)),
       Nat.toDigits_of_lt_base (Nat.mod_lt _ (by decide)),
-      ih (by rw [Nat.pow_succ] at hd; lia -filterFacts +splitMatch), padDigits, List.append_assoc]
+      ih (by rw [Nat.pow_succ] at hd; lia), padDigits, List.append_assoc]
 
 /-- The `m₁ + m₂` digits of `q 10^m₂ + r` are the `m₁` digits of `q`, then the `m₂` of `r`. -/
 public theorem padDigits_add (m₁ m₂ q r : Nat) (hr : r < 10 ^ m₂) :
@@ -47,14 +47,14 @@ public theorem padDigits_add (m₁ m₂ q r : Nat) (hr : r < 10 ^ m₂) :
   induction m₂ generalizing r q with
   | zero =>
     rw [Nat.pow_zero] at hr
-    rw [show r = 0 by lia -filterFacts +splitMatch, Nat.add_zero, Nat.pow_zero, Nat.mul_one, Nat.add_zero, padDigits,
+    rw [show r = 0 by lia, Nat.add_zero, Nat.pow_zero, Nat.mul_one, Nat.add_zero, padDigits,
       List.append_nil]
   | succ m ih =>
     have e₁ : (q * 10 ^ (m + 1) + r) / 10 = q * 10 ^ m + r / 10 := by
-      rw [Nat.pow_succ, ← Nat.mul_assoc]; lia -filterFacts +splitMatch
+      rw [Nat.pow_succ, ← Nat.mul_assoc]; lia
     have e₂ : (q * 10 ^ (m + 1) + r) % 10 = r % 10 := by
       rw [Nat.pow_succ, ← Nat.mul_assoc, Nat.add_comm, Nat.add_mul_mod_self_right]
-    rw [← Nat.add_assoc, padDigits, e₁, e₂, ih _ _ (by rw [Nat.pow_succ] at hr; lia -filterFacts +splitMatch), padDigits,
+    rw [← Nat.add_assoc, padDigits, e₁, e₂, ih _ _ (by rw [Nat.pow_succ] at hr; lia), padDigits,
       List.append_assoc]
 
 private theorem padDigits_zero (m : Nat) : padDigits m 0 = List.replicate m '0' := by
@@ -71,26 +71,26 @@ private theorem padDigits_zero (m : Nat) : padDigits m 0 = List.replicate m '0' 
 public theorem padDigits_eq (m d : Nat) (hm : 1 ≤ m) (hd : d < 10 ^ m) :
     padDigits m d = List.replicate (m - (Nat.toDigits 10 d).length) '0' ++ Nat.toDigits 10 d := by
   induction m generalizing d with
-  | zero => lia -filterFacts +splitMatch
+  | zero => lia
   | succ m ih =>
     rw [padDigits]
     by_cases h10 : d < 10
     · rw [Nat.div_eq_of_lt h10, padDigits_zero, Nat.mod_eq_of_lt h10,
         Nat.toDigits_of_lt_base h10]
       simp
-    · have hq : 0 < d / 10 := Nat.div_pos (by lia -filterFacts +splitMatch) (by decide)
+    · have hq : 0 < d / 10 := Nat.div_pos (by lia) (by decide)
       have hm' : 1 ≤ m := by
         rcases Nat.eq_zero_or_pos m with h | h
-        · rw [h] at hd; lia -filterFacts +splitMatch
+        · rw [h] at hd; lia
         · exact h
-      have hd' : d / 10 < 10 ^ m := by rw [Nat.pow_succ] at hd; lia -filterFacts +splitMatch
+      have hd' : d / 10 < 10 ^ m := by rw [Nat.pow_succ] at hd; lia
       have e : Nat.toDigits 10 d = Nat.toDigits 10 (d / 10) ++ [Nat.digitChar (d % 10)] := by
         conv => lhs; rw [← Nat.div_add_mod d 10]
         rw [← Nat.toDigits_append_toDigits (by decide) hq (Nat.mod_lt _ (by decide)),
           Nat.toDigits_of_lt_base (Nat.mod_lt _ (by decide))]
       rw [ih _ hm' hd', e, List.length_append, List.length_singleton, List.append_assoc]
       congr 2
-      lia -filterFacts +splitMatch
+      lia
 
 /-- `n` zeros pushed onto `s`. -/
 def pushZeros (s : String) : Nat → String
@@ -221,7 +221,7 @@ public theorem padDec_spec : ∀ (ps : List α) (x : α), o.IsPows ps →
     · dsimp only
       have hp : o.val p = 10 ^ 2 ^ ps.length := hps.1
       have hp0 : 0 < o.val p := by rw [hp]; exact Nat.pow_pos (by decide)
-      obtain ⟨hq, hr⟩ := o.val_divRem x p (by lia -filterFacts +splitMatch)
+      obtain ⟨hq, hr⟩ := o.val_divRem x p (by lia)
       have hxl : o.val x < o.val p * o.val p := by
         rw [hp, ← Nat.pow_add, ← Nat.two_mul, ← Nat.pow_succ']; exact hx
       have e := padDigits_add (2 ^ ps.length) (2 ^ ps.length) (o.val x / o.val p)
@@ -250,7 +250,7 @@ public theorem topDec_spec : ∀ (ps : List α) (x : α), o.IsPows ps →
       dsimp only
       have hp : o.val p = 10 ^ 2 ^ ps.length := hps.1
       have hp0 : 0 < o.val p := by rw [hp]; exact Nat.pow_pos (by decide)
-      obtain ⟨hq, hr⟩ := o.val_divRem x p (by lia -filterFacts +splitMatch)
+      obtain ⟨hq, hr⟩ := o.val_divRem x p (by lia)
       have hqp : o.val x / o.val p < o.val p := Nat.div_lt_of_lt_mul hxp
       have hq0 : 0 < o.val x / o.val p := Nat.div_pos hle hp0
       have hq' : ∀ p' ∈ ps.head?, o.val (o.divRem x p).1 < o.val p' * o.val p' := by
@@ -279,7 +279,7 @@ public theorem topDec_spec : ∀ (ps : List α) (x : α), o.IsPows ps →
         subst hp'
         have hp : o.val p = o.val p'' * o.val p'' := by
           rw [hps.1, hps.2.1, ← Nat.pow_add, ← Nat.two_mul, ← Nat.pow_succ']; rfl
-        lia -filterFacts +splitMatch
+        lia
 
 include hbase in
 public theorem toDec_spec (x : α) : (o.toDec base T x).toList = Nat.toDigits 10 (o.val x) := by
@@ -298,7 +298,7 @@ public theorem toDec_spec (x : α) : (o.toDec base T x).toList = Nat.toDigits 10
       simp only [List.head?_cons, Option.mem_some_iff] at hp'
       subst hp'
       have := Nat.le_mul_self (o.val p)
-      lia -filterFacts +splitMatch
+      lia
 
 /-! ## Reading digits
 
@@ -401,7 +401,7 @@ private theorem chars_split (start hi lo : Nat) :
 private theorem length_chars (start len : Nat) (h : start + len ≤ l.length) :
     (chars l start len).length = len := by
   unfold chars
-  simp; lia -filterFacts +splitMatch
+  simp; lia
 
 include hrbase in
 public theorem decVal_spec : ∀ (ps : List (α × Nat)) (start len : Nat), o.IsPowsZ ps →
@@ -421,7 +421,7 @@ public theorem decVal_spec : ∀ (ps : List (α × Nat)) (start len : Nat), o.Is
     · rename_i _ hlo
       rw [List.length_cons, Nat.pow_succ, Nat.mul_two] at hlen
       have e := chars_split l start (len - 2 ^ ps.length) (2 ^ ps.length)
-      rw [Nat.sub_add_cancel (by lia -filterFacts +splitMatch)] at e
+      rw [Nat.sub_add_cancel (by lia)] at e
       have hm : ∀ m : α, o.val m = Nat.ofDigitChars 10 (chars l start (len - 2 ^ ps.length)) 0 *
           o.val p → o.val (if z = 0 then m else o.shl z m) =
             Nat.ofDigitChars 10 (chars l start (len - 2 ^ ps.length)) 0 * 10 ^ 2 ^ ps.length := by
@@ -431,11 +431,11 @@ public theorem decVal_spec : ∀ (ps : List (α × Nat)) (start len : Nat), o.Is
         · rename_i hz; rw [hz, Nat.pow_zero, Nat.mul_one]
         · rw [o.val_shl]
       dsimp only
-      rw [o.val_add, hm _ (by rw [o.val_mul, ih _ _ hps.2 (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]),
-        ih _ _ hps.2 (by lia -filterFacts +splitMatch) (Nat.le_refl _), e, Nat.ofDigitChars_append,
+      rw [o.val_add, hm _ (by rw [o.val_mul, ih _ _ hps.2 (by lia) (by lia)]),
+        ih _ _ hps.2 (by lia) (Nat.le_refl _), e, Nat.ofDigitChars_append,
         Nat.ofDigitChars_eq_ofDigitChars_zero (l := chars l (start + (len - 2 ^ ps.length)) _)
           (init := Nat.ofDigitChars 10 (chars l start (len - 2 ^ ps.length)) 0),
-        length_chars l _ _ (by lia -filterFacts +splitMatch), Nat.mul_comm]
+        length_chars l _ _ (by lia), Nat.mul_comm]
 
 include hrbase in
 public theorem fromDec_spec :
@@ -443,7 +443,7 @@ public theorem fromDec_spec :
   have hc : chars l 0 l.length = l := by
     simp [chars, List.take_of_length_le]
   obtain ⟨h₁, h₂⟩ := o.isPowsZ_powsZ (Nat.log2 l.length + 1)
-  rw [fromDec, o.decVal_spec rbase D l hrbase _ _ _ h₁ (by lia -filterFacts +splitMatch)
+  rw [fromDec, o.decVal_spec rbase D l hrbase _ _ _ h₁ (by lia)
     (by rw [h₂]; exact Nat.le_of_lt (Nat.lt_log2_self)), hc]
 
 end NatOps

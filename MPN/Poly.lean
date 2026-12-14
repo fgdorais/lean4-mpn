@@ -29,8 +29,8 @@ public theorem polyVal_eq_sumRange (x : Nat) (as : List Nat) (n : Nat) (h : as.l
     simp only [polyVal, List.getD_nil, Nat.zero_mul]
     exact (sumRange_const_zero n).symm
   | cons a as ih =>
-    obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by simp at h; lia -filterFacts +splitMatch⟩
-    rw [polyVal, ih n (by simp at h; lia -filterFacts +splitMatch)]
+    obtain ⟨n, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by simp at h; lia⟩
+    rw [polyVal, ih n (by simp at h; lia)]
     -- Peel off the first term.
     have shift : ∀ m, sumRange (fun i => (a :: as).getD i 0 * x ^ i) (m + 1) =
         a + x * sumRange (fun i => as.getD i 0 * x ^ i) m := by
@@ -93,7 +93,7 @@ public theorem length_polyAdd (as bs : List Nat) :
   | cons a as ih =>
     cases bs with
     | nil => simp [polyAdd]
-    | cons b bs => simp only [polyAdd, List.length_cons, ih]; lia -filterFacts +splitMatch
+    | cons b bs => simp only [polyAdd, List.length_cons, ih]; lia
 
 public theorem length_polyMul (as bs : List Nat) (hb : bs ≠ []) :
     (polyMul as bs).length ≤ as.length + bs.length - 1 := by
@@ -102,7 +102,7 @@ public theorem length_polyMul (as bs : List Nat) (hb : bs ≠ []) :
   | cons a as ih =>
     have : bs.length ≠ 0 := by simpa using hb
     simp only [polyMul, length_polyAdd, List.length_map, List.length_cons]
-    lia -filterFacts +splitMatch
+    lia
 
 public theorem getD_polyAdd_le (as bs : List Nat) (i : Nat) :
     (polyAdd as bs).getD i 0 ≤ as.getD i 0 + bs.getD i 0 := by
@@ -137,7 +137,7 @@ public theorem getD_polyMul_le (as bs : List Nat) (A B : Nat) (ha : ∀ a ∈ as
       | zero => simp
       | succ i => simpa using ih (fun a h => ha a (by simp [h])) i
     rw [Nat.add_mul, Nat.one_mul]
-    lia -filterFacts +splitMatch
+    lia
 
 /-- The entries at even places. -/
 @[expose] public def evens {α : Type} : List α → List α
@@ -197,11 +197,11 @@ public theorem length_evens_odds {α : Type} (as : List α) (k : Nat) (h : as.le
   induction as using evens.induct generalizing k with
   | case1 a b t ih =>
     simp only [List.length_cons] at h
-    obtain ⟨h₁, h₂⟩ := ih (k - 1) (by lia -filterFacts +splitMatch)
+    obtain ⟨h₁, h₂⟩ := ih (k - 1) (by lia)
     simp only [evens, odds, List.length_cons, h₁, h₂]
-    lia -filterFacts +splitMatch
-  | case2 a => simp at h; lia -filterFacts +splitMatch
-  | case3 => simp at h; simp [evens, odds]; lia -filterFacts +splitMatch
+    lia
+  | case2 a => simp at h; lia
+  | case3 => simp at h; simp [evens, odds]; lia
 
 public theorem polyVal_append (x : Nat) (l l' : List Nat) :
     polyVal x (l ++ l') = polyVal x l + x ^ l.length * polyVal x l' := by

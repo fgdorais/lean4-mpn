@@ -38,7 +38,7 @@ private theorem spec (r a : USlice) (h : 2 * a.size.toNat ≤ r.size.toNat) :
       d.valAt r.start.toNat (a.size.toNat + a.size.toNat) = a.toNat * a.toNat := by
   have := r.toNat_size; have := r.stop_le_size; have := USize.le_iff_toNat_le.1 r.start_le_stop
   rw [USlice.toNat_eq_valAt a]
-  exact Toom.sqrKaratsuba_spec cfg.toom _ _ _ _ _ _ rfl (by show _ ≤ r.array.size; lia -filterFacts +splitMatch)
+  exact Toom.sqrKaratsuba_spec cfg.toom _ _ _ _ _ _ rfl (by show _ ≤ r.array.size; lia)
 
 @[simp] public theorem size_sqrKaratsuba (r a : USlice) :
     (sqrKaratsuba cfg r a).size = r.array.size := by
@@ -53,14 +53,14 @@ public theorem getElem!_sqrKaratsuba (r a : USlice) (i : Nat)
     (sqrKaratsuba cfg r a)[i]! = r.array[i]! := by
   rw [sqrKaratsuba]
   split
-  · exact (spec cfg r a (by assumption)).1.2 i (by lia -filterFacts +splitMatch)
+  · exact (spec cfg r a (by assumption)).1.2 i (by lia)
   · rfl
 
 public theorem valAt_sqrKaratsuba (r a : USlice) (_ha : 0 < a.size)
     (hr : 2 * a.size.toNat ≤ r.size.toNat) :
     (sqrKaratsuba cfg r a).valAt r.start.toNat (2 * a.size.toNat) = a.toNat * a.toNat := by
   simp only [sqrKaratsuba, hr, ↓reduceIte]
-  rw [show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia -filterFacts +splitMatch]
+  rw [show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia]
   exact (spec cfg r a hr).2
 
 end MPN.W64

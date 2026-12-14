@@ -35,15 +35,15 @@ private theorem valAt_allOnes (s lo m : Nat) (h : lo + m ≤ s) :
   | succ m ih =>
     have hx : (allOnes s)[lo]!.toNat = 2 ^ 64 - 1 := by
       rw [allOnes, getElem!_eq_getElem!_toArray, toArray_replicate]
-      simp [show lo < s by lia -filterFacts +splitMatch]
-    rw [valAt_succ, ih (lo + 1) (by lia -filterFacts +splitMatch), hx]
+      simp [show lo < s by lia]
+    rw [valAt_succ, ih (lo + 1) (by lia), hx]
     have := Nat.one_le_two_pow (n := 64 * m)
     rw [Nat.mul_succ, Nat.pow_add, Nat.mul_sub, Nat.mul_one]
-    lia -filterFacts +splitMatch
+    lia
 
 public theorem toNat_allOnes (s : Nat) : (allOnes s).toNat = 2 ^ (64 * s) - 1 := by
   rw [toNat_eq_valAt, show (allOnes s).size = s by simp [allOnes]]
-  exact valAt_allOnes s 0 s (by lia -filterFacts +splitMatch)
+  exact valAt_allOnes s 0 s (by lia)
 
 public theorem size_allOnes (s : Nat) : (allOnes s).size = s := by simp [allOnes]
 
@@ -58,15 +58,15 @@ public theorem fitTo_spec (x : UInt64Array) (m : Nat) (hv : x.toNat < 2 ^ (64 * 
     (fitTo x m).toNat = x.toNat ∧ (fitTo x m).size ≤ m := by
   unfold fitTo
   split
-  · exact ⟨rfl, by lia -filterFacts +splitMatch⟩
+  · exact ⟨rfl, by lia⟩
   · rename_i h
     split
     · rename_i hf
       have := lt_of_fits hf
-      rw [toNat_low _ _ (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt hv, size_low _ _ (by lia -filterFacts +splitMatch)]
-      exact ⟨rfl, by lia -filterFacts +splitMatch⟩
+      rw [toNat_low _ _ (by lia), Nat.mod_eq_of_lt hv, size_low _ _ (by lia)]
+      exact ⟨rfl, by lia⟩
     · rw [toNat_ofNatN, Nat.mod_eq_of_lt hv, size_ofNatN]
-      exact ⟨rfl, by lia -filterFacts +splitMatch⟩
+      exact ⟨rfl, by lia⟩
 
 /-! ## Division -/
 
@@ -77,7 +77,7 @@ private theorem driverOK : MPN.Div.DriverOK ops64B divBase64 id id where
   val_ofα _ := rfl
   base_ok U V h := by
     simp only [ops64B_val] at h ⊢
-    exact val_divBase64 U V (by lia -filterFacts +splitMatch)
+    exact val_divBase64 U V (by lia)
 
 /-- The top nonzero limb of `b > 0` is limb `⌊log₂ b⌋ / 64`. -/
 private theorem top_log2 (b : UInt64Array) (hb : 0 < b.toNat) :
@@ -86,18 +86,18 @@ private theorem top_log2 (b : UInt64Array) (hb : 0 < b.toNat) :
       LimbArray.val UInt64Array (LimbArray.get b (0 + (_root_.Nat.log2 b.toNat / 64 + 1) - 1)) ≠
         0 := by
   generalize hl : _root_.Nat.log2 b.toNat = L
-  have hb₀ : b.toNat ≠ 0 := by lia -filterFacts +splitMatch
+  have hb₀ : b.toNat ≠ 0 := by lia
   have hlo : 2 ^ L ≤ b.toNat := by rw [← hl]; exact Nat.log2_self_le hb₀
   have hhi : b.toNat < 2 ^ (L + 1) := by rw [← hl]; exact Nat.lt_log2_self
   have hB : b.toNat < 2 ^ (64 * b.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
   have hup : b.toNat < 2 ^ (64 * (L / 64 + 1)) :=
-    Nat.lt_of_lt_of_le hhi (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch))
+    Nat.lt_of_lt_of_le hhi (Nat.pow_le_pow_right (by decide) (by lia))
   have hlow : 2 ^ (64 * (L / 64)) ≤ b.toNat :=
-    Nat.le_trans (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)) hlo
+    Nat.le_trans (Nat.pow_le_pow_right (by decide) (by lia)) hlo
   have hnb : L / 64 + 1 ≤ b.size := by
     refine Nat.le_of_not_lt fun h => ?_
-    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 64 * b.size ≤ 64 * (L / 64) by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch
+    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 64 * b.size ≤ 64 * (L / 64) by lia)
+    lia
   have hv : b.valAt 0 (L / 64 + 1) = b.toNat := by
     rw [valAt_mod _ _ hnb, ← toNat_eq_valAt, Nat.mod_eq_of_lt hup]
   refine ⟨hnb, hv, ?_⟩
@@ -108,8 +108,8 @@ private theorem top_log2 (b : UInt64Array) (hb : 0 < b.toNat) :
   have h0' : (b[L / 64]!).toNat = 0 := h0
   rw [h0'] at e
   have := valAt_lt b 0 (L / 64)
-  have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 64 * (L / 64) ≤ L by lia -filterFacts +splitMatch)
-  lia -filterFacts +splitMatch
+  have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 64 * (L / 64) ≤ L by lia)
+  lia
 
 /--
 `(a / b, a % b)`, for `0 < b`: by `divModBase` (`divRem1`) for a divisor of one limb, and otherwise
@@ -131,7 +131,7 @@ private theorem divMod_dc (a b : UInt64Array) (hb : 0 < b.toNat)
     (divMod a b).1.toNat = a.toNat / b.toNat ∧ (divMod a b).2.toNat = a.toNat % b.toNat ∧
       (divMod a b).1.size ≤ a.size + 1 ∧ (divMod a b).2.size ≤ max a.size b.size := by
   have hL : MPN.W64.log2 b.toUSlice = _root_.Nat.log2 b.toNat := by
-    rw [log2_eq, toUSlice_toNat b (by lia -filterFacts +splitMatch)]
+    rw [log2_eq, toUSlice_toNat b (by lia)]
   obtain ⟨hnb, hv, ht⟩ := top_log2 b hb
   unfold divMod
   dsimp only
@@ -146,11 +146,11 @@ private theorem divMod_dc (a b : UInt64Array) (hb : 0 < b.toNat)
     have hA : a.toNat < 2 ^ (64 * a.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
     have hqa : a.toNat / b.toNat < 2 ^ (64 * (a.size + 1)) :=
       Nat.lt_of_le_of_lt (Nat.div_le_self _ _)
-        (Nat.lt_of_lt_of_le hA (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)))
+        (Nat.lt_of_lt_of_le hA (Nat.pow_le_pow_right (by decide) (by lia)))
     have hB : b.toNat < 2 ^ (64 * b.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
     have hrb : a.toNat % b.toNat < 2 ^ (64 * max a.size b.size) :=
       Nat.lt_of_lt_of_le (Nat.lt_trans (Nat.mod_lt _ hb) hB)
-        (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch))
+        (Nat.pow_le_pow_right (by decide) (by lia))
     generalize MPN.Div.divRemG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a
       0 a.size b 0 (_root_.Nat.log2 b.toNat / 64 + 1) = p at d₁ d₂
     have e₁ : p.1.toNat = a.toNat / b.toNat := by rw [toNat_eq_valAt]; exact d₁
@@ -185,7 +185,7 @@ public def div (a b : UInt64Array) : UInt64Array :=
 public theorem toNat_div (a b : UInt64Array) (hb : 0 < b.toNat)
     (hU : a.size + b.size + 1 < USize.size) : (div a b).toNat = a.toNat / b.toNat := by
   have hL : MPN.W64.log2 b.toUSlice = _root_.Nat.log2 b.toNat := by
-    rw [log2_eq, toUSlice_toNat b (by lia -filterFacts +splitMatch)]
+    rw [log2_eq, toUSlice_toNat b (by lia)]
   obtain ⟨hnb, hv, ht⟩ := top_log2 b hb
   unfold div
   dsimp only
@@ -200,7 +200,7 @@ public theorem toNat_div (a b : UInt64Array) (hb : 0 < b.toNat)
     have hA : a.toNat < 2 ^ (64 * a.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
     have hqa : a.toNat / b.toNat < 2 ^ (64 * (a.size + 1)) :=
       Nat.lt_of_le_of_lt (Nat.div_le_self _ _)
-        (Nat.lt_of_lt_of_le hA (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)))
+        (Nat.lt_of_lt_of_le hA (Nat.pow_le_pow_right (by decide) (by lia)))
     have e : (MPN.Div.divQG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0
         a.size b 0 (_root_.Nat.log2 b.toNat / 64 + 1)).toNat = a.toNat / b.toNat := by
       rw [toNat_eq_valAt]; exact d
@@ -220,7 +220,7 @@ public def mod (a b : UInt64Array) : UInt64Array :=
 public theorem toNat_mod (a b : UInt64Array) (hb : 0 < b.toNat)
     (hU : a.size + b.size + 1 < USize.size) : (mod a b).toNat = a.toNat % b.toNat := by
   have hL : MPN.W64.log2 b.toUSlice = _root_.Nat.log2 b.toNat := by
-    rw [log2_eq, toUSlice_toNat b (by lia -filterFacts +splitMatch)]
+    rw [log2_eq, toUSlice_toNat b (by lia)]
   obtain ⟨hnb, hv, ht⟩ := top_log2 b hb
   unfold mod
   dsimp only

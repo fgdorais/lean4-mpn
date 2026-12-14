@@ -39,26 +39,26 @@ public theorem loopBound_win (r : UInt32Array) (off : Nat) (arr : UInt32Array) (
     WordArray.LoopBound r off.toUSize n.toUSize ∧ WordArray.LoopBound arr st.toUSize n.toUSize := by
   have := USize.le_size
   simp only [WordArray.LoopBound]
-  rw [toNat_toUSize (by lia -filterFacts +splitMatch), toNat_toUSize (by lia -filterFacts +splitMatch), toNat_toUSize (by lia -filterFacts +splitMatch)]
-  exact ⟨⟨h, by lia -filterFacts +splitMatch⟩, ⟨ha, by lia -filterFacts +splitMatch⟩⟩
+  rw [toNat_toUSize (by lia), toNat_toUSize (by lia), toNat_toUSize (by lia)]
+  exact ⟨⟨h, by lia⟩, ⟨ha, by lia⟩⟩
 
 /-- The limbs of a slice lie in its array. -/
 private theorem slice_bound (a : UInt32Array.Slice) : a.start + a.size ≤ a.array.size := by
-  have := a.stop_le_array_size; have := a.start_le_stop; have := a.size_eq; lia -filterFacts +splitMatch
+  have := a.stop_le_array_size; have := a.start_le_stop; have := a.size_eq; lia
 
 /-- A window plus a window times a limb fits in one more limb. -/
 private theorem add_mul_lt {V A x P B : Nat} (hV : V < P) (hA : A < P) (hx : x < B) :
     V + A * x < P * B := by
-  have e₁ : A * x ≤ (P - 1) * x := Nat.mul_le_mul_right _ (by lia -filterFacts +splitMatch)
+  have e₁ : A * x ≤ (P - 1) * x := Nat.mul_le_mul_right _ (by lia)
   have e₂ : (P - 1) * x + (P - 1) = (P - 1) * (x + 1) := by rw [Nat.mul_succ]
   have e₃ : (P - 1) * (x + 1) ≤ (P - 1) * B := Nat.mul_le_mul_left _ hx
-  have e₄ : (P - 1) * B < P * B := Nat.mul_lt_mul_of_pos_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have e₄ : (P - 1) * B < P * B := Nat.mul_lt_mul_of_pos_right (by lia) (by lia)
   generalize A * x = u at *
   generalize (P - 1) * x = v at *
   generalize (P - 1) * (x + 1) = w at *
   generalize (P - 1) * B = s at *
   generalize P * B = t at *
-  lia -filterFacts +splitMatch
+  lia
 
 /-! ## Adding a multiple -/
 
@@ -86,9 +86,9 @@ public theorem addMul1_spec (r : UInt32Array) (off : Nat) (a : UInt32Array.Slice
     have hb := loopBound_win r off a.array a.start a.size h (slice_bound a) hs
     obtain ⟨s₁, s₂, s₃⟩ := WordArray.addMul1W_spec r off.toUSize a.array a.start.toUSize
       a.size.toUSize x 0 hb.1 hb.2
-    have e₁ := toNat_toUSize (n := off) (by have := USize.le_size; lia -filterFacts +splitMatch)
-    have e₂ := toNat_toUSize (n := a.size) (by have := USize.le_size; have := slice_bound a; lia -filterFacts +splitMatch)
-    have e₃ := toNat_toUSize (n := a.start) (by have := USize.le_size; have := slice_bound a; lia -filterFacts +splitMatch)
+    have e₁ := toNat_toUSize (n := off) (by have := USize.le_size; lia)
+    have e₂ := toNat_toUSize (n := a.size) (by have := USize.le_size; have := slice_bound a; lia)
+    have e₃ := toNat_toUSize (n := a.start) (by have := USize.le_size; have := slice_bound a; lia)
     simp only [e₁, e₂, e₃] at s₂ s₃
     refine ⟨⟨s₁, s₂⟩, ?_⟩
     rw [toNat_eq_valAt]
@@ -116,9 +116,9 @@ over the limb there, inside the fold, so that no pair of the new limbs and the c
   if hs : r.size < 4294967295 ∧ arr.size < 4294967295 then
     WordFolds.foldThen n.toUSize
       (WordArray.addMul1Step UInt32Array arr st.toUSize n.toUSize
-        (loopBound_win r off arr st n (by lia -filterFacts +splitMatch) ha hs).2 x) r off.toUSize
-      (loopBound_win r off arr st n (by lia -filterFacts +splitMatch) ha hs).1 0 0
-      (fun r' e c => r'.set (off + n) c (by have : r'.size = r.size := e; lia -filterFacts +splitMatch))
+        (loopBound_win r off arr st n (by lia) ha hs).2 x) r off.toUSize
+      (loopBound_win r off arr st n (by lia) ha hs).1 0 0
+      (fun r' e c => r'.set (off + n) c (by have : r'.size = r.size := e; lia))
   else
     LimbArray.writeNat r off (n + 1) (r.valAt off (n + 1) + arr.valAt st n * x.toNat)
 
@@ -141,11 +141,11 @@ private theorem set_carry (r : UInt32Array) (off n V : Nat) (q : UInt32Array × 
   refine ⟨⟨by show (q.1.set _ _ _).size = r.size; rw [UInt32Array.size_set, hq₁],
     fun i hi => ?_⟩, ?_⟩
   · show (q.1.set _ _ _)[i]! = r[i]!
-    rw [UInt32Array.getElem!_set, ite_eq_right (by lia -filterFacts +splitMatch), hq₂ i (by lia -filterFacts +splitMatch)]
+    rw [UInt32Array.getElem!_set, ite_eq_right (by lia), hq₂ i (by lia)]
   · rw [UInt32Array.valAt_add, UInt32Array.valAt_one, UInt32Array.getElem!_set,
       ite_eq_left rfl, hr1, UInt32Array.valAt_congr (b := q.1) _ fun i _ _ => by
-        rw [UInt32Array.getElem!_set, ite_eq_right (by lia -filterFacts +splitMatch)]]
-    lia -filterFacts +splitMatch
+        rw [UInt32Array.getElem!_set, ite_eq_right (by lia)]]
+    lia
 
 /-- The window of `addMul1SetW`, when the limb at `off + n` is zero. -/
 private theorem addMul1SetW_spec (r : UInt32Array) (off : Nat) (arr : UInt32Array) (st n : Nat)
@@ -159,13 +159,13 @@ private theorem addMul1SetW_spec (r : UInt32Array) (off : Nat) (arr : UInt32Arra
   unfold addMul1SetW
   split
   · rename_i hs
-    have hb := loopBound_win r off arr st n (by lia -filterFacts +splitMatch) ha hs
+    have hb := loopBound_win r off arr st n (by lia) ha hs
     rw [WordFolds.foldThen_eq, WordArray.foldUInPlaceThen]
     obtain ⟨f₁, f₂, f₃⟩ := WordArray.addMul1Fold_spec arr st.toUSize n.toUSize hb.2 x r
       off.toUSize hb.1 0 0
-    have e₁ := toNat_toUSize (n := off) (by have := USize.le_size; lia -filterFacts +splitMatch)
-    have e₂ := toNat_toUSize (n := n) (by have := USize.le_size; lia -filterFacts +splitMatch)
-    have e₃ := toNat_toUSize (n := st) (by have := USize.le_size; lia -filterFacts +splitMatch)
+    have e₁ := toNat_toUSize (n := off) (by have := USize.le_size; lia)
+    have e₂ := toNat_toUSize (n := n) (by have := USize.le_size; lia)
+    have e₃ := toNat_toUSize (n := st) (by have := USize.le_size; lia)
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, e₁, e₂, e₃] at f₂ f₃
     exact set_carry r off n _ _ f₁ f₂ f₃ hr1 _
   · rw [hr1]
@@ -174,7 +174,7 @@ private theorem addMul1SetW_spec (r : UInt32Array) (off : Nat) (arr : UInt32Arra
       exact add_mul_lt (UInt32Array.valAt_lt r off n) (UInt32Array.valAt_lt arr st n) x.toNat_lt
     refine ⟨writes_writeNat .., ?_⟩
     rw [show (LimbArray.writeNat r off (n + 1) _).valAt off (n + 1) = _ from
-      LimbArray.valAt_writeNat _ _ _ _ (show off + (n + 1) ≤ r.size by lia -filterFacts +splitMatch)]
+      LimbArray.valAt_writeNat _ _ _ _ (show off + (n + 1) ≤ r.size by lia)]
     exact Nat.mod_eq_of_lt hv
 
 /-- `addMul1SetW` adds when the limb at `off + n` is zero. -/
@@ -184,7 +184,7 @@ public theorem toNat_addMul1SetW (r : UInt32Array) (off : Nat) (arr : UInt32Arra
       toNat (addMul1SetW r off arr st n x h ha) =
         toNat r + 2 ^ (32 * off) * (arr.valAt st n * x.toNat) := by
   obtain ⟨hw, hv⟩ := addMul1SetW_spec r off arr st n x h ha hz
-  have hwh := hw.valAt_whole (by show off + (n + 1) ≤ r.size; lia -filterFacts +splitMatch)
+  have hwh := hw.valAt_whole (by show off + (n + 1) ≤ r.size; lia)
   have hs : (addMul1SetW r off arr st n x h ha).size = r.size := hw.1
   refine ⟨hs, ?_⟩
   change UInt32Array.valAt _ 0 (addMul1SetW r off arr st n x h ha).size +
@@ -192,7 +192,7 @@ public theorem toNat_addMul1SetW (r : UInt32Array) (off : Nat) (arr : UInt32Arra
         2 ^ (32 * off) * (addMul1SetW r off arr st n x h ha).valAt off (n + 1) at hwh
   rw [hv, Nat.mul_add] at hwh
   rw [toNat_array_eq_valAt, toNat_array_eq_valAt]
-  lia -filterFacts +splitMatch
+  lia
 
 /-- `addMul1SetW` on the limbs of a slice. -/
 public def addMul1Set (r : UInt32Array) (off : Nat) (a : UInt32Array.Slice) (x : UInt32)
@@ -215,7 +215,7 @@ object, for the rows of the schoolbook square.
 -/
 public def addMul1SetPre (r : UInt32Array) (off : Nat) (a : UInt32Array.Slice) (n : Nat)
     (x : UInt32) (hn : n ≤ a.size) (h : off + n < r.size) : UInt32Array :=
-  addMul1SetW r off a.array a.start n x h (by have := slice_bound a; lia -filterFacts +splitMatch)
+  addMul1SetW r off a.array a.start n x h (by have := slice_bound a; lia)
 
 @[simp] public theorem size_addMul1SetPre (r : UInt32Array) (off : Nat) (a : UInt32Array.Slice)
     (n : Nat) (x : UInt32) (hn : n ≤ a.size) (h : off + n < r.size) :

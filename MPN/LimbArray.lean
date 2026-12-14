@@ -69,15 +69,15 @@ public theorem valAt_lt (a : A) (lo n : Nat) : valAt a lo n < 2 ^ (R.w * n) := b
     generalize R.val (R.get a lo) = x at *
     have : B * v + B ≤ B * P := by
       rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left B h₁
-    lia -filterFacts +splitMatch
+    lia
 
 /-- `valAt` only depends on the limbs it reads. -/
 public theorem valAt_congr {a b : A} {lo : Nat} :
     (n : Nat) → (∀ i, lo ≤ i → i < lo + n → R.get a i = R.get b i) → valAt a lo n = valAt b lo n
   | 0, _ => by simp
   | n + 1, h => by
-    rw [valAt_succ, valAt_succ, h lo (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch),
-      valAt_congr n fun i h₁ h₂ => h i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
+    rw [valAt_succ, valAt_succ, h lo (by lia) (by lia),
+      valAt_congr n fun i h₁ h₂ => h i (by lia) (by lia)]
 
 /-- Splits `valAt` into its low `m` limbs and the `k` limbs above them. -/
 public theorem valAt_add (a : A) (lo m k : Nat) :
@@ -95,7 +95,7 @@ public theorem valAt_add (a : A) (lo m k : Nat) :
 /-- The low `m` of `n` limbs of a value: its residue modulo `2^(w m)`. -/
 public theorem valAt_mod (a : A) (lo : Nat) {m n : Nat} (h : m ≤ n) :
     valAt a lo m = valAt a lo n % 2 ^ (R.w * m) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = m + k := ⟨n - m, by lia -filterFacts +splitMatch⟩
+  obtain ⟨k, rfl⟩ : ∃ k, n = m + k := ⟨n - m, by lia⟩
   rw [valAt_add, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (valAt_lt ..)]
 
 /-- `valAt` of limbs that are all zero. -/
@@ -103,14 +103,14 @@ public theorem valAt_eq_zero {a : A} {lo : Nat} :
     (n : Nat) → (∀ i, lo ≤ i → i < lo + n → R.val (R.get a i) = 0) → valAt a lo n = 0
   | 0, _ => by simp
   | n + 1, h => by
-    rw [valAt_succ, h lo (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), valAt_eq_zero n fun i h₁ h₂ => h i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
+    rw [valAt_succ, h lo (by lia) (by lia), valAt_eq_zero n fun i h₁ h₂ => h i (by lia) (by lia)]
     simp
 
 /-- Limb `i` of `n` limbs is a digit of their value. -/
 public theorem val_get_eq (a : A) {n i : Nat} (h : i < n) :
     R.val (R.get a i) = valAt a 0 n / 2 ^ (R.w * i) % 2 ^ R.w := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = i + 1 + k := ⟨n - i - 1, by lia -filterFacts +splitMatch⟩
-  rw [show i + 1 + k = i + (1 + k) by lia -filterFacts +splitMatch, valAt_add, Nat.zero_add, valAt_add a i 1 k, valAt_one,
+  obtain ⟨k, rfl⟩ : ∃ k, n = i + 1 + k := ⟨n - i - 1, by lia⟩
+  rw [show i + 1 + k = i + (1 + k) by lia, valAt_add, Nat.zero_add, valAt_add a i 1 k, valAt_one,
     Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt (valAt_lt ..), Nat.zero_add,
     Nat.mul_one, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (R.val_lt _)]
 
@@ -123,7 +123,7 @@ public theorem testBit_valAt (a : A) {n j : Nat} (h : j < R.w * n) :
   congr 1
   have := Nat.div_add_mod j R.w
   rw [Nat.mul_comm] at this
-  lia -filterFacts +splitMatch
+  lia
 
 /-! ## Writing a value -/
 
@@ -144,15 +144,15 @@ public theorem get_writeNat (a : A) (o len v i : Nat) (h : i < o ∨ o + len ≤
     R.get (writeNat a o len v) i = R.get a i := by
   induction len generalizing a o v with
   | zero => rfl
-  | succ len ih => rw [writeNat, ih _ _ _ (by lia -filterFacts +splitMatch), R.get_set_ne _ _ _ _ (by lia -filterFacts +splitMatch)]
+  | succ len ih => rw [writeNat, ih _ _ _ (by lia), R.get_set_ne _ _ _ _ (by lia)]
 
 public theorem valAt_writeNat (a : A) (o len v : Nat) (h : o + len ≤ R.size a) :
     valAt (writeNat a o len v) o len = v % 2 ^ (R.w * len) := by
   induction len generalizing a o v with
   | zero => simp [Nat.mod_one]
   | succ len ih =>
-    rw [writeNat, valAt_succ, get_writeNat _ _ _ _ _ (by lia -filterFacts +splitMatch), R.val_get_set_self _ _ _ (by lia -filterFacts +splitMatch),
-      ih _ _ _ (by rw [R.size_set]; lia -filterFacts +splitMatch), Nat.mul_succ, Nat.pow_add, Nat.mul_comm (2 ^ (R.w * len)),
+    rw [writeNat, valAt_succ, get_writeNat _ _ _ _ _ (by lia), R.val_get_set_self _ _ _ (by lia),
+      ih _ _ _ (by rw [R.size_set]; lia), Nat.mul_succ, Nat.pow_add, Nat.mul_comm (2 ^ (R.w * len)),
       Nat.mod_mul]
 
 /-! ## The compiled value
@@ -177,8 +177,8 @@ public theorem valAtFast_eq (a : A) (lo n : Nat) : valAtFast a lo n = valAt a lo
     · subst n; simp
     · split
       · subst n; simp
-      · rw [ih _ (by lia -filterFacts +splitMatch), ih _ (by lia -filterFacts +splitMatch), Nat.shiftLeft_eq, Nat.mul_comm (valAt a _ _),
-          ← valAt_add, show n / 2 + (n - n / 2) = n by lia -filterFacts +splitMatch]
+      · rw [ih _ (by lia), ih _ (by lia), Nat.shiftLeft_eq, Nat.mul_comm (valAt a _ _),
+          ← valAt_add, show n / 2 + (n - n / 2) = n by lia]
 
 @[csimp] public theorem valAt_eq_valAtFast : @valAt = @valAtFast := by
   funext A L R a lo n

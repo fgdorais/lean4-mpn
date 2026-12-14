@@ -45,14 +45,14 @@ private theorem barrett_bound {P n x d μ : Nat} (hP : 2 ≤ P) (hn : 1 ≤ n) (
   generalize hT : P ^ (n + 1) = T
   generalize hU : P ^ (2 * n) = U at hA hB hx
   have hST : S * T = U := by
-    rw [← hS, ← hT, ← hU, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
-  have hS0 : 0 < S := by rw [← hS]; exact Nat.pow_pos (by lia -filterFacts +splitMatch)
-  have hT0 : 0 < T := by rw [← hT]; exact Nat.pow_pos (by lia -filterFacts +splitMatch)
+    rw [← hS, ← hT, ← hU, ← Nat.pow_add]; congr 1; lia
+  have hS0 : 0 < S := by rw [← hS]; exact Nat.pow_pos (by lia)
+  have hT0 : 0 < T := by rw [← hT]; exact Nat.pow_pos (by lia)
   have hSd : S ≤ d := by
-    have : P ^ n = P * S := by rw [← hS, ← Nat.pow_succ']; congr 1; lia -filterFacts +splitMatch
+    have : P ^ n = P * S := by rw [← hS, ← Nat.pow_succ']; congr 1; lia
     have := Nat.mul_le_mul_right S hP
-    lia -filterFacts +splitMatch
-  have hd0 : 0 < d := by lia -filterFacts +splitMatch
+    lia
+  have hd0 : 0 < d := by lia
   generalize hx₁ : x / S = x₁
   have e₁ : x₁ * S ≤ x := by rw [← hx₁]; exact Nat.div_mul_le_self x S
   have e₂ : x < (x₁ + 1) * S := by
@@ -70,7 +70,7 @@ private theorem barrett_bound {P n x d μ : Nat} (hP : 2 ≤ P) (hn : 1 ≤ n) (
         _ = x₁ * S * (d * μ) := by grind
         _ ≤ x₁ * S * U := Nat.mul_le_mul_left _ hA
         _ ≤ x * U := Nat.mul_le_mul_right _ e₁
-    exact Nat.le_of_mul_le_mul_right g₁ (by lia -filterFacts +splitMatch)
+    exact Nat.le_of_mul_le_mul_right g₁ (by lia)
   · -- `x U < ((q + 1) d + S + 5 d) U`.
     have g₁ : x * U ≤ x * (d * μ) + 5 * (x * d) := by
       calc x * U ≤ x * (d * (μ + 5)) := Nat.mul_le_mul_left x (Nat.le_of_lt hB)
@@ -84,13 +84,13 @@ private theorem barrett_bound {P n x d μ : Nat} (hP : 2 ≤ P) (hn : 1 ≤ n) (
         _ = (q + 1) * d * U + S * U := by rw [← hST]; grind
     have g₃ : 5 * (x * d) < 5 * d * U := by
       have := Nat.mul_lt_mul_of_pos_right hx hd0
-      lia -filterFacts +splitMatch
+      lia
     have g₄ : x * U < ((q + 1) * d + S + 5 * d) * U := by
       rw [Nat.add_mul, Nat.add_mul]
-      lia -filterFacts +splitMatch
+      lia
     have := Nat.lt_of_mul_lt_mul_right g₄
     rw [Nat.add_mul]
-    lia -filterFacts +splitMatch
+    lia
 
 /-- Barrett's estimate from the reciprocal of the top limbs is at most 7 below the quotient. -/
 private theorem trunc_bound {P n k x d μ : Nat} (hP : 8 ≤ P) (hk : 1 ≤ k) (hkn : k + 1 ≤ n)
@@ -100,19 +100,19 @@ private theorem trunc_bound {P n k x d μ : Nat} (hP : 8 ≤ P) (hk : 1 ≤ k) (
     x / P ^ (n - 1) * μ / P ^ (k + 2) * d ≤ x ∧
       x < (x / P ^ (n - 1) * μ / P ^ (k + 2) + 8) * d := by
   generalize hS : P ^ (n - k - 1) = S at hA hB
-  have hS0 : 0 < S := by rw [← hS]; exact Nat.pow_pos (by lia -filterFacts +splitMatch)
-  have hPn1 : P ^ (n - 1) = S * P ^ k := by rw [← hS, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
-  have hPn : P ^ n = S * P ^ k * P := by rw [← hPn1, ← Nat.pow_succ]; congr 1; lia -filterFacts +splitMatch
+  have hS0 : 0 < S := by rw [← hS]; exact Nat.pow_pos (by lia)
+  have hPn1 : P ^ (n - 1) = S * P ^ k := by rw [← hS, ← Nat.pow_add]; congr 1; lia
+  have hPn : P ^ n = S * P ^ k * P := by rw [← hPn1, ← Nat.pow_succ]; congr 1; lia
   have hT : P ≤ P ^ k := by
-    have := Nat.pow_le_pow_right (show 0 < P by lia -filterFacts +splitMatch) hk; rwa [Nat.pow_one] at this
+    have := Nat.pow_le_pow_right (show 0 < P by lia) hk; rwa [Nat.pow_one] at this
   have hP2 : P ^ (2 * (k + 1)) = P ^ k * P * (P ^ k * P) := by
-    rw [show 2 * (k + 1) = (k + 1) + (k + 1) by lia -filterFacts +splitMatch, Nat.pow_add, Nat.pow_succ]
+    rw [show 2 * (k + 1) = (k + 1) + (k + 1) by lia, Nat.pow_add, Nat.pow_succ]
   have hP3 : P ^ (k + 1) = P ^ k * P := Nat.pow_succ ..
   have hP4 : P ^ (k + 2) = P ^ k * P * P := by rw [Nat.pow_succ, Nat.pow_succ]
   -- The estimate from `X = ⌊x / S⌋` by `D`.
   have hXq : x / P ^ (n - 1) = x / S / P ^ (k + 1 - 1) := by
-    rw [hPn1, Nat.div_div_eq_div_mul, show k + 1 - 1 = k by lia -filterFacts +splitMatch]
-  rw [hXq, show k + 2 = k + 1 + 1 by lia -filterFacts +splitMatch]
+    rw [hPn1, Nat.div_div_eq_div_mul, show k + 1 - 1 = k by lia]
+  rw [hXq, show k + 2 = k + 1 + 1 by lia]
   rw [hPn] at hd hnorm
   rw [hP2] at hA hB
   generalize hTk : P ^ k = T at *
@@ -121,28 +121,28 @@ private theorem trunc_bound {P n k x d μ : Nat} (hP : 8 ≤ P) (hk : 1 ≤ k) (
   have hdm := Nat.div_add_mod d S
   have hmS := Nat.mod_lt d hS0
   have hDS : D * S = S * (d / S) + S := by rw [← hD]; grind
-  have hd₁ : d < D * S := by lia -filterFacts +splitMatch
-  have hd₂ : D * S ≤ d + S := by lia -filterFacts +splitMatch
+  have hd₁ : d < D * S := by lia
+  have hd₂ : D * S ≤ d + S := by lia
   -- `D` is normalized: `S T P ≤ 2 d < 2 D S`.
   have hnormD : P ^ (k + 1) ≤ 2 * D := by
     rw [hP3]
     have h₁ : S * (T * P) < S * (2 * D) := by
       have e₁ : S * (T * P) = S * T * P := by grind
       have e₂ : S * (2 * D) = 2 * (D * S) := by grind
-      lia -filterFacts +splitMatch
+      lia
     exact Nat.le_of_lt (Nat.lt_of_mul_lt_mul_left h₁)
   -- `⌊x / S⌋ < 2 T² P ≤ (T P)²`.
   have hX : x / S < P ^ (2 * (k + 1)) := by
     rw [hP2, Nat.div_lt_iff_lt_mul hS0]
-    have h₁ : 2 * T * d < 2 * T * (S * T * P) := Nat.mul_lt_mul_of_pos_left hd (by lia -filterFacts +splitMatch)
-    have h₂ : T * T * P * 2 ≤ T * T * P * P := Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)
+    have h₁ : 2 * T * d < 2 * T * (S * T * P) := Nat.mul_lt_mul_of_pos_left hd (by lia)
+    have h₂ : T * T * P * 2 ≤ T * T * P * P := Nat.mul_le_mul_left _ (by lia)
     have e₁ : 2 * T * (S * T * P) = T * T * P * 2 * S := by grind
     have e₂ : T * P * (T * P) * S = T * T * P * P * S := by grind
     have h₃ := Nat.mul_le_mul_right S h₂
-    lia -filterFacts +splitMatch
+    lia
   rw [hP2] at hX
   have hB' : T * P * (T * P) < D * (μ + 5) := hB
-  obtain ⟨b₁, b₂⟩ := barrett_bound (n := k + 1) (x := x / S) (show 2 ≤ P by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨b₁, b₂⟩ := barrett_bound (n := k + 1) (x := x / S) (show 2 ≤ P by lia) (by lia)
     hnormD (by rw [hP2]; exact hA) (by rw [hP2]; exact hB') (by rw [hP2]; exact hX)
   generalize x / S / P ^ (k + 1 - 1) * μ / P ^ (k + 1 + 1) = q at *
   have hxS₁ : x / S * S ≤ x := Nat.div_mul_le_self x S
@@ -154,33 +154,33 @@ private theorem trunc_bound {P n k x d μ : Nat} (hP : 8 ≤ P) (hk : 1 ≤ k) (
     have : q * d ≤ q * D * S := by
       rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left _ (Nat.le_of_lt hd₁)
     have := Nat.mul_le_mul_right S b₁
-    lia -filterFacts +splitMatch
+    lia
   refine ⟨c₁, ?_⟩
   -- `x < (X + 1) S ≤ (q + 7) D S ≤ (q + 7) (d + S)`, and `(q + 7) S ≤ d`.
   have hq : q < 2 * T := by
     have : q * d < 2 * T * d := Nat.lt_of_le_of_lt c₁ hx
     exact Nat.lt_of_mul_lt_mul_right this
   have c₂ : x < (q + 7) * D * S := by
-    have : (X + 1) * S ≤ (q + 7) * D * S := Nat.mul_le_mul_right S (by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch
+    have : (X + 1) * S ≤ (q + 7) * D * S := Nat.mul_le_mul_right S (by lia)
+    lia
   have c₃ : (q + 7) * D * S ≤ (q + 7) * d + (q + 7) * S := by
     rw [Nat.mul_assoc, ← Nat.mul_add]; exact Nat.mul_le_mul_left _ hd₂
   have c₄ : (q + 7) * S ≤ d := by
-    have h₁ : (q + 7) * S ≤ (2 * T + 6) * S := Nat.mul_le_mul_right S (by lia -filterFacts +splitMatch)
+    have h₁ : (q + 7) * S ≤ (2 * T + 6) * S := Nat.mul_le_mul_right S (by lia)
     have h₂ : S * T * 8 ≤ S * T * P := Nat.mul_le_mul_left _ hP
-    have h₃ : S * 8 ≤ S * T := Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)
+    have h₃ : S * 8 ≤ S * T := Nat.mul_le_mul_left _ (by lia)
     have e₁ : (2 * T + 6) * S = 2 * (S * T) + 6 * S := by grind
-    lia -filterFacts +splitMatch
+    lia
   rw [Nat.add_mul (q + 7) 1, Nat.one_mul] at *
-  lia -filterFacts +splitMatch
+  lia
 
 /-- The floors of the Newton correction `δ = ⌊μₕ ⌊e / Bᵗ⌋ / Bʰ⁺²⌋`, with `t + h + 2 = 2 h`. -/
 private theorem newton_floors {P t h μh e : Nat} (hP : 2 ≤ P) (ht : t + 2 = h) :
     μh * (e / P ^ t) / P ^ (h + 2) * P ^ (2 * h) ≤ μh * e ∧
       μh * e < (μh * (e / P ^ t) / P ^ (h + 2) + 1) * P ^ (2 * h) + μh * P ^ t := by
-  have hU : P ^ (2 * h) = P ^ (h + 2) * P ^ t := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
-  have hT0 : 0 < P ^ t := Nat.pow_pos (by lia -filterFacts +splitMatch)
-  have hH0 : 0 < P ^ (h + 2) := Nat.pow_pos (by lia -filterFacts +splitMatch)
+  have hU : P ^ (2 * h) = P ^ (h + 2) * P ^ t := by rw [← Nat.pow_add]; congr 1; lia
+  have hT0 : 0 < P ^ t := Nat.pow_pos (by lia)
+  have hH0 : 0 < P ^ (h + 2) := Nat.pow_pos (by lia)
   generalize hE : e / P ^ t = E at *
   have e₁ : E * P ^ t ≤ e := by rw [← hE]; exact Nat.div_mul_le_self e _
   have e₂ : e < (E + 1) * P ^ t := by
@@ -210,24 +210,24 @@ private theorem newton_pos {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
     (heb : e < P ^ (n + 1)) :
     d * (μh * P ^ k + μh * (e / P ^ (h - 2)) / P ^ (h + 2)) ≤ P ^ (2 * n) ∧
       P ^ (2 * n) < d * (μh * P ^ k + μh * (e / P ^ (h - 2)) / P ^ (h + 2) + 4) := by
-  obtain ⟨f₁, f₂⟩ := newton_floors (μh := μh) (e := e) hP (show h - 2 + 2 = h by lia -filterFacts +splitMatch)
+  obtain ⟨f₁, f₂⟩ := newton_floors (μh := μh) (e := e) hP (show h - 2 + 2 = h by lia)
   generalize μh * (e / P ^ (h - 2)) / P ^ (h + 2) = δ at *
-  have hQ : P ^ (n + h) = P ^ (2 * h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
-  have h2n : P ^ (2 * n) = P ^ (n + h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+  have hQ : P ^ (n + h) = P ^ (2 * h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
+  have h2n : P ^ (2 * n) = P ^ (n + h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
   have hQt : P ^ (n + h) * P ^ (h - 2) = P ^ (2 * h) * P ^ (n - 2) := by
-    rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+    rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia
   have hn2 : P ^ (n - 2) ≤ d := by
     have : P ^ n = P ^ (n - 2) * (P * P) := by
-      rw [← Nat.pow_two, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+      rw [← Nat.pow_two, ← Nat.pow_add]; congr 1; lia
     have := Nat.mul_le_mul_left (P ^ (n - 2)) (Nat.mul_le_mul hP hP)
-    lia -filterFacts +splitMatch
+    lia
   have he2 : e * e < P ^ (2 * h) * (2 * d) := by
     have h₁ : e * e < P ^ (n + 1) * P ^ (n + 1) := Nat.mul_lt_mul'' heb heb
     have h₂ : P ^ (n + 1) * P ^ (n + 1) ≤ P ^ (2 * h) * P ^ n := by
-      rw [← Nat.pow_add, ← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      rw [← Nat.pow_add, ← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia) (by lia)
     have h₃ := Nat.mul_le_mul_left (P ^ (2 * h)) hnorm
-    lia -filterFacts +splitMatch
-  have hU0 : 0 < P ^ (2 * h) := Nat.pow_pos (by lia -filterFacts +splitMatch)
+    lia
+  have hU0 : 0 < P ^ (2 * h) := Nat.pow_pos (by lia)
   rw [h2n, ← he]
   generalize P ^ (2 * h) = U at *
   generalize P ^ k = K at *
@@ -246,7 +246,7 @@ private theorem newton_pos {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
     have : d * δ * U ≤ K * e * U := by rw [Nat.mul_comm (K * e), ← Nat.mul_assoc]; exact hA
     exact Nat.le_of_mul_le_mul_right this hU0
   have hB : U * K * e < U * (d * (δ + 1) + d + 2 * d) := by
-    have g₁ : d * (μh * e) < d * ((δ + 1) * U + μh * T) := Nat.mul_lt_mul_of_pos_left f₂ (by lia -filterFacts +splitMatch)
+    have g₁ : d * (μh * e) < d * ((δ + 1) * U + μh * T) := Nat.mul_lt_mul_of_pos_left f₂ (by lia)
     have g₂ : d * μh * T ≤ U * d := by
       calc d * μh * T ≤ (d * μh + e) * T := Nat.mul_le_mul_right _ (Nat.le_add_right _ _)
         _ = U * K * T := by rw [he]
@@ -256,7 +256,7 @@ private theorem newton_pos {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
     have g₄ : d * ((δ + 1) * U + μh * T) = d * (δ + 1) * U + d * μh * T := by grind
     have g₅ : U * (d * (δ + 1) + d + 2 * d) = d * (δ + 1) * U + U * d + U * (2 * d) := by grind
     rw [Nat.mul_assoc d μh e] at g₃
-    lia -filterFacts +splitMatch
+    lia
   constructor
   · calc d * (μh * K + δ) = d * μh * K + d * δ := by grind
       _ ≤ d * μh * K + K * e := Nat.add_le_add_left hdK _
@@ -265,7 +265,7 @@ private theorem newton_pos {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
       have : K * e * U < (d * (δ + 1) + d + 2 * d) * U := by
         rw [Nat.mul_comm (K * e), ← Nat.mul_assoc, Nat.mul_comm _ U]; exact hB
       have := Nat.lt_of_mul_lt_mul_right this
-      lia -filterFacts +splitMatch
+      lia
     calc (d * μh + e) * K = d * μh * K + K * e := by grind
       _ < d * μh * K + (d * δ + 4 * d) := Nat.add_lt_add_left hKe _
       _ = d * (μh * K + δ + 4) := by grind
@@ -277,26 +277,26 @@ private theorem newton_neg {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
     (hc : μh * (e / P ^ (h - 2)) / P ^ (h + 2) + 2 ≤ μh * P ^ k) :
     d * (μh * P ^ k - (μh * (e / P ^ (h - 2)) / P ^ (h + 2) + 1) - 1) ≤ P ^ (2 * n) ∧
       P ^ (2 * n) < d * (μh * P ^ k - (μh * (e / P ^ (h - 2)) / P ^ (h + 2) + 1) - 1 + 5) := by
-  obtain ⟨f₁, f₂⟩ := newton_floors (μh := μh) (e := e) hP (show h - 2 + 2 = h by lia -filterFacts +splitMatch)
+  obtain ⟨f₁, f₂⟩ := newton_floors (μh := μh) (e := e) hP (show h - 2 + 2 = h by lia)
   generalize μh * (e / P ^ (h - 2)) / P ^ (h + 2) = δ at *
-  have hQ : P ^ (n + h) = P ^ (2 * h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
-  have h2n : P ^ (2 * n) = P ^ (n + h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+  have hQ : P ^ (n + h) = P ^ (2 * h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
+  have h2n : P ^ (2 * n) = P ^ (n + h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
   have hQt : P ^ (n + h) * P ^ (h - 2) = P ^ (2 * h) * P ^ (n - 2) := by
-    rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+    rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia
   have hn2 : 2 * P ^ (n - 2) ≤ d := by
     have : P ^ n = P ^ (n - 2) * (P * P) := by
-      rw [← Nat.pow_two, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+      rw [← Nat.pow_two, ← Nat.pow_add]; congr 1; lia
     have := Nat.mul_le_mul_left (P ^ (n - 2)) (Nat.mul_le_mul hP hP)
-    lia -filterFacts +splitMatch
+    lia
   have heQ : e ≤ P ^ (n + h) := Nat.le_of_lt (Nat.lt_of_lt_of_le heb
-    (Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)))
+    (Nat.pow_le_pow_right (by lia) (by lia)))
   have he2 : e * e < P ^ (2 * h) * (2 * d) := by
     have h₁ : e * e < P ^ (n + 1) * P ^ (n + 1) := Nat.mul_lt_mul'' heb heb
     have h₂ : P ^ (n + 1) * P ^ (n + 1) ≤ P ^ (2 * h) * P ^ n := by
-      rw [← Nat.pow_add, ← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      rw [← Nat.pow_add, ← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia) (by lia)
     have h₃ := Nat.mul_le_mul_left (P ^ (2 * h)) hnorm
-    lia -filterFacts +splitMatch
-  have hU0 : 0 < P ^ (2 * h) := Nat.pow_pos (by lia -filterFacts +splitMatch)
+    lia
+  have hU0 : 0 < P ^ (2 * h) := Nat.pow_pos (by lia)
   rw [h2n]
   generalize P ^ (2 * h) = U at *
   generalize P ^ k = K at *
@@ -309,7 +309,7 @@ private theorem newton_neg {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
   · -- `K e ≤ d (δ + 2)`.
     have hKe : K * e ≤ d * (δ + 2) := by
       have g₁ : d * (μh * e) < d * ((δ + 1) * U + μh * T) :=
-        Nat.mul_lt_mul_of_pos_left f₂ (by lia -filterFacts +splitMatch)
+        Nat.mul_lt_mul_of_pos_left f₂ (by lia)
       have g₂ : d * μh * T ≤ U * d := by
         calc d * μh * T = (U * K + e) * T := by rw [he]
           _ ≤ (U * K + U * K) * T := Nat.mul_le_mul_right _ (Nat.add_le_add_left heQ _)
@@ -323,13 +323,13 @@ private theorem newton_neg {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
       have : K * e * U < (d * (δ + 2)) * U := by
         have e₁ : K * e * U = U * K * e := by grind
         have e₂ : d * (δ + 2) * U = d * (δ + 1) * U + U * d := by grind
-        lia -filterFacts +splitMatch
+        lia
       exact Nat.le_of_lt (Nat.lt_of_mul_lt_mul_right this)
     have e₁ : d * (μh * K - (δ + 1) - 1) = d * μh * K - d * (δ + 2) := by
       rw [Nat.sub_sub, Nat.mul_sub, ← Nat.mul_assoc]
     rw [e₁, he]
     have : (U * K + e) * K = U * K * K + K * e := by grind
-    lia -filterFacts +splitMatch
+    lia
   · -- `d δ < K e + 2 d`.
     have hdδ : d * δ < K * e + 2 * d := by
       have g₁ : d * (δ * U) ≤ d * (μh * e) := Nat.mul_le_mul_left _ f₁
@@ -337,12 +337,12 @@ private theorem newton_neg {P n k h d μh e : Nat} (hP : 2 ≤ P) (hkh : k + h =
         have e₁ : d * (δ * U) = d * δ * U := by rw [Nat.mul_assoc]
         have e₂ : (K * e + 2 * d) * U = U * K * e + U * (2 * d) := by grind
         rw [← Nat.mul_assoc] at g₁
-        lia -filterFacts +splitMatch
+        lia
       exact Nat.lt_of_mul_lt_mul_right this
-    have e₁ : μh * K - (δ + 1) - 1 + 5 = μh * K - δ + 3 := by lia -filterFacts +splitMatch
+    have e₁ : μh * K - (δ + 1) - 1 + 5 = μh * K - δ + 3 := by lia
     rw [e₁, Nat.mul_add, Nat.mul_sub, ← Nat.mul_assoc, he]
     have : (U * K + e) * K = U * K * K + K * e := by grind
-    lia -filterFacts +splitMatch
+    lia
 
 /-- One fold modulo `P - 1`: `x ≡ x % P + x / P`. -/
 private theorem fold_mod {x P : Nat} (hP : 2 ≤ P) : (x % P + x / P) % (P - 1) = x % (P - 1) := by
@@ -352,13 +352,13 @@ private theorem fold_mod {x P : Nat} (hP : 2 ≤ P) : (x % P + x / P) % (P - 1) 
   subst h
   rw [show P * q + r = (r + q) + q * (P - 1) by
     rw [Nat.mul_sub, Nat.mul_one, Nat.mul_comm q P]
-    have : q ≤ P * q := Nat.le_mul_of_pos_left _ (by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch, Nat.add_mul_mod_self_right]
+    have : q ≤ P * q := Nat.le_mul_of_pos_left _ (by lia)
+    lia, Nat.add_mul_mod_self_right]
 
 /-- `a - b` from the residues of `a` and `b`, when it is less than the modulus. -/
 private theorem sub_of_mod {a b M : Nat} (hba : b ≤ a) (hlt : a - b < M) :
     a - b = if b % M ≤ a % M then a % M - b % M else a % M + M - b % M := by
-  have hM : 0 < M := by lia -filterFacts +splitMatch
+  have hM : 0 < M := by lia
   have ha := Nat.div_add_mod a M
   have hb := Nat.div_add_mod b M
   have hra := Nat.mod_lt a hM
@@ -372,46 +372,46 @@ private theorem sub_of_mod {a b M : Nat} (hba : b ≤ a) (hlt : a - b < M) :
   · -- `qa = qb`.
     have : qa ≤ qb := by
       rcases Nat.lt_or_ge qb qa with h | h
-      · have := Nat.mul_le_mul_left M (show qb + 1 ≤ qa by lia -filterFacts +splitMatch)
-        rw [Nat.mul_add, Nat.mul_one] at this; lia -filterFacts +splitMatch
+      · have := Nat.mul_le_mul_left M (show qb + 1 ≤ qa by lia)
+        rw [Nat.mul_add, Nat.mul_one] at this; lia
       · exact h
     have : qb ≤ qa := by
       rcases Nat.lt_or_ge qa qb with h | h
-      · have := Nat.mul_le_mul_left M (show qa + 1 ≤ qb by lia -filterFacts +splitMatch)
-        rw [Nat.mul_add, Nat.mul_one] at this; lia -filterFacts +splitMatch
+      · have := Nat.mul_le_mul_left M (show qa + 1 ≤ qb by lia)
+        rw [Nat.mul_add, Nat.mul_one] at this; lia
       · exact h
-    have : qa = qb := by lia -filterFacts +splitMatch
-    subst this; lia -filterFacts +splitMatch
+    have : qa = qb := by lia
+    subst this; lia
   · -- `qa = qb + 1`.
     have h₁ : qb + 1 ≤ qa := by
       rcases Nat.lt_or_ge qb qa with h | h
       · exact h
-      · have := Nat.mul_le_mul_left M h; lia -filterFacts +splitMatch
+      · have := Nat.mul_le_mul_left M h; lia
     have h₂ : qa ≤ qb + 1 := by
       rcases Nat.lt_or_ge (qb + 1) qa with h | h
-      · have := Nat.mul_le_mul_left M (show qb + 2 ≤ qa by lia -filterFacts +splitMatch)
-        rw [Nat.mul_add] at this; lia -filterFacts +splitMatch
+      · have := Nat.mul_le_mul_left M (show qb + 2 ≤ qa by lia)
+        rw [Nat.mul_add] at this; lia
       · exact h
-    have : qa = qb + 1 := by lia -filterFacts +splitMatch
+    have : qa = qb + 1 := by lia
     subst this
-    rw [Nat.mul_add, Nat.mul_one]; lia -filterFacts +splitMatch
+    rw [Nat.mul_add, Nat.mul_one]; lia
 
 /-- The top limbs of a normalized number are normalized, at an even base. -/
 private theorem norm_hi {P n k d : Nat} (hP2 : P % 2 = 0) (hP : 2 ≤ P) (hk : k < n)
     (hnorm : P ^ n ≤ 2 * d) : P ^ (n - k) ≤ 2 * (d / P ^ k) := by
-  have hK : 0 < P ^ k := Nat.pow_pos (by lia -filterFacts +splitMatch)
-  have hsplit : P ^ n = P ^ (n - k) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+  have hK : 0 < P ^ k := Nat.pow_pos (by lia)
+  have hsplit : P ^ n = P ^ (n - k) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
   have hd := Nat.lt_mul_div_succ d hK
   have h₁ : P ^ (n - k) * P ^ k < (2 * (d / P ^ k) + 2) * P ^ k := by
     have := Nat.mul_lt_mul_of_pos_left hd (show 0 < 2 by decide)
     rw [hsplit] at hnorm
     rw [Nat.add_mul, Nat.mul_assoc, Nat.mul_comm (d / P ^ k)]
-    lia -filterFacts +splitMatch
+    lia
   have h₂ : P ^ (n - k) < 2 * (d / P ^ k) + 2 := Nat.lt_of_mul_lt_mul_right h₁
   -- `P ^ (n - k)` is even, and so is `2 (d / P ^ k)`.
   have hev : P ^ (n - k) % 2 = 0 := by
-    rw [show n - k = (n - k - 1) + 1 by lia -filterFacts +splitMatch, Nat.pow_succ, Nat.mul_mod, hP2, Nat.mul_zero]
-  lia -filterFacts +splitMatch
+    rw [show n - k = (n - k - 1) + 1 by lia, Nat.pow_succ, Nat.mul_mod, hP2, Nat.mul_zero]
+  lia
 
 /--
 The a priori bound of the Newton step: when `μₕ` is good for the top `h` limbs `d / Bᵏ` of `d`,
@@ -421,46 +421,46 @@ private theorem newton_apriori {P n k h d μh : Nat} (hP : 8 ≤ P) (hkh : k + h
     (hd : d < P ^ n) (hnormh : P ^ h ≤ 2 * (d / P ^ k)) (hA : d / P ^ k * μh ≤ P ^ (2 * h))
     (hB : P ^ (2 * h) < d / P ^ k * (μh + 5)) :
     d * μh < P ^ (n + h) + P ^ (n + 1) ∧ P ^ (n + h) < d * μh + P ^ (n + 1) := by
-  have hK : 0 < P ^ k := Nat.pow_pos (by lia -filterFacts +splitMatch)
+  have hK : 0 < P ^ k := Nat.pow_pos (by lia)
   have hDP : d / P ^ k < P ^ h := by
-    have hn : P ^ n = P ^ h * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+    have hn : P ^ n = P ^ h * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
     exact Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm, ← hn]; exact hd)
   have hdm := Nat.div_add_mod d (P ^ k)
   have hlo := Nat.mod_lt d hK
   generalize d / P ^ k = D at *
   generalize d % P ^ k = l at *
   subst hdm
-  have hQ : P ^ (n + h) = P ^ (2 * h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
-  have hn : P ^ n = P ^ h * P ^ k := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+  have hQ : P ^ (n + h) = P ^ (2 * h) * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
+  have hn : P ^ n = P ^ h * P ^ k := by rw [← Nat.pow_add]; congr 1; lia
   have hn1 : P ^ (n + 1) = P ^ n * P := by rw [Nat.pow_succ]
   -- `μₕ ≤ 2 Bʰ`, from `D μₕ ≤ B²ʰ` and `Bʰ ≤ 2 D`.
   have hμ : μh ≤ 2 * P ^ h := by
     have h₁ : P ^ h * μh ≤ 2 * P ^ (2 * h) := by
       have := Nat.mul_le_mul_right μh hnormh
-      lia -filterFacts +splitMatch
-    have h₂ : P ^ (2 * h) = P ^ h * P ^ h := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
+      lia
+    have h₂ : P ^ (2 * h) = P ^ h * P ^ h := by rw [← Nat.pow_add]; congr 1; lia
     rw [h₂] at h₁
-    have h₃ : P ^ h * μh ≤ P ^ h * (2 * P ^ h) := by lia -filterFacts +splitMatch
-    exact Nat.le_of_mul_le_mul_left h₃ (Nat.pow_pos (by lia -filterFacts +splitMatch))
+    have h₃ : P ^ h * μh ≤ P ^ h * (2 * P ^ h) := by lia
+    exact Nat.le_of_mul_le_mul_left h₃ (Nat.pow_pos (by lia))
   rw [hQ, hn1, hn]
   constructor
   · -- `(D Bᵏ + l) μₕ < B²ʰ Bᵏ + Bʰ Bᵏ P`.
     have h₁ : D * μh * P ^ k ≤ P ^ (2 * h) * P ^ k := Nat.mul_le_mul_right _ hA
     have h₂ : l * μh < P ^ k * (2 * P ^ h) + 1 := by
-      have := Nat.mul_le_mul (Nat.le_of_lt hlo) hμ; lia -filterFacts +splitMatch
+      have := Nat.mul_le_mul (Nat.le_of_lt hlo) hμ; lia
     have h₃ : l * μh ≤ P ^ k * (2 * P ^ h) := by
       rcases Nat.eq_zero_or_pos μh with h0 | h0
       · rw [h0]; simp
       · have := Nat.mul_lt_mul_of_pos_right hlo h0
         have := Nat.mul_le_mul_left (P ^ k) hμ
-        lia -filterFacts +splitMatch
+        lia
     have h₄ : P ^ k * (2 * P ^ h) < P ^ h * P ^ k * P := by
-      have := Nat.mul_le_mul_left (P ^ h * P ^ k) (show 3 ≤ P by lia -filterFacts +splitMatch)
-      have hp : 0 < P ^ h * P ^ k := Nat.mul_pos (Nat.pow_pos (by lia -filterFacts +splitMatch)) hK
-      lia -filterFacts +splitMatch
+      have := Nat.mul_le_mul_left (P ^ h * P ^ k) (show 3 ≤ P by lia)
+      have hp : 0 < P ^ h * P ^ k := Nat.mul_pos (Nat.pow_pos (by lia)) hK
+      lia
     have e : (P ^ k * D + l) * μh = D * μh * P ^ k + l * μh := by grind
     rw [e]
-    lia -filterFacts +splitMatch
+    lia
   · -- `B²ʰ Bᵏ < D μₕ Bᵏ + 5 D Bᵏ ≤ (D Bᵏ + l) μₕ + Bⁿ⁺¹`.
     have h₁ : P ^ (2 * h) * P ^ k < (D * μh + 5 * D) * P ^ k := by
       have := Nat.mul_lt_mul_of_pos_right hB hK
@@ -468,12 +468,12 @@ private theorem newton_apriori {P n k h d μh : Nat} (hP : 8 ≤ P) (hkh : k + h
       exact this
     have h₂ : 5 * D * P ^ k < P ^ h * P ^ k * P := by
       have := Nat.mul_lt_mul_of_pos_right hDP hK
-      have := Nat.mul_le_mul_left (P ^ h * P ^ k) (show 5 ≤ P by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch
+      have := Nat.mul_le_mul_left (P ^ h * P ^ k) (show 5 ≤ P by lia)
+      lia
     have e : (D * μh + 5 * D) * P ^ k = D * μh * P ^ k + 5 * D * P ^ k := by grind
     have e₂ : (P ^ k * D + l) * μh = D * μh * P ^ k + l * μh := by grind
     rw [e₂]
-    lia -filterFacts +splitMatch
+    lia
 
 /--
 A difference from residues modulo `M`, when it is less than `M` either way: `a - b` when `b ≤ a`,
@@ -494,25 +494,25 @@ private theorem sub_res {a b M : Nat} (hM : 0 < M) (h₁ : a < b + M) (h₂ : b 
   -- The quotients differ by at most one.
   have hq₁ : qa ≤ qb + 1 := by
     rcases Nat.lt_or_ge (qb + 1) qa with h | h
-    · have := Nat.mul_le_mul_left M (show qb + 2 ≤ qa by lia -filterFacts +splitMatch)
-      rw [Nat.mul_add] at this; lia -filterFacts +splitMatch
+    · have := Nat.mul_le_mul_left M (show qb + 2 ≤ qa by lia)
+      rw [Nat.mul_add] at this; lia
     · exact h
   have hq₂ : qb ≤ qa + 1 := by
     rcases Nat.lt_or_ge (qa + 1) qb with h | h
-    · have := Nat.mul_le_mul_left M (show qa + 2 ≤ qb by lia -filterFacts +splitMatch)
-      rw [Nat.mul_add] at this; lia -filterFacts +splitMatch
+    · have := Nat.mul_le_mul_left M (show qa + 2 ≤ qb by lia)
+      rw [Nat.mul_add] at this; lia
     · exact h
   rcases Nat.lt_trichotomy qa qb with hq | hq | hq
-  · have : qb = qa + 1 := by lia -filterFacts +splitMatch
+  · have : qb = qa + 1 := by lia
     subst this
     rw [Nat.mul_add, Nat.mul_one] at *
-    constructor <;> intro <;> split <;> lia -filterFacts +splitMatch
+    constructor <;> intro <;> split <;> lia
   · subst hq
-    constructor <;> intro <;> split <;> lia -filterFacts +splitMatch
-  · have : qa = qb + 1 := by lia -filterFacts +splitMatch
+    constructor <;> intro <;> split <;> lia
+  · have : qa = qb + 1 := by lia
     subst this
     rw [Nat.mul_add, Nat.mul_one] at *
-    constructor <;> intro <;> split <;> lia -filterFacts +splitMatch
+    constructor <;> intro <;> split <;> lia
 
 namespace NatOps
 
@@ -553,7 +553,7 @@ public def fixQuot (x d q : α) (fuel : Nat) : α × α :=
 
 theorem isDivRem_divRem (x d : α) (hd : 0 < o.val d) :
     o.IsDivRem (o.val x) (o.val d) (o.divRem x d) := by
-  obtain ⟨h₁, h₂⟩ := o.val_divRem x d (by lia -filterFacts +splitMatch)
+  obtain ⟨h₁, h₂⟩ := o.val_divRem x d (by lia)
   refine ⟨?_, ?_⟩
   · rw [h₁, h₂]; exact (Nat.div_add_mod' _ _).symm
   · rw [h₂]; exact Nat.mod_lt _ hd
@@ -570,7 +570,7 @@ theorem fixUp_spec (x d : α) (hd : 0 < o.val d) :
     · exact o.isDivRem_divRem x d hd
     · rename_i hn
       rw [o.le_iff] at hn
-      exact ⟨h, by lia -filterFacts +splitMatch⟩
+      exact ⟨h, by lia⟩
   | succ fuel ih =>
     intro q r h
     simp only [fixUp]
@@ -579,10 +579,10 @@ theorem fixUp_spec (x d : α) (hd : 0 < o.val d) :
       rw [o.le_iff] at hle
       apply ih
       rw [o.val_add, o.val_one, o.val_sub _ _ hle, Nat.add_mul, Nat.one_mul]
-      lia -filterFacts +splitMatch
+      lia
     · rename_i hn
       rw [o.le_iff] at hn
-      exact ⟨h, by lia -filterFacts +splitMatch⟩
+      exact ⟨h, by lia⟩
 
 theorem fixDown_spec (x d : α) (hd : 0 < o.val d) :
     ∀ fuel (q t : α), o.val q * o.val d = o.val x + o.val t → 0 < o.val t →
@@ -597,21 +597,21 @@ theorem fixDown_spec (x d : α) (hd : 0 < o.val d) :
       rw [o.le_iff] at hle
       have hq : 1 ≤ o.val q := by
         rcases Nat.eq_zero_or_pos (o.val q) with h0 | h0
-        · rw [h0, Nat.zero_mul] at h; lia -filterFacts +splitMatch
+        · rw [h0, Nat.zero_mul] at h; lia
         · exact h0
       refine ⟨?_, ?_⟩
       · rw [o.val_sub _ _ (by rw [o.val_one]; exact hq), o.val_one, o.val_sub _ _ hle,
           Nat.sub_mul, Nat.one_mul]
         have : o.val d ≤ o.val q * o.val d := Nat.le_mul_of_pos_left _ hq
-        lia -filterFacts +splitMatch
-      · rw [o.val_sub _ _ hle]; lia -filterFacts +splitMatch
+        lia
+      · rw [o.val_sub _ _ hle]; lia
     · exact o.isDivRem_divRem x d hd
   | succ fuel ih =>
     intro q t h ht
     simp only [fixDown]
     have hq : 1 ≤ o.val q := by
       rcases Nat.eq_zero_or_pos (o.val q) with h0 | h0
-      · rw [h0, Nat.zero_mul] at h; lia -filterFacts +splitMatch
+      · rw [h0, Nat.zero_mul] at h; lia
       · exact h0
     split
     · rename_i hle
@@ -620,16 +620,16 @@ theorem fixDown_spec (x d : α) (hd : 0 < o.val d) :
       · rw [o.val_sub _ _ (by rw [o.val_one]; exact hq), o.val_one, o.val_sub _ _ hle,
           Nat.sub_mul, Nat.one_mul]
         have : o.val d ≤ o.val q * o.val d := Nat.le_mul_of_pos_left _ hq
-        lia -filterFacts +splitMatch
-      · rw [o.val_sub _ _ hle]; lia -filterFacts +splitMatch
+        lia
+      · rw [o.val_sub _ _ hle]; lia
     · rename_i hn
       rw [o.le_iff] at hn
       apply ih
-      · rw [o.val_sub _ _ (by rw [o.val_one]; exact hq), o.val_one, o.val_sub _ _ (by lia -filterFacts +splitMatch),
+      · rw [o.val_sub _ _ (by rw [o.val_one]; exact hq), o.val_one, o.val_sub _ _ (by lia),
           Nat.sub_mul, Nat.one_mul]
         have : o.val d ≤ o.val q * o.val d := Nat.le_mul_of_pos_left _ hq
-        lia -filterFacts +splitMatch
-      · rw [o.val_sub _ _ (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+        lia
+      · rw [o.val_sub _ _ (by lia)]; lia
 
 public theorem fixQuot_spec (x d q : α) (fuel : Nat) (hd : 0 < o.val d) :
     o.IsDivRem (o.val x) (o.val d) (o.fixQuot x d q fuel) := by
@@ -640,12 +640,12 @@ public theorem fixQuot_spec (x d q : α) (fuel : Nat) (hd : 0 < o.val d) :
     rw [o.le_iff, o.val_mul] at hle
     apply o.fixUp_spec x d hd
     rw [o.val_sub _ _ (by rw [o.val_mul]; exact hle), o.val_mul]
-    lia -filterFacts +splitMatch
+    lia
   · rename_i hn
     rw [o.le_iff, o.val_mul] at hn
     apply o.fixDown_spec x d hd
-    · rw [o.val_sub _ _ (by rw [o.val_mul]; lia -filterFacts +splitMatch), o.val_mul]; lia -filterFacts +splitMatch
-    · rw [o.val_sub _ _ (by rw [o.val_mul]; lia -filterFacts +splitMatch), o.val_mul]; lia -filterFacts +splitMatch
+    · rw [o.val_sub _ _ (by rw [o.val_mul]; lia), o.val_mul]; lia
+    · rw [o.val_sub _ _ (by rw [o.val_mul]; lia), o.val_mul]; lia
 
 /-! ## Barrett's division -/
 
@@ -672,7 +672,7 @@ public def divBlocks (d μ : α) (n : Nat) (hn : 0 < n) (a : α) : α × α :=
     let s := o.barrettStep (o.add (o.shl n t.2) (o.lo n a)) d μ n
     (o.add (o.shl n t.1) s.1, s.2)
 termination_by o.size a
-decreasing_by rw [o.size_hi]; lia -filterFacts +splitMatch
+decreasing_by rw [o.size_hi]; lia
 
 public theorem divBlocks_spec (d μ : α) (n : Nat) (hn : 0 < n) (hd : 0 < o.val d) (a : α) :
     o.IsDivRem (o.val a) (o.val d) (o.divBlocks d μ n hn a) := by
@@ -685,7 +685,7 @@ public theorem divBlocks_spec (d μ : α) (n : Nat) (hn : 0 < n) (hd : 0 < o.val
       dsimp only
       obtain ⟨ht₁, ht₂⟩ := ih (o.hi n a) (by
         show o.size (o.hi n a) < o.size a
-        rw [o.size_hi]; lia -filterFacts +splitMatch)
+        rw [o.size_hi]; lia)
       generalize o.divBlocks d μ n hn (o.hi n a) = t at ht₁ ht₂
       obtain ⟨hs₁, hs₂⟩ := o.barrettStep_spec (o.add (o.shl n t.2) (o.lo n a)) d μ n hd
       generalize o.barrettStep (o.add (o.shl n t.2) (o.lo n a)) d μ n = s at hs₁ hs₂
@@ -733,7 +733,7 @@ public def recip (d : α) : α :=
       o.sub (o.shl k μₕ)
         (o.add (o.hi (2 * n - 2 * k - t) (o.mul μₕ (o.hi t (o.sub p Q)))) o.one)
 termination_by o.size d
-decreasing_by rw [o.size_hi]; lia -filterFacts +splitMatch
+decreasing_by rw [o.size_hi]; lia
 
 /-- `(a / d, a % d)` by Barrett's division with Newton's reciprocal, for `d ≠ 0`. -/
 public def divMu (a d : α) : α × α :=
@@ -773,21 +773,21 @@ def foldM (N : Nat) : Nat → α → α
 
 theorem val_pow_sub_one (N : Nat) : o.val (o.sub (o.pow N) o.one) = o.B ^ N - 1 := by
   have := o.one_lt_B
-  rw [o.val_sub _ _ (by rw [o.val_pow, o.val_one]; exact Nat.one_le_pow _ _ (by lia -filterFacts +splitMatch)), o.val_pow,
+  rw [o.val_sub _ _ (by rw [o.val_pow, o.val_one]; exact Nat.one_le_pow _ _ (by lia)), o.val_pow,
     o.val_one]
 
 theorem val_foldM (N : Nat) (hN : 1 ≤ N) :
     ∀ fuel x, o.val (o.foldM N fuel x) = o.val x % (o.B ^ N - 1) := by
   have hB := o.one_lt_B
   have hP : 2 ≤ o.B ^ N := by
-    have := Nat.pow_le_pow_left (show 2 ≤ o.B by lia -filterFacts +splitMatch) N
+    have := Nat.pow_le_pow_left (show 2 ≤ o.B by lia) N
     have := Nat.pow_le_pow_right (show 0 < 2 by decide) hN
-    simp at this; lia -filterFacts +splitMatch
+    simp at this; lia
   intro fuel
   induction fuel with
   | zero =>
     intro x
-    rw [foldM, (o.val_divRem _ _ (by rw [o.val_pow_sub_one]; lia -filterFacts +splitMatch)).2, o.val_pow_sub_one]
+    rw [foldM, (o.val_divRem _ _ (by rw [o.val_pow_sub_one]; lia)).2, o.val_pow_sub_one]
   | succ fuel ih =>
     intro x
     rw [foldM]
@@ -799,15 +799,15 @@ theorem val_foldM (N : Nat) (hN : 1 ≤ N) :
       split
       · rename_i hge
         rw [o.le_iff, o.val_pow_sub_one] at hge
-        rw [o.val_lo, Nat.pow_zero, Nat.mod_one, show o.val x = o.B ^ N - 1 by lia -filterFacts +splitMatch, Nat.mod_self]
+        rw [o.val_lo, Nat.pow_zero, Nat.mod_one, show o.val x = o.B ^ N - 1 by lia, Nat.mod_self]
       · rename_i hlt'
         rw [o.le_iff, o.val_pow_sub_one] at hlt'
-        rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+        rw [Nat.mod_eq_of_lt (by lia)]
 
 theorem le_false {x y : α} (h : o.le x y = false) : o.val y < o.val x := by
   have := o.le_iff x y
   rw [h] at this
-  lia -filterFacts +splitMatch
+  lia
 
 /--
 The reciprocal of the `n`-limb `d`, less one, by Newton's iteration as in `recip`, with every
@@ -840,7 +840,7 @@ public def recipG (d : α) : α × Bool :=
       let μ := o.add (o.shl k μₕ) (o.hi (h + 2) (o.mul μₕ (o.hi (h - 2) s)))
       (o.sub μ o.one, r.2 && o.le o.one μ)
 termination_by o.size d
-decreasing_by rw [o.size_hi]; lia -filterFacts +splitMatch
+decreasing_by rw [o.size_hi]; lia
 
 public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
     ∀ N (d : α), o.size d = N → o.B ^ o.size d ≤ 2 * o.val d → (o.recipG d).2 = true →
@@ -850,7 +850,7 @@ public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
   induction N using Nat.strongRecOn with
   | _ N ih =>
   intro d hN hnorm hok
-  have hB1 : 2 ≤ o.B := by lia -filterFacts +splitMatch
+  have hB1 : 2 ≤ o.B := by lia
   unfold recipG at hok ⊢
   generalize hsz : o.size d = n at *
   subst hN
@@ -858,30 +858,30 @@ public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
   split
   · -- The slow division.
     have hd0 : 0 < o.val d := by
-      have : 1 ≤ o.B ^ n := Nat.one_le_pow _ _ (by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch
-    obtain ⟨h₁, -⟩ := o.val_divRem (o.pow (2 * n)) d (by lia -filterFacts +splitMatch)
+      have : 1 ≤ o.B ^ n := Nat.one_le_pow _ _ (by lia)
+      lia
+    obtain ⟨h₁, -⟩ := o.val_divRem (o.pow (2 * n)) d (by lia)
     rw [h₁, o.val_pow]
     exact ⟨Nat.mul_div_le _ _, Nat.lt_of_lt_of_le (Nat.lt_mul_div_succ _ hd0)
-      (Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch))⟩
+      (Nat.mul_le_mul_left _ (by lia))⟩
   · rename_i hn4
     simp only [hn4, ↓reduceIte] at hok
-    have hkh : n - ((n + 1) / 2 + 1) + ((n + 1) / 2 + 1) = n := by lia -filterFacts +splitMatch
+    have hkh : n - ((n + 1) / 2 + 1) + ((n + 1) / 2 + 1) = n := by lia
     generalize hh : (n + 1) / 2 + 1 = h at hkh hok ⊢
     generalize hk : n - h = k at hkh hok ⊢
-    have h2 : n + 2 ≤ 2 * h := by lia -filterFacts +splitMatch
-    have hh2 : 2 ≤ h := by lia -filterFacts +splitMatch
-    have hk1 : 1 ≤ k := by lia -filterFacts +splitMatch
+    have h2 : n + 2 ≤ 2 * h := by lia
+    have hh2 : 2 ≤ h := by lia
+    have hk1 : 1 ≤ k := by lia
     -- The step below is good.
-    have hsh : o.size (o.hi k d) = h := by rw [o.size_hi]; lia -filterFacts +splitMatch
+    have hsh : o.size (o.hi k d) = h := by rw [o.size_hi]; lia
     have hok₀ : (o.recipG (o.hi k d)).2 = true := by
       cases hr : (o.recipG (o.hi k d)).2
       · simp [apply_ite Prod.snd, hr] at hok
       · rfl
     have hnormh : o.B ^ h ≤ 2 * (o.val d / o.B ^ k) := by
-      have := norm_hi hB2 hB1 (show k < n by lia -filterFacts +splitMatch) hnorm
-      rwa [show n - k = h by lia -filterFacts +splitMatch] at this
-    obtain ⟨gA, gB⟩ := ih h (by lia -filterFacts +splitMatch) (o.hi k d) hsh (by rw [hsh, o.val_hi]; exact hnormh) hok₀
+      have := norm_hi hB2 hB1 (show k < n by lia) hnorm
+      rwa [show n - k = h by lia] at this
+    obtain ⟨gA, gB⟩ := ih h (by lia) (o.hi k d) hsh (by rw [hsh, o.val_hi]; exact hnormh) hok₀
     rw [hsh, o.val_hi] at gA gB
     generalize o.recipG (o.hi k d) = r at hok hok₀ gA gB ⊢
     generalize hμ : r.1 = μₕ at hok ⊢
@@ -895,18 +895,18 @@ public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
     generalize hM : o.sub (o.pow Nm) o.one = M at *
     have hM8 : 2 * o.B ^ (n + 1) < o.val M := by
       have h₁ : o.B ^ (n + 1) * 8 ≤ o.B ^ (n + 2) := by
-        rw [show n + 2 = n + 1 + 1 by lia -filterFacts +splitMatch, Nat.pow_succ]; exact Nat.mul_le_mul_left _ hB
-      have h₂ : o.B ^ (n + 2) ≤ o.B ^ Nm := Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) hN
-      have : o.B ^ (n + 1) > 0 := Nat.pow_pos (by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch
+        rw [show n + 2 = n + 1 + 1 by lia, Nat.pow_succ]; exact Nat.mul_le_mul_left _ hB
+      have h₂ : o.B ^ (n + 2) ≤ o.B ^ Nm := Nat.pow_le_pow_right (by lia) hN
+      have : o.B ^ (n + 1) > 0 := Nat.pow_pos (by lia)
+      lia
     have hpw : o.val (o.foldM Nm 4 (o.mulMod (n + 2) d μₕ)) = o.val d * o.val μₕ % o.val M := by
-      rw [o.val_foldM _ (by lia -filterFacts +splitMatch), ← hNs, o.val_mulMod, hNs, hMv]
+      rw [o.val_foldM _ (by lia), ← hNs, o.val_mulMod, hNs, hMv]
     have hqw : o.val (o.foldM Nm 4 (o.pow (n + h))) = o.B ^ (n + h) % o.val M := by
-      rw [o.val_foldM _ (by lia -filterFacts +splitMatch), o.val_pow, hMv]
+      rw [o.val_foldM _ (by lia), o.val_pow, hMv]
     generalize o.foldM Nm 4 (o.mulMod (n + 2) d μₕ) = pw at *
     generalize o.foldM Nm 4 (o.pow (n + h)) = qw at *
-    have hM0 : 0 < o.val M := by have : 0 < o.B ^ (n + 1) := Nat.pow_pos (by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch
-    obtain ⟨r₁, r₂⟩ := sub_res (a := o.B ^ (n + h)) (b := o.val d * o.val μₕ) hM0 (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+    have hM0 : 0 < o.val M := by have : 0 < o.B ^ (n + 1) := Nat.pow_pos (by lia); lia
+    obtain ⟨r₁, r₂⟩ := sub_res (a := o.B ^ (n + h)) (b := o.val d * o.val μₕ) hM0 (by lia) (by lia)
     have hs : o.val (if o.le pw qw then o.sub qw pw else o.sub (o.add qw M) pw) =
         if o.val d * o.val μₕ % o.val M ≤ o.B ^ (n + h) % o.val M then
           o.B ^ (n + h) % o.val M - o.val d * o.val μₕ % o.val M
@@ -920,8 +920,8 @@ public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
         have hlt := o.le_false (by simpa using hle)
         rw [hpw, hqw] at hlt
         have hmod := Nat.mod_lt (o.val d * o.val μₕ) hM0
-        rw [o.val_sub _ _ (by rw [o.val_add, hpw, hqw]; lia -filterFacts +splitMatch), o.val_add, hpw, hqw,
-          ite_eq_right_iff.2 (by intro h; lia -filterFacts +splitMatch)]
+        rw [o.val_sub _ _ (by rw [o.val_add, hpw, hqw]; lia), o.val_add, hpw, hqw,
+          ite_eq_right_iff.2 (by intro h; lia)]
     generalize hsv : (if o.le pw qw then o.sub qw pw else o.sub (o.add qw M) pw) = s at *
     generalize (if o.val d * o.val μₕ % o.val M ≤ o.B ^ (n + h) % o.val M then
           o.B ^ (n + h) % o.val M - o.val d * o.val μₕ % o.val M
@@ -934,24 +934,24 @@ public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
       have hgt : o.B ^ (n + h) < o.val d * o.val μₕ := by
         rcases Nat.lt_or_ge (o.B ^ (n + h)) (o.val d * o.val μₕ) with h' | h'
         · exact h'
-        · have := r₁ h'; lia -filterFacts +splitMatch
+        · have := r₁ h'; lia
       have hS := r₂ hgt
       simp only [Bool.and_eq_true] at hok
       obtain ⟨-, hok₂⟩ := hok
       have hev : o.val (o.sub M s) = o.val d * o.val μₕ - o.B ^ (n + h) := by
-        rw [o.val_sub _ _ (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+        rw [o.val_sub _ _ (by lia)]; lia
       rw [o.le_iff] at hok₂
       simp only [o.val_add, o.val_one, o.val_shl, o.val_hi, o.val_mul, hev] at hok₂
       have hc : o.val (o.add (o.hi (h + 2) (o.mul μₕ (o.hi (h - 2) (o.sub M s)))) o.one) ≤
           o.val (o.shl k μₕ) := by
-        simp only [o.val_add, o.val_one, o.val_shl, o.val_hi, o.val_mul, hev]; lia -filterFacts +splitMatch
+        simp only [o.val_add, o.val_one, o.val_shl, o.val_hi, o.val_mul, hev]; lia
       rw [o.val_sub _ _ (by
         rw [o.val_sub _ _ hc]
-        simp only [o.val_add, o.val_one, o.val_shl, o.val_hi, o.val_mul, hev]; lia -filterFacts +splitMatch)]
+        simp only [o.val_add, o.val_one, o.val_shl, o.val_hi, o.val_mul, hev]; lia)]
       rw [o.val_sub _ _ hc]
       simp only [o.val_add, o.val_one, o.val_shl, o.val_hi, o.val_mul, hev]
       exact newton_neg (d := o.val d) (μh := o.val μₕ)
-        (e := o.val d * o.val μₕ - o.B ^ (n + h)) hB1 hkh h2 hh2 hnorm (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+        (e := o.val d * o.val μₕ - o.B ^ (n + h)) hB1 hkh h2 hh2 hnorm (by lia) (by lia) (by lia)
     · -- `d μₕ ≤ B^(n+h)`.
       rename_i hlt
       simp only [hlt, Bool.false_eq_true, ↓reduceIte] at hok
@@ -959,7 +959,7 @@ public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
       rw [o.val_pow] at hlt'
       have hle : o.val d * o.val μₕ ≤ o.B ^ (n + h) := by
         rcases Nat.lt_or_ge (o.B ^ (n + h)) (o.val d * o.val μₕ) with h' | h'
-        · have := r₂ h'; lia -filterFacts +splitMatch
+        · have := r₂ h'; lia
         · exact h'
       have hS := r₁ hle
       simp only [Bool.and_eq_true] at hok
@@ -968,11 +968,11 @@ public theorem recipG_spec (hB : 8 ≤ o.B) (hB2 : o.B % 2 = 0) :
       rw [o.val_sub _ _ (by rw [o.val_one]; exact hok₂), o.val_one]
       simp only [o.val_add, o.val_shl, o.val_hi, o.val_mul, hs, hS] at hok₂ ⊢
       obtain ⟨p₁, p₂⟩ := newton_pos (d := o.val d) (μh := o.val μₕ)
-        (e := o.B ^ (n + h) - o.val d * o.val μₕ) hB1 hkh h2 hh2 hnorm (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+        (e := o.B ^ (n + h) - o.val d * o.val μₕ) hB1 hkh h2 hh2 hnorm (by lia) (by lia)
       generalize o.val μₕ * o.B ^ k + o.val μₕ * ((o.B ^ (n + h) - o.val d * o.val μₕ) /
         o.B ^ (h - 2)) / o.B ^ (h + 2) = μ at p₁ p₂ hok₂
       refine ⟨Nat.le_trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) p₁, ?_⟩
-      rw [show μ - 1 + 5 = μ + 4 by lia -filterFacts +splitMatch]
+      rw [show μ - 1 + 5 = μ + 4 by lia]
       exact p₂
 
 /--
@@ -993,14 +993,14 @@ public theorem barrettW_spec (x d μ : α) (n : Nat) (hB : 8 ≤ o.B) (hn : 1 �
     (hA : o.val d * o.val μ ≤ o.B ^ (2 * n)) (hμ : o.B ^ (2 * n) < o.val d * (o.val μ + 5))
     (hx : o.val x < o.B ^ (2 * n)) :
     o.IsDivRem (o.val x) (o.val d) (o.barrettW x d μ n) := by
-  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch
-  obtain ⟨b₁, b₂⟩ := barrett_bound (show 2 ≤ o.B by lia -filterFacts +splitMatch) hn hnorm hA hμ hx
+  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by lia); lia
+  obtain ⟨b₁, b₂⟩ := barrett_bound (show 2 ≤ o.B by lia) hn hnorm hA hμ hx
   unfold barrettW
   dsimp only
   have hN := o.le_mulModSize (n + 1)
   have hwN : ∀ q : α, o.val (o.foldM (o.mulModSize (n + 1)) 4 (o.mulMod (n + 1) q d)) =
       o.val q * o.val d % (o.B ^ o.mulModSize (n + 1) - 1) := fun q => by
-    rw [o.val_foldM _ (by lia -filterFacts +splitMatch), o.val_mulMod]
+    rw [o.val_foldM _ (by lia), o.val_mulMod]
   generalize o.mulModSize (n + 1) = N at *
   have hq : o.val (o.hi (n + 1) (o.mul (o.hi (n - 1) x) μ)) =
       o.val x / o.B ^ (n - 1) * o.val μ / o.B ^ (n + 1) := by
@@ -1010,27 +1010,27 @@ public theorem barrettW_spec (x d μ : α) (n : Nat) (hB : 8 ≤ o.B) (hn : 1 �
   -- The modulus exceeds `7 d`.
   have hM : 7 * o.val d < o.B ^ N - 1 := by
     have h₁ : o.B ^ n * 8 ≤ o.B ^ (n + 1) := by rw [Nat.pow_succ]; exact Nat.mul_le_mul_left _ hB
-    have h₂ : o.B ^ (n + 1) ≤ o.B ^ N := Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) hN
-    have h₃ : 0 < o.B ^ n := Nat.pow_pos (by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch
+    have h₂ : o.B ^ (n + 1) ≤ o.B ^ N := Nat.pow_le_pow_right (by lia) hN
+    have h₃ : 0 < o.B ^ n := Nat.pow_pos (by lia)
+    lia
   have hw := hwN q
-  have hxm : o.val (o.foldM N 4 x) = o.val x % (o.B ^ N - 1) := o.val_foldM N (by lia -filterFacts +splitMatch) 4 x
-  have hr := sub_of_mod (a := o.val x) (b := o.val q * o.val d) (M := o.B ^ N - 1) b₁ (by lia -filterFacts +splitMatch)
+  have hxm : o.val (o.foldM N 4 x) = o.val x % (o.B ^ N - 1) := o.val_foldM N (by lia) 4 x
+  have hr := sub_of_mod (a := o.val x) (b := o.val q * o.val d) (M := o.B ^ N - 1) b₁ (by lia)
   apply o.fixUp_spec x d hd0
   split
   · rename_i hle
     rw [o.le_iff, hw, hxm] at hle
     rw [o.val_sub _ _ (by rw [hw, hxm]; exact hle), hw, hxm]
     rw [ite_eq_left hle] at hr
-    lia -filterFacts +splitMatch
+    lia
   · rename_i hle
     have hlt := o.le_false (by simpa using hle)
     rw [hw, hxm] at hlt
-    have hmod := Nat.mod_lt (o.val q * o.val d) (show 0 < o.B ^ N - 1 by lia -filterFacts +splitMatch)
-    rw [o.val_sub _ _ (by rw [o.val_add, o.val_pow_sub_one, hw, hxm]; lia -filterFacts +splitMatch), o.val_add,
+    have hmod := Nat.mod_lt (o.val q * o.val d) (show 0 < o.B ^ N - 1 by lia)
+    rw [o.val_sub _ _ (by rw [o.val_add, o.val_pow_sub_one, hw, hxm]; lia), o.val_add,
       o.val_pow_sub_one, hw, hxm]
-    rw [ite_eq_right (by lia -filterFacts +splitMatch)] at hr
-    lia -filterFacts +splitMatch
+    rw [ite_eq_right (by lia)] at hr
+    lia
 
 /--
 `a` by the `n`-limb `d`, `n` limbs of quotient at a time from the top as in `divBlocks`, by
@@ -1043,34 +1043,34 @@ public def divBlocksW (d μ : α) (n : Nat) (hn : 0 < n) (a : α) : α × α :=
     let s := o.barrettW (o.add (o.shl n t.2) (o.lo n a)) d μ n
     (o.add (o.shl n t.1) s.1, s.2)
 termination_by o.size a
-decreasing_by rw [o.size_hi]; lia -filterFacts +splitMatch
+decreasing_by rw [o.size_hi]; lia
 
 public theorem divBlocksW_spec (d μ : α) (n : Nat) (hn : 0 < n) (hB : 8 ≤ o.B)
     (hd : o.val d < o.B ^ n) (hnorm : o.B ^ n ≤ 2 * o.val d)
     (hA : o.val d * o.val μ ≤ o.B ^ (2 * n)) (hμ : o.B ^ (2 * n) < o.val d * (o.val μ + 5))
     (a : α) : o.IsDivRem (o.val a) (o.val d) (o.divBlocksW d μ n hn a) := by
-  have hBn : 0 < o.B ^ n := Nat.pow_pos (by lia -filterFacts +splitMatch)
+  have hBn : 0 < o.B ^ n := Nat.pow_pos (by lia)
   induction a using WellFounded.induction (InvImage.wf o.size Nat.lt_wfRel.wf) with
   | h a ih =>
     unfold divBlocksW
     split
     · rename_i hsz
       refine o.barrettW_spec _ _ _ _ hB hn hd hnorm hA hμ ?_
-      exact Nat.lt_of_lt_of_le (o.val_lt a) (Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) hsz)
+      exact Nat.lt_of_lt_of_le (o.val_lt a) (Nat.pow_le_pow_right (by lia) hsz)
     · rename_i hsz
       dsimp only
       obtain ⟨ht₁, ht₂⟩ := ih (o.hi n a) (by
         show o.size (o.hi n a) < o.size a
-        rw [o.size_hi]; lia -filterFacts +splitMatch)
+        rw [o.size_hi]; lia)
       generalize o.divBlocksW d μ n hn (o.hi n a) = t at ht₁ ht₂
       have hblk : o.val (o.add (o.shl n t.2) (o.lo n a)) < o.B ^ (2 * n) := by
         rw [o.val_add, o.val_shl, o.val_lo]
         have h₁ := Nat.mod_lt (o.val a) hBn
         have h₂ : (o.val t.2 + 1) * o.B ^ n ≤ o.val d * o.B ^ n := Nat.mul_le_mul_right _ ht₂
         have h₃ : o.val d * o.B ^ n ≤ o.B ^ n * o.B ^ n := Nat.mul_le_mul_right _ (Nat.le_of_lt hd)
-        rw [show 2 * n = n + n by lia -filterFacts +splitMatch, Nat.pow_add]
+        rw [show 2 * n = n + n by lia, Nat.pow_add]
         rw [Nat.add_mul, Nat.one_mul] at h₂
-        lia -filterFacts +splitMatch
+        lia
       obtain ⟨hs₁, hs₂⟩ := o.barrettW_spec (o.add (o.shl n t.2) (o.lo n a)) d μ n hB hn hd hnorm
         hA hμ hblk
       generalize o.barrettW (o.add (o.shl n t.2) (o.lo n a)) d μ n = s at hs₁ hs₂
@@ -1108,10 +1108,10 @@ theorem val_seven : o.val o.seven = 7 := by simp only [seven, o.val_add, o.val_o
 /-- Dropping the last limb of an estimate at most 6 below, when its last limb is not near `B`. -/
 private theorem div_stable {q y P : Nat} (h₁ : q ≤ y) (h₂ : y ≤ q + 6) (h₃ : q % P + 6 < P) :
     y / P = q / P := by
-  have hP : 0 < P := by lia -filterFacts +splitMatch
+  have hP : 0 < P := by lia
   have hq := Nat.div_add_mod q P
-  have hy : y = P * (q / P) + (q % P + (y - q)) := by lia -filterFacts +splitMatch
-  rw [hy, Nat.add_comm, Nat.add_mul_div_left _ _ hP, Nat.div_eq_of_lt (by lia -filterFacts +splitMatch), Nat.zero_add]
+  have hy : y = P * (q / P) + (q % P + (y - q)) := by lia
+  rw [hy, Nat.add_comm, Nat.add_mul_div_left _ _ hP, Nat.div_eq_of_lt (by lia), Nat.zero_add]
 
 /--
 The quotient of `a` by the `n`-limb `d` with the reciprocal `μ`, from Barrett's estimate of the
@@ -1132,8 +1132,8 @@ public theorem divQBlocksW_spec (d μ : α) (n : Nat) (hn : 0 < n) (hB : 8 ≤ o
     (hA : o.val d * o.val μ ≤ o.B ^ (2 * n)) (hμ : o.B ^ (2 * n) < o.val d * (o.val μ + 5))
     (a : α) (hok : (o.divQBlocksW d μ n hn a).2 = true) :
     o.val (o.divQBlocksW d μ n hn a).1 = o.val a / o.val d := by
-  have hBn : 0 < o.B ^ n := Nat.pow_pos (by lia -filterFacts +splitMatch)
-  have hd0 : 0 < o.val d := by lia -filterFacts +splitMatch
+  have hBn : 0 < o.B ^ n := Nat.pow_pos (by lia)
+  have hd0 : 0 < o.val d := by lia
   unfold divQBlocksW at hok ⊢
   dsimp only at hok ⊢
   -- The estimate is at most 6 below the quotient of `a B`.
@@ -1142,8 +1142,8 @@ public theorem divQBlocksW_spec (d μ : α) (n : Nat) (hn : 0 < n) (hB : 8 ≤ o
       o.val (o.hi 1 qt) = o.val a / o.val d := by
     intro qt ⟨y₁, y₂⟩ hc
     rw [o.le_iff, o.val_add, o.val_lo, o.val_seven, o.val_pow, Nat.pow_one] at hc
-    rw [o.val_hi, Nat.pow_one, ← div_stable y₁ y₂ (by lia -filterFacts +splitMatch), Nat.div_div_eq_div_mul,
-      Nat.mul_div_mul_right _ _ (by lia -filterFacts +splitMatch)]
+    rw [o.val_hi, Nat.pow_one, ← div_stable y₁ y₂ (by lia), Nat.div_div_eq_div_mul,
+      Nat.mul_div_mul_right _ _ (by lia)]
   apply hY _ ?_ hok
   have hval : o.val (o.shl 1 a) = o.val a * o.B := by rw [o.val_shl, Nat.pow_one]
   -- The quotient of `x` from its estimate.
@@ -1151,16 +1151,16 @@ public theorem divQBlocksW_spec (d μ : α) (n : Nat) (hn : 0 < n) (hB : 8 ≤ o
       o.val (o.hi (n + 1) (o.mul (o.hi (n - 1) x) μ)) ≤ o.val x / o.val d ∧
         o.val x / o.val d ≤ o.val (o.hi (n + 1) (o.mul (o.hi (n - 1) x) μ)) + 6 := by
     intro x hx
-    obtain ⟨b₁, b₂⟩ := barrett_bound (show 2 ≤ o.B by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) hnorm hA hμ hx
+    obtain ⟨b₁, b₂⟩ := barrett_bound (show 2 ≤ o.B by lia) (by lia) hnorm hA hμ hx
     rw [o.val_hi, o.val_mul, o.val_hi]
     generalize o.val x / o.B ^ (n - 1) * o.val μ / o.B ^ (n + 1) = q at *
     refine ⟨(Nat.le_div_iff_mul_le hd0).2 b₁, ?_⟩
     have := (Nat.div_lt_iff_lt_mul hd0).2 b₂
-    lia -filterFacts +splitMatch
+    lia
   split
   · rename_i hsz
     rw [← hval]
-    exact hq _ (Nat.lt_of_lt_of_le (o.val_lt _) (Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) hsz))
+    exact hq _ (Nat.lt_of_lt_of_le (o.val_lt _) (Nat.pow_le_pow_right (by lia) hsz))
   · rename_i hsz
     obtain ⟨ht₁, ht₂⟩ := o.divBlocksW_spec d μ n hn hB hd hnorm hA hμ (o.hi n (o.shl 1 a))
     generalize o.divBlocksW d μ n hn (o.hi n (o.shl 1 a)) = t at ht₁ ht₂
@@ -1169,9 +1169,9 @@ public theorem divQBlocksW_spec (d μ : α) (n : Nat) (hn : 0 < n) (hB : 8 ≤ o
       have h₁ := Nat.mod_lt (o.val (o.shl 1 a)) hBn
       have h₂ : (o.val t.2 + 1) * o.B ^ n ≤ o.val d * o.B ^ n := Nat.mul_le_mul_right _ ht₂
       have h₃ : o.val d * o.B ^ n ≤ o.B ^ n * o.B ^ n := Nat.mul_le_mul_right _ (Nat.le_of_lt hd)
-      rw [show 2 * n = n + n by lia -filterFacts +splitMatch, Nat.pow_add]
+      rw [show 2 * n = n + n by lia, Nat.pow_add]
       rw [Nat.add_mul, Nat.one_mul] at h₂
-      lia -filterFacts +splitMatch
+      lia
     obtain ⟨q₁, q₂⟩ := hq _ hblk
     rw [o.val_add, o.val_shl, o.val_lo] at q₁ q₂
     rw [o.val_add, o.val_shl]
@@ -1190,7 +1190,7 @@ public theorem divQBlocksW_spec (d μ : α) (n : Nat) (hn : 0 < n) (hB : 8 ≤ o
     generalize (o.val t.2 * o.B ^ n + Lw) / o.val d = Y at *
     generalize o.val (o.hi (n + 1) (o.mul (o.hi (n - 1) (o.add (o.shl n t.2) (o.lo n (o.shl 1 a))))
       μ)) = Q at *
-    constructor <;> lia -filterFacts +splitMatch
+    constructor <;> lia
 
 /--
 `(a / d, a % d)` by Barrett's division with wrapped remainders (`divBlocksW`) when `d` is
@@ -1201,7 +1201,7 @@ public def divMuW (a d : α) : α × α :=
   if hn : 2 ≤ n then
     let m := o.recipG d
     if 8 ≤ o.B ∧ o.B % 2 = 0 ∧ o.le (o.pow n) (o.add d d) = true ∧ m.2 = true then
-      o.divBlocksW d m.1 n (by lia -filterFacts +splitMatch) a
+      o.divBlocksW d m.1 n (by lia) a
     else o.divMu a d
   else o.divMu a d
 
@@ -1215,9 +1215,9 @@ public theorem divMuW_spec (a d : α) (hd : 0 < o.val d) :
     · rename_i hc
       obtain ⟨hB, hB2, hnorm, hok⟩ := hc
       rw [o.le_iff, o.val_pow, o.val_add] at hnorm
-      obtain ⟨hA, hμ⟩ := o.recipG_spec hB hB2 _ d rfl (by lia -filterFacts +splitMatch) hok
-      obtain ⟨h₁, h₂⟩ := o.divBlocksW_spec d (o.recipG d).1 (o.size d) (by lia -filterFacts +splitMatch) hB (o.val_lt d)
-        (by lia -filterFacts +splitMatch) hA hμ a
+      obtain ⟨hA, hμ⟩ := o.recipG_spec hB hB2 _ d rfl (by lia) hok
+      obtain ⟨h₁, h₂⟩ := o.divBlocksW_spec d (o.recipG d).1 (o.size d) (by lia) hB (o.val_lt d)
+        (by lia) hA hμ a
       generalize o.divBlocksW d (o.recipG d).1 (o.size d) _ a = r at h₁ h₂
       refine ⟨?_, ?_⟩
       · rw [h₁, Nat.add_comm, Nat.add_mul_div_right _ _ hd, Nat.div_eq_of_lt h₂, Nat.zero_add]
@@ -1234,8 +1234,8 @@ public def divQMuW (a d : α) : α :=
   if hn : 2 ≤ n then
     let m := o.recipG d
     if 8 ≤ o.B ∧ o.B % 2 = 0 ∧ o.le (o.pow n) (o.add d d) = true ∧ m.2 = true then
-      let r := o.divQBlocksW d m.1 n (by lia -filterFacts +splitMatch) a
-      if r.2 then r.1 else (o.divBlocksW d m.1 n (by lia -filterFacts +splitMatch) a).1
+      let r := o.divQBlocksW d m.1 n (by lia) a
+      if r.2 then r.1 else (o.divBlocksW d m.1 n (by lia) a).1
     else (o.divMu a d).1
   else (o.divMu a d).1
 
@@ -1249,12 +1249,12 @@ public theorem divQMuW_spec (a d : α) (hd : 0 < o.val d) :
     · rename_i hc
       obtain ⟨hB, hB2, hnorm, hok⟩ := hc
       rw [o.le_iff, o.val_pow, o.val_add] at hnorm
-      obtain ⟨hA, hμ⟩ := o.recipG_spec hB hB2 _ d rfl (by lia -filterFacts +splitMatch) hok
+      obtain ⟨hA, hμ⟩ := o.recipG_spec hB hB2 _ d rfl (by lia) hok
       split
       · rename_i hr
-        exact o.divQBlocksW_spec d _ _ _ hB (o.val_lt d) (by lia -filterFacts +splitMatch) hA hμ a hr
-      · obtain ⟨h₁, h₂⟩ := o.divBlocksW_spec d (o.recipG d).1 (o.size d) (by lia -filterFacts +splitMatch) hB (o.val_lt d)
-          (by lia -filterFacts +splitMatch) hA hμ a
+        exact o.divQBlocksW_spec d _ _ _ hB (o.val_lt d) (by lia) hA hμ a hr
+      · obtain ⟨h₁, h₂⟩ := o.divBlocksW_spec d (o.recipG d).1 (o.size d) (by lia) hB (o.val_lt d)
+          (by lia) hA hμ a
         rw [h₁, Nat.add_comm, Nat.add_mul_div_right _ _ hd, Nat.div_eq_of_lt h₂, Nat.zero_add]
     · exact (o.divMu_spec a d hd).1
   · exact (o.divMu_spec a d hd).1
@@ -1313,51 +1313,51 @@ theorem trunc_est_div {d μ : α} {n k : Nat} (h : o.TruncOK d μ n k) (x : α)
     (hx : o.val x < 2 * o.B ^ k * o.val d) :
     o.val (o.hi (k + 2) (o.mul (o.hi (n - 1) x) μ)) ≤ o.val x / o.val d ∧
       o.val x / o.val d ≤ o.val (o.hi (k + 2) (o.mul (o.hi (n - 1) x) μ)) + 7 := by
-  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by have := h.hB; lia -filterFacts +splitMatch); have := h.hnorm; lia -filterFacts +splitMatch
+  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by have := h.hB; lia); have := h.hnorm; lia
   obtain ⟨b₁, b₂⟩ := o.trunc_est h x hx
   generalize o.val (o.hi (k + 2) (o.mul (o.hi (n - 1) x) μ)) = q at *
   refine ⟨(Nat.le_div_iff_mul_le hd0).2 b₁, ?_⟩
   have := (Nat.div_lt_iff_lt_mul hd0).2 b₂
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem barrettT_spec (x d μ : α) (n k : Nat) (h : o.TruncOK d μ n k)
     (hx : o.val x < 2 * o.B ^ k * o.val d) :
     o.IsDivRem (o.val x) (o.val d) (o.barrettT x d μ n k) := by
   have hB := h.hB
   have hd := h.hd
-  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by lia -filterFacts +splitMatch); have := h.hnorm; lia -filterFacts +splitMatch
+  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by lia); have := h.hnorm; lia
   obtain ⟨b₁, b₂⟩ := o.trunc_est h x hx
   unfold barrettT
   dsimp only
   have hN := o.le_mulModSize (n + 1)
   have hwN : ∀ q : α, o.val (o.foldM (o.mulModSize (n + 1)) 4 (o.mulMod (n + 1) q d)) =
       o.val q * o.val d % (o.B ^ o.mulModSize (n + 1) - 1) := fun q => by
-    rw [o.val_foldM _ (by lia -filterFacts +splitMatch), o.val_mulMod]
+    rw [o.val_foldM _ (by lia), o.val_mulMod]
   generalize o.mulModSize (n + 1) = N at *
   generalize o.hi (k + 2) (o.mul (o.hi (n - 1) x) μ) = q at *
   -- The modulus exceeds `8 d`.
   have hM : 8 * o.val d < o.B ^ N - 1 := by
     have h₁ : o.B ^ n * 8 ≤ o.B ^ (n + 1) := by rw [Nat.pow_succ]; exact Nat.mul_le_mul_left _ hB
-    have h₂ : o.B ^ (n + 1) ≤ o.B ^ N := Nat.pow_le_pow_right (by lia -filterFacts +splitMatch) hN
-    lia -filterFacts +splitMatch
+    have h₂ : o.B ^ (n + 1) ≤ o.B ^ N := Nat.pow_le_pow_right (by lia) hN
+    lia
   have hw := hwN q
-  have hxm : o.val (o.foldM N 4 x) = o.val x % (o.B ^ N - 1) := o.val_foldM N (by lia -filterFacts +splitMatch) 4 x
-  have hr := sub_of_mod (a := o.val x) (b := o.val q * o.val d) (M := o.B ^ N - 1) b₁ (by lia -filterFacts +splitMatch)
+  have hxm : o.val (o.foldM N 4 x) = o.val x % (o.B ^ N - 1) := o.val_foldM N (by lia) 4 x
+  have hr := sub_of_mod (a := o.val x) (b := o.val q * o.val d) (M := o.B ^ N - 1) b₁ (by lia)
   apply o.fixUp_spec x d hd0
   split
   · rename_i hle
     rw [o.le_iff, hw, hxm] at hle
     rw [o.val_sub _ _ (by rw [hw, hxm]; exact hle), hw, hxm]
     rw [ite_eq_left hle] at hr
-    lia -filterFacts +splitMatch
+    lia
   · rename_i hle
     have hlt := o.le_false (by simpa using hle)
     rw [hw, hxm] at hlt
-    have hmod := Nat.mod_lt (o.val q * o.val d) (show 0 < o.B ^ N - 1 by lia -filterFacts +splitMatch)
-    rw [o.val_sub _ _ (by rw [o.val_add, o.val_pow_sub_one, hw, hxm]; lia -filterFacts +splitMatch), o.val_add,
+    have hmod := Nat.mod_lt (o.val q * o.val d) (show 0 < o.B ^ N - 1 by lia)
+    rw [o.val_sub _ _ (by rw [o.val_add, o.val_pow_sub_one, hw, hxm]; lia), o.val_add,
       o.val_pow_sub_one, hw, hxm]
-    rw [ite_eq_right (by lia -filterFacts +splitMatch)] at hr
-    lia -filterFacts +splitMatch
+    rw [ite_eq_right (by lia)] at hr
+    lia
 
 /-- `a` by the `n`-limb `d`, `k` limbs of quotient at a time from the top, by `barrettT`. -/
 public def divBlocksT (d μ : α) (n k : Nat) (hk : 0 < k) (a : α) : α × α :=
@@ -1367,7 +1367,7 @@ public def divBlocksT (d μ : α) (n k : Nat) (hk : 0 < k) (a : α) : α × α :
     let s := o.barrettT (o.add (o.shl k t.2) (o.lo k a)) d μ n k
     (o.add (o.shl k t.1) s.1, s.2)
 termination_by o.size a
-decreasing_by rw [o.size_hi]; lia -filterFacts +splitMatch
+decreasing_by rw [o.size_hi]; lia
 
 /-- A block below `d Bᵏ` is below `2 Bᵏ d`. -/
 theorem block_lt {k : Nat} {t d L : Nat} (ht : t < d) (hL : L < o.B ^ k) :
@@ -1376,22 +1376,22 @@ theorem block_lt {k : Nat} {t d L : Nat} (ht : t < d) (hL : L < o.B ^ k) :
   have h₃ : d * o.B ^ k ≤ o.B ^ k * d := Nat.le_of_eq (Nat.mul_comm _ _)
   rw [Nat.add_mul, Nat.one_mul] at h₂
   have : 0 < o.B ^ k * d := by
-    have : 0 < d := by lia -filterFacts +splitMatch
-    exact Nat.mul_pos (Nat.pow_pos (by have := o.one_lt_B; lia -filterFacts +splitMatch)) this
-  lia -filterFacts +splitMatch
+    have : 0 < d := by lia
+    exact Nat.mul_pos (Nat.pow_pos (by have := o.one_lt_B; lia)) this
+  lia
 
 /-- A dividend of `n + k` limbs at most is below `2 Bᵏ d`. -/
 theorem first_lt {d μ : α} {n k : Nat} (h : o.TruncOK d μ n k) (a : α) (hsz : o.size a ≤ n + k) :
     o.val a < 2 * o.B ^ k * o.val d := by
-  have h₁ := Nat.lt_of_lt_of_le (o.val_lt a) (Nat.pow_le_pow_right (by have := h.hB; lia -filterFacts +splitMatch) hsz)
+  have h₁ := Nat.lt_of_lt_of_le (o.val_lt a) (Nat.pow_le_pow_right (by have := h.hB; lia) hsz)
   rw [Nat.pow_add] at h₁
   have h₂ : o.B ^ n * o.B ^ k ≤ 2 * o.val d * o.B ^ k := Nat.mul_le_mul_right _ h.hnorm
   have e : 2 * o.val d * o.B ^ k = 2 * o.B ^ k * o.val d := by grind
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem divBlocksT_spec (d μ : α) (n k : Nat) (hk : 0 < k) (h : o.TruncOK d μ n k)
     (a : α) : o.IsDivRem (o.val a) (o.val d) (o.divBlocksT d μ n k hk a) := by
-  have hBk : 0 < o.B ^ k := Nat.pow_pos (by have := h.hB; lia -filterFacts +splitMatch)
+  have hBk : 0 < o.B ^ k := Nat.pow_pos (by have := h.hB; lia)
   induction a using WellFounded.induction (InvImage.wf o.size Nat.lt_wfRel.wf) with
   | h a ih =>
     unfold divBlocksT
@@ -1402,7 +1402,7 @@ public theorem divBlocksT_spec (d μ : α) (n k : Nat) (hk : 0 < k) (h : o.Trunc
       dsimp only
       obtain ⟨ht₁, ht₂⟩ := ih (o.hi k a) (by
         show o.size (o.hi k a) < o.size a
-        rw [o.size_hi]; lia -filterFacts +splitMatch)
+        rw [o.size_hi]; lia)
       generalize o.divBlocksT d μ n k hk (o.hi k a) = t at ht₁ ht₂
       have hblk : o.val (o.add (o.shl k t.2) (o.lo k a)) < 2 * o.B ^ k * o.val d := by
         rw [o.val_add, o.val_shl, o.val_lo]
@@ -1430,10 +1430,10 @@ public theorem divBlocksT_spec (d μ : α) (n k : Nat) (hk : 0 < k) (h : o.Trunc
 /-- Dropping the last limb of an estimate at most 7 below, when its last limb is not near `B`. -/
 private theorem div_stable7 {q y P : Nat} (h₁ : q ≤ y) (h₂ : y ≤ q + 7) (h₃ : q % P + 7 < P) :
     y / P = q / P := by
-  have hP : 0 < P := by lia -filterFacts +splitMatch
+  have hP : 0 < P := by lia
   have hq := Nat.div_add_mod q P
-  have hy : y = P * (q / P) + (q % P + (y - q)) := by lia -filterFacts +splitMatch
-  rw [hy, Nat.add_comm, Nat.add_mul_div_left _ _ hP, Nat.div_eq_of_lt (by lia -filterFacts +splitMatch), Nat.zero_add]
+  have hy : y = P * (q / P) + (q % P + (y - q)) := by lia
+  rw [hy, Nat.add_comm, Nat.add_mul_div_left _ _ hP, Nat.div_eq_of_lt (by lia), Nat.zero_add]
 
 /--
 The quotient of `a` by the `n`-limb `d` as in `divQBlocksW`, with blocks of `k` limbs by the
@@ -1452,8 +1452,8 @@ public theorem divQBlocksT_spec (d μ : α) (n k : Nat) (hk : 0 < k) (h : o.Trun
     (a : α) (hok : (o.divQBlocksT d μ n k hk a).2 = true) :
     o.val (o.divQBlocksT d μ n k hk a).1 = o.val a / o.val d := by
   have hB := h.hB
-  have hBk : 0 < o.B ^ k := Nat.pow_pos (by lia -filterFacts +splitMatch)
-  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by lia -filterFacts +splitMatch); have := h.hnorm; lia -filterFacts +splitMatch
+  have hBk : 0 < o.B ^ k := Nat.pow_pos (by lia)
+  have hd0 : 0 < o.val d := by have := Nat.pow_pos (n := n) (show 0 < o.B by lia); have := h.hnorm; lia
   unfold divQBlocksT at hok ⊢
   dsimp only at hok ⊢
   -- The estimate is at most 7 below the quotient of `a B`.
@@ -1463,8 +1463,8 @@ public theorem divQBlocksT_spec (d μ : α) (n k : Nat) (hk : 0 < k) (h : o.Trun
     intro qt ⟨y₁, y₂⟩ hc
     rw [o.le_iff, o.val_add, o.val_add, o.val_lo, o.val_seven, o.val_one, o.val_pow,
       Nat.pow_one] at hc
-    rw [o.val_hi, Nat.pow_one, ← div_stable7 y₁ y₂ (by lia -filterFacts +splitMatch), Nat.div_div_eq_div_mul,
-      Nat.mul_div_mul_right _ _ (by lia -filterFacts +splitMatch)]
+    rw [o.val_hi, Nat.pow_one, ← div_stable7 y₁ y₂ (by lia), Nat.div_div_eq_div_mul,
+      Nat.mul_div_mul_right _ _ (by lia)]
   apply hY _ ?_ hok
   have hval : o.val (o.shl 1 a) = o.val a * o.B := by rw [o.val_shl, Nat.pow_one]
   split
@@ -1495,7 +1495,7 @@ public theorem divQBlocksT_spec (d μ : α) (n k : Nat) (hk : 0 < k) (h : o.Trun
     generalize (o.val t.2 * o.B ^ k + Lw) / o.val d = Y at *
     generalize o.val (o.hi (k + 2) (o.mul (o.hi (n - 1) (o.add (o.shl k t.2) (o.lo k (o.shl 1 a))))
       μ)) = Q at *
-    constructor <;> lia -filterFacts +splitMatch
+    constructor <;> lia
 
 /--
 The size of the reciprocal for a quotient of `qn` limbs by `n` limbs, as GMP's
@@ -1525,11 +1525,11 @@ theorem truncOK_spec (d : α) (n k : Nat) (hn : o.size d = n)
   obtain ⟨⟨⟨⟨⟨hB, hB2, hk, hkn⟩, hnorm⟩, hsz⟩, hnormD⟩, hok⟩ := h
   rw [o.le_iff, o.val_pow, o.val_add] at hnorm hnormD
   rw [← hsz] at hnormD
-  obtain ⟨hA, hμ⟩ := o.recipG_spec hB hB2 _ _ rfl (by lia -filterFacts +splitMatch) hok
+  obtain ⟨hA, hμ⟩ := o.recipG_spec hB hB2 _ _ rfl (by lia) hok
   rw [hsz, o.val_topD] at hA hμ
   have hd := o.val_lt d
   rw [hn] at hd
-  exact ⟨hB, hk, hkn, hd, by lia -filterFacts +splitMatch, hA, hμ⟩
+  exact ⟨hB, hk, hkn, hd, by lia, hA, hμ⟩
 
 /--
 `(a / d, a % d)` by Barrett's division with the reciprocal of the top `k + 1` limbs of `d`, `k`
@@ -1540,7 +1540,7 @@ public def divMuT (a d : α) : α × α :=
   let k := chooseIn (o.size a - n) n
   let m := o.recipG (o.topD d n k)
   if h : o.truncOK d n k m = true then
-    o.divBlocksT d m.1 n k (by simp only [truncOK, Bool.and_eq_true, decide_eq_true_eq] at h; lia -filterFacts +splitMatch) a
+    o.divBlocksT d m.1 n k (by simp only [truncOK, Bool.and_eq_true, decide_eq_true_eq] at h; lia) a
   else o.divMuW a d
 
 public theorem divMuT_spec (a d : α) (hd : 0 < o.val d) :
@@ -1565,7 +1565,7 @@ public def divQMuT (a d : α) : α :=
   let k := chooseIn (o.size a - n) n
   let m := o.recipG (o.topD d n k)
   if h : o.truncOK d n k m = true then
-    have hk : 0 < k := by simp only [truncOK, Bool.and_eq_true, decide_eq_true_eq] at h; lia -filterFacts +splitMatch
+    have hk : 0 < k := by simp only [truncOK, Bool.and_eq_true, decide_eq_true_eq] at h; lia
     let r := o.divQBlocksT d m.1 n k hk a
     if r.2 then r.1 else (o.divBlocksT d m.1 n k hk a).1
   else o.divQMuW a d

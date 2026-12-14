@@ -88,10 +88,10 @@ public def tuneMul (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulCon
     (karatsubaW (A := A)
       { base.toConfig with mulKaratsuba := never, four_le_mulKaratsuba := by decide })
     (fun n => karatsubaW
-      { base.toConfig with mulKaratsuba := max 4 n, four_le_mulKaratsuba := by lia -filterFacts +splitMatch })
+      { base.toConfig with mulKaratsuba := max 4 n, four_le_mulKaratsuba := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 8 256 4) (log := log)
   let b : Dispatch.MulConfig := { base with
-    mulKaratsuba := max 4 kar, four_le_mulKaratsuba := (by lia -filterFacts +splitMatch),
+    mulKaratsuba := max 4 kar, four_le_mulKaratsuba := (by lia),
     mulToom8 := never, sixtyfour_le_mulToom8 := by decide }
   IO.println "mulToom3: one step of Toom-3 against Karatsuba"
   let t := { noShapes b with
@@ -99,45 +99,45 @@ public def tuneMul (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulCon
     mulToom6 := never, thirtytwo_le_mulToom6 := by decide }
   let toom3 ← tune "Toom-3"
     (toomW (A := A) { t.toConfig with mulToom3 := never, twelve_le_mulToom3 := by decide })
-    (fun n => toomW { t.toConfig with mulToom3 := max 12 n, twelve_le_mulToom3 := by lia -filterFacts +splitMatch })
+    (fun n => toomW { t.toConfig with mulToom3 := max 12 n, twelve_le_mulToom3 := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 64 1024 16) (log := log)
-  let b := { b with mulToom3 := max 12 toom3, twelve_le_mulToom3 := by lia -filterFacts +splitMatch }
+  let b := { b with mulToom3 := max 12 toom3, twelve_le_mulToom3 := by lia }
   IO.println "mulToom32: one step of Toom-3 by 2 against the methods below it, at 7:4"
   let t := (noShapes b).toConfig
   let toom32 ← tune "Toom-3 by 2" (toomW (A := A) t)
-    (fun n => toomW { t with mulToom32 := max 12 n, twelve_le_mulToom32 := by lia -filterFacts +splitMatch })
+    (fun n => toomW { t with mulToom32 := max 12 n, twelve_le_mulToom32 := by lia })
     c (fun n => operandsW (7 * n / 4) n) (scaled (A := A) 16 800 8) (log := log)
   IO.println "mulToom42: one step of Toom-4 by 2 against the methods below it, at 7:2"
   let toom42 ← tune "Toom-4 by 2" (toomW (A := A) t)
-    (fun n => toomW { t with mulToom42 := max 12 n, twelve_le_mulToom42 := by lia -filterFacts +splitMatch })
+    (fun n => toomW { t with mulToom42 := max 12 n, twelve_le_mulToom42 := by lia })
     c (fun n => operandsW (7 * n / 2) n) (scaled (A := A) 16 800 8) (log := log)
   let b := { b with
-    mulToom32 := max 12 toom32, twelve_le_mulToom32 := (by lia -filterFacts +splitMatch),
-    mulToom42 := max 12 toom42, twelve_le_mulToom42 := by lia -filterFacts +splitMatch }
+    mulToom32 := max 12 toom32, twelve_le_mulToom32 := (by lia),
+    mulToom42 := max 12 toom42, twelve_le_mulToom42 := by lia }
   IO.println "mulToom4: one step of Toom-4 against the methods below it"
   let t := { b.toConfig with mulToom6 := never, thirtytwo_le_mulToom6 := by decide }
   let toom4 ← tune "Toom-4"
     (toomW (A := A) { t with mulToom4 := never, thirtytwo_le_mulToom4 := by decide })
-    (fun n => toomW { t with mulToom4 := max 32 n, thirtytwo_le_mulToom4 := by lia -filterFacts +splitMatch })
+    (fun n => toomW { t with mulToom4 := max 32 n, thirtytwo_le_mulToom4 := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 128 1600 32) (log := log)
-  let b := { b with mulToom4 := max 32 toom4, thirtytwo_le_mulToom4 := by lia -filterFacts +splitMatch }
+  let b := { b with mulToom4 := max 32 toom4, thirtytwo_le_mulToom4 := by lia }
   IO.println "mulToom43: one step of Toom-4 by 3 against the methods below it, at 8:5"
   let t := { b.toConfig with mulToom43 := never, thirtytwo_le_mulToom43 := by decide }
   let toom43 ← tune "Toom-4 by 3" (toomW (A := A) t)
-    (fun n => toomW { t with mulToom43 := max 32 n, thirtytwo_le_mulToom43 := by lia -filterFacts +splitMatch })
+    (fun n => toomW { t with mulToom43 := max 32 n, thirtytwo_le_mulToom43 := by lia })
     c (fun n => operandsW (8 * n / 5) n) (scaled (A := A) 32 1200 16) (log := log)
-  let b := { b with mulToom43 := max 32 toom43, thirtytwo_le_mulToom43 := by lia -filterFacts +splitMatch }
+  let b := { b with mulToom43 := max 32 toom43, thirtytwo_le_mulToom43 := by lia }
   IO.println "mulToom6: one step of Toom-6 against the methods below it"
   let toom6 ← tune "Toom-6"
     (toomW (A := A) { b.toConfig with mulToom6 := never, thirtytwo_le_mulToom6 := by decide })
-    (fun n => toomW { b.toConfig with mulToom6 := max 32 n, thirtytwo_le_mulToom6 := by lia -filterFacts +splitMatch })
+    (fun n => toomW { b.toConfig with mulToom6 := max 32 n, thirtytwo_le_mulToom6 := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 256 2560 64) (log := log)
-  let b := { b with mulToom6 := max 32 toom6, thirtytwo_le_mulToom6 := by lia -filterFacts +splitMatch }
+  let b := { b with mulToom6 := max 32 toom6, thirtytwo_le_mulToom6 := by lia }
   IO.println "mulToom8: one step of Toom-8 against the methods below it"
   let toom8 ← tune "Toom-8" (toomW (A := A) b.toConfig)
-    (fun n => toomW { b.toConfig with mulToom8 := max 64 n, sixtyfour_le_mulToom8 := by lia -filterFacts +splitMatch })
+    (fun n => toomW { b.toConfig with mulToom8 := max 64 n, sixtyfour_le_mulToom8 := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 768 4096 128) (log := log)
-  let b := { b with mulToom8 := max 64 toom8, sixtyfour_le_mulToom8 := by lia -filterFacts +splitMatch }
+  let b := { b with mulToom8 := max 64 toom8, sixtyfour_le_mulToom8 := by lia }
   IO.println "mulFFT: the FFT against the Toom methods"
   let m := noSplit { b with mulFFTUnbal := never, mulFFTMin := 0 }
   let fft ← tune "the FFT" (mulW (A := A) { m with mulFFT := never })
@@ -160,9 +160,9 @@ public def tuneMul (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulCon
   let b := { b with mulFFTMin := fftMin }
   IO.println "mulUnbalanced: products of pieces against one product, at 4:1"
   let unbalanced ← tune "splitting" (mulW (A := A) (noSplit b))
-    (fun n => mulW { b with mulUnbalanced := max 1 n, one_le_mulUnbalanced := by lia -filterFacts +splitMatch })
+    (fun n => mulW { b with mulUnbalanced := max 1 n, one_le_mulUnbalanced := by lia })
     c (fun n => operandsW (4 * n) n) (scaled (A := A) 16 512 8) (log := log)
-  let b := { b with mulUnbalanced := max 1 unbalanced, one_le_mulUnbalanced := by lia -filterFacts +splitMatch }
+  let b := { b with mulUnbalanced := max 1 unbalanced, one_le_mulUnbalanced := by lia }
   IO.println "mulChunkMax: one FFT against products of pieces, at 8:1"
   let chunkMax ← tune "one FFT over the pieces" (mulW (A := A) { b with mulChunkMax := never })
     (fun n => mulW { b with mulChunkMax := n }) c (fun n => operandsW (8 * n) n)
@@ -181,10 +181,10 @@ public def tuneSqr (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulCon
     (sqrKaratsubaW (A := A)
       { base.toConfig with sqrKaratsuba := never, four_le_sqrKaratsuba := by decide })
     (fun n => sqrKaratsubaW
-      { base.toConfig with sqrKaratsuba := max 4 n, four_le_sqrKaratsuba := by lia -filterFacts +splitMatch })
+      { base.toConfig with sqrKaratsuba := max 4 n, four_le_sqrKaratsuba := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 16 400 8) (log := log)
   let b := { base with
-    sqrKaratsuba := max 4 kar, four_le_sqrKaratsuba := (by lia -filterFacts +splitMatch),
+    sqrKaratsuba := max 4 kar, four_le_sqrKaratsuba := (by lia),
     sqrToom8 := never, sixtyfour_le_sqrToom8 := by decide }
   IO.println "sqrToom3: one Toom-3 square against Karatsuba squaring"
   let t := { b.toConfig with
@@ -192,29 +192,29 @@ public def tuneSqr (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulCon
     sqrToom6 := never, thirtytwo_le_sqrToom6 := by decide }
   let toom3 ← tune "Toom-3 squaring"
     (sqrToomW (A := A) { t with sqrToom3 := never, twelve_le_sqrToom3 := by decide })
-    (fun n => sqrToomW { t with sqrToom3 := max 12 n, twelve_le_sqrToom3 := by lia -filterFacts +splitMatch })
+    (fun n => sqrToomW { t with sqrToom3 := max 12 n, twelve_le_sqrToom3 := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 128 1600 32) (log := log)
-  let b := { b with sqrToom3 := max 12 toom3, twelve_le_sqrToom3 := by lia -filterFacts +splitMatch }
+  let b := { b with sqrToom3 := max 12 toom3, twelve_le_sqrToom3 := by lia }
   IO.println "sqrToom4: one Toom-4 square against the squares below it"
   let t := { b.toConfig with sqrToom6 := never, thirtytwo_le_sqrToom6 := by decide }
   let toom4 ← tune "Toom-4 squaring"
     (sqrToomW (A := A) { t with sqrToom4 := never, thirtytwo_le_sqrToom4 := by decide })
-    (fun n => sqrToomW { t with sqrToom4 := max 32 n, thirtytwo_le_sqrToom4 := by lia -filterFacts +splitMatch })
+    (fun n => sqrToomW { t with sqrToom4 := max 32 n, thirtytwo_le_sqrToom4 := by lia })
     c (fun n => operandsW n n) (range b.sqrToom3 (3 * b.sqrToom3 + 1) (max 1 (b.sqrToom3 / 16)))
     (log := log)
-  let b := { b with sqrToom4 := max 32 toom4, thirtytwo_le_sqrToom4 := by lia -filterFacts +splitMatch }
+  let b := { b with sqrToom4 := max 32 toom4, thirtytwo_le_sqrToom4 := by lia }
   IO.println "sqrToom6: one Toom-6 square against the squares below it"
   let toom6 ← tune "Toom-6 squaring"
     (sqrToomW (A := A) { b.toConfig with sqrToom6 := never, thirtytwo_le_sqrToom6 := by decide })
-    (fun n => sqrToomW { b.toConfig with sqrToom6 := max 32 n, thirtytwo_le_sqrToom6 := by lia -filterFacts +splitMatch })
+    (fun n => sqrToomW { b.toConfig with sqrToom6 := max 32 n, thirtytwo_le_sqrToom6 := by lia })
     c (fun n => operandsW n n) (range b.sqrToom3 (4 * b.sqrToom3 + 1) (max 1 (b.sqrToom3 / 12)))
     (log := log)
-  let b := { b with sqrToom6 := max 32 toom6, thirtytwo_le_sqrToom6 := by lia -filterFacts +splitMatch }
+  let b := { b with sqrToom6 := max 32 toom6, thirtytwo_le_sqrToom6 := by lia }
   IO.println "sqrToom8: one Toom-8 square against the squares below it"
   let toom8 ← tune "Toom-8 squaring" (sqrToomW (A := A) b.toConfig)
-    (fun n => sqrToomW { b.toConfig with sqrToom8 := max 64 n, sixtyfour_le_sqrToom8 := by lia -filterFacts +splitMatch })
+    (fun n => sqrToomW { b.toConfig with sqrToom8 := max 64 n, sixtyfour_le_sqrToom8 := by lia })
     c (fun n => operandsW n n) (scaled (A := A) 1024 5120 128) (log := log)
-  let b := { b with sqrToom8 := max 64 toom8, sixtyfour_le_sqrToom8 := by lia -filterFacts +splitMatch }
+  let b := { b with sqrToom8 := max 64 toom8, sixtyfour_le_sqrToom8 := by lia }
   IO.println "sqrFFT: the FFT square against the Toom squares"
   let fft ← tune "FFT squaring" (sqrW (A := A) { b with sqrFFT := never })
     (fun n => sqrW { b with sqrFFT := n }) c (fun n => operandsW n n)

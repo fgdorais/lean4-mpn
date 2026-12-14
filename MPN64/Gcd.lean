@@ -65,33 +65,33 @@ private theorem eqPlusOne_iff (a d b c : UInt64) (hb : b.toNat < 2 ^ 62) (hc : c
   have e₁ := congrArg UInt64.toNat h₁
   have e₂ := congrArg UInt64.toNat h₂
   have hbc : b.toNat * c.toNat < 2 ^ 124 := by
-    have := Nat.mul_lt_mul_of_lt_of_le hb (Nat.le_of_lt hc) (by decide : 0 < 2 ^ 62); lia -filterFacts +splitMatch
+    have := Nat.mul_lt_mul_of_lt_of_le hb (Nat.le_of_lt hc) (by decide : 0 < 2 ^ 62); lia
   rw [UInt64.toNat_mulh, UInt64.toNat_add, UInt64.toNat_mulh] at e₁
   rw [UInt64.toNat_mul, UInt64.toNat_add, UInt64.toNat_mul] at e₂
   have hd₁ := Nat.div_add_mod (a.toNat * d.toNat) (2 ^ 64)
   have hd₂ := Nat.div_add_mod (b.toNat * c.toNat) (2 ^ 64)
   have hq : b.toNat * c.toNat / 2 ^ 64 < 2 ^ 60 := by
-    rw [Nat.div_lt_iff_lt_mul (by decide)]; lia -filterFacts +splitMatch
+    rw [Nat.div_lt_iff_lt_mul (by decide)]; lia
   split at e₁
   · rename_i hl
     have hl' := congrArg UInt64.toNat hl
     rw [UInt64.toNat_add, UInt64.toNat_mul] at hl'
     simp only [UInt64.toNat_one, UInt64.toNat_zero] at hl' e₁ e₂
     have := Nat.mod_lt (b.toNat * c.toNat) (show 0 < 2 ^ 64 by decide)
-    rw [Nat.mod_eq_of_lt (a := b.toNat * c.toNat / 2 ^ 64 + 1) (by lia -filterFacts +splitMatch)] at e₁
-    lia -filterFacts +splitMatch
+    rw [Nat.mod_eq_of_lt (a := b.toNat * c.toNat / 2 ^ 64 + 1) (by lia)] at e₁
+    lia
   · rename_i hl
     have hl' : (b * c + 1).toNat ≠ 0 := fun e => hl (UInt64.toNat_inj.1 (by rw [e]; rfl))
     rw [UInt64.toNat_add, UInt64.toNat_mul] at hl'
     simp only [UInt64.toNat_one, UInt64.toNat_zero, Nat.add_zero] at hl' e₁ e₂
-    rw [Nat.mod_eq_of_lt (a := b.toNat * c.toNat / 2 ^ 64) (by lia -filterFacts +splitMatch)] at e₁
+    rw [Nat.mod_eq_of_lt (a := b.toNat * c.toNat / 2 ^ 64) (by lia)] at e₁
     have := Nat.mod_lt (b.toNat * c.toNat) (show 0 < 2 ^ 64 by decide)
     have : b.toNat * c.toNat % 2 ^ 64 + 1 < 2 ^ 64 := by
       rcases Nat.lt_or_ge (b.toNat * c.toNat % 2 ^ 64 + 1) (2 ^ 64) with h | h
       · exact h
-      · exfalso; apply hl'; rw [show b.toNat * c.toNat % 2 ^ 64 + 1 = 2 ^ 64 by lia -filterFacts +splitMatch]
+      · exfalso; apply hl'; rw [show b.toNat * c.toNat % 2 ^ 64 + 1 = 2 ^ 64 by lia]
     rw [Nat.mod_eq_of_lt this] at e₂
-    lia -filterFacts +splitMatch
+    lia
 
 /-- The leading 128 bits of two numbers, as four words with unboxed fields. -/
 structure Lead2 where
@@ -184,13 +184,13 @@ public theorem ok_wmatOf (m : Cofactors) (S : WMat) (h : wmatOf m = some S) :
     simp only [UInt64.reduceToNat] at hA hB hC hD
     split at h
     · rename_i he
-      have e := eqPlusOne_iff _ _ _ _ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) he
+      have e := eqPlusOne_iff _ _ _ _ (by lia) (by lia) he
       rw [Option.some.injEq] at h
       subst h
       exact ⟨hD, hB, hC, hA, fun _ => e, fun h => absurd h (by simp)⟩
     · split at h
       · rename_i _ he
-        have e := eqPlusOne_iff _ _ _ _ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) he
+        have e := eqPlusOne_iff _ _ _ _ (by lia) (by lia) he
         rw [Option.some.injEq] at h
         subst h
         exact ⟨hD, hB, hC, hA, fun h => absurd h (by simp), fun _ => e⟩

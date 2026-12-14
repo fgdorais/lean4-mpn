@@ -54,7 +54,7 @@ private theorem qEst_dec {Q q r v₁ v₂ W₂ w₀ B : Nat}
   have h₁ := Nat.mul_le_mul_right (v₁ * B + v₂) hle
   have e₁ : q * (v₁ * B + v₂) = v₁ * q * B + q * v₂ := by grind
   have e₂ : W₂ * B = v₁ * q * B + r * B := by rw [← hW, Nat.add_mul]
-  lia -filterFacts +splitMatch
+  lia
 
 /-- The quotient of the top two limbs by `v₁` is never too small. -/
 private theorem qEst_top {Q q r v₁ v₂ W₂ w₀ B : Nat} (hW : v₁ * q + r = W₂) (hr : r < v₁)
@@ -65,20 +65,20 @@ private theorem qEst_top {Q q r v₁ v₂ W₂ w₀ B : Nat} (hW : v₁ * q + r 
   have e₁ : (q + 1) * (v₁ * B + v₂) = v₁ * q * B + v₁ * B + (q + 1) * v₂ := by grind
   have e₂ : W₂ * B = v₁ * q * B + r * B := by rw [← hW, Nat.add_mul]
   rw [Nat.add_mul, Nat.one_mul] at h₂
-  lia -filterFacts +splitMatch
+  lia
 
 variable {A L : Type} [LA : LimbArray A L] [R : WordArray A L]
 
 /-- `x - 1` for a limb `x ≥ 1`. -/
 private theorem val_sub_one (x : L) (h : 1 ≤ LA.val x) : LA.val (R.sub x R.one) = LA.val x - 1 := by
   have := LA.val_lt x; have := four_le (R := R)
-  rw [R.val_sub, R.val_one, show LA.val x + (2 ^ LA.w - 1) = (LA.val x - 1) + 2 ^ LA.w * 1 by lia -filterFacts +splitMatch,
-    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+  rw [R.val_sub, R.val_one, show LA.val x + (2 ^ LA.w - 1) = (LA.val x - 1) + 2 ^ LA.w * 1 by lia,
+    Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia)]
 
 /-- The limb of all ones. -/
 private theorem val_ones : LA.val (R.sub R.zero R.one) = 2 ^ LA.w - 1 := by
   have := four_le (R := R)
-  rw [R.val_sub, R.val_zero, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+  rw [R.val_sub, R.val_zero, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia)]
 
 /-- The low and high limbs of `q v₂`. -/
 private theorem mul_words (q v₂ : L) :
@@ -109,15 +109,15 @@ private theorem gt2_iff (h l r w₀ : L) :
   · rintro (h₁ | ⟨h₁, h₂⟩)
     · have := Nat.mul_le_mul_right B (show Rr + 1 ≤ H from h₁)
       rw [Nat.add_mul, Nat.one_mul] at this
-      lia -filterFacts +splitMatch
-    · rw [h₁]; lia -filterFacts +splitMatch
+      lia
+    · rw [h₁]; lia
   · intro h'
     rcases Nat.lt_trichotomy Rr H with h₁ | h₁ | h₁
     · exact .inl h₁
-    · exact .inr ⟨h₁.symm, by rw [h₁] at h'; lia -filterFacts +splitMatch⟩
+    · exact .inr ⟨h₁.symm, by rw [h₁] at h'; lia⟩
     · have := Nat.mul_le_mul_right B (show H + 1 ≤ Rr from h₁)
       rw [Nat.add_mul, Nat.one_mul] at this
-      lia -filterFacts +splitMatch
+      lia
 
 variable (A) in
 /--
@@ -152,7 +152,7 @@ public theorem qEst_ge (w₂ w₁ w₀ v₁ v₂ : L) (Q : Nat) (hQβ : Q < 2 ^ 
   · rename_i hw
     have hw' := (R.ltB_iff _ _).1 hw
     obtain ⟨hrem, hdq⟩ := div2_rem w₂ w₁ v₁ hw'
-    have hr := Nat.mod_lt (LA.val w₂ * 2 ^ LA.w + LA.val w₁) (show 0 < LA.val v₁ by lia -filterFacts +splitMatch)
+    have hr := Nat.mod_lt (LA.val w₂ * 2 ^ LA.w + LA.val w₁) (show 0 < LA.val v₁ by lia)
     rw [← hrem] at hr
     dsimp only
     generalize R.div2 w₂ w₁ v₁ = q at hdq hr ⊢
@@ -161,20 +161,20 @@ public theorem qEst_ge (w₂ w₁ w₀ v₁ v₂ : L) (Q : Nat) (hQβ : Q < 2 ^ 
     · rename_i hg
       rw [gt2_iff, mul_words] at hg
       have h₁ := qEst_dec hdq hQ hg
-      have hq₁ : LA.val (R.sub q R.one) = LA.val q - 1 := val_sub_one q (by lia -filterFacts +splitMatch)
+      have hq₁ : LA.val (R.sub q R.one) = LA.val q - 1 := val_sub_one q (by lia)
       -- `r + v₁` as a limb, and whether it overflows.
       have hv := LA.val_lt v₁
       have hrv : LA.val (R.add r v₁) = (LA.val r + LA.val v₁) % 2 ^ LA.w := R.val_add ..
       split
-      · rw [hq₁]; lia -filterFacts +splitMatch
+      · rw [hq₁]; lia
       · rename_i hno
         have hno' : LA.val r + LA.val v₁ < 2 ^ LA.w := by
           rw [R.ltB_iff, hrv] at hno
           have hr64 := LA.val_lt r
           generalize 2 ^ LA.w = M at *
           refine Nat.lt_of_not_le fun hge => hno ?_
-          rw [Nat.mod_eq_sub_mod hge, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
-          lia -filterFacts +splitMatch
+          rw [Nat.mod_eq_sub_mod hge, Nat.mod_eq_of_lt (by lia)]
+          lia
         rw [Nat.mod_eq_of_lt hno'] at hrv
         split
         · rename_i hg₂
@@ -182,15 +182,15 @@ public theorem qEst_ge (w₂ w₁ w₀ v₁ v₂ : L) (Q : Nat) (hQβ : Q < 2 ^ 
           have hdq' : LA.val v₁ * (LA.val q - 1) + (LA.val r + LA.val v₁) =
               LA.val w₂ * 2 ^ LA.w + LA.val w₁ := by
             rw [Nat.mul_sub, Nat.mul_one]
-            have : LA.val v₁ ≤ LA.val v₁ * LA.val q := Nat.le_mul_of_pos_right _ (by lia -filterFacts +splitMatch)
-            lia -filterFacts +splitMatch
+            have : LA.val v₁ ≤ LA.val v₁ * LA.val q := Nat.le_mul_of_pos_right _ (by lia)
+            lia
           have h₂ := qEst_dec hdq' hQ hg₂
           have hq₂ : LA.val (R.sub (R.sub q R.one) R.one) = LA.val q - 1 - 1 := by
-            rw [val_sub_one _ (by rw [hq₁]; lia -filterFacts +splitMatch), hq₁]
-          rw [hq₂]; lia -filterFacts +splitMatch
-        · rw [hq₁]; lia -filterFacts +splitMatch
+            rw [val_sub_one _ (by rw [hq₁]; lia), hq₁]
+          rw [hq₂]; lia
+        · rw [hq₁]; lia
     · exact qEst_top hdq hr (LA.val_lt w₀) hQ
-  · rw [val_ones]; lia -filterFacts +splitMatch
+  · rw [val_ones]; lia
 
 /-! ## The estimate with a precomputed reciprocal
 
@@ -211,7 +211,7 @@ private theorem carry_add (x y : L) :
     LA.val (carry A x y) * 2 ^ LA.w + LA.val (R.add x y) = LA.val x + LA.val y := by
   rw [carry, R.val_addh, R.val_add, R.val_zero, Nat.zero_add]
   have := LA.val_lt x; have := LA.val_lt y; have := four_le (R := R)
-  rw [Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (carry_le (B := 2 ^ LA.w) (by lia -filterFacts +splitMatch)) (by lia -filterFacts +splitMatch))]
+  rw [Nat.mod_eq_of_lt (Nat.lt_of_le_of_lt (carry_le (B := 2 ^ LA.w) (by lia)) (by lia))]
   have := Nat.div_add_mod (LA.val x + LA.val y) (2 ^ LA.w)
   rw [Nat.mul_comm] at this
   exact this
@@ -244,10 +244,10 @@ private theorem div32Ok_spec (n₂ n₁ n₀ d₁ d₀ q r₁ r₀ : L)
   have hR : LA.val r₁ * 2 ^ LA.w + LA.val r₀ < LA.val d₁ * 2 ^ LA.w + LA.val d₀ := by
     have := LA.val_lt r₀
     rcases hlt with h | ⟨h₁, h₂⟩
-    · have := Nat.mul_le_mul_right (2 ^ LA.w) (show LA.val r₁ + 1 ≤ LA.val d₁ by lia -filterFacts +splitMatch)
+    · have := Nat.mul_le_mul_right (2 ^ LA.w) (show LA.val r₁ + 1 ≤ LA.val d₁ by lia)
       rw [Nat.add_mul, Nat.one_mul] at this
-      lia -filterFacts +splitMatch
-    · rw [h₁]; lia -filterFacts +splitMatch
+      lia
+    · rw [h₁]; lia
   refine ⟨?_, hR⟩
   -- The products and the carries, as equations.
   have m₀ := mul_words (A := A) q d₀
@@ -294,25 +294,25 @@ private theorem div32Ok_spec (n₂ n₁ n₀ d₁ d₀ q r₁ r₀ : L)
     grind
   -- `T < B`, since the whole is below `B (D₁ B + D₀) < B³`.
   have hX : D₁ * B + D₀ < B * B := by
-    have := Nat.mul_le_mul_right B (show D₁ + 1 ≤ B by lia -filterFacts +splitMatch)
+    have := Nat.mul_le_mul_right B (show D₁ + 1 ≤ B by lia)
     rw [Nat.add_mul, Nat.one_mul] at this
-    lia -filterFacts +splitMatch
+    lia
   have hbig : Q * (D₁ * B + D₀) + (R₁ * B + R₀) < B * (B * B) := by
     have h₁ : Q * (D₁ * B + D₀) + (R₁ * B + R₀) < (Q + 1) * (D₁ * B + D₀) := by
-      rw [Nat.succ_mul]; lia -filterFacts +splitMatch
-    have h₂ := Nat.mul_le_mul_right (D₁ * B + D₀) (show Q + 1 ≤ B by lia -filterFacts +splitMatch)
-    have h₃ := Nat.mul_lt_mul_of_pos_left hX (show 0 < B by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch
+      rw [Nat.succ_mul]; lia
+    have h₂ := Nat.mul_le_mul_right (D₁ * B + D₀) (show Q + 1 ≤ B by lia)
+    have h₃ := Nat.mul_lt_mul_of_pos_left hX (show 0 < B by lia)
+    lia
   have hTB : Hb + c₁ + c₃ + c₄ < B := by
     refine Nat.lt_of_not_le fun hle => ?_
     have h₁ := Nat.mul_le_mul_right (B * B) hle
     have h₂ : ((Hb + c₁ + c₃ + c₄) * B + s₁) * B + s₀ =
         (Hb + c₁ + c₃ + c₄) * (B * B) + (s₁ * B + s₀) := by
       generalize Hb + c₁ + c₃ + c₄ = T
-      rw [Nat.add_mul, Nat.mul_assoc]; lia -filterFacts +splitMatch
+      rw [Nat.add_mul, Nat.mul_assoc]; lia
     have : B * (B * B) = B * B * B := (Nat.mul_assoc ..).symm
-    lia -filterFacts +splitMatch
-  rw [← Nat.add_mod, show Hb + c₁ + (c₃ + c₄) = Hb + c₁ + c₃ + c₄ by lia -filterFacts +splitMatch,
+    lia
+  rw [← Nat.add_mod, show Hb + c₁ + (c₃ + c₄) = Hb + c₁ + c₃ + c₄ by lia,
     Nat.mod_eq_of_lt hTB] at e₂
   rw [hT, e₂]
 
@@ -425,7 +425,7 @@ public theorem qEst2_ge (dv w₃ w₂ w₁ w₀ v₁ v₂ : L) (h : (qEst2 A dv 
     have := congrArg (· * B) e₁
     grind
   have hlt : Q * V < (LA.val a.1 * B + LA.val b.1 + 1) * V := by
-    rw [Nat.succ_mul]; lia -filterFacts +splitMatch
+    rw [Nat.succ_mul]; lia
   exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_right hlt)
 
 omit R in
@@ -435,38 +435,38 @@ private theorem lt3_iff {B a₂ a₁ a₀ b₂ b₁ b₀ : Nat} (ha₁ : a₁ < 
     (a₂ * B + a₁) * B + a₀ < (b₂ * B + b₁) * B + b₀ ↔
       a₂ < b₂ ∨ (a₂ = b₂ ∧ (a₁ < b₁ ∨ (a₁ = b₁ ∧ a₀ < b₀))) := by
   have hl : ∀ x₁ x₀ : Nat, x₁ < B → x₀ < B → x₁ * B + x₀ < B * B := fun x₁ x₀ h₁ h₀ => by
-    have := Nat.mul_le_mul_right B (show x₁ + 1 ≤ B by lia -filterFacts +splitMatch)
-    rw [Nat.add_mul, Nat.one_mul] at this; lia -filterFacts +splitMatch
+    have := Nat.mul_le_mul_right B (show x₁ + 1 ≤ B by lia)
+    rw [Nat.add_mul, Nat.one_mul] at this; lia
   have hd : ∀ x y c d : Nat, c < B * B → d < B * B → (x * (B * B) + c < y * (B * B) + d ↔
       x < y ∨ (x = y ∧ c < d)) := fun x y c d hc hd => by
     constructor
     · intro h
       rcases Nat.lt_trichotomy x y with h' | h' | h'
       · exact .inl h'
-      · exact .inr ⟨h', by subst h'; lia -filterFacts +splitMatch⟩
+      · exact .inr ⟨h', by subst h'; lia⟩
       · have := Nat.mul_le_mul_right (B * B) (show y + 1 ≤ x from h')
-        rw [Nat.add_mul, Nat.one_mul] at this; lia -filterFacts +splitMatch
+        rw [Nat.add_mul, Nat.one_mul] at this; lia
     · rintro (h | ⟨rfl, h⟩)
       · have := Nat.mul_le_mul_right (B * B) (show x + 1 ≤ y from h)
-        rw [Nat.add_mul, Nat.one_mul] at this; lia -filterFacts +splitMatch
-      · lia -filterFacts +splitMatch
+        rw [Nat.add_mul, Nat.one_mul] at this; lia
+      · lia
   have e₁ : (a₂ * B + a₁) * B + a₀ = a₂ * (B * B) + (a₁ * B + a₀) := by grind
   have e₂ : (b₂ * B + b₁) * B + b₀ = b₂ * (B * B) + (b₁ * B + b₀) := by grind
   rw [e₁, e₂, hd _ _ _ _ (hl _ _ ha₁ ha₀) (hl _ _ hb₁ hb₀)]
   have h₂ : a₁ * B + a₀ < b₁ * B + b₀ ↔ a₁ < b₁ ∨ (a₁ = b₁ ∧ a₀ < b₀) := by
-    have := hd a₁ b₁ a₀ b₀ (by have := Nat.mul_le_mul_left B (show 1 ≤ B by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch)
-      (by have := Nat.mul_le_mul_left B (show 1 ≤ B by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch)
+    have := hd a₁ b₁ a₀ b₀ (by have := Nat.mul_le_mul_left B (show 1 ≤ B by lia); lia)
+      (by have := Nat.mul_le_mul_left B (show 1 ≤ B by lia); lia)
     constructor
     · intro h
       rcases Nat.lt_trichotomy a₁ b₁ with h' | h' | h'
       · exact .inl h'
-      · exact .inr ⟨h', by subst h'; lia -filterFacts +splitMatch⟩
+      · exact .inr ⟨h', by subst h'; lia⟩
       · have := Nat.mul_le_mul_right B (show b₁ + 1 ≤ a₁ from h')
-        rw [Nat.add_mul, Nat.one_mul] at this; lia -filterFacts +splitMatch
+        rw [Nat.add_mul, Nat.one_mul] at this; lia
     · rintro (h | ⟨rfl, h⟩)
       · have := Nat.mul_le_mul_right B (show a₁ + 1 ≤ b₁ from h)
-        rw [Nat.add_mul, Nat.one_mul] at this; lia -filterFacts +splitMatch
-      · lia -filterFacts +splitMatch
+        rw [Nat.add_mul, Nat.one_mul] at this; lia
+      · lia
   rw [h₂]
 
 variable (A) in
@@ -494,20 +494,20 @@ private theorem gt3_iff (q₀ q₁ v₃ r₀ r₁ w : L) :
     rw [R.val_mulh]
     have hq := LA.val_lt q₁; have hv := LA.val_lt v₃
     have h₁ : LA.val q₁ * LA.val v₃ ≤ (2 ^ LA.w - 1) * (2 ^ LA.w - 1) :=
-      Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      Nat.mul_le_mul (by lia) (by lia)
     have h₂ : (2 ^ LA.w - 1) * (2 ^ LA.w - 1) < (2 ^ LA.w - 1) * 2 ^ LA.w :=
-      Nat.mul_lt_mul_of_pos_left (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      Nat.mul_lt_mul_of_pos_left (by lia) (by lia)
     have := (Nat.div_lt_iff_lt_mul (Nat.two_pow_pos LA.w)).2 (Nat.lt_of_le_of_lt h₁ h₂)
-    lia -filterFacts +splitMatch
+    lia
   have hc : LA.val (carry A (R.mulh q₀ v₃) (R.mul q₁ v₃)) ≤ 1 := by
     have := LA.val_lt (R.mulh q₀ v₃); have := LA.val_lt (R.mul q₁ v₃)
     have := LA.val_lt (R.add (R.mulh q₀ v₃) (R.mul q₁ v₃))
     rcases Nat.lt_or_ge (LA.val (carry A (R.mulh q₀ v₃) (R.mul q₁ v₃))) 2 with h | h
-    · lia -filterFacts +splitMatch
-    · have := Nat.mul_le_mul_right (2 ^ LA.w) h; lia -filterFacts +splitMatch
+    · lia
+    · have := Nat.mul_le_mul_right (2 ^ LA.w) h; lia
   have hp₂ : LA.val (R.add (R.mulh q₁ v₃) (carry A (R.mulh q₀ v₃) (R.mul q₁ v₃))) =
       LA.val (R.mulh q₁ v₃) + LA.val (carry A (R.mulh q₀ v₃) (R.mul q₁ v₃)) := by
-    rw [R.val_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    rw [R.val_add, Nat.mod_eq_of_lt (by lia)]
   -- The product as three limbs.
   have hP : (LA.val q₁ * 2 ^ LA.w + LA.val q₀) * LA.val v₃ =
       (LA.val (R.add (R.mulh q₁ v₃) (carry A (R.mulh q₀ v₃) (R.mul q₁ v₃))) * 2 ^ LA.w +
@@ -584,7 +584,7 @@ public theorem qEst2R_ge (dv w₃ w₂ w₁ w₀ w v₁ v₂ v₃ : L)
   · rename_i hg
     rw [gt3_iff] at hg
     have hlt := qEst_dec e hQ hg
-    have hpos : 1 ≤ LA.val a.1 * 2 ^ LA.w + LA.val b.1 := by lia -filterFacts +splitMatch
+    have hpos : 1 ≤ LA.val a.1 * 2 ^ LA.w + LA.val b.1 := by lia
     -- The estimate less one, as two limbs.
     have hdec : LA.val (if R.isZero b.1 then R.sub a.1 R.one else a.1) * 2 ^ LA.w +
         LA.val (R.sub b.1 R.one) = LA.val a.1 * 2 ^ LA.w + LA.val b.1 - 1 := by
@@ -594,20 +594,20 @@ public theorem qEst2R_ge (dv w₃ w₂ w₁ w₀ w v₁ v₂ v₃ : L)
         rw [e₀] at hpos ⊢
         have ha : 1 ≤ LA.val a.1 := by
           rcases Nat.eq_zero_or_pos (LA.val a.1) with h | h
-          · rw [h] at hpos; lia -filterFacts +splitMatch
+          · rw [h] at hpos; lia
           · exact h
         rw [val_sub_one a.1 ha]
         have : LA.val (R.sub b.1 R.one) = 2 ^ LA.w - 1 := by
-          rw [R.val_sub, e₀, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+          rw [R.val_sub, e₀, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia)]
         rw [this, Nat.sub_mul, Nat.one_mul]
         have := Nat.mul_le_mul_right (2 ^ LA.w) ha
-        lia -filterFacts +splitMatch
+        lia
       · rename_i h0
         have : LA.val b.1 ≠ 0 := fun e => h0 ((R.isZero_iff b.1).2 e)
-        rw [val_sub_one b.1 (by lia -filterFacts +splitMatch)]
-        lia -filterFacts +splitMatch
+        rw [val_sub_one b.1 (by lia)]
+        lia
     rw [hdec]
-    lia -filterFacts +splitMatch
+    lia
   · -- Without the correction: `Q V ≤ W₄`, from the five limbs.
     have hQ' : Q * (LA.val v₁ * 2 ^ LA.w + LA.val v₂) ≤
         ((LA.val w₃ * 2 ^ LA.w + LA.val w₂) * 2 ^ LA.w + LA.val w₁) * 2 ^ LA.w + LA.val w₀ := by
@@ -617,9 +617,9 @@ public theorem qEst2R_ge (dv w₃ w₂ w₁ w₀ w v₁ v₂ v₃ : L)
       have := LA.val_lt w
       have h₁ : Q * V * 2 ^ LA.w < (W + 1) * 2 ^ LA.w := by
         have : Q * (V * 2 ^ LA.w + LA.val v₃) = Q * V * 2 ^ LA.w + Q * LA.val v₃ := by grind
-        rw [Nat.succ_mul]; lia -filterFacts +splitMatch
+        rw [Nat.succ_mul]; lia
       have := Nat.lt_of_mul_lt_mul_right h₁
-      lia -filterFacts +splitMatch
+      lia
     generalize LA.val v₁ * 2 ^ LA.w + LA.val v₂ = V at *
     generalize ((LA.val w₃ * 2 ^ LA.w + LA.val w₂) * 2 ^ LA.w + LA.val w₁) * 2 ^ LA.w +
       LA.val w₀ = W at *
@@ -627,7 +627,7 @@ public theorem qEst2R_ge (dv w₃ w₂ w₁ w₀ w v₁ v₂ v₃ : L)
       rw [Nat.succ_mul]
       have : (LA.val a.1 * 2 ^ LA.w + LA.val b.1) * V = V * (LA.val a.1 * 2 ^ LA.w + LA.val b.1) :=
         Nat.mul_comm ..
-      lia -filterFacts +splitMatch
+      lia
     exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_right hlt)
 
 /-! ## The passes
@@ -674,12 +674,12 @@ public theorem subMulFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
     have hv' : LA.get (foldUInPlace n (subMulStep v vs n hv x)
         (R.uset arr (rs + j) p.1 (hr.uset_bound h)) rs (hr.of_uset ..) (j + 1) p.2).1
           (rs.toNat + j.toNat) = p.1 := by
-      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)), R.get_uset]
+      rw [ih₂ _ (.inl (by lia)), R.get_uset]
       simp [hidx]
     have hr' : LimbArray.valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hidx]; lia -filterFacts +splitMatch)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hidx]; lia)
     have hz : R.uget arr (rs + j) (hr.uset_bound h) = LA.get arr (rs.toNat + j.toNat) := by
       rw [R.uget_eq, hidx]
     have hy : R.uget v (vs + j) (hv.uset_bound h) = LA.get v (vs.toNat + j.toNat) := by
@@ -688,12 +688,12 @@ public theorem subMulFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
       (R.uget v (vs + j) (hv.uset_bound h)) x c
     rw [hz, hy] at hl
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
-    · rw [ih₂ i (by lia -filterFacts +splitMatch), R.get_uset]
+    · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia -filterFacts +splitMatch
+      split <;> lia
     · rw [hr'] at ih₃
-      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
-      rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch, ← Nat.add_assoc, ← Nat.add_assoc] at ih₃
+      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
+      rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc] at ih₃
       rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, LimbArray.valAt_succ, hv', Nat.mul_succ,
         Nat.pow_add]
       generalize foldUInPlace n (subMulStep v vs n hv x) (R.uset arr (rs + j) p.1 (hr.uset_bound h))
@@ -708,7 +708,7 @@ public theorem subMulFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
       grind
   | case2 arr hr j c h =>
     rw [foldUInPlace]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
     simp [h, this]
 
 public theorem addVFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
@@ -736,12 +736,12 @@ public theorem addVFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
     have hv' : LA.get (foldUInPlace n (addVStep v vs n hv)
         (R.uset arr (rs + j) p.1 (hr.uset_bound h)) rs (hr.of_uset ..) (j + 1) p.2).1
           (rs.toNat + j.toNat) = p.1 := by
-      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)), R.get_uset]
+      rw [ih₂ _ (.inl (by lia)), R.get_uset]
       simp [hidx]
     have hr' : LimbArray.valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hidx]; lia -filterFacts +splitMatch)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hidx]; lia)
     have hz : R.uget arr (rs + j) (hr.uset_bound h) = LA.get arr (rs.toNat + j.toNat) := by
       rw [R.uget_eq, hidx]
     have hy : R.uget v (vs + j) (hv.uset_bound h) = LA.get v (vs.toNat + j.toNat) := by
@@ -750,12 +750,12 @@ public theorem addVFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
       (R.uget v (vs + j) (hv.uset_bound h)) c
     rw [hz, hy] at hl
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
-    · rw [ih₂ i (by lia -filterFacts +splitMatch), R.get_uset]
+    · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia -filterFacts +splitMatch
+      split <;> lia
     · rw [hr'] at ih₃
-      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
-      rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch, ← Nat.add_assoc] at ih₃
+      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
+      rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc] at ih₃
       rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, LimbArray.valAt_succ, hv', Nat.mul_succ,
         Nat.pow_add]
       generalize foldUInPlace n (addVStep v vs n hv) (R.uset arr (rs + j) p.1 (hr.uset_bound h))
@@ -770,7 +770,7 @@ public theorem addVFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
       grind
   | case2 arr hr j c h =>
     rw [foldUInPlace]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
     simp [h, this]
 
 /--
@@ -822,7 +822,7 @@ public abbrev WinB (w : A) (i n : USize) : Prop :=
 omit R in
 public theorem WinB.top {w : A} {i n : USize} (h : WinB w i n) :
     (i + n).toNat = i.toNat + n.toNat :=
-  USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)
+  USize.toNat_add_of_lt (by lia)
 
 omit R in
 public theorem WinB.of_size {w w' : A} {i n : USize} (h : WinB w i n)
@@ -837,8 +837,8 @@ Adds `v` back to the window of `n + 1` limbs of `w` from limb `i`, decreasing `q
 public def addBack (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize) (hw : WinB w i n)
     (q b : L) : A × L :=
   if _h : ¬R.isZero b = true ∧ ¬R.isZero q = true then
-    F.foldThen n (addVStep v vs n hv) w i ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩ 0 R.zero fun w' hw' c =>
-      have hi : (i + n).toNat < LA.size w' := by rw [hw', WinB.top hw]; lia -filterFacts +splitMatch
+    F.foldThen n (addVStep v vs n hv) w i ⟨by lia, by lia⟩ 0 R.zero fun w' hw' c =>
+      have hi : (i + n).toNat < LA.size w' := by rw [hw', WinB.top hw]; lia
       let top := R.uget w' (i + n) hi
       addBack (R.uset w' (i + n) (R.add top c) hi) v vs n hv i
         (WinB.of_size (WinB.of_size hw hw') (R.size_uset ..)) (R.sub q R.one)
@@ -847,8 +847,8 @@ public def addBack (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize) 
 termination_by LA.val q
 decreasing_by
   have : LA.val q ≠ 0 := fun e => _h.2 ((R.isZero_iff q).2 e)
-  rw [val_sub_one q (by lia -filterFacts +splitMatch)]
-  lia -filterFacts +splitMatch
+  rw [val_sub_one q (by lia)]
+  lia
 
 public theorem size_addBack (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize)
     (hw : WinB w i n) (q b : L) : LA.size (addBack w v vs n hv i hw q b).1 = LA.size w := by
@@ -876,7 +876,7 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
     generalize hG : addBack w v vs n hv i hw q b = G
     rw [addBack, dite_eq_left_of_eq_true (eq_true h)] at hG
     obtain ⟨a, f₁, c, e, hG⟩ := foldThen_cases hG
-    have hlb : LoopBound w i n := ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
+    have hlb : LoopBound w i n := ⟨by lia, by lia⟩
     obtain ⟨-, f₂, f₃⟩ := addVFold_spec w i v vs n hv hlb 0 R.zero
     rw [e] at f₂ f₃
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, R.val_zero, hV] at f₂ f₃
@@ -884,7 +884,7 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
     dsimp only at IH hG
     rw [hG] at IH
     have htop := WinB.top hw
-    have hti : (i + n).toNat < LA.size a := by rw [f₁, htop]; lia -filterFacts +splitMatch
+    have hti : (i + n).toNat < LA.size a := by rw [f₁, htop]; lia
     -- The top limb with the carry, and the carry out of the window.
     have hpt : LA.get a (i.toNat + n.toNat) = LA.get w (i.toNat + n.toNat) :=
       f₂ _ (.inr (Nat.le_refl _))
@@ -898,7 +898,7 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
           LA.val (R.addh R.zero (R.uget a (i + n) hti) c) =
         LimbArray.valAt w i.toNat (n.toNat + 1) + V := by
       rw [LimbArray.valAt_add, LimbArray.valAt_one, R.get_uset, valAt_uset_of _ _ _ _ _ _
-        (by rw [htop]; lia -filterFacts +splitMatch)]
+        (by rw [htop]; lia)]
       simp only [htop, ↓reduceIte, hug]
       rw [LimbArray.valAt_add w i.toNat n.toNat 1, LimbArray.valAt_one, hP]
       generalize LA.val (R.add (LA.get w (i.toNat + n.toNat)) c) = s at *
@@ -913,13 +913,13 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
     have hun : ∀ j, (j < i.toNat ∨ i.toNat + n.toNat + 1 ≤ j) →
         LA.get (R.uset a (i + n) (R.add (R.uget a (i + n) hti) c) hti) j = LA.get w j := by
       intro j hj
-      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [htop] at e; lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch)]
+      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [htop] at e; lia), f₂ j (by lia)]
     have hS' := LimbArray.valAt_lt w i.toNat (n.toNat + 1)
     have hS'' := LimbArray.valAt_lt (R.uset a (i + n) (R.add (R.uget a (i + n) hti) c) hti)
       i.toNat (n.toNat + 1)
     have hq₀ : LA.val q ≠ 0 := fun e => h.2 ((R.isZero_iff q).2 e)
     have hb₀ : LA.val b ≠ 0 := fun e => h.1 ((R.isZero_iff b).2 e)
-    have hq1 : LA.val (R.sub q R.one) = LA.val q - 1 := val_sub_one q (by lia -filterFacts +splitMatch)
+    have hq1 : LA.val (R.sub q R.one) = LA.val q - 1 := val_sub_one q (by lia)
     have hbl := LA.val_lt b
     have hccl := LA.val_lt (R.addh R.zero (R.uget a (i + n) hti) c)
     generalize R.addh R.zero (R.uget a (i + n) hti) c = cc at hnew hccl IH
@@ -927,33 +927,33 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
     generalize 2 ^ (LA.w * (n.toNat + 1)) = P at *
     -- `v q > W` while the borrow is not zero, so `q` stays above the quotient.
     have hvq : W < V * LA.val q := by
-      have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch
+      have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b by lia)
+      lia
     have hq' : W / V ≤ LA.val q - 1 := by
       have := (Nat.div_lt_iff_lt_mul hv₀).2 (by rw [Nat.mul_comm]; exact hvq)
-      lia -filterFacts +splitMatch
+      lia
     -- The carry is at most the borrow, since the window stays a natural number.
     have hcb : LA.val cc ≤ LA.val b := by
       refine Nat.le_of_not_lt fun hlt => ?_
       have := Nat.mul_le_mul_left P (show LA.val b + 1 ≤ LA.val cc from hlt)
       rw [Nat.mul_add, Nat.mul_one] at this
-      have : V ≤ V * LA.val q := Nat.le_mul_of_pos_right _ (by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch
+      have : V ≤ V * LA.val q := Nat.le_mul_of_pos_right _ (by lia)
+      lia
     have hsub : LA.val (R.sub b cc) = LA.val b - LA.val cc := by
       rw [R.val_sub, show LA.val b + (2 ^ LA.w - LA.val cc) =
-        (LA.val b - LA.val cc) + 2 ^ LA.w * 1 by lia -filterFacts +splitMatch, Nat.add_mul_mod_self_left,
-        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+        (LA.val b - LA.val cc) + 2 ^ LA.w * 1 by lia, Nat.add_mul_mod_self_left,
+        Nat.mod_eq_of_lt (by lia)]
     obtain ⟨i₂, i₃, i₄⟩ := IH (by rw [hq1]; exact hq') (by
       rw [hq1, hsub]
       have := Nat.mul_le_mul_left P hcb
       have e₁ : V * (LA.val q - 1) = V * LA.val q - V := by rw [Nat.mul_sub, Nat.mul_one]
       have e₂ : P * (LA.val b - LA.val cc) = P * LA.val b - P * LA.val cc := Nat.mul_sub ..
-      have := Nat.le_mul_of_pos_right V (show 0 < LA.val q by lia -filterFacts +splitMatch)
+      have := Nat.le_mul_of_pos_right V (show 0 < LA.val q by lia)
       rw [e₁, e₂]
       generalize V * LA.val q = VQ at *
       generalize P * LA.val b = PB at *
       generalize P * LA.val cc = PC at *
-      lia -filterFacts +splitMatch)
+      lia)
     exact ⟨fun j hj => (i₂ j hj).trans (hun j hj), i₃, i₄⟩
   | case2 w hw q b h =>
     rw [addBack, dite_eq_right_of_eq_false (eq_false h)]
@@ -966,14 +966,14 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
         rw [(R.isZero_iff q).1 hq0, Nat.mul_zero, Nat.add_zero] at hS
         rcases Nat.eq_zero_or_pos (LA.val b) with h0 | h0
         · exact h0
-        · have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b from h0); lia -filterFacts +splitMatch
+        · have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b from h0); lia
     rw [hb, Nat.mul_zero, Nat.add_zero] at hS
-    have hle : LA.val q ≤ W / V := (Nat.le_div_iff_mul_le hv₀).2 (by rw [Nat.mul_comm]; lia -filterFacts +splitMatch)
+    have hle : LA.val q ≤ W / V := (Nat.le_div_iff_mul_le hv₀).2 (by rw [Nat.mul_comm]; lia)
     have hqe : LA.val q = W / V := Nat.le_antisymm hle hq
     refine ⟨fun _ _ => rfl, ?_, hqe⟩
     have := Nat.div_add_mod W V
     rw [← hqe] at this
-    lia -filterFacts +splitMatch
+    lia
 
 /-- The window of `n + 2` limbs of `w` from limb `i`, within it, as a loop bound. -/
 public abbrev WinB2 (w : A) (i n : USize) : Prop :=
@@ -982,9 +982,9 @@ public abbrev WinB2 (w : A) (i n : USize) : Prop :=
 omit R in
 public theorem WinB2.top {w : A} {i n : USize} (h : WinB2 w i n) :
     (i + n).toNat = i.toNat + n.toNat ∧ (i + n + 1).toNat = i.toNat + n.toNat + 1 := by
-  have e : (i + n).toNat = i.toNat + n.toNat := USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)
+  have e : (i + n).toNat = i.toNat + n.toNat := USize.toNat_add_of_lt (by lia)
   refine ⟨e, ?_⟩
-  rw [USize.toNat_add_of_lt (by rw [e, USize.toNat_one]; lia -filterFacts +splitMatch), e, USize.toNat_one]
+  rw [USize.toNat_add_of_lt (by rw [e, USize.toNat_one]; lia), e, USize.toNat_one]
 
 omit R in
 public theorem WinB2.of_size {w w' : A} {i n : USize} (h : WinB2 w i n)
@@ -999,9 +999,9 @@ Adds `v` back to the window of `n + 2` limbs of `w` from limb `i`, decreasing th
 public def addBack2 (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize)
     (hw : WinB2 w i n) (q₀ q₁ b : L) : A × L × L :=
   if _h : ¬R.isZero b = true ∧ ¬(R.isZero q₀ = true ∧ R.isZero q₁ = true) then
-    F.foldThen n (addVStep v vs n hv) w i ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩ 0 R.zero fun w' hw' c =>
-      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', (WinB2.top hw).1]; lia -filterFacts +splitMatch
-      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', (WinB2.top hw).2]; lia -filterFacts +splitMatch
+    F.foldThen n (addVStep v vs n hv) w i ⟨by lia, by lia⟩ 0 R.zero fun w' hw' c =>
+      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', (WinB2.top hw).1]; lia
+      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', (WinB2.top hw).2]; lia
       let t₀ := R.uget w' (i + n) h₀
       let t₁ := R.uget w' (i + n + 1) h₁
       let k₀ := R.addh R.zero t₀ c
@@ -1020,16 +1020,16 @@ decreasing_by
   split
   · rename_i h0
     have e₀ := (R.isZero_iff q₀).1 h0
-    rw [val_sub_one q₁ (by lia -filterFacts +splitMatch)]
+    rw [val_sub_one q₁ (by lia)]
     have : LA.val (R.sub q₀ R.one) = 2 ^ LA.w - 1 := by
-      rw [R.val_sub, e₀, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+      rw [R.val_sub, e₀, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia)]
     rw [this, Nat.mul_sub, Nat.mul_one]
-    have := Nat.mul_le_mul_left (2 ^ LA.w) (show 1 ≤ LA.val q₁ by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch
+    have := Nat.mul_le_mul_left (2 ^ LA.w) (show 1 ≤ LA.val q₁ by lia)
+    lia
   · rename_i h0
     have := fun e => h0 ((R.isZero_iff q₀).2 e)
-    rw [val_sub_one q₀ (by lia -filterFacts +splitMatch)]
-    lia -filterFacts +splitMatch
+    rw [val_sub_one q₀ (by lia)]
+    lia
 
 public theorem size_addBack2 (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize)
     (hw : WinB2 w i n) (q₀ q₁ b : L) :
@@ -1064,7 +1064,7 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     generalize hG : addBack2 w v vs n hv i hw q₀ q₁ b = G
     rw [addBack2, dite_eq_left_of_eq_true (eq_true h)] at hG
     obtain ⟨a, f₁, c, e, hG⟩ := foldThen_cases hG
-    have hlb : LoopBound w i n := ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
+    have hlb : LoopBound w i n := ⟨by lia, by lia⟩
     obtain ⟨-, f₂, f₃⟩ := addVFold_spec w i v vs n hv hlb 0 R.zero
     rw [e] at f₂ f₃
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, R.val_zero, hV] at f₂ f₃
@@ -1073,12 +1073,12 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     simp only [dite_eq_ite] at IH hG
     rw [hG] at IH
     obtain ⟨ht₀, ht₁⟩ := WinB2.top hw
-    have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia -filterFacts +splitMatch
-    have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia -filterFacts +splitMatch
+    have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia
+    have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia
     have hp₀ : LA.get a (i.toNat + n.toNat) = LA.get w (i.toNat + n.toNat) :=
       f₂ _ (.inr (Nat.le_refl _))
     have hp₁ : LA.get a (i.toNat + n.toNat + 1) = LA.get w (i.toNat + n.toNat + 1) :=
-      f₂ _ (.inr (by lia -filterFacts +splitMatch))
+      f₂ _ (.inr (by lia))
     have hu₀ : R.uget a (i + n) h₀ = LA.get w (i.toNat + n.toNat) := by rw [R.uget_eq, ht₀, hp₀]
     have hu₁ : R.uget a (i + n + 1) h₁ = LA.get w (i.toNat + n.toNat + 1) := by
       rw [R.uget_eq, ht₁, hp₁]
@@ -1089,7 +1089,7 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     have c₁ := incr_step (A := A) T₁ (R.addh R.zero T₀ c)
     -- The new window: the old one plus `V`, less the carry out of the top.
     have hP : 2 ^ (LA.w * (n.toNat + 2)) = 2 ^ (LA.w * n.toNat) * (2 ^ LA.w * 2 ^ LA.w) := by
-      rw [Nat.mul_add, Nat.pow_add, show LA.w * 2 = LA.w + LA.w by lia -filterFacts +splitMatch, Nat.pow_add]
+      rw [Nat.mul_add, Nat.pow_add, show LA.w * 2 = LA.w + LA.w by lia, Nat.pow_add]
     have hsplit : ∀ x : A, LimbArray.valAt x i.toNat (n.toNat + 2) =
         LimbArray.valAt x i.toNat n.toNat + 2 ^ (LA.w * n.toNat) *
           (LA.val (LA.get x (i.toNat + n.toNat)) +
@@ -1098,7 +1098,7 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
       rw [LimbArray.valAt_add, LimbArray.valAt_succ, LimbArray.valAt_one]
     have g₀ : LA.get (R.uset (R.uset a (i + n) (R.add T₀ c) h₀) (i + n + 1) (R.add T₁ (R.addh R.zero T₀ c))
         (by rw [R.size_uset]; exact h₁)) (i.toNat + n.toNat) = R.add T₀ c := by
-      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
+      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
         ite_eq_left (by rw [ht₀])]
     have g₁ : LA.get (R.uset (R.uset a (i + n) (R.add T₀ c) h₀) (i + n + 1) (R.add T₁ (R.addh R.zero T₀ c))
         (by rw [R.size_uset]; exact h₁)) (i.toNat + n.toNat + 1) = R.add T₁ (R.addh R.zero T₀ c) := by
@@ -1106,13 +1106,13 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     have glow : LimbArray.valAt (R.uset (R.uset a (i + n) (R.add T₀ c) h₀) (i + n + 1) (R.add T₁ (R.addh R.zero T₀ c))
         (by rw [R.size_uset]; exact h₁)) i.toNat n.toNat = LimbArray.valAt a i.toNat n.toNat := by
       refine LimbArray.valAt_congr _ fun j _ hj => ?_
-      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch)]
+      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia)]
     have hun : ∀ j, (j < i.toNat ∨ i.toNat + n.toNat + 2 ≤ j) → LA.get (R.uset (R.uset a (i + n) (R.add T₀ c) h₀) (i + n + 1) (R.add T₁ (R.addh R.zero T₀ c))
         (by rw [R.size_uset]; exact h₁)) j = LA.get w j := by
       intro j hj
-      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch)]
+      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia), f₂ j (by lia)]
     have hnew : LimbArray.valAt (R.uset (R.uset a (i + n) (R.add T₀ c) h₀) (i + n + 1) (R.add T₁ (R.addh R.zero T₀ c))
         (by rw [R.size_uset]; exact h₁)) i.toNat (n.toNat + 2) + 2 ^ (LA.w * (n.toNat + 2)) *
           LA.val (R.addh R.zero T₁ (R.addh R.zero T₀ c)) =
@@ -1143,15 +1143,15 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
           LA.val q₀ + 2 ^ LA.w * LA.val q₁ - 1 := by
       by_cases h0 : R.isZero q₀ = true
       · have e₀ := (R.isZero_iff q₀).1 h0
-        rw [ite_eq_left h0, val_sub_one q₁ (by lia -filterFacts +splitMatch)]
+        rw [ite_eq_left h0, val_sub_one q₁ (by lia)]
         have : LA.val (R.sub q₀ R.one) = 2 ^ LA.w - 1 := by
-          rw [R.val_sub, e₀, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+          rw [R.val_sub, e₀, R.val_one, Nat.zero_add, Nat.mod_eq_of_lt (by lia)]
         rw [this, e₀, Nat.mul_sub, Nat.mul_one]
-        have := Nat.mul_le_mul_left (2 ^ LA.w) (show 1 ≤ LA.val q₁ by lia -filterFacts +splitMatch)
-        lia -filterFacts +splitMatch
+        have := Nat.mul_le_mul_left (2 ^ LA.w) (show 1 ≤ LA.val q₁ by lia)
+        lia
       · have := fun e => h0 ((R.isZero_iff q₀).2 e)
-        rw [ite_eq_right h0, val_sub_one q₀ (by lia -filterFacts +splitMatch)]
-        lia -filterFacts +splitMatch
+        rw [ite_eq_right h0, val_sub_one q₀ (by lia)]
+        lia
     generalize LA.val q₀ + 2 ^ LA.w * LA.val q₁ = Q at *
     generalize LA.val (R.sub q₀ R.one) + 2 ^ LA.w *
       LA.val (if R.isZero q₀ then R.sub q₁ R.one else q₁) = Q' at *
@@ -1165,38 +1165,38 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     have hQ1 : 1 ≤ Q := by
       rcases Nat.eq_zero_or_pos Q with e | e
       · exfalso; subst e
-        have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b by lia -filterFacts +splitMatch)
-        lia -filterFacts +splitMatch
+        have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b by lia)
+        lia
       · exact e
     -- `V Q > W` while the borrow is not zero, so `Q` stays above the quotient.
     have hvq : W < V * Q := by
-      have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch
+      have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b by lia)
+      lia
     have hq' : W / V ≤ Q' := by
       have := (Nat.div_lt_iff_lt_mul hv₀).2 (by rw [Nat.mul_comm]; exact hvq)
-      lia -filterFacts +splitMatch
+      lia
     -- The carry is at most the borrow, since the window stays a natural number.
     have hkb : k ≤ LA.val b := by
       refine Nat.le_of_not_lt fun hlt => ?_
       have := Nat.mul_le_mul_left P (show LA.val b + 1 ≤ k from hlt)
       rw [Nat.mul_add, Nat.mul_one] at this
-      have : V ≤ V * Q := Nat.le_mul_of_pos_right _ (by lia -filterFacts +splitMatch)
-      lia -filterFacts +splitMatch
+      have : V ≤ V * Q := Nat.le_mul_of_pos_right _ (by lia)
+      lia
     have hsub : LA.val (R.sub b (R.addh R.zero T₁ (R.addh R.zero T₀ c))) = LA.val b - k := by
       rw [R.val_sub, hk]
-      rw [show LA.val b + (2 ^ LA.w - k) = (LA.val b - k) + 2 ^ LA.w * 1 by lia -filterFacts +splitMatch,
-        Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+      rw [show LA.val b + (2 ^ LA.w - k) = (LA.val b - k) + 2 ^ LA.w * 1 by lia,
+        Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia)]
     obtain ⟨i₂, i₃, i₄⟩ := IH hq' (by
       rw [hsub, hdec]
       have := Nat.mul_le_mul_left P hkb
       have e₁ : V * (Q - 1) = V * Q - V := by rw [Nat.mul_sub, Nat.mul_one]
       have e₂ : P * (LA.val b - k) = P * LA.val b - P * k := Nat.mul_sub ..
-      have := Nat.le_mul_of_pos_right V (show 0 < Q by lia -filterFacts +splitMatch)
+      have := Nat.le_mul_of_pos_right V (show 0 < Q by lia)
       rw [e₁, e₂]
       generalize V * Q = VQ at *
       generalize P * LA.val b = PB at *
       generalize P * k = PK at *
-      lia -filterFacts +splitMatch)
+      lia)
     exact ⟨fun j hj => (i₂ j hj).trans (hun j hj), i₃, i₄⟩
   | case2 w hw q₀ q₁ b h =>
     rw [addBack2, dite_eq_right_of_eq_false (eq_false h)]
@@ -1211,15 +1211,15 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
         simp only [Nat.mul_zero, Nat.add_zero] at hS
         rcases Nat.eq_zero_or_pos (LA.val b) with h0 | h0
         · exact h0
-        · have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b from h0); lia -filterFacts +splitMatch
+        · have := Nat.mul_le_mul_left P (show 1 ≤ LA.val b from h0); lia
     rw [hb, Nat.mul_zero, Nat.add_zero] at hS
     generalize LA.val q₀ + 2 ^ LA.w * LA.val q₁ = Q at *
-    have hle : Q ≤ W / V := (Nat.le_div_iff_mul_le hv₀).2 (by rw [Nat.mul_comm]; lia -filterFacts +splitMatch)
+    have hle : Q ≤ W / V := (Nat.le_div_iff_mul_le hv₀).2 (by rw [Nat.mul_comm]; lia)
     have hqe : Q = W / V := Nat.le_antisymm hle hq
     refine ⟨fun _ _ => rfl, ?_, hqe⟩
     have := Nat.div_add_mod W V
     rw [← hqe] at this
-    lia -filterFacts +splitMatch
+    lia
 
 /-! ## One step -/
 
@@ -1228,9 +1228,9 @@ private theorem est_bound {Q V W Vlo Wlo V₂ W₃ P : Nat} (hV : V = Vlo + P * 
     (hW : W = Wlo + P * W₃) (hWlo : Wlo < P) (hQ : Q * V ≤ W) : Q * V₂ ≤ W₃ := by
   have h₁ : P * (Q * V₂) ≤ Q * V := by
     rw [hV, Nat.mul_add, Nat.mul_left_comm]; exact Nat.le_add_left _ _
-  have h₂ : P * (Q * V₂) < P * (W₃ + 1) := by rw [Nat.mul_add, Nat.mul_one]; lia -filterFacts +splitMatch
+  have h₂ : P * (Q * V₂) < P * (W₃ + 1) := by rw [Nat.mul_add, Nat.mul_one]; lia
   have := Nat.lt_of_mul_lt_mul_left h₂
-  lia -filterFacts +splitMatch
+  lia
 
 omit R F in
 /-- Three limbs from `lo`. -/
@@ -1259,13 +1259,13 @@ public theorem top3 {i n : USize} (hn : 2 ≤ n.toNat) (hU : i.toNat + n.toNat <
     (i + n).toNat = i.toNat + n.toNat ∧ (i + (n - 1)).toNat = i.toNat + n.toNat - 1 ∧
       (i + (n - 2)).toNat = i.toNat + n.toNat - 2 := by
   have h₁ : (n - 1).toNat = n.toNat - 1 :=
-    by rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [USize.toNat_one]; lia -filterFacts +splitMatch)),
+    by rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [USize.toNat_one]; lia)),
       USize.toNat_one]
   have h₂ : (n - 2).toNat = n.toNat - 2 :=
-    by rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [toNat_two]; lia -filterFacts +splitMatch)), toNat_two]
+    by rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [toNat_two]; lia)), toNat_two]
   refine ⟨USize.toNat_add_of_lt hU, ?_, ?_⟩
-  · rw [USize.toNat_add_of_lt (by rw [h₁]; lia -filterFacts +splitMatch), h₁]; lia -filterFacts +splitMatch
-  · rw [USize.toNat_add_of_lt (by rw [h₂]; lia -filterFacts +splitMatch), h₂]; lia -filterFacts +splitMatch
+  · rw [USize.toNat_add_of_lt (by rw [h₁]; lia), h₁]; lia
+  · rw [USize.toNat_add_of_lt (by rw [h₂]; lia), h₂]; lia
 
 /--
 One step of the division, without allocating: subtracts `q v`, for the estimate `q`, from limbs
@@ -1278,12 +1278,12 @@ hold the remainder of the window by `v` and limb `i + n` the quotient limb.
 public def divStepIn (w v : A) (vs n : USize) (hv : LoopBound v vs n) (v₁ v₂ dv : L) (i : USize) :
     A :=
   if h : WinB w i n ∧ 2 ≤ n.toNat then
-    have ht := top3 h.2 (by lia -filterFacts +splitMatch)
-    let q := qEstD A dv (R.uget w (i + n) (by rw [ht.1]; lia -filterFacts +splitMatch))
-      (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia -filterFacts +splitMatch)) (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia -filterFacts +splitMatch))
+    have ht := top3 h.2 (by lia)
+    let q := qEstD A dv (R.uget w (i + n) (by rw [ht.1]; lia))
+      (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia)) (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia))
       v₁ v₂
-    F.foldThen n (subMulStep v vs n hv q) w i ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩ 0 R.b0 fun w' hw' h' =>
-      have hti : (i + n).toNat < LA.size w' := by rw [hw', ht.1]; lia -filterFacts +splitMatch
+    F.foldThen n (subMulStep v vs n hv q) w i ⟨by lia, by lia⟩ 0 R.b0 fun w' hw' h' =>
+      have hti : (i + n).toNat < LA.size w' := by rw [hw', ht.1]; lia
       let top := R.uget w' (i + n) hti
       let b := R.unB h'
       if R.eqB b top then R.uset w' (i + n) q hti
@@ -1307,24 +1307,24 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
         LimbArray.valAt w i.toNat (n.toNat + 1) % LimbArray.valAt v vs.toNat n.toNat ∧
       LA.val (LA.get (divStepIn w v vs n hv v₁ v₂ dv i) (i.toNat + n.toNat)) =
         LimbArray.valAt w i.toNat (n.toNat + 1) / LimbArray.valAt v vs.toNat n.toNat := by
-  have ht := top3 hn₂ (show i.toNat + n.toNat < USize.size by lia -filterFacts +splitMatch)
+  have ht := top3 hn₂ (show i.toNat + n.toNat < USize.size by lia)
   generalize hG : divStepIn w v vs n hv v₁ v₂ dv i = G
   rw [divStepIn, dite_eq_left_of_eq_true (eq_true ⟨hk, hn₂⟩)] at hG
   dsimp only at hG
-  obtain ⟨q, hq, hG⟩ : ∃ q, q = qEstD A dv (R.uget w (i + n) (by rw [ht.1]; lia -filterFacts +splitMatch))
-      (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia -filterFacts +splitMatch)) (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia -filterFacts +splitMatch))
-      v₁ v₂ ∧ F.foldThen n (subMulStep v vs n hv q) w i ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩ 0 R.b0
+  obtain ⟨q, hq, hG⟩ : ∃ q, q = qEstD A dv (R.uget w (i + n) (by rw [ht.1]; lia))
+      (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia)) (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia))
+      v₁ v₂ ∧ F.foldThen n (subMulStep v vs n hv q) w i ⟨by lia, by lia⟩ 0 R.b0
         (fun w' hw' h' =>
-          if R.eqB (R.unB h') (R.uget w' (i + n) (by rw [hw', ht.1]; lia -filterFacts +splitMatch)) then
-            R.uset w' (i + n) q (by rw [hw', ht.1]; lia -filterFacts +splitMatch)
+          if R.eqB (R.unB h') (R.uget w' (i + n) (by rw [hw', ht.1]; lia)) then
+            R.uset w' (i + n) q (by rw [hw', ht.1]; lia)
           else
-            R.uset (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia -filterFacts +splitMatch))
-              (R.unB h')) (by rw [hw', ht.1]; lia -filterFacts +splitMatch)) v vs n hv i
+            R.uset (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia))
+              (R.unB h')) (by rw [hw', ht.1]; lia)) v vs n hv i
               (WinB.of_size (WinB.of_size hk hw') (R.size_uset ..)) q R.one).1 (i + n)
-              (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia -filterFacts +splitMatch))
-              (R.unB h')) (by rw [hw', ht.1]; lia -filterFacts +splitMatch)) v vs n hv i
+              (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia))
+              (R.unB h')) (by rw [hw', ht.1]; lia)) v vs n hv i
               (WinB.of_size (WinB.of_size hk hw') (R.size_uset ..)) q R.one).2
-              (by rw [size_addBack, R.size_uset, hw', ht.1]; lia -filterFacts +splitMatch)) = G := ⟨_, rfl, hG⟩
+              (by rw [size_addBack, R.size_uset, hw', ht.1]; lia)) = G := ⟨_, rfl, hG⟩
   rw [R.uget_eq, R.uget_eq, R.uget_eq, ht.1, ht.2.1, ht.2.2] at hq
   generalize hV : LimbArray.valAt v vs.toNat n.toNat = V at hv₀ hW ⊢
   generalize hWv : LimbArray.valAt w i.toNat (n.toNat + 1) = W at hW ⊢
@@ -1333,24 +1333,24 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
   have hQβ : W / V < 2 ^ LA.w := (Nat.div_lt_iff_lt_mul hv₀).2 (by rw [Nat.mul_comm]; exact hW)
   have hvn : V = LimbArray.valAt v vs.toNat (n.toNat - 2) +
       2 ^ (LA.w * (n.toNat - 2)) * (LA.val v₁ * 2 ^ LA.w + LA.val v₂) := by
-    rw [← hV, show n.toNat = n.toNat - 2 + 2 by lia -filterFacts +splitMatch, LimbArray.valAt_add, valAt_two,
-      show vs.toNat + (n.toNat - 2) + 1 = vs.toNat + (n.toNat - 2 + 2) - 1 by lia -filterFacts +splitMatch,
-      show vs.toNat + (n.toNat - 2) = vs.toNat + (n.toNat - 2 + 2) - 2 by lia -filterFacts +splitMatch,
-      ← show n.toNat = n.toNat - 2 + 2 by lia -filterFacts +splitMatch, ← hv₁, ← hv₂]
+    rw [← hV, show n.toNat = n.toNat - 2 + 2 by lia, LimbArray.valAt_add, valAt_two,
+      show vs.toNat + (n.toNat - 2) + 1 = vs.toNat + (n.toNat - 2 + 2) - 1 by lia,
+      show vs.toNat + (n.toNat - 2) = vs.toNat + (n.toNat - 2 + 2) - 2 by lia,
+      ← show n.toNat = n.toNat - 2 + 2 by lia, ← hv₁, ← hv₂]
   have hwn : W = LimbArray.valAt w i.toNat (n.toNat - 2) + 2 ^ (LA.w * (n.toNat - 2)) *
       ((LA.val (LA.get w (i.toNat + n.toNat)) * 2 ^ LA.w +
         LA.val (LA.get w (i.toNat + n.toNat - 1))) * 2 ^ LA.w +
           LA.val (LA.get w (i.toNat + n.toNat - 2))) := by
-    rw [← hWv, show n.toNat + 1 = n.toNat - 2 + 3 by lia -filterFacts +splitMatch, LimbArray.valAt_add, valAt_three,
-      show i.toNat + (n.toNat - 2) + 2 = i.toNat + n.toNat by lia -filterFacts +splitMatch,
-      show i.toNat + (n.toNat - 2) + 1 = i.toNat + n.toNat - 1 by lia -filterFacts +splitMatch,
-      show i.toNat + (n.toNat - 2) = i.toNat + n.toNat - 2 by lia -filterFacts +splitMatch]
+    rw [← hWv, show n.toNat + 1 = n.toNat - 2 + 3 by lia, LimbArray.valAt_add, valAt_three,
+      show i.toNat + (n.toNat - 2) + 2 = i.toNat + n.toNat by lia,
+      show i.toNat + (n.toNat - 2) + 1 = i.toNat + n.toNat - 1 by lia,
+      show i.toNat + (n.toNat - 2) = i.toNat + n.toNat - 2 by lia]
   have hge := qEstD_ge dv (LA.get w (i.toNat + n.toNat)) (LA.get w (i.toNat + n.toNat - 1))
     (LA.get w (i.toNat + n.toNat - 2)) v₁ v₂ (W / V) hQβ
     (est_bound hvn hwn (LimbArray.valAt_lt ..) (Nat.div_mul_le_self W V))
   rw [← hq] at hge
   -- The product subtracted from the low `n` limbs of the window.
-  have hr : LoopBound w i n := ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
+  have hr : LoopBound w i n := ⟨by lia, by lia⟩
   obtain ⟨a, f₁, h', e, hG⟩ := foldThen_cases hG
   obtain ⟨-, f₂, f₃⟩ := subMulFold_spec w i v vs n hv hr q 0 R.b0
   rw [e] at f₂ f₃
@@ -1366,7 +1366,7 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
   have hdm := Nat.div_add_mod W V
   have hmod := Nat.mod_lt W hv₀
   have hqv : V * (W / V) ≤ V * LA.val q := Nat.mul_le_mul_left _ hge
-  have hti : (i + n).toNat < LA.size a := by rw [f₁, ht.1]; lia -filterFacts +splitMatch
+  have hti : (i + n).toNat < LA.size a := by rw [f₁, ht.1]; lia
   have hug : R.uget a (i + n) hti = LA.get w (i.toNat + n.toNat) := by rw [R.uget_eq, ht.1, htop]
   have hB4 := four_le (R := R)
   split at hG
@@ -1375,14 +1375,14 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
     -- The estimate was exact: the window is `W - q v`, which is the remainder.
     rw [R.eqB_iff, hug] at hb
     rw [hb] at f₃
-    have hle : LA.val q * V ≤ W := by rw [hWs]; lia -filterFacts +splitMatch
+    have hle : LA.val q * V ≤ W := by rw [hWs]; lia
     have hq' : LA.val q = W / V := Nat.le_antisymm ((Nat.le_div_iff_mul_le hv₀).2 hle) hge
     refine ⟨by rw [R.size_uset, f₁], fun j hj => ?_, ?_, ?_⟩
-    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch)]
+    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia), f₂ j (by lia)]
     · rw [LimbArray.valAt_congr (b := a) _ fun j _ hj => by
-        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia -filterFacts +splitMatch)]]
+        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia)]]
       rw [hq'] at f₃
-      lia -filterFacts +splitMatch
+      lia
     · rw [R.get_uset, ite_pos (by rw [ht.1]), hq']
   · rename_i hb
     subst hG
@@ -1396,17 +1396,17 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
         · have := Nat.mul_le_mul_left (2 ^ (LA.w * n.toNat))
             (show LA.val b + 1 ≤ LA.val (LA.get w (i.toNat + n.toNat)) from h')
           rw [Nat.mul_add, Nat.mul_one] at this
-          lia -filterFacts +splitMatch
-        · exact hb (by lia -filterFacts +splitMatch)
+          lia
+        · exact hb (by lia)
     have hsub : LA.val (R.sub (LA.get w (i.toNat + n.toNat)) b) =
         LA.val (LA.get w (i.toNat + n.toNat)) + 2 ^ LA.w - LA.val b := by
       have := LA.val_lt b
-      rw [R.val_sub, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
-      lia -filterFacts +splitMatch
+      rw [R.val_sub, Nat.mod_eq_of_lt (by lia)]
+      lia
     have hS : LimbArray.valAt (R.uset a (i + n) (R.sub (R.uget a (i + n) hti) b) hti) i.toNat
         (n.toNat + 1) + V * LA.val q = W + 2 ^ (LA.w * (n.toNat + 1)) * LA.val R.one := by
       rw [LimbArray.valAt_add, LimbArray.valAt_one, R.get_uset, ite_pos (by rw [ht.1]), hug, hsub,
-        valAt_uset_of _ _ _ _ _ _ (by rw [ht.1]; lia -filterFacts +splitMatch), hWs, R.val_one,
+        valAt_uset_of _ _ _ _ _ _ (by rw [ht.1]; lia), hWs, R.val_one,
         show LA.w * (n.toNat + 1) = LA.w * n.toNat + LA.w by rw [Nat.mul_succ], Nat.pow_add]
       have := Nat.mul_le_mul_left (2 ^ (LA.w * n.toNat)) (Nat.le_of_lt hbt)
       rw [Nat.mul_sub, Nat.mul_add]
@@ -1415,7 +1415,7 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
       generalize 2 ^ (LA.w * n.toNat) * LA.val b = Pb at *
       generalize 2 ^ (LA.w * n.toNat) * 2 ^ LA.w = PB at *
       generalize 2 ^ (LA.w * n.toNat) * LA.val (LA.get w (i.toNat + n.toNat)) = Pt at *
-      lia -filterFacts +splitMatch
+      lia
     have hk' : WinB (R.uset a (i + n) (R.sub (R.uget a (i + n) hti) b) hti) i n :=
       WinB.of_size (WinB.of_size hk f₁) (R.size_uset ..)
     obtain ⟨a₂, a₃, a₄⟩ := addBack_spec (R.uset a (i + n) (R.sub (R.uget a (i + n) hti) b) hti)
@@ -1423,9 +1423,9 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
       (by rw [← hWv]; exact LimbArray.valAt_lt ..) (by rw [hV]; exact hge) (by rw [hV]; exact hS)
     rw [hV] at a₃ a₄
     refine ⟨by rw [R.size_uset, size_addBack, R.size_uset, f₁], fun j hj => ?_, ?_, ?_⟩
-    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia -filterFacts +splitMatch), a₂ j hj, R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch)]
-    · rw [valAt_uset_of _ _ _ _ _ _ (by rw [ht.1]; lia -filterFacts +splitMatch),
+    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia), a₂ j hj, R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht.1] at e; lia), f₂ j (by lia)]
+    · rw [valAt_uset_of _ _ _ _ _ _ (by rw [ht.1]; lia),
         LimbArray.valAt_mod _ _ (Nat.le_add_right n.toNat 1), a₃]
       exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hmod (by
         rw [← hV]; exact Nat.le_of_lt (LimbArray.valAt_lt ..)))
@@ -1444,10 +1444,10 @@ quotient limbs there. Otherwise the window went negative and `addBack2` corrects
 public def divStep2Core (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize)
     (hk : WinB2 w i n) (q₀ q₁ : L) : A :=
   have ht := WinB2.top hk
-  F.foldThen2 n (subMul2Step v vs n hv q₀ q₁) w i ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩ 0 R.zero R.zero
+  F.foldThen2 n (subMul2Step v vs n hv q₀ q₁) w i ⟨by lia, by lia⟩ 0 R.zero R.zero
     fun w' hw' c₀ c₁ =>
-      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', ht.1]; lia -filterFacts +splitMatch
-      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', ht.2]; lia -filterFacts +splitMatch
+      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', ht.1]; lia
+      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', ht.2]; lia
       let t₀ := R.uget w' (i + n) h₀
       let t₁ := R.uget w' (i + n + 1) h₁
       if R.eqB c₀ t₀ && R.eqB c₁ t₁ then
@@ -1486,7 +1486,7 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
   rw [divStep2Core] at hG
   dsimp only at hG
   obtain ⟨a, f₁, c₀, c₁, e, hG⟩ := foldThen2_cases hG
-  have hr : LoopBound w i n := ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
+  have hr : LoopBound w i n := ⟨by lia, by lia⟩
   obtain ⟨-, f₂, f₃⟩ := subMul2Fold_spec w i v vs n hv hr q₀ q₁ (R.zero, R.zero)
   rw [e] at f₂ f₃
   simp only [Nat.add_zero, R.val_zero, Nat.mul_zero] at f₂ f₃
@@ -1496,9 +1496,9 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
   have hp₀ : LA.get a (i.toNat + n.toNat) = LA.get w (i.toNat + n.toNat) :=
     f₂ _ (.inr (Nat.le_refl _))
   have hp₁ : LA.get a (i.toNat + n.toNat + 1) = LA.get w (i.toNat + n.toNat + 1) :=
-    f₂ _ (.inr (by lia -filterFacts +splitMatch))
-  have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia -filterFacts +splitMatch
-  have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia -filterFacts +splitMatch
+    f₂ _ (.inr (by lia))
+  have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia
+  have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia
   have hu₀ : R.uget a (i + n) h₀ = LA.get w (i.toNat + n.toNat) := by rw [R.uget_eq, ht₀, hp₀]
   have hu₁ : R.uget a (i + n + 1) h₁ = LA.get w (i.toNat + n.toNat + 1) := by
     rw [R.uget_eq, ht₁, hp₁]
@@ -1522,21 +1522,21 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
     simp only [Bool.and_eq_true, R.eqB_iff] at hb
     obtain ⟨hb₀, hb₁⟩ := hb
     have hW' : LimbArray.valAt a i.toNat n.toNat + V * Q = W := by
-      rw [hWs, ← hb₀, ← hb₁]; lia -filterFacts +splitMatch
-    have hle : Q * V ≤ W := by rw [Nat.mul_comm]; lia -filterFacts +splitMatch
+      rw [hWs, ← hb₀, ← hb₁]; lia
+    have hle : Q * V ≤ W := by rw [Nat.mul_comm]; lia
     have hq' : Q = W / V := Nat.le_antisymm ((Nat.le_div_iff_mul_le hv₀).2 hle) hq
     refine ⟨by rw [R.size_uset, R.size_uset, f₁], fun j hj => ?_, ?_, ?_⟩
-    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch)]
+    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia), f₂ j (by lia)]
     · rw [hT _ fun j hj _ => by
-        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-          ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch)]]
+        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+          ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia)]]
       rw [hq'] at hW'
-      lia -filterFacts +splitMatch
+      lia
     · rw [valAt_two, R.get_uset, ite_eq_left (by rw [ht₁]), R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
         ite_eq_left (by rw [ht₀]), ← hq', ← hQ]
-      lia -filterFacts +splitMatch
+      lia
   · rename_i hb
     subst hG
     -- The window went negative: `addBack2` restores it from the borrow out of the top limbs.
@@ -1551,7 +1551,7 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
     have g₀ : LA.get (R.uset (R.uset a (i + n) (R.subC T₀ c₀ R.zero).1 h₀) (i + n + 1)
         (R.subC T₁ c₁ (R.subC T₀ c₀ R.zero).2).1 (by rw [R.size_uset]; exact h₁))
           (i.toNat + n.toNat) = (R.subC T₀ c₀ R.zero).1 := by
-      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
+      rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
         ite_eq_left (by rw [ht₀])]
     have g₁ : LA.get (R.uset (R.uset a (i + n) (R.subC T₀ c₀ R.zero).1 h₀) (i + n + 1)
         (R.subC T₁ c₁ (R.subC T₀ c₀ R.zero).2).1 (by rw [R.size_uset]; exact h₁))
@@ -1561,15 +1561,15 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
         (R.subC T₁ c₁ (R.subC T₀ c₀ R.zero).2).1 (by rw [R.size_uset]; exact h₁)) i.toNat
           n.toNat = LimbArray.valAt a i.toNat n.toNat :=
       hT _ fun j hj h' => by
-        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-          ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch)]
+        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+          ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia)]
     have hS : LimbArray.valAt (R.uset (R.uset a (i + n) (R.subC T₀ c₀ R.zero).1 h₀) (i + n + 1)
         (R.subC T₁ c₁ (R.subC T₀ c₀ R.zero).2).1 (by rw [R.size_uset]; exact h₁)) i.toNat
           (n.toNat + 2) + V * Q =
         W + 2 ^ (LA.w * (n.toNat + 2)) * LA.val (R.subC T₁ c₁ (R.subC T₀ c₀ R.zero).2).2 := by
       rw [valAt_n2, g₀, g₁, glow, hWs]
       have hP : 2 ^ (LA.w * (n.toNat + 2)) = 2 ^ (LA.w * n.toNat) * (2 ^ LA.w * 2 ^ LA.w) := by
-        rw [Nat.mul_add, Nat.pow_add, show LA.w * 2 = LA.w + LA.w by lia -filterFacts +splitMatch, Nat.pow_add]
+        rw [Nat.mul_add, Nat.pow_add, show LA.w * 2 = LA.w + LA.w by lia, Nat.pow_add]
       rw [hP]
       generalize LA.val (R.subC T₀ c₀ R.zero).1 = o₀ at *
       generalize LA.val (R.subC T₁ c₁ (R.subC T₀ c₀ R.zero).2).1 = o₁ at *
@@ -1592,21 +1592,21 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
     rw [hV] at a₃ a₄
     refine ⟨by rw [R.size_uset, R.size_uset, size_addBack2, R.size_uset, R.size_uset, f₁],
       fun j hj => ?_, ?_, ?_⟩
-    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch), a₂ j hj, R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch)]
+    · rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia), a₂ j hj, R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia), f₂ j (by lia)]
     · rw [LimbArray.valAt_congr (b := (addBack2 _ v vs n hv i hw2 q₀ q₁
           (R.subC T₁ c₁ (R.subC T₀ c₀ R.zero).2).2).1) _ fun j h₁ h₂ => by
-        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
-          ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia -filterFacts +splitMatch)]]
-      rw [LimbArray.valAt_mod _ _ (show n.toNat ≤ n.toNat + 2 by lia -filterFacts +splitMatch), a₃]
+        rw [R.get_uset, ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
+          ite_eq_right_iff.2 (fun e => by rw [ht₀] at e; lia)]]
+      rw [LimbArray.valAt_mod _ _ (show n.toNat ≤ n.toNat + 2 by lia), a₃]
       exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hmod (by
         rw [← hV]; exact Nat.le_of_lt (LimbArray.valAt_lt ..)))
     · rw [valAt_two, R.get_uset, ite_eq_left (by rw [ht₁]), R.get_uset,
-        ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia -filterFacts +splitMatch), R.get_uset,
+        ite_eq_right_iff.2 (fun e => by rw [ht₁] at e; lia), R.get_uset,
         ite_eq_left (by rw [ht₀]), ← a₄]
-      lia -filterFacts +splitMatch
+      lia
 
 omit R F in
 /-- Four limbs from `lo`. -/
@@ -1633,9 +1633,9 @@ public theorem toNat_three : (3 : USize).toNat = 3 := by
 public theorem top5 {i n : USize} (hn : 3 ≤ n.toNat) (hU : i.toNat + n.toNat < USize.size) :
     (i + (n - 3)).toNat = i.toNat + n.toNat - 3 := by
   have h₃ : (n - 3).toNat = n.toNat - 3 := by
-    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [toNat_three]; lia -filterFacts +splitMatch)),
+    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [toNat_three]; lia)),
       toNat_three]
-  rw [USize.toNat_add_of_lt (by rw [h₃]; lia -filterFacts +splitMatch), h₃]; lia -filterFacts +splitMatch
+  rw [USize.toNat_add_of_lt (by rw [h₃]; lia), h₃]; lia
 
 /--
 Two steps of the division at once for the window of `n + 2` limbs of `w` from limb `i`: the
@@ -1648,12 +1648,12 @@ hold the remainder of the window by `v` and limbs `i + n` and `i + n + 1` its tw
 public def divStep2In (w v : A) (vs n : USize) (hv : LoopBound v vs n) (v₁ v₂ v₃ dv : L)
     (i : USize) : A :=
   if h : WinB2 w i n ∧ 3 ≤ n.toNat then
-    have ht := top3 (show 2 ≤ n.toNat by lia -filterFacts +splitMatch) (show i.toNat + n.toNat < USize.size by lia -filterFacts +splitMatch)
+    have ht := top3 (show 2 ≤ n.toNat by lia) (show i.toNat + n.toNat < USize.size by lia)
     have ht₁ := (WinB2.top h.1).2
-    have ht₅ := top5 h.2 (show i.toNat + n.toNat < USize.size by lia -filterFacts +splitMatch)
-    let e := qEst2R A dv (R.uget w (i + n + 1) (by rw [ht₁]; lia -filterFacts +splitMatch))
-      (R.uget w (i + n) (by rw [ht.1]; lia -filterFacts +splitMatch)) (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia -filterFacts +splitMatch))
-      (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia -filterFacts +splitMatch)) (R.uget w (i + (n - 3)) (by rw [ht₅]; lia -filterFacts +splitMatch))
+    have ht₅ := top5 h.2 (show i.toNat + n.toNat < USize.size by lia)
+    let e := qEst2R A dv (R.uget w (i + n + 1) (by rw [ht₁]; lia))
+      (R.uget w (i + n) (by rw [ht.1]; lia)) (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia))
+      (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia)) (R.uget w (i + (n - 3)) (by rw [ht₅]; lia))
       v₁ v₂ v₃
     if e.2.2 then divStep2Core w v vs n hv i h.1 e.2.1 e.1
     else divStepIn (divStepIn w v vs n hv v₁ v₂ dv (i + 1)) v vs n hv v₁ v₂ dv i
@@ -1676,7 +1676,7 @@ private theorem divStepIn_twice_spec (w v : A) (vs n : USize) (hv : LoopBound v 
         LimbArray.valAt w i.toNat (n.toNat + 2) / LimbArray.valAt v vs.toNat n.toNat := by
   generalize hV : LimbArray.valAt v vs.toNat n.toNat = V at hv₀ hW ⊢
   have hi₁ : (i + 1).toNat = i.toNat + 1 := by
-    rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts +splitMatch), USize.toNat_one]
+    rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one]
   have hWs : LimbArray.valAt w i.toNat (n.toNat + 2) = LA.val (LA.get w i.toNat) +
       2 ^ LA.w * LimbArray.valAt w (i.toNat + 1) (n.toNat + 1) := by
     rw [LimbArray.valAt_succ]
@@ -1686,14 +1686,14 @@ private theorem divStepIn_twice_spec (w v : A) (vs n : USize) (hv : LoopBound v 
     rw [hWs] at hW
     have : 2 ^ LA.w * (V * 2 ^ LA.w) = V * 2 ^ LA.w * 2 ^ LA.w := by
       rw [Nat.mul_comm]
-    lia -filterFacts +splitMatch
+    lia
   obtain ⟨s₁, s₂, s₃, s₄⟩ := divStepIn_spec w v vs n hv v₁ v₂ dv (i + 1) hn₂
-    ⟨by rw [hi₁]; lia -filterFacts +splitMatch, by rw [hi₁]; lia -filterFacts +splitMatch⟩ (by rw [hV]; exact hv₀) hv₁ hv₂
+    ⟨by rw [hi₁]; lia, by rw [hi₁]; lia⟩ (by rw [hV]; exact hv₀) hv₁ hv₂
     (by rw [hi₁, hV]; exact hW₁)
   rw [hi₁] at s₂ s₃ s₄
   rw [hV] at s₃ s₄
   generalize hS₁ : divStepIn w v vs n hv v₁ v₂ dv (i + 1) = S₁ at s₁ s₂ s₃ s₄ ⊢
-  have hS₁i : LA.get S₁ i.toNat = LA.get w i.toNat := s₂ _ (.inl (by lia -filterFacts +splitMatch))
+  have hS₁i : LA.get S₁ i.toNat = LA.get w i.toNat := s₂ _ (.inl (by lia))
   have hW₂ : LimbArray.valAt S₁ i.toNat (n.toNat + 1) = LA.val (LA.get w i.toNat) +
       2 ^ LA.w * (LimbArray.valAt w (i.toNat + 1) (n.toNat + 1) % V) := by
     rw [LimbArray.valAt_succ, hS₁i, s₃]
@@ -1704,14 +1704,14 @@ private theorem divStepIn_twice_spec (w v : A) (vs n : USize) (hv : LoopBound v 
     have := LA.val_lt (LA.get w i.toNat)
     rw [Nat.mul_add, Nat.mul_one] at *
     rw [Nat.mul_comm V]
-    lia -filterFacts +splitMatch
+    lia
   obtain ⟨t₁, t₂, t₃, t₄⟩ := divStepIn_spec S₁ v vs n hv v₁ v₂ dv i hn₂
-    ⟨by rw [s₁]; lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩ (by rw [hV]; exact hv₀) hv₁ hv₂ (by rw [hV]; exact hW₂lt)
+    ⟨by rw [s₁]; lia, by lia⟩ (by rw [hV]; exact hv₀) hv₁ hv₂ (by rw [hV]; exact hW₂lt)
   rw [hV, hW₂] at t₃ t₄
   have htop : LA.get (divStepIn S₁ v vs n hv v₁ v₂ dv i) (i.toNat + n.toNat + 1) =
-      LA.get S₁ (i.toNat + n.toNat + 1) := t₂ _ (.inr (by lia -filterFacts +splitMatch))
-  rw [show i.toNat + 1 + n.toNat = i.toNat + n.toNat + 1 by lia -filterFacts +splitMatch] at s₄
-  refine ⟨t₁.trans s₁, fun j hj => (t₂ j (by lia -filterFacts +splitMatch)).trans (s₂ j (by lia -filterFacts +splitMatch)), ?_, ?_⟩
+      LA.get S₁ (i.toNat + n.toNat + 1) := t₂ _ (.inr (by lia))
+  rw [show i.toNat + 1 + n.toNat = i.toNat + n.toNat + 1 by lia] at s₄
+  refine ⟨t₁.trans s₁, fun j hj => (t₂ j (by lia)).trans (s₂ j (by lia)), ?_, ?_⟩
   · rw [t₃, hWs]
     have := Nat.div_add_mod (LimbArray.valAt w (i.toNat + 1) (n.toNat + 1)) V
     generalize LimbArray.valAt w (i.toNat + 1) (n.toNat + 1) / V = q at *
@@ -1731,7 +1731,7 @@ private theorem divStepIn_twice_spec (w v : A) (vs n : USize) (hv : LoopBound v 
     generalize LA.val (LA.get w i.toNat) = x
     rw [show x + 2 ^ LA.w * (V * q + r) = (x + 2 ^ LA.w * r) + V * (2 ^ LA.w * q) by grind,
       Nat.add_mul_div_left _ _ hv₀]
-    lia -filterFacts +splitMatch
+    lia
 
 set_option maxHeartbeats 2000000 in
 private theorem divStep2In_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (v₁ v₂ v₃ dv : L)
@@ -1752,9 +1752,9 @@ private theorem divStep2In_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n)
   split
   · rename_i hc₃
     have hn₃ := hc₃.2
-    have ht := top3 hn₂ (show i.toNat + n.toNat < USize.size by lia -filterFacts +splitMatch)
+    have ht := top3 hn₂ (show i.toNat + n.toNat < USize.size by lia)
     have ht₁ := (WinB2.top hk).2
-    have ht₅ := top5 hn₃ (show i.toNat + n.toNat < USize.size by lia -filterFacts +splitMatch)
+    have ht₅ := top5 hn₃ (show i.toNat + n.toNat < USize.size by lia)
     dsimp only
     split
     · rename_i hc
@@ -1764,23 +1764,23 @@ private theorem divStep2In_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n)
       have hvn : V = LimbArray.valAt v vs.toNat (n.toNat - 3) +
           2 ^ (LA.w * (n.toNat - 3)) * ((LA.val v₁ * 2 ^ LA.w + LA.val v₂) * 2 ^ LA.w +
             LA.val v₃) := by
-        rw [← hV, show n.toNat = n.toNat - 3 + 3 by lia -filterFacts +splitMatch, LimbArray.valAt_add, valAt_three,
-          show vs.toNat + (n.toNat - 3) + 2 = vs.toNat + (n.toNat - 3 + 3) - 1 by lia -filterFacts +splitMatch,
-          show vs.toNat + (n.toNat - 3) + 1 = vs.toNat + (n.toNat - 3 + 3) - 2 by lia -filterFacts +splitMatch,
-          show vs.toNat + (n.toNat - 3) = vs.toNat + (n.toNat - 3 + 3) - 3 by lia -filterFacts +splitMatch,
-          ← show n.toNat = n.toNat - 3 + 3 by lia -filterFacts +splitMatch, ← hv₁, ← hv₂, ← hv₃ hn₃]
+        rw [← hV, show n.toNat = n.toNat - 3 + 3 by lia, LimbArray.valAt_add, valAt_three,
+          show vs.toNat + (n.toNat - 3) + 2 = vs.toNat + (n.toNat - 3 + 3) - 1 by lia,
+          show vs.toNat + (n.toNat - 3) + 1 = vs.toNat + (n.toNat - 3 + 3) - 2 by lia,
+          show vs.toNat + (n.toNat - 3) = vs.toNat + (n.toNat - 3 + 3) - 3 by lia,
+          ← show n.toNat = n.toNat - 3 + 3 by lia, ← hv₁, ← hv₂, ← hv₃ hn₃]
       have hwn : W = LimbArray.valAt w i.toNat (n.toNat - 3) + 2 ^ (LA.w * (n.toNat - 3)) *
           ((((LA.val (LA.get w (i.toNat + n.toNat + 1)) * 2 ^ LA.w +
             LA.val (LA.get w (i.toNat + n.toNat))) * 2 ^ LA.w +
               LA.val (LA.get w (i.toNat + n.toNat - 1))) * 2 ^ LA.w +
                 LA.val (LA.get w (i.toNat + n.toNat - 2))) * 2 ^ LA.w +
                   LA.val (LA.get w (i.toNat + n.toNat - 3))) := by
-        rw [← hWv, show n.toNat + 2 = n.toNat - 3 + 5 by lia -filterFacts +splitMatch, LimbArray.valAt_add, valAt_five,
-          show i.toNat + (n.toNat - 3) + 4 = i.toNat + n.toNat + 1 by lia -filterFacts +splitMatch,
-          show i.toNat + (n.toNat - 3) + 3 = i.toNat + n.toNat by lia -filterFacts +splitMatch,
-          show i.toNat + (n.toNat - 3) + 2 = i.toNat + n.toNat - 1 by lia -filterFacts +splitMatch,
-          show i.toNat + (n.toNat - 3) + 1 = i.toNat + n.toNat - 2 by lia -filterFacts +splitMatch,
-          show i.toNat + (n.toNat - 3) = i.toNat + n.toNat - 3 by lia -filterFacts +splitMatch]
+        rw [← hWv, show n.toNat + 2 = n.toNat - 3 + 5 by lia, LimbArray.valAt_add, valAt_five,
+          show i.toNat + (n.toNat - 3) + 4 = i.toNat + n.toNat + 1 by lia,
+          show i.toNat + (n.toNat - 3) + 3 = i.toNat + n.toNat by lia,
+          show i.toNat + (n.toNat - 3) + 2 = i.toNat + n.toNat - 1 by lia,
+          show i.toNat + (n.toNat - 3) + 1 = i.toNat + n.toNat - 2 by lia,
+          show i.toNat + (n.toNat - 3) = i.toNat + n.toNat - 3 by lia]
       have hQ := est_bound hvn hwn (LimbArray.valAt_lt ..) (Nat.div_mul_le_self W V)
       have hge := qEst2R_ge dv _ _ _ _ _ v₁ v₂ v₃ hc (W / V) (by
         rw [R.uget_eq, R.uget_eq, R.uget_eq, R.uget_eq, R.uget_eq, ht₁, ht.1, ht.2.1, ht.2.2, ht₅]
@@ -1794,7 +1794,7 @@ private theorem divStep2In_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n)
 
 private theorem toNat_pred {i : USize} (hi : i ≠ 0) : (i - 1).toNat = i.toNat - 1 := by
   have : i.toNat ≠ 0 := fun e => hi (USize.toNat_inj.1 (by rw [e]; rfl))
-  rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [USize.toNat_one]; lia -filterFacts +splitMatch)),
+  rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [USize.toNat_one]; lia)),
     USize.toNat_one]
 
 /--
@@ -1812,7 +1812,7 @@ termination_by i.toNat
 decreasing_by
   have := toNat_pred hi
   have : i.toNat ≠ 0 := fun e => hi (USize.toNat_inj.1 (by rw [e]; rfl))
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem divLoopIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (v₁ v₂ dv : L)
     (i : USize) (hn₂ : 2 ≤ n.toNat) (hk : i.toNat + n.toNat ≤ LA.size w)
@@ -1842,31 +1842,31 @@ public theorem divLoopIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     -- The window `i - 1` of `R`, and the limbs below it.
     have hsplit : LimbArray.valAt w 0 (i.toNat + n.toNat) = LimbArray.valAt w 0 (i.toNat - 1) +
         2 ^ (LA.w * (i.toNat - 1)) * LimbArray.valAt w (i.toNat - 1) (n.toNat + 1) := by
-      rw [show i.toNat + n.toNat = (i.toNat - 1) + (n.toNat + 1) by lia -filterFacts +splitMatch, LimbArray.valAt_add,
+      rw [show i.toNat + n.toNat = (i.toNat - 1) + (n.toNat + 1) by lia, LimbArray.valAt_add,
         Nat.zero_add]
     have hlo := LimbArray.valAt_lt w 0 (i.toNat - 1)
     have hWlt : LimbArray.valAt w (i.toNat - 1) (n.toNat + 1) < V * 2 ^ LA.w := by
       have e : 2 ^ (LA.w * i.toNat) = 2 ^ (LA.w * (i.toNat - 1)) * 2 ^ LA.w := by
-        rw [← Nat.pow_add, ← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel (by lia -filterFacts +splitMatch)]
+        rw [← Nat.pow_add, ← Nat.mul_succ, Nat.succ_eq_add_one, Nat.sub_add_cancel (by lia)]
       rw [hsplit, e] at hR
       refine Nat.lt_of_mul_lt_mul_left (a := 2 ^ (LA.w * (i.toNat - 1))) ?_
       rw [Nat.mul_left_comm]
       have : V * (2 ^ (LA.w * (i.toNat - 1)) * 2 ^ LA.w) =
           2 ^ (LA.w * (i.toNat - 1)) * (V * 2 ^ LA.w) := by rw [Nat.mul_left_comm]
-      lia -filterFacts +splitMatch
+      lia
     obtain ⟨s₁, s₂, s₃, s₄⟩ := divStepIn_spec w v vs n hv v₁ v₂ dv (i - 1) hn₂
-      ⟨by rw [hp]; lia -filterFacts +splitMatch, by rw [hp]; lia -filterFacts +splitMatch⟩ (by rw [hV]; exact hv₀) hv₁ hv₂
+      ⟨by rw [hp]; lia, by rw [hp]; lia⟩ (by rw [hV]; exact hv₀) hv₁ hv₂
       (by rw [hp, hV]; exact hWlt)
     rw [hp] at s₂
     rw [hp, hV] at s₃ s₄
     have hlo' : LimbArray.valAt (divStepIn w v vs n hv v₁ v₂ dv (i - 1)) 0 (i.toNat - 1) =
         LimbArray.valAt w 0 (i.toNat - 1) :=
-      LimbArray.valAt_congr _ fun j _ hj => s₂ j (.inl (by lia -filterFacts +splitMatch))
+      LimbArray.valAt_congr _ fun j _ hj => s₂ j (.inl (by lia))
     have hR' : LimbArray.valAt (divStepIn w v vs n hv v₁ v₂ dv (i - 1)) 0
         ((i - 1).toNat + n.toNat) = LimbArray.valAt w 0 (i.toNat - 1) +
           2 ^ (LA.w * (i.toNat - 1)) * (LimbArray.valAt w (i.toNat - 1) (n.toNat + 1) % V) := by
       rw [hp, LimbArray.valAt_add, Nat.zero_add, hlo', s₃]
-    obtain ⟨i₁, i₂, i₃, i₄⟩ := ih (by rw [s₁, hp]; lia -filterFacts +splitMatch) (by rw [s₁]; exact hU) (by
+    obtain ⟨i₁, i₂, i₃, i₄⟩ := ih (by rw [s₁, hp]; lia) (by rw [s₁]; exact hU) (by
       rw [hR']
       have hm := Nat.mod_lt (LimbArray.valAt w (i.toNat - 1) (n.toNat + 1)) hv₀
       rw [hp]
@@ -1875,18 +1875,18 @@ public theorem divLoopIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
       have := Nat.mul_le_mul_left P (show r + 1 ≤ V from hm)
       rw [Nat.mul_add, Nat.mul_one] at this
       rw [Nat.mul_comm V P]
-      lia -filterFacts +splitMatch)
+      lia)
     clear ih
     rw [hp] at i₂ i₃ hR'
     have hqtop : LA.val (LA.get (divLoopIn (divStepIn w v vs n hv v₁ v₂ dv (i - 1)) v vs n hv v₁ v₂
         dv (i - 1)) (n.toNat + (i.toNat - 1))) =
           LimbArray.valAt w (i.toNat - 1) (n.toNat + 1) / V := by
-      rw [i₂ _ (by lia -filterFacts +splitMatch), Nat.add_comm, s₄]
+      rw [i₂ _ (by lia), Nat.add_comm, s₄]
     refine ⟨i₁.trans s₁, fun j hj => ?_, ?_, i₄⟩
-    · rw [i₂ j (by lia -filterFacts +splitMatch), s₂ j (.inr (by lia -filterFacts +splitMatch))]
+    · rw [i₂ j (by lia), s₂ j (.inr (by lia))]
     · have e₁ := LimbArray.valAt_add (divLoopIn (divStepIn w v vs n hv v₁ v₂ dv (i - 1)) v vs n hv
         v₁ v₂ dv (i - 1)) n.toNat (i.toNat - 1) 1
-      rw [Nat.sub_add_cancel (show 1 ≤ i.toNat by lia -filterFacts +splitMatch), LimbArray.valAt_one, hqtop] at e₁
+      rw [Nat.sub_add_cancel (show 1 ≤ i.toNat by lia), LimbArray.valAt_one, hqtop] at e₁
       rw [e₁, hsplit]
       rw [hR'] at i₃
       have := Nat.div_add_mod (LimbArray.valAt w (i.toNat - 1) (n.toNat + 1)) V
@@ -1920,7 +1920,7 @@ decreasing_by
   have := toNat_pred2 hi
   have := USize.le_iff_toNat_le.1 hi
   rw [toNat_two] at this
-  lia -filterFacts +splitMatch
+  lia
 
 public theorem divLoop2In_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (v₁ v₂ v₃ dv : L)
     (t₂ i : USize) (hn₂ : 2 ≤ n.toNat) (hk : i.toNat + n.toNat ≤ LA.size w)
@@ -1944,36 +1944,36 @@ public theorem divLoop2In_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
     replace hi := hi.1
     generalize hV : LimbArray.valAt v vs.toNat n.toNat = V at hv₀ hR ih ⊢
     have hp := toNat_pred2 hi
-    have hi₂ : 2 ≤ i.toNat := by have := USize.le_iff_toNat_le.1 hi; rw [toNat_two] at this; lia -filterFacts +splitMatch
+    have hi₂ : 2 ≤ i.toNat := by have := USize.le_iff_toNat_le.1 hi; rw [toNat_two] at this; lia
     -- The window `i - 2` of `R`, and the limbs below it.
     have hsplit : LimbArray.valAt w 0 (i.toNat + n.toNat) = LimbArray.valAt w 0 (i.toNat - 2) +
         2 ^ (LA.w * (i.toNat - 2)) * LimbArray.valAt w (i.toNat - 2) (n.toNat + 2) := by
-      rw [show i.toNat + n.toNat = (i.toNat - 2) + (n.toNat + 2) by lia -filterFacts +splitMatch, LimbArray.valAt_add,
+      rw [show i.toNat + n.toNat = (i.toNat - 2) + (n.toNat + 2) by lia, LimbArray.valAt_add,
         Nat.zero_add]
     have hlo := LimbArray.valAt_lt w 0 (i.toNat - 2)
     have hWlt : LimbArray.valAt w (i.toNat - 2) (n.toNat + 2) < V * 2 ^ LA.w * 2 ^ LA.w := by
       have e : 2 ^ (LA.w * i.toNat) = 2 ^ (LA.w * (i.toNat - 2)) * (2 ^ LA.w * 2 ^ LA.w) := by
         rw [← Nat.pow_add, ← Nat.pow_add]; congr 1
-        rw [show LA.w * i.toNat = LA.w * (i.toNat - 2) + LA.w * 2 by rw [← Nat.mul_add]; congr 1; lia -filterFacts +splitMatch]
-        lia -filterFacts +splitMatch
+        rw [show LA.w * i.toNat = LA.w * (i.toNat - 2) + LA.w * 2 by rw [← Nat.mul_add]; congr 1; lia]
+        lia
       rw [hsplit, e] at hR
       refine Nat.lt_of_mul_lt_mul_left (a := 2 ^ (LA.w * (i.toNat - 2))) ?_
       have : V * (2 ^ (LA.w * (i.toNat - 2)) * (2 ^ LA.w * 2 ^ LA.w)) =
           2 ^ (LA.w * (i.toNat - 2)) * (V * 2 ^ LA.w * 2 ^ LA.w) := by grind
-      lia -filterFacts +splitMatch
+      lia
     obtain ⟨s₁, s₂, s₃, s₄⟩ := divStep2In_spec w v vs n hv v₁ v₂ v₃ dv (i - 2) hn₂
-      ⟨by rw [hp]; lia -filterFacts +splitMatch, by rw [hp]; lia -filterFacts +splitMatch⟩ (by rw [hV]; exact hv₀) hv₁ hv₂ hv₃
+      ⟨by rw [hp]; lia, by rw [hp]; lia⟩ (by rw [hV]; exact hv₀) hv₁ hv₂ hv₃
       (by rw [hp, hV]; exact hWlt)
     rw [hp] at s₂ s₃ s₄
     rw [hV] at s₃ s₄
     have hlo' : LimbArray.valAt (divStep2In w v vs n hv v₁ v₂ v₃ dv (i - 2)) 0 (i.toNat - 2) =
         LimbArray.valAt w 0 (i.toNat - 2) :=
-      LimbArray.valAt_congr _ fun j _ hj => s₂ j (.inl (by lia -filterFacts +splitMatch))
+      LimbArray.valAt_congr _ fun j _ hj => s₂ j (.inl (by lia))
     have hR' : LimbArray.valAt (divStep2In w v vs n hv v₁ v₂ v₃ dv (i - 2)) 0
         ((i - 2).toNat + n.toNat) = LimbArray.valAt w 0 (i.toNat - 2) +
           2 ^ (LA.w * (i.toNat - 2)) * (LimbArray.valAt w (i.toNat - 2) (n.toNat + 2) % V) := by
       rw [hp, LimbArray.valAt_add, Nat.zero_add, hlo', s₃]
-    obtain ⟨i₁, i₂, i₃, i₄⟩ := ih (by rw [s₁, hp]; lia -filterFacts +splitMatch) (by rw [s₁]; exact hU) (by
+    obtain ⟨i₁, i₂, i₃, i₄⟩ := ih (by rw [s₁, hp]; lia) (by rw [s₁]; exact hU) (by
       rw [hR']
       have hm := Nat.mod_lt (LimbArray.valAt w (i.toNat - 2) (n.toNat + 2)) hv₀
       rw [hp]
@@ -1982,16 +1982,16 @@ public theorem divLoop2In_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
       have := Nat.mul_le_mul_left P (show r + 1 ≤ V from hm)
       rw [Nat.mul_add, Nat.mul_one] at this
       rw [Nat.mul_comm V P]
-      lia -filterFacts +splitMatch)
+      lia)
     clear ih
     rw [hp] at i₂ i₃ hR'
     have hqtop : LimbArray.valAt (divLoop2In (divStep2In w v vs n hv v₁ v₂ v₃ dv (i - 2)) v vs n hv
         v₁ v₂ v₃ dv t₂ (i - 2)) (n.toNat + (i.toNat - 2)) 2 =
           LimbArray.valAt w (i.toNat - 2) (n.toNat + 2) / V := by
       rw [LimbArray.valAt_congr (b := divStep2In w v vs n hv v₁ v₂ v₃ dv (i - 2)) _
-        fun j h₁ _ => i₂ j (by lia -filterFacts +splitMatch), Nat.add_comm, s₄]
+        fun j h₁ _ => i₂ j (by lia), Nat.add_comm, s₄]
     refine ⟨i₁.trans s₁, fun j hj => ?_, ?_, i₄⟩
-    · rw [i₂ j (by lia -filterFacts +splitMatch), s₂ j (.inr (by lia -filterFacts +splitMatch))]
+    · rw [i₂ j (by lia), s₂ j (.inr (by lia))]
     · have e₁ := LimbArray.valAt_add (divLoop2In (divStep2In w v vs n hv v₁ v₂ v₃ dv (i - 2)) v vs n
         hv v₁ v₂ v₃ dv t₂ (i - 2)) n.toNat (i.toNat - 2) 2
       rw [Nat.sub_add_cancel hi₂, hqtop] at e₁

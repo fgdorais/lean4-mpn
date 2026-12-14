@@ -24,7 +24,7 @@ namespace MPN.W32
 def mulBasecaseLoop (a b : UInt32Array.Slice) (r : UInt32Array) (i : Nat)
     (h : r.size = a.size + b.size) : UInt32Array :=
   if hi : i < a.size then
-    mulBasecaseLoop a b (addMul1Set r i b a[i] (by lia -filterFacts +splitMatch)) (i + 1) (by simp [h])
+    mulBasecaseLoop a b (addMul1Set r i b a[i] (by lia)) (i + 1) (by simp [h])
   else
     r
 termination_by a.size - i
@@ -45,15 +45,15 @@ private theorem mulBasecaseLoop_spec (a b : UInt32Array.Slice) (r : UInt32Array)
   | case1 r i h hi' ih =>
     rw [mulBasecaseLoop]
     simp only [hi', ↓reduceDIte]
-    apply ih (by lia -filterFacts +splitMatch)
+    apply ih (by lia)
     -- The limb at `i + b.size` is zero, since the value so far is below `2^(32 (i + b.size))`.
     have hA := UInt32Array.valAt_lt a.array a.start i
     have hB := toNat_lt b
     have hlt : r.valAt 0 r.size < 2 ^ (32 * (i + b.size)) := by
       rw [hr, Nat.mul_add, Nat.pow_add]
       exact Nat.mul_lt_mul'' hA hB
-    have hz := UInt32Array.getElem_eq_zero_of_valAt_lt r (k := i + b.size) (by lia -filterFacts +splitMatch) hlt
-    have hadd := toNat_addMul1Set r i b a[i] (by lia -filterFacts +splitMatch) hz
+    have hz := UInt32Array.getElem_eq_zero_of_valAt_lt r (k := i + b.size) (by lia) hlt
+    have hadd := toNat_addMul1Set r i b a[i] (by lia) hz
     rw [toNat_array_eq_valAt, toNat_array_eq_valAt, size_addMul1Set] at hadd
     rw [size_addMul1Set, hadd, hr, UInt32Array.valAt_add, UInt32Array.valAt_one,
       ← UInt32Array.Slice.getElem_eq_getElem! a i hi']
@@ -62,7 +62,7 @@ private theorem mulBasecaseLoop_spec (a b : UInt32Array.Slice) (r : UInt32Array)
     rw [mulBasecaseLoop]
     simp only [hi', ↓reduceDIte]
     refine ⟨h, ?_⟩
-    have : i = a.size := by lia -filterFacts +splitMatch
+    have : i = a.size := by lia
     rw [← h, hr, this]
     rfl
 

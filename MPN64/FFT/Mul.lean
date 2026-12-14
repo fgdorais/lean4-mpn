@@ -69,7 +69,7 @@ variable (cfg : Config)
 /-- The bounds of a slice. -/
 private theorem slice_bound (r : USlice) : r.start.toNat + r.size.toNat ≤ r.array.size := by
   have := r.toNat_size; have := r.stop_le_size; have := USize.le_iff_toNat_le.1 r.start_le_stop
-  lia -filterFacts +splitMatch
+  lia
 
 /-! ## Products -/
 
@@ -93,7 +93,7 @@ private theorem mul_spec (r a b : USlice) :
     have := slice_bound r
     rw [USlice.toNat_eq_valAt a, USlice.toNat_eq_valAt b]
     obtain ⟨s₁, s₂⟩ := Dispatch.mul_spec cfg.mul r.array r.start.toNat a.array a.start.toNat
-      a.size.toNat b.array b.start.toNat b.size.toNat (by show _ ≤ r.array.size; lia -filterFacts +splitMatch)
+      a.size.toNat b.array b.start.toNat b.size.toNat (by show _ ≤ r.array.size; lia)
     exact ⟨s₁, fun _ => s₂⟩
   · rename_i h
     exact ⟨Toom.Writes.refl .., fun h' => absurd h' h⟩
@@ -105,7 +105,7 @@ private theorem mul_spec (r a b : USlice) :
 public theorem getElem!_mul (r a b : USlice) (i : Nat)
     (hi : i < r.start.toNat ∨ r.start.toNat + a.size.toNat + b.size.toNat ≤ i) :
     (mul cfg r a b)[i]! = r.array[i]! :=
-  (mul_spec cfg r a b).1.2 i (by lia -filterFacts +splitMatch)
+  (mul_spec cfg r a b).1.2 i (by lia)
 
 public theorem valAt_mul (r a b : USlice) (_ : 0 < a.size) (_ : 0 < b.size)
     (hr : a.size.toNat + b.size.toNat ≤ r.size.toNat) :
@@ -133,7 +133,7 @@ private theorem sqr_spec (r a : USlice) :
     have := slice_bound r
     rw [USlice.toNat_eq_valAt a]
     obtain ⟨s₁, s₂⟩ := Dispatch.sqr_spec cfg.mul r.array r.start.toNat a.array a.start.toNat
-      a.size.toNat (by show _ ≤ r.array.size; lia -filterFacts +splitMatch)
+      a.size.toNat (by show _ ≤ r.array.size; lia)
     exact ⟨s₁, fun _ => s₂⟩
   · rename_i h
     exact ⟨Toom.Writes.refl .., fun h' => absurd h' h⟩
@@ -145,10 +145,10 @@ private theorem sqr_spec (r a : USlice) :
 public theorem getElem!_sqr (r a : USlice) (i : Nat)
     (hi : i < r.start.toNat ∨ r.start.toNat + 2 * a.size.toNat ≤ i) :
     (sqr cfg r a)[i]! = r.array[i]! :=
-  (sqr_spec cfg r a).1.2 i (by lia -filterFacts +splitMatch)
+  (sqr_spec cfg r a).1.2 i (by lia)
 
 public theorem valAt_sqr (r a : USlice) (_ : 0 < a.size) (hr : 2 * a.size.toNat ≤ r.size.toNat) :
     (sqr cfg r a).valAt r.start.toNat (2 * a.size.toNat) = a.toNat * a.toNat := by
-  rw [Nat.two_mul]; exact (sqr_spec cfg r a).2 (by lia -filterFacts +splitMatch)
+  rw [Nat.two_mul]; exact (sqr_spec cfg r a).2 (by lia)
 
 end MPN.W64

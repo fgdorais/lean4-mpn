@@ -44,7 +44,7 @@ private theorem spec (r a b : USlice) (h : a.size.toNat + b.size.toNat ≤ r.siz
       d.valAt r.start.toNat (a.size.toNat + b.size.toNat) = a.toNat * b.toNat := by
   have := r.toNat_size; have := r.stop_le_size; have := USize.le_iff_toNat_le.1 r.start_le_stop
   rw [USlice.toNat_eq_valAt a, USlice.toNat_eq_valAt b]
-  exact Toom.mulToom_spec cfg.toom _ _ _ _ _ _ _ _ (by show _ ≤ r.array.size; lia -filterFacts +splitMatch)
+  exact Toom.mulToom_spec cfg.toom _ _ _ _ _ _ _ _ (by show _ ≤ r.array.size; lia)
 
 /-- `mulToom` keeps the size of the array of `r`. -/
 @[simp] public theorem size_mulToom (r a b : USlice) : (mulToom cfg r a b).size = r.array.size := by
@@ -59,7 +59,7 @@ public theorem getElem!_mulToom (r a b : USlice) (i : Nat)
     (mulToom cfg r a b)[i]! = r.array[i]! := by
   rw [mulToom]
   split
-  · exact (spec cfg r a b (by assumption)).1.2 i (by lia -filterFacts +splitMatch)
+  · exact (spec cfg r a b (by assumption)).1.2 i (by lia)
   · rfl
 
 public theorem valAt_mulToom (r a b : USlice) (_ha : 0 < a.size) (_hb : 0 < b.size)
@@ -85,7 +85,7 @@ private theorem sqrSpec (r a : USlice) (h : 2 * a.size.toNat ≤ r.size.toNat) :
       d.valAt r.start.toNat (a.size.toNat + a.size.toNat) = a.toNat * a.toNat := by
   have := r.toNat_size; have := r.stop_le_size; have := USize.le_iff_toNat_le.1 r.start_le_stop
   rw [USlice.toNat_eq_valAt a]
-  exact Toom.sqrToom_spec cfg.toom _ _ _ _ _ (by show _ ≤ r.array.size; lia -filterFacts +splitMatch)
+  exact Toom.sqrToom_spec cfg.toom _ _ _ _ _ (by show _ ≤ r.array.size; lia)
 
 @[simp] public theorem size_sqrToom (r a : USlice) : (sqrToom cfg r a).size = r.array.size := by
   rw [sqrToom]
@@ -99,14 +99,14 @@ public theorem getElem!_sqrToom (r a : USlice) (i : Nat)
     (sqrToom cfg r a)[i]! = r.array[i]! := by
   rw [sqrToom]
   split
-  · exact (sqrSpec cfg r a (by assumption)).1.2 i (by lia -filterFacts +splitMatch)
+  · exact (sqrSpec cfg r a (by assumption)).1.2 i (by lia)
   · rfl
 
 public theorem valAt_sqrToom (r a : USlice) (_ha : 0 < a.size)
     (hr : 2 * a.size.toNat ≤ r.size.toNat) :
     (sqrToom cfg r a).valAt r.start.toNat (2 * a.size.toNat) = a.toNat * a.toNat := by
   simp only [sqrToom, hr, ↓reduceIte]
-  rw [show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia -filterFacts +splitMatch]
+  rw [show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia]
   exact (sqrSpec cfg r a hr).2
 
 end MPN.W64

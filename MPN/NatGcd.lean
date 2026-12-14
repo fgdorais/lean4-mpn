@@ -75,10 +75,10 @@ private theorem toNat_sub_add (a b : UInt64) :
   rw [UInt64.toNat_sub]
   have := a.toNat_lt; have := b.toNat_lt
   split
-  · rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
-  · rw [show 2 ^ 64 - b.toNat + a.toNat = a.toNat - b.toNat + 2 ^ 64 by lia -filterFacts +splitMatch, Nat.add_mod_right,
-      Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
-    lia -filterFacts +splitMatch
+  · rw [Nat.mod_eq_of_lt (by lia)]; lia
+  · rw [show 2 ^ 64 - b.toNat + a.toNat = a.toNat - b.toNat + 2 ^ 64 by lia, Nat.add_mod_right,
+      Nat.mod_eq_of_lt (by lia)]
+    lia
 
 private theorem v2_sub (ah al bh bl : UInt64) (h : v2 bh bl ≤ v2 ah al) :
     v2 (sub2h ah al bh bl) (al - bl) = v2 ah al - v2 bh bl := by
@@ -93,10 +93,10 @@ private theorem v2_sub (ah al bh bl : UInt64) (h : v2 bh bl ≤ v2 ah al) :
   by_cases hl : al < bl
   · have hl' := UInt64.lt_iff_toNat_lt.1 hl
     simp only [hl, hl', ↓reduceIte, UInt64.toNat_one] at e₁ e₃
-    split at e₃ <;> lia -filterFacts +splitMatch
+    split at e₃ <;> lia
   · have hl' := mt UInt64.lt_iff_toNat_lt.2 hl
     simp only [hl, hl', ↓reduceIte, UInt64.toNat_zero] at e₁ e₃
-    split at e₃ <;> lia -filterFacts +splitMatch
+    split at e₃ <;> lia
 
 /-- Whether `ah 2⁶⁴ + al < bh 2⁶⁴ + bl`. -/
 @[inline, expose] public def lt2 (ah al bh bl : UInt64) : Bool := ah < bh || (ah == bh && al < bl)
@@ -107,11 +107,11 @@ private theorem lt2_iff (ah al bh bl : UInt64) : lt2 ah al bh bl = true ↔ v2 a
   simp only [Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq,
     UInt64.lt_iff_toNat_lt, ← UInt64.toNat_inj]
   constructor
-  · rintro (h | ⟨h₁, h₂⟩) <;> lia -filterFacts +splitMatch
+  · rintro (h | ⟨h₁, h₂⟩) <;> lia
   · intro h
     rcases Nat.lt_or_ge ah.toNat bh.toNat with h' | h'
     · exact .inl h'
-    · exact .inr ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
+    · exact .inr ⟨by lia, by lia⟩
 
 /-- The quotient estimate of a step: `⌊ah / (bh + 1)⌋`, at least `1`. -/
 @[inline, expose] public def q2 (ah bh : UInt64) : UInt64 :=
@@ -122,7 +122,7 @@ private theorem q2_mul_le (ah al bh bl : UInt64) (h : v2 bh bl ≤ v2 ah al) :
   unfold q2
   dsimp only
   split
-  · simp only [UInt64.toNat_one]; lia -filterFacts +splitMatch
+  · simp only [UInt64.toNat_one]; lia
   · rename_i hq
     have hq' : (ah / (bh + 1)).toNat ≠ 0 := fun e => hq (UInt64.toNat_inj.1 (by rw [e]; rfl))
     rw [UInt64.toNat_div] at hq' ⊢
@@ -132,7 +132,7 @@ private theorem q2_mul_le (ah al bh bl : UInt64) (h : v2 bh bl ≤ v2 ah al) :
       · exact Nat.mod_eq_of_lt e
       · exfalso; apply hq'
         rw [UInt64.toNat_add, UInt64.toNat_one,
-          show bh.toNat + 1 = 2 ^ 64 by have := bh.toNat_lt; lia -filterFacts +splitMatch]
+          show bh.toNat + 1 = 2 ^ 64 by have := bh.toNat_lt; lia]
         simp
     rw [hb1] at hq' ⊢
     have hd := Nat.div_mul_le_self ah.toNat (bh.toNat + 1)
@@ -141,11 +141,11 @@ private theorem q2_mul_le (ah al bh bl : UInt64) (h : v2 bh bl ≤ v2 ah al) :
     constructor
     · have : ah.toNat / (bh.toNat + 1) * (bh.toNat * 2 ^ 64 + bl.toNat) ≤
           ah.toNat / (bh.toNat + 1) * ((bh.toNat + 1) * 2 ^ 64) :=
-        Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)
+        Nat.mul_le_mul_left _ (by lia)
       have : ah.toNat / (bh.toNat + 1) * ((bh.toNat + 1) * 2 ^ 64) ≤ ah.toNat * 2 ^ 64 := by
         rw [← Nat.mul_assoc]; exact Nat.mul_le_mul_right _ hd
-      lia -filterFacts +splitMatch
-    · lia -filterFacts +splitMatch
+      lia
+    · lia
 
 variable (A) in
 /-- The high word of `q (bh 2⁶⁴ + bl)`. -/
@@ -163,16 +163,16 @@ private theorem v2_mul (q bh bl : UInt64) (h : q.toNat * v2 bh bl < 2 ^ 128) :
     · exact e
     · exfalso
       have := Nat.mul_le_mul_right (2 ^ 64) e
-      lia -filterFacts +splitMatch
+      lia
   rw [Nat.mod_eq_of_lt (a := q.toNat * bh.toNat) this]
   have : q.toNat * bh.toNat + q.toNat * bl.toNat / 2 ^ 64 < 2 ^ 64 := by
     rcases Nat.lt_or_ge (q.toNat * bh.toNat + q.toNat * bl.toNat / 2 ^ 64) (2 ^ 64) with e | e
     · exact e
     · exfalso
       have := Nat.mul_le_mul_right (2 ^ 64) e
-      lia -filterFacts +splitMatch
+      lia
   rw [Nat.mod_eq_of_lt this]
-  lia -filterFacts +splitMatch
+  lia
 
 /-- A step of `gcd2`: `a = (a - q b) + q b` with `q ≥ 1`. -/
 private theorem v2_step (ah al bh bl : UInt64) (h : ¬lt2 ah al bh bl = true) :
@@ -182,7 +182,7 @@ private theorem v2_step (ah al bh bl : UInt64) (h : ¬lt2 ah al bh bl = true) :
   have hle : v2 bh bl ≤ v2 ah al := Nat.le_of_not_lt h
   obtain ⟨hq, h1⟩ := q2_mul_le ah al bh bl hle
   have h128 : v2 ah al < 2 ^ 128 := by
-    unfold v2; have := ah.toNat_lt; have := al.toNat_lt; lia -filterFacts +splitMatch
+    unfold v2; have := ah.toNat_lt; have := al.toNat_lt; lia
   have hm := v2_mul (A := A) (q2 ah bh) bh bl (Nat.lt_of_le_of_lt hq h128)
   have hq' : v2 (mul2h A (q2 ah bh) bh bl) (q2 ah bh * bl) ≤ v2 ah al := by rw [hm]; exact hq
   rw [v2_sub _ _ _ _ hq', hm]
@@ -207,12 +207,12 @@ decreasing_by
   · rw [lt2_iff] at _h
     generalize v2 ah al = A at *
     generalize v2 bh bl = B at *
-    split <;> (try split) <;> omega
+    split <;> (try split) <;> lia
   · rename_i hb
     obtain ⟨e, h1⟩ := v2_step (A := A) ah al bh bl _h
     have hpos : 2 ^ 64 ≤ v2 bh bl := by
       have : bh.toNat ≠ 0 := fun e => hb (UInt64.toNat_inj.1 (by rw [e]; rfl))
-      unfold v2; lia -filterFacts +splitMatch
+      unfold v2; lia
     have hb1 : v2 bh bl ≤ (q2 ah bh).toNat * v2 bh bl := Nat.le_mul_of_pos_left _ h1
     rw [lt2_iff] at _h
     generalize v2 (sub2h ah al (mul2h A (q2 ah bh) bh bl) (q2 ah bh * bl))
@@ -220,7 +220,7 @@ decreasing_by
     generalize v2 ah al = A at *
     generalize v2 bh bl = B at *
     generalize (q2 ah bh).toNat * B = P at *
-    split <;> lia -filterFacts +splitMatch
+    split <;> lia
 
 public theorem toNat_gcd2 (ah al bh bl : UInt64) :
     (gcd2 ah al bh bl : GNat A).toNat = Nat.gcd (v2 ah al) (v2 bh bl) := by
@@ -228,7 +228,7 @@ public theorem toNat_gcd2 (ah al bh bl : UInt64) :
   | case1 ah al =>
     rw [gcd2, ite_eq_left rfl, ite_eq_left rfl, toNat_wideOf]
     simp only [v2, UInt64.toNat_zero, Nat.zero_mul, Nat.zero_add, Nat.gcd_zero_right]
-    lia -filterFacts +splitMatch
+    lia
   | case2 ah al bl hl =>
     rw [gcd2, ite_eq_left rfl, ite_eq_right hl]
     have hl' : 0 < bl.toNat :=
@@ -260,7 +260,7 @@ private theorem isZero_iff (x : GNat A) : isZero x = true ↔ x.toNat = 0 := by
     simp only [isZero, Bool.false_eq_true, false_iff]
     have := ha.2
     show C.val a ≠ 0
-    lia -filterFacts +splitMatch
+    lia
 
 /--
 The greatest common divisor by Lehmer's algorithm: the instance's step on `x ≥ y`, when it makes
@@ -284,7 +284,7 @@ decreasing_by
     | (rw [blt_iff] at _hy; exact _hy)
     | (have : y.toNat ≠ 0 := fun h' => _h ((isZero_iff y).2 h')
        rw [toNat_mod]
-       exact Nat.mod_lt _ (by lia -filterFacts +splitMatch))
+       exact Nat.mod_lt _ (by lia))
 
 omit G in
 /-- One step of Euclid's algorithm keeps the greatest common divisor. -/
@@ -334,7 +334,7 @@ omit G in
 private theorem toNat_minNat_le (x y : GNat A) : (minNat x y).toNat ≤ y.toNat := by
   unfold minNat
   split
-  · rename_i h; rw [blt_iff] at h; lia -filterFacts +splitMatch
+  · rename_i h; rw [blt_iff] at h; lia
   · exact Nat.le_refl _
 
 /-- The instance's half-gcd on the larger number first. -/
@@ -361,7 +361,7 @@ termination_by y.toNat
 decreasing_by
   rw [blt_iff] at _hy
   have := toNat_minNat_le x y
-  lia -filterFacts +splitMatch
+  lia
 
 @[simp] public theorem toNat_gcdWith (half : Nat) (x y : GNat A) :
     (gcdWith half x y).toNat = Nat.gcd x.toNat y.toNat := by

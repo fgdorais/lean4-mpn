@@ -43,7 +43,7 @@ variable {A L : Type} [LA : LimbArray A L] [R : ToomOps A L]
   else
     R.mulBase d o x xo xl y yo yl
 termination_by xl
-decreasing_by all_goals have := cfg.four_le_mulKaratsuba; lia -filterFacts +splitMatch
+decreasing_by all_goals have := cfg.four_le_mulKaratsuba; lia
 
 /-- Writes `x²` into the `2 xl` limbs of `d` from `o` on, by Karatsuba's method. -/
 @[expose, specialize] public def sqrKaratsuba (cfg : Config) (d : A) (o : Nat) (x : A)
@@ -58,7 +58,7 @@ decreasing_by all_goals have := cfg.four_le_mulKaratsuba; lia -filterFacts +spli
   else
     R.sqrBase d o x xo xl
 termination_by xl
-decreasing_by all_goals have := cfg.four_le_sqrKaratsuba; lia -filterFacts +splitMatch
+decreasing_by all_goals have := cfg.four_le_sqrKaratsuba; lia
 
 /-! ## Correctness -/
 
@@ -66,7 +66,7 @@ omit R in
 /-- The value of `xl` limbs split at `k`. -/
 public theorem valAt_split (x : A) (xo xl k : Nat) (hk : k ≤ xl) :
     valAt x xo xl = valAt x xo k + 2 ^ (LA.w * k) * valAt x (xo + k) (xl - k) := by
-  conv => lhs; rw [show xl = k + (xl - k) by lia -filterFacts +splitMatch]
+  conv => lhs; rw [show xl = k + (xl - k) by lia]
   rw [valAt_add]
 
 /--
@@ -105,35 +105,35 @@ public theorem mulKaratsuba_spec (cfg : Config) (N : Nat) :
     have := cfg.four_le_mulKaratsuba
     dsimp only
     generalize hk : xl - xl / 2 = k at *
-    have hk₁ : k + 1 < xl := by lia -filterFacts +splitMatch
-    have hkx : xl - k ≤ k := by lia -filterFacts +splitMatch
+    have hk₁ : k + 1 < xl := by lia
+    have hkx : xl - k ≤ k := by lia
     -- `z₀` and `z₂` into the window.
-    obtain ⟨w₁, v₁⟩ := ih k (by lia -filterFacts +splitMatch) d o x xo k y yo k rfl (by lia -filterFacts +splitMatch)
+    obtain ⟨w₁, v₁⟩ := ih k (by lia) d o x xo k y yo k rfl (by lia)
     generalize mulKaratsuba cfg d o x xo k y yo k = d₁ at *
-    obtain ⟨w₂, v₂⟩ := ih (xl - k) (by lia -filterFacts +splitMatch) d₁ (o + (k + k)) x (xo + k) (xl - k) y (yo + k)
-      (yl - k) rfl (by rw [w₁.1]; lia -filterFacts +splitMatch)
+    obtain ⟨w₂, v₂⟩ := ih (xl - k) (by lia) d₁ (o + (k + k)) x (xo + k) (xl - k) y (yo + k)
+      (yl - k) rfl (by rw [w₁.1]; lia)
     generalize mulKaratsuba cfg d₁ (o + (k + k)) x (xo + k) (xl - k) y (yo + k) (yl - k) = d₂ at *
     -- The product of the sums.
     obtain ⟨sx₁, sx₂⟩ := R.sum_spec x xo k x (xo + k) (xl - k) hkx
-    obtain ⟨sy₁, sy₂⟩ := R.sum_spec y yo k y (yo + k) (yl - k) (by lia -filterFacts +splitMatch)
+    obtain ⟨sy₁, sy₂⟩ := R.sum_spec y yo k y (yo + k) (yl - k) (by lia)
     generalize R.sum x xo k x (xo + k) (xl - k) = sx at *
     generalize R.sum y yo k y (yo + k) (yl - k) = sy at *
-    obtain ⟨-, v₃⟩ := ih (k + 1) (by lia -filterFacts +splitMatch) (R.zeros (k + k + 2)) 0 sx 0 (k + 1) sy 0 (k + 1) rfl
-      (by rw [R.size_zeros]; lia -filterFacts +splitMatch)
-    rw [show k + 1 + (k + 1) = k + k + 2 by lia -filterFacts +splitMatch, sx₂, sy₂] at v₃
+    obtain ⟨-, v₃⟩ := ih (k + 1) (by lia) (R.zeros (k + k + 2)) 0 sx 0 (k + 1) sy 0 (k + 1) rfl
+      (by rw [R.size_zeros]; lia)
+    rw [show k + 1 + (k + 1) = k + k + 2 by lia, sx₂, sy₂] at v₃
     generalize mulKaratsuba cfg (R.zeros (k + k + 2)) 0 sx 0 (k + 1) sy 0 (k + 1) = z at *
     -- The middle term.
-    have hX := valAt_split x xo xl k (by lia -filterFacts +splitMatch)
-    have hY := valAt_split y yo yl k (by lia -filterFacts +splitMatch)
+    have hX := valAt_split x xo xl k (by lia)
+    have hY := valAt_split y yo yl k (by lia)
     have hlt : valAt x xo xl * valAt y yo yl < 2 ^ (LA.w * (xl + yl)) := by
       rw [Nat.mul_add, Nat.pow_add]
       exact Nat.mul_lt_mul_of_lt_of_lt (valAt_lt ..) (valAt_lt ..)
     have h₀ : valAt d₂ o (k + k) = valAt x xo k * valAt y yo k := by
-      rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+      rw [← v₁]; exact w₂.valAt_eq (by lia)
     rw [hX, hY] at hlt ⊢
-    obtain ⟨m₁, m₂⟩ := mid_step d₂ z o k (xl + yl) _ _ _ _ (by rw [w₂.1, w₁.1]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) h₀
-      (by rw [show xl + yl - (k + k) = xl - k + (yl - k) by lia -filterFacts +splitMatch]; exact v₂) v₃ hlt
-    exact ⟨m₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), m₂⟩
+    obtain ⟨m₁, m₂⟩ := mid_step d₂ z o k (xl + yl) _ _ _ _ (by rw [w₂.1, w₁.1]; lia) (by lia) h₀
+      (by rw [show xl + yl - (k + k) = xl - k + (yl - k) by lia]; exact v₂) v₃ hlt
+    exact ⟨m₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), m₂⟩
   · exact R.mulBase_spec d o x xo xl y yo yl hd
 
 public theorem sqrKaratsuba_spec (cfg : Config) (N : Nat) :
@@ -149,30 +149,30 @@ public theorem sqrKaratsuba_spec (cfg : Config) (N : Nat) :
     have := cfg.four_le_sqrKaratsuba
     dsimp only
     generalize hk : xl - xl / 2 = k at *
-    have hk₁ : k + 1 < xl := by lia -filterFacts +splitMatch
-    have hkx : xl - k ≤ k := by lia -filterFacts +splitMatch
-    obtain ⟨w₁, v₁⟩ := ih k (by lia -filterFacts +splitMatch) d o x xo k rfl (by lia -filterFacts +splitMatch)
+    have hk₁ : k + 1 < xl := by lia
+    have hkx : xl - k ≤ k := by lia
+    obtain ⟨w₁, v₁⟩ := ih k (by lia) d o x xo k rfl (by lia)
     generalize sqrKaratsuba cfg d o x xo k = d₁ at *
-    obtain ⟨w₂, v₂⟩ := ih (xl - k) (by lia -filterFacts +splitMatch) d₁ (o + (k + k)) x (xo + k) (xl - k) rfl
-      (by rw [w₁.1]; lia -filterFacts +splitMatch)
+    obtain ⟨w₂, v₂⟩ := ih (xl - k) (by lia) d₁ (o + (k + k)) x (xo + k) (xl - k) rfl
+      (by rw [w₁.1]; lia)
     generalize sqrKaratsuba cfg d₁ (o + (k + k)) x (xo + k) (xl - k) = d₂ at *
     obtain ⟨sx₁, sx₂⟩ := R.sum_spec x xo k x (xo + k) (xl - k) hkx
     generalize R.sum x xo k x (xo + k) (xl - k) = sx at *
-    obtain ⟨-, v₃⟩ := ih (k + 1) (by lia -filterFacts +splitMatch) (R.zeros (k + k + 2)) 0 sx 0 (k + 1) rfl
-      (by rw [R.size_zeros]; lia -filterFacts +splitMatch)
-    rw [show k + 1 + (k + 1) = k + k + 2 by lia -filterFacts +splitMatch, sx₂] at v₃
+    obtain ⟨-, v₃⟩ := ih (k + 1) (by lia) (R.zeros (k + k + 2)) 0 sx 0 (k + 1) rfl
+      (by rw [R.size_zeros]; lia)
+    rw [show k + 1 + (k + 1) = k + k + 2 by lia, sx₂] at v₃
     generalize sqrKaratsuba cfg (R.zeros (k + k + 2)) 0 sx 0 (k + 1) = z at *
-    have hX := valAt_split x xo xl k (by lia -filterFacts +splitMatch)
+    have hX := valAt_split x xo xl k (by lia)
     have hlt : valAt x xo xl * valAt x xo xl < 2 ^ (LA.w * (xl + xl)) := by
       rw [Nat.mul_add, Nat.pow_add]
       exact Nat.mul_lt_mul_of_lt_of_lt (valAt_lt ..) (valAt_lt ..)
     have h₀ : valAt d₂ o (k + k) = valAt x xo k * valAt x xo k := by
-      rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
-    rw [show xl - k + (xl - k) = xl + xl - (k + k) by lia -filterFacts +splitMatch] at v₂ w₂
+      rw [← v₁]; exact w₂.valAt_eq (by lia)
+    rw [show xl - k + (xl - k) = xl + xl - (k + k) by lia] at v₂ w₂
     rw [hX] at hlt ⊢
-    obtain ⟨m₁, m₂⟩ := mid_step d₂ z o k (xl + xl) _ _ _ _ (by rw [w₂.1, w₁.1]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) h₀
+    obtain ⟨m₁, m₂⟩ := mid_step d₂ z o k (xl + xl) _ _ _ _ (by rw [w₂.1, w₁.1]; lia) (by lia) h₀
       v₂ v₃ hlt
-    exact ⟨m₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), m₂⟩
+    exact ⟨m₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), m₂⟩
   · exact R.sqrBase_spec d o x xo xl hd
 
 end MPN.Toom

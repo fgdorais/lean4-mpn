@@ -30,7 +30,7 @@ variable {A L : Type} [LA : LimbArray A L] [R : WordArray A L] [F : WordFolds A 
 /-! ## Bounds -/
 
 private theorem toNat_toUSize₃ {n : Nat} (h : n < 4294967295) : n.toUSize.toNat = n := by
-  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by have := USize.size_eq; lia -filterFacts +splitMatch)]
+  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by have := USize.size_eq; lia)]
 
 /-- The bounds of `addW` and `subW` on the arrays they read and write, from their checks. -/
 public structure AddOK (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) : Prop where
@@ -68,9 +68,9 @@ public theorem e (h : AddOK z zo a ao al b bo bl) :
       (zo + al).toUSize.toNat = zo + al := by
   have := h.hz; have := h.hzS; have := h.ha; have := h.haS; have := h.hb; have := h.hbS
   have := h.hba
-  exact ⟨toNat_toUSize₃ (by lia -filterFacts +splitMatch), toNat_toUSize₃ (by lia -filterFacts +splitMatch), toNat_toUSize₃ (by lia -filterFacts +splitMatch),
-    toNat_toUSize₃ (by lia -filterFacts +splitMatch), toNat_toUSize₃ (by lia -filterFacts +splitMatch), toNat_toUSize₃ (by lia -filterFacts +splitMatch),
-    toNat_toUSize₃ (by lia -filterFacts +splitMatch), toNat_toUSize₃ (by lia -filterFacts +splitMatch)⟩
+  exact ⟨toNat_toUSize₃ (by lia), toNat_toUSize₃ (by lia), toNat_toUSize₃ (by lia),
+    toNat_toUSize₃ (by lia), toNat_toUSize₃ (by lia), toNat_toUSize₃ (by lia),
+    toNat_toUSize₃ (by lia), toNat_toUSize₃ (by lia)⟩
 
 omit R F in
 public theorem of_size (h : AddOK z zo a ao al b bo bl) {z' : A} (e : LA.size z' = LA.size z) :
@@ -81,33 +81,33 @@ omit R F in
 public theorem lbz (h : AddOK z zo a ao al b bo bl) : LoopBound z zo.toUSize bl.toUSize := by
   obtain ⟨e₁, -, -, e₄, -⟩ := h.e
   have := h.hz; have := h.hzS; have := h.hba; have := USize.le_size
-  constructor <;> rw [e₁, e₄] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₁, e₄] <;> lia
 
 omit R F in
 public theorem lba (h : AddOK z zo a ao al b bo bl) : LoopBound a ao.toUSize bl.toUSize := by
   obtain ⟨-, e₂, -, e₄, -⟩ := h.e
   have := h.ha; have := h.haS; have := h.hba; have := USize.le_size
-  constructor <;> rw [e₂, e₄] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₂, e₄] <;> lia
 
 omit R F in
 public theorem lbb (h : AddOK z zo a ao al b bo bl) : LoopBound b bo.toUSize bl.toUSize := by
   obtain ⟨-, -, e₃, e₄, -⟩ := h.e
   have := h.hb; have := h.hbS; have := USize.le_size
-  constructor <;> rw [e₃, e₄] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₃, e₄] <;> lia
 
 omit R F in
 public theorem lbzt (h : AddOK z zo a ao al b bo bl) :
     LoopBound z (zo + bl).toUSize (al - bl).toUSize := by
   obtain ⟨-, -, -, -, e₅, -, e₇, -⟩ := h.e
   have := h.hz; have := h.hzS; have := h.hba; have := USize.le_size
-  constructor <;> rw [e₅, e₇] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₅, e₇] <;> lia
 
 omit R F in
 public theorem lbat (h : AddOK z zo a ao al b bo bl) :
     LoopBound a (ao + bl).toUSize (al - bl).toUSize := by
   obtain ⟨-, -, -, -, -, e₆, e₇, -⟩ := h.e
   have := h.ha; have := h.haS; have := h.hba; have := USize.le_size
-  constructor <;> rw [e₆, e₇] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₆, e₇] <;> lia
 
 omit R F in
 public theorem top (h : AddOK z zo a ao al b bo bl) (ht : zo + al < LA.size z) :
@@ -190,16 +190,16 @@ private theorem addTail_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (b
     (fun j hj z c _ => by
       have e := R.val_addC (R.uget a ((ao + bl).toUSize + j) (h.lbat.uset_bound hj)) R.zero c
       simp only [add1Step, R.uget_eq, R.val_zero, h.lbat.toNat_add hj] at e ⊢
-      lia -filterFacts +splitMatch)
+      lia)
     z (zo + bl).toUSize h.lbzt 0 c trivial
   simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, e₅, e₆, e₇, Nat.one_mul,
     Nat.zero_mul, Nat.mul_zero] at f₂ f₃
   refine ⟨by rw [R.size_uset, f₁], fun i hi => ?_, ?_⟩
-  · rw [R.get_uset, e₈, ite_eq_right_iff.2 (fun e => by lia -filterFacts +splitMatch), f₂ i (by lia -filterFacts +splitMatch)]
-  · rw [valAt_add, valAt_one, R.get_uset, e₈, show zo + bl + (al - bl) = zo + al by lia -filterFacts +splitMatch]
+  · rw [R.get_uset, e₈, ite_eq_right_iff.2 (fun e => by lia), f₂ i (by lia)]
+  · rw [valAt_add, valAt_one, R.get_uset, e₈, show zo + bl + (al - bl) = zo + al by lia]
     simp only [↓reduceIte]
-    rw [valAt_uset_of _ _ _ _ _ _ (by rw [e₈]; lia -filterFacts +splitMatch)]
-    lia -filterFacts +splitMatch
+    rw [valAt_uset_of _ _ _ _ _ _ (by rw [e₈]; lia)]
+    lia
 
 public theorem addW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl : Nat)
     (hz : zo + al + 1 ≤ LA.size z) (hba : bl ≤ al) :
@@ -219,18 +219,18 @@ public theorem addW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl
         have e := R.val_addC (R.uget a (ao.toUSize + j) (hb.lba.uset_bound hj))
           (R.uget b (bo.toUSize + j) (hb.lbb.uset_bound hj)) c
         simp only [addNStep, R.uget_eq, hb.lba.toNat_add hj, hb.lbb.toNat_add hj] at e ⊢
-        lia -filterFacts +splitMatch)
+        lia)
       z zo.toUSize hb.lbz 0 R.zero trivial
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, e₁, e₂, e₃, e₄, Nat.one_mul,
       Nat.zero_mul, Nat.mul_zero, R.val_zero] at f₂ f₃
     obtain ⟨t₁, t₂, t₃⟩ := addTail_spec _ zo a ao al b bo bl (hb.of_size f₁) (by rw [f₁]; exact h.2) _
-    refine ⟨⟨by rw [t₁, f₁], fun i hi => by rw [t₂ i (by lia -filterFacts +splitMatch), f₂ i (by lia -filterFacts +splitMatch)]⟩, ?_⟩
+    refine ⟨⟨by rw [t₁, f₁], fun i hi => by rw [t₂ i (by lia), f₂ i (by lia)]⟩, ?_⟩
     -- The window: the low `bl` limbs of the first pass, then the second pass.
     have hlow : valAt (addTail _ zo a ao al b bo bl (hb.of_size f₁) (by rw [f₁]; exact h.2) _) zo bl =
         valAt (foldUInPlace bl.toUSize
           (addNStep A a ao.toUSize b bo.toUSize bl.toUSize hb.lba hb.lbb) z zo.toUSize hb.lbz 0
-            R.zero).1 zo bl := valAt_congr _ fun i _ _ => t₂ i (by lia -filterFacts +splitMatch)
-    rw [split_at _ zo (al + 1) bl (by lia -filterFacts +splitMatch), show al + 1 - bl = al - bl + 1 by lia -filterFacts +splitMatch, hlow, t₃,
+            R.zero).1 zo bl := valAt_congr _ fun i _ _ => t₂ i (by lia)
+    rw [split_at _ zo (al + 1) bl (by lia), show al + 1 - bl = al - bl + 1 by lia, hlow, t₃,
       split_at a ao al bl hba]
     generalize valAt (foldUInPlace bl.toUSize
       (addNStep A a ao.toUSize b bo.toUSize bl.toUSize hb.lba hb.lbb) z zo.toUSize hb.lbz 0
@@ -239,7 +239,7 @@ public theorem addW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl
       (addNStep A a ao.toUSize b bo.toUSize bl.toUSize hb.lba hb.lbb) z zo.toUSize hb.lbz 0
         R.zero).2 = c at f₃ ⊢
     rw [Nat.mul_add]
-    lia -filterFacts +splitMatch
+    lia
   · refine ⟨writes_writeNat .., ?_⟩
     rw [valAt_writeNat z zo (al + 1) _ hz, Nat.mod_eq_of_lt]
     have := valAt_lt a ao al
@@ -247,13 +247,13 @@ public theorem addW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl
       (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ hba))
     have := four_le (R := R)
     rw [Nat.mul_succ, Nat.pow_add]
-    have := Nat.mul_le_mul_left (2 ^ (LA.w * al)) (show 2 ≤ 2 ^ LA.w by lia -filterFacts +splitMatch)
-    lia -filterFacts +splitMatch
+    have := Nat.mul_le_mul_left (2 ^ (LA.w * al)) (show 2 ≤ 2 ^ LA.w by lia)
+    lia
 
 @[simp] public theorem size_addW (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl : Nat) : LA.size (addW z zo a ao al b bo bl) = LA.size z := by
   by_cases h : addOK z zo a ao al b bo bl = true ∧ zo + al < LA.size z
-  · exact (addW_spec z zo a ao al b bo bl (by have := h.2; lia -filterFacts +splitMatch) (addOK_spec h.1).hba).1.1
+  · exact (addW_spec z zo a ao al b bo bl (by have := h.2; lia) (addOK_spec h.1).hba).1.1
   · unfold addW; rw [dite_eq_right h]; exact size_writeNat ..
 
 /-! ## Subtraction -/
@@ -291,13 +291,13 @@ private theorem subTail_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (b
       have e := R.val_subC (R.uget a ((ao + bl).toUSize + j) (h.lbat.uset_bound hj)) R.zero c
       simp only [sub1Step, R.uget_eq, R.val_zero, Nat.add_zero,
         h.lbat.toNat_add hj] at e ⊢
-      lia -filterFacts +splitMatch)
+      lia)
     z (zo + bl).toUSize h.lbzt 0 c trivial
   simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, e₅, e₆, e₇, Nat.one_mul,
     Nat.zero_mul, Nat.mul_zero] at f₂ f₃
   exact ⟨LA.val ((foldUInPlace (al - bl).toUSize
     (sub1Step A a (ao + bl).toUSize (al - bl).toUSize h.lbat) z (zo + bl).toUSize h.lbzt 0 c).2),
-    f₁, fun i hi => f₂ i (by lia -filterFacts +splitMatch), by lia -filterFacts +splitMatch⟩
+    f₁, fun i hi => f₂ i (by lia), by lia⟩
 
 public theorem subW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl : Nat)
     (hz : zo + al ≤ LA.size z) (hba : bl ≤ al) (hle : valAt b bo bl ≤ valAt a ao al) :
@@ -319,7 +319,7 @@ public theorem subW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl
           (R.uget b (bo.toUSize + j) (hb.lbb.uset_bound hj)) c
         simp only [subNStep, R.uget_eq, hb.lba.toNat_add hj,
           hb.lbb.toNat_add hj] at e ⊢
-        lia -filterFacts +splitMatch)
+        lia)
       z zo.toUSize hb.lbz 0 R.zero trivial
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, e₁, e₂, e₃, e₄, Nat.one_mul,
       Nat.zero_mul, Nat.mul_zero, R.val_zero] at f₂ f₃
@@ -329,11 +329,11 @@ public theorem subW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl
     generalize hFc : (foldUInPlace bl.toUSize
       (subNStep A a ao.toUSize b bo.toUSize bl.toUSize hb.lba hb.lbb) z zo.toUSize hb.lbz 0
         R.zero).2 = Fc at f₃ t₁ t₂ t₃ ⊢
-    refine ⟨⟨by rw [t₁, f₁], fun i hi => by rw [t₂ i (by lia -filterFacts +splitMatch), f₂ i (by lia -filterFacts +splitMatch)]⟩, ?_⟩
+    refine ⟨⟨by rw [t₁, f₁], fun i hi => by rw [t₂ i (by lia), f₂ i (by lia)]⟩, ?_⟩
     have hlow : valAt (subTail _ zo a ao al b bo bl (hb.of_size f₁) Fc) zo bl =
         valAt (foldUInPlace bl.toUSize
           (subNStep A a ao.toUSize b bo.toUSize bl.toUSize hb.lba hb.lbb) z zo.toUSize hb.lbz 0
-            R.zero).1 zo bl := valAt_congr _ fun i _ _ => t₂ i (by lia -filterFacts +splitMatch)
+            R.zero).1 zo bl := valAt_congr _ fun i _ _ => t₂ i (by lia)
     have hV := valAt_lt (subTail _ zo a ao al b bo bl (hb.of_size f₁) Fc) zo al
     rw [split_at _ zo al bl hba, hlow] at hV ⊢
     rw [split_at a ao al bl hba] at hle ⊢
@@ -362,7 +362,7 @@ public theorem subW_spec (z : A) (zo : Nat) (a : A) (ao al : Nat) (b : A) (bo bl
         grind
     subst hc₂
     have h₃ : P * V₂ + P * c = P * Ah := by rw [← Nat.mul_add, t₃, Nat.mul_zero, Nat.add_zero]
-    lia -filterFacts +splitMatch
+    lia
   · refine ⟨writes_writeNat .., ?_⟩
     rw [valAt_writeNat _ _ _ _ hz, Nat.mod_eq_of_lt]
     exact Nat.lt_of_le_of_lt (Nat.sub_le _ _) (valAt_lt ..)
@@ -387,7 +387,7 @@ public def addN (a : A) (ao al : Nat) (b : A) (bo bl : Nat) : A :=
 public theorem size_addN (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
     LA.size (addN a ao al b bo bl) = max al bl + 1 := by
   unfold addN
-  split <;> rw [size_addW, R.size_zeros] <;> lia -filterFacts +splitMatch
+  split <;> rw [size_addW, R.size_zeros] <;> lia
 
 public theorem valAt_addN (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
     valAt (addN a ao al b bo bl) 0 (max al bl + 1) = valAt a ao al + valAt b bo bl := by
@@ -395,10 +395,10 @@ public theorem valAt_addN (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
   split
   · rename_i h
     rw [Nat.max_eq_left h]
-    exact (addW_spec _ 0 a ao al b bo bl (by rw [R.size_zeros]; lia -filterFacts +splitMatch) h).2
+    exact (addW_spec _ 0 a ao al b bo bl (by rw [R.size_zeros]; lia) h).2
   · rename_i h
-    rw [Nat.max_eq_right (by lia -filterFacts +splitMatch), Nat.add_comm (valAt a ao al)]
-    exact (addW_spec _ 0 b bo bl a ao al (by rw [R.size_zeros]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).2
+    rw [Nat.max_eq_right (by lia), Nat.add_comm (valAt a ao al)]
+    exact (addW_spec _ 0 b bo bl a ao al (by rw [R.size_zeros]; lia) (by lia)).2
 
 /-- `A - B` in `al` new limbs, for `B ≤ A`; the limbs of `B` from `al` on are zero then. -/
 public def subN (a : A) (ao al : Nat) (b : A) (bo bl : Nat) : A :=
@@ -417,7 +417,7 @@ public theorem valAt_subN (a : A) (ao al : Nat) (b : A) (bo bl : Nat)
     · rw [Nat.min_eq_right h, valAt_mod _ _ h, Nat.mod_eq_of_lt
         (Nat.lt_of_le_of_lt hle (valAt_lt ..))]
   rw [subN, ← hb]
-  exact (subW_spec _ 0 a ao al b bo (min bl al) (by rw [R.size_zeros]; lia -filterFacts +splitMatch) (Nat.min_le_right _ _)
+  exact (subW_spec _ 0 a ao al b bo (min bl al) (by rw [R.size_zeros]; lia) (Nat.min_le_right _ _)
     (by rw [hb]; exact hle)).2
 
 end MPN.WordArray

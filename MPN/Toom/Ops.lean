@@ -37,7 +37,7 @@ public theorem Writes.refl (a : A) (o len : Nat) : Writes a a o len := ⟨rfl, f
 /-- Writes within a window are writes within any window that contains it. -/
 public theorem Writes.mono {b a : A} {o len o' len' : Nat} (h : Writes b a o len)
     (h₁ : o' ≤ o) (h₂ : o + len ≤ o' + len') : Writes b a o' len' :=
-  ⟨h.1, fun i hi => h.2 i (by lia -filterFacts +splitMatch)⟩
+  ⟨h.1, fun i hi => h.2 i (by lia)⟩
 
 public theorem Writes.trans {c b a : A} {o len : Nat} (h₁ : Writes c b o len)
     (h₂ : Writes b a o len) : Writes c a o len :=
@@ -46,7 +46,7 @@ public theorem Writes.trans {c b a : A} {o len : Nat} (h₁ : Writes c b o len)
 /-- A window outside the one written keeps its value. -/
 public theorem Writes.valAt_eq {b a : A} {o len : Nat} (h : Writes b a o len) {lo n : Nat}
     (hd : lo + n ≤ o ∨ o + len ≤ lo) : valAt b lo n = valAt a lo n :=
-  valAt_congr _ fun i h₁ h₂ => h.2 i (by lia -filterFacts +splitMatch)
+  valAt_congr _ fun i h₁ h₂ => h.2 i (by lia)
 
 /-- The value of an array written within a window, from the values of the window. -/
 public theorem Writes.valAt_whole {b a : A} {o len : Nat} (h : Writes b a o len)
@@ -57,8 +57,8 @@ public theorem Writes.valAt_whole {b a : A} {o len : Nat} (h : Writes b a o len)
       valAt x 0 o + 2 ^ (LimbArray.w A * o) * (valAt x o len +
         2 ^ (LimbArray.w A * len) * valAt x (o + len) (LimbArray.size a - (o + len))) := by
     intro x; rw [valAt_add, valAt_add, Nat.zero_add]
-  have e : LimbArray.size a = o + (len + (LimbArray.size a - (o + len))) := by lia -filterFacts +splitMatch
-  rw [h.1, e, hs b, hs a, h.valAt_eq (lo := 0) (n := o) (.inl (by lia -filterFacts +splitMatch)),
+  have e : LimbArray.size a = o + (len + (LimbArray.size a - (o + len))) := by lia
+  rw [h.1, e, hs b, hs a, h.valAt_eq (lo := 0) (n := o) (.inl (by lia)),
     h.valAt_eq (lo := o + len) (.inr (Nat.le_refl _))]
   generalize valAt a 0 o = X
   generalize 2 ^ (LimbArray.w A * o) = P
@@ -66,7 +66,7 @@ public theorem Writes.valAt_whole {b a : A} {o len : Nat} (h : Writes b a o len)
   generalize valAt a o len = U
   generalize valAt b o len = V
   rw [Nat.mul_add, Nat.mul_add]
-  lia -filterFacts +splitMatch
+  lia
 
 /-- The value of `writeNat`, and the limbs it writes. -/
 public theorem writes_writeNat (a : A) (o len v : Nat) :

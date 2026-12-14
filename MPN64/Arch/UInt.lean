@@ -56,16 +56,16 @@ public theorem UInt64.toNat_subh (b x y : UInt64) :
   simp only [UInt64.subh, UInt64.toNat_sub, UInt64.toNat_ofNat', Nat.shiftRight_eq_div_pow]
   split
   · have hd : (2 ^ 128 + x.toNat - y.toNat) % 2 ^ 128 = 2 ^ 128 + x.toNat - y.toNat :=
-      Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
-    have hq : (2 ^ 128 + x.toNat - y.toNat) / 2 ^ 64 = 2 ^ 64 - 1 := by lia -filterFacts +splitMatch
+      Nat.mod_eq_of_lt (by lia)
+    have hq : (2 ^ 128 + x.toNat - y.toNat) / 2 ^ 64 = 2 ^ 64 - 1 := by lia
     rw [hd, hq]
-    lia -filterFacts +splitMatch
+    lia
   · have hd : (2 ^ 128 + x.toNat - y.toNat) % 2 ^ 128 = x.toNat - y.toNat := by
-      rw [show 2 ^ 128 + x.toNat - y.toNat = x.toNat - y.toNat + 2 ^ 128 by lia -filterFacts +splitMatch, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
-    have hq : (x.toNat - y.toNat) / 2 ^ 64 = 0 := Nat.div_eq_of_lt (by lia -filterFacts +splitMatch)
+      rw [show 2 ^ 128 + x.toNat - y.toNat = x.toNat - y.toNat + 2 ^ 128 by lia, Nat.add_mod_right,
+        Nat.mod_eq_of_lt (by lia)]
+    have hq : (x.toNat - y.toNat) / 2 ^ 64 = 0 := Nat.div_eq_of_lt (by lia)
     rw [hd, hq]
-    lia -filterFacts +splitMatch
+    lia
 
 /--
 `subh` written in C as `b + (x < y)`: a compare and an add with carry. On the chain of a
@@ -92,7 +92,7 @@ public theorem UInt64.toNat_mulh (x y : UInt64) :
     (UInt64.mulh x y).toNat = x.toNat * y.toNat / 2 ^ 64 := by
   have := Nat.mul_lt_mul'' x.toNat_lt y.toNat_lt
   simp only [UInt64.mulh, UInt64.toNat_ofNat', Nat.shiftRight_eq_div_pow]
-  exact Nat.mod_eq_of_lt (by simp; lia -filterFacts +splitMatch)
+  exact Nat.mod_eq_of_lt (by simp; lia)
 
 /--
 The low word of the quotient of `hi β + lo` by `d`, where `β = 2⁶⁴`, or `0` when `d = 0`. When
@@ -107,11 +107,11 @@ public theorem UInt64.toNat_div2 (hi lo d : UInt64) (h : hi.toNat < d.toNat) :
     (UInt64.div2 hi lo d).toNat = (hi.toNat * 2 ^ 64 + lo.toNat) / d.toNat := by
   have := lo.toNat_lt
   have hq : (hi.toNat * 2 ^ 64 + lo.toNat) / d.toNat < 2 ^ 64 := by
-    rw [Nat.div_lt_iff_lt_mul (by lia -filterFacts +splitMatch)]
+    rw [Nat.div_lt_iff_lt_mul (by lia)]
     have := Nat.mul_le_mul_right (2 ^ 64) (show hi.toNat + 1 ≤ d.toNat from h)
     rw [Nat.add_mul, Nat.one_mul] at this
     rw [Nat.mul_comm]
-    lia -filterFacts +splitMatch
+    lia
   simp only [UInt64.div2, UInt64.toNat_ofNat']
   exact Nat.mod_eq_of_lt hq
 
@@ -122,7 +122,7 @@ public theorem UInt64.toNat_div2_rem (hi lo d : UInt64) (h : hi.toNat < d.toNat)
         hi.toNat * 2 ^ 64 + lo.toNat := by
   have hq := UInt64.toNat_div2 hi lo d h
   have hdm := Nat.div_add_mod (hi.toNat * 2 ^ 64 + lo.toNat) d.toNat
-  have hr := Nat.mod_lt (hi.toNat * 2 ^ 64 + lo.toNat) (show 0 < d.toNat by lia -filterFacts +splitMatch)
+  have hr := Nat.mod_lt (hi.toNat * 2 ^ 64 + lo.toNat) (show 0 < d.toNat by lia)
   have hd := d.toNat_lt
   -- `lo = r + q d` in words, so `lo - q d = r`.
   have e : lo = UInt64.ofNat ((hi.toNat * 2 ^ 64 + lo.toNat) % d.toNat) +
@@ -137,7 +137,7 @@ public theorem UInt64.toNat_div2_rem (hi lo d : UInt64) (h : hi.toNat < d.toNat)
   have e' : (lo - UInt64.div2 hi lo d * d).toNat = (hi.toNat * 2 ^ 64 + lo.toNat) % d.toNat := by
     generalize (hi.toNat * 2 ^ 64 + lo.toNat) % d.toNat = r at e hr ⊢
     generalize UInt64.div2 hi lo d = Q at e ⊢
-    rw [e, UInt64.add_sub_cancel, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    rw [e, UInt64.add_sub_cancel, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by lia)]
   refine ⟨e', ?_⟩
   rw [e', hq]
   exact hdm
@@ -158,20 +158,20 @@ private theorem UInt64.sub_word (u v : UInt64) :
   have := u.toNat_lt; have := v.toNat_lt
   rw [UInt64.toNat_sub]
   by_cases h : v.toNat ≤ u.toNat
-  · exact ⟨0, by lia -filterFacts +splitMatch, by
-      rw [show 2 ^ 64 - v.toNat + u.toNat = (u.toNat - v.toNat) + 2 ^ 64 by lia -filterFacts +splitMatch, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch⟩
-  · exact ⟨1, by lia -filterFacts +splitMatch, by rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch⟩
+  · exact ⟨0, by lia, by
+      rw [show 2 ^ 64 - v.toNat + u.toNat = (u.toNat - v.toNat) + 2 ^ 64 by lia, Nat.add_mod_right,
+        Nat.mod_eq_of_lt (by lia)]; lia⟩
+  · exact ⟨1, by lia, by rw [Nat.mod_eq_of_lt (by lia)]; lia⟩
 
 private theorem UInt64.add_word (u v : UInt64) :
     ∃ k, k ≤ 1 ∧ (u + v).toNat + 2 ^ 64 * k = u.toNat + v.toNat := by
   have := u.toNat_lt; have := v.toNat_lt
   rw [UInt64.toNat_add]
   by_cases h : u.toNat + v.toNat < 2 ^ 64
-  · exact ⟨0, by lia -filterFacts +splitMatch, by rw [Nat.mod_eq_of_lt h]; try lia -filterFacts +splitMatch⟩
-  · exact ⟨1, by lia -filterFacts +splitMatch, by
-      rw [show u.toNat + v.toNat = (u.toNat + v.toNat - 2 ^ 64) + 2 ^ 64 by lia -filterFacts +splitMatch, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; try lia -filterFacts +splitMatch⟩
+  · exact ⟨0, by lia, by rw [Nat.mod_eq_of_lt h]; try lia⟩
+  · exact ⟨1, by lia, by
+      rw [show u.toNat + v.toNat = (u.toNat + v.toNat - 2 ^ 64) + 2 ^ 64 by lia, Nat.add_mod_right,
+        Nat.mod_eq_of_lt (by lia)]; try lia⟩
 
 /-- The step of the loop: limb `v + x + (c - 2) - y - z` and the next carry plus `2`. -/
 public theorem UInt64.addDiff_step (v x y z c : UInt64) (hc : c.toNat ≤ 3) :
@@ -187,10 +187,10 @@ public theorem UInt64.addDiff_step (v x y z c : UInt64) (hc : c.toNat ≤ 3) :
   have h2 : (2 : UInt64).toNat = 2 := rfl
   rw [h2] at e₃
   have hN : (v.toNat + x.toNat + c.toNat + (2 ^ 65 - 2) - y.toNat - z.toNat) / 2 ^ 64 < 4 := by
-    lia -filterFacts +splitMatch
+    lia
   have hh : (UInt64.addDiffh v x y z c).toNat =
       (v.toNat + x.toNat + c.toNat + (2 ^ 65 - 2) - y.toNat - z.toNat) / 2 ^ 64 := by
-    rw [UInt64.addDiffh, Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    rw [UInt64.addDiffh, Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt (by lia)]
   rw [hh]
   have := (v + x + c - 2 - y - z).toNat_lt
   generalize (v + x).toNat = s₁ at *
@@ -198,4 +198,4 @@ public theorem UInt64.addDiff_step (v x y z c : UInt64) (hc : c.toNat ≤ 3) :
   generalize (v + x + c - 2).toNat = s₃ at *
   generalize (v + x + c - 2 - y).toNat = s₄ at *
   generalize (v + x + c - 2 - y - z).toNat = s₅ at *
-  constructor <;> lia -filterFacts +splitMatch
+  constructor <;> lia

@@ -16,19 +16,19 @@ namespace MPN
 
 /-- `y + 1` divides `yᵘ + 1` for an odd `u`. -/
 public theorem dvd_pow_odd_add_one (y u : Nat) (hu : u % 2 = 1) : y + 1 ∣ y ^ u + 1 := by
-  obtain ⟨t, rfl⟩ : ∃ t, u = 2 * t + 1 := ⟨u / 2, by lia -filterFacts +splitMatch⟩
+  obtain ⟨t, rfl⟩ : ∃ t, u = 2 * t + 1 := ⟨u / 2, by lia⟩
   rcases Nat.eq_zero_or_pos y with hy | hy
   · subst hy; simp
-  obtain ⟨z, rfl⟩ : ∃ z, y = z + 1 := ⟨y - 1, by lia -filterFacts +splitMatch⟩
+  obtain ⟨z, rfl⟩ : ∃ z, y = z + 1 := ⟨y - 1, by lia⟩
   induction t with
   | zero => simp
   | succ t ih =>
     -- `y^(2t + 3) + 1 + (y + 1) (y - 1) = y² (y^(2t + 1) + 1)`.
     have e : (z + 1) ^ (2 * (t + 1) + 1) + 1 + (z + 1 + 1) * z =
         (z + 1) * (z + 1) * ((z + 1) ^ (2 * t + 1) + 1) := by
-      rw [show 2 * (t + 1) + 1 = 2 * t + 1 + 2 by lia -filterFacts +splitMatch, Nat.pow_add]
+      rw [show 2 * (t + 1) + 1 = 2 * t + 1 + 2 by lia, Nat.pow_add]
       grind
-    have h := Nat.dvd_mul_left_of_dvd (ih (by lia -filterFacts +splitMatch)) ((z + 1) * (z + 1))
+    have h := Nat.dvd_mul_left_of_dvd (ih (by lia)) ((z + 1) * (z + 1))
     rw [← e] at h
     exact (Nat.dvd_add_left (Nat.dvd_mul_right _ _)).mp h
 
@@ -53,7 +53,7 @@ public theorem mod_cancel_add {a b c F : Nat} (hF : 0 < F) (h : (a + c) % F = (b
   have e : ∀ x, x + c + (F - c % F) = x + F * (c / F + 1) := fun x => by
     have := Nat.div_add_mod c F
     have := Nat.mod_lt c hF
-    rw [Nat.mul_add, Nat.mul_one]; lia -filterFacts +splitMatch
+    rw [Nat.mul_add, Nat.mul_one]; lia
   have h' : (a + c + (F - c % F)) % F = (b + c + (F - c % F)) % F := by
     rw [Nat.add_mod, h, ← Nat.add_mod]
   rwa [e a, e b, Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left] at h'

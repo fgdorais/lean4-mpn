@@ -54,7 +54,7 @@ private theorem spec (r a b : USlice) (h : a.size.toNat + b.size.toNat ≤ r.siz
       d.valAt r.start.toNat (a.size.toNat + b.size.toNat) = a.toNat * b.toNat := by
   have := r.toNat_size; have := r.stop_le_size; have := USize.le_iff_toNat_le.1 r.start_le_stop
   rw [USlice.toNat_eq_valAt a, USlice.toNat_eq_valAt b]
-  exact Toom.mulKaratsuba_spec cfg.toom _ _ _ _ _ _ _ _ _ rfl (by show _ ≤ r.array.size; lia -filterFacts +splitMatch)
+  exact Toom.mulKaratsuba_spec cfg.toom _ _ _ _ _ _ _ _ _ rfl (by show _ ≤ r.array.size; lia)
 
 @[simp] public theorem size_mulKaratsuba (r a b : USlice) :
     (mulKaratsuba cfg r a b).size = r.array.size := by
@@ -69,7 +69,7 @@ public theorem getElem!_mulKaratsuba (r a b : USlice) (i : Nat)
     (mulKaratsuba cfg r a b)[i]! = r.array[i]! := by
   rw [mulKaratsuba]
   split
-  · exact (spec cfg r a b (by assumption)).1.2 i (by lia -filterFacts +splitMatch)
+  · exact (spec cfg r a b (by assumption)).1.2 i (by lia)
   · rfl
 
 public theorem valAt_mulKaratsuba (r a b : USlice) (_hb : 0 < b.size)

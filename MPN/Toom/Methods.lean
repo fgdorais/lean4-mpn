@@ -36,11 +36,11 @@ and their products in windows of one array each (`pointsW`).
 -/
 @[expose, specialize] public def toom33 (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl k : Nat) (hk : Shape33 al bl k) (mul : MulFn A (al + bl)) : A :=
-  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   let d := mul d (o + 4 * k) a (ao + 2 * k) (al - 2 * k) b (bo + 2 * k)
-    (bl - 2 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+    (bl - 2 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   interp4W d o (al + bl) k (k + k + 2)
-    (pointsW mul a ao al b bo bl k 3 3 3 (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch))
+    (pointsW mul a ao al b bo bl k 3 3 3 (by obtain ⟨_, _, _, _, _⟩ := hk; lia))
 
 public theorem toom33_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl k : Nat)
     (hk : Shape33 al bl k) (mul : MulFn A (al + bl)) (hmul : IsMul mul)
@@ -50,26 +50,26 @@ public theorem toom33_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   obtain ⟨hk₁, ha₁, ha₂, hb₁, hb₂⟩ := hk
   dsimp only [toom33]
   have hab := mul_lt a b ao al bo bl
-  have hA := valAt_eq_pieces a k 3 ao al (by lia -filterFacts +splitMatch)
-  have hB := valAt_eq_pieces b k 3 bo bl (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 3 ao al (by lia)
+  have hB := valAt_eq_pieces b k 3 bo bl (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA hB
   obtain ⟨sW, pW⟩ := pointsW_spec mul hmul a ao al b bo bl k 3 3 3 (by decide) (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia -filterFacts +splitMatch))
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia))
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 2 (by lia -filterFacts +splitMatch)
-  have b₀ := piece_full b bo bl k 0 (by lia -filterFacts +splitMatch)
-  have bT := piece_top b bo bl k 2 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 2 (by lia)
+  have b₀ := piece_full b bo bl k 0 (by lia)
+  have bT := piece_top b bo bl k 2 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT b₀ bT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -84,20 +84,20 @@ public theorem toom33_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   generalize piece b bo bl k 1 = B₁ at *
   generalize piece b bo bl k 2 = B₂ at *
   -- The products of the low pieces and of the top pieces.
-  have p₁ : k + k < al + bl := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k + k < al + bl := by lia
+  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia)
   rw [← a₀, ← b₀] at v₁
   generalize mul d o a ao k b bo k p₁ = d₁ at *
-  have p₂ : al - 2 * k + (bl - 2 * k) < al + bl := by lia -filterFacts +splitMatch
+  have p₂ : al - 2 * k + (bl - 2 * k) < al + bl := by lia
   obtain ⟨w₂, v₂⟩ := hmul d₁ (o + 4 * k) a (ao + 2 * k) (al - 2 * k) b (bo + 2 * k)
-    (bl - 2 * k) p₂ (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, ← bT, show al - 2 * k + (bl - 2 * k) = al + bl - 4 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 2 * k + (bl - 2 * k) = al + bl - 4 * k by lia -filterFacts +splitMatch] at w₂
+    (bl - 2 * k) p₂ (by rw [w₁.1]; lia)
+  rw [← aT, ← bT, show al - 2 * k + (bl - 2 * k) = al + bl - 4 * k by lia] at v₂
+  rw [show al - 2 * k + (bl - 2 * k) = al + bl - 4 * k by lia] at w₂
   generalize mul d₁ (o + 4 * k) a (ao + 2 * k) (al - 2 * k) b (bo + 2 * k)
     (bl - 2 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 + (k + 1) < al + bl := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 + (k + 1) < al + bl := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -109,22 +109,22 @@ public theorem toom33_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   have hbm : (A₀ + A₁ * 3 + A₂ * 3 ^ 2) * (B₀ + B₁ * 3 + B₂ * 3 ^ 2) < 2 ^ (LA.w * (k + k + 2 - 1)) := by
     have h32 : 2 ^ 32 ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by decide) R.w_ge
     rw [show 2 ^ (LA.w * (k + k + 2 - 1)) = X * X * 2 ^ LA.w by
-      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch]
-    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 < 13 * X by lia -filterFacts +splitMatch)
-      (show B₀ + B₁ * 3 + B₂ * 3 ^ 2 < 13 * X by lia -filterFacts +splitMatch)
+      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia]
+    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 < 13 * X by lia)
+      (show B₀ + B₁ * 3 + B₂ * 3 ^ 2 < 13 * X by lia)
     rw [show 13 * X * (13 * X) = 169 * (X * X) by grind] at this
     have := Nat.mul_le_mul_left (X * X) h32
-    lia -filterFacts +splitMatch
+    lia
   obtain ⟨f₁, f₂⟩ := interp4W_spec d₂ o (al + bl) k (k + k + 2) _ 
     (A₀ * B₀) (A₀ * B₁ + A₁ * B₀) (A₀ * B₂ + A₁ * B₁ + A₂ * B₀) (A₁ * B₂ + A₂ * B₁) (A₂ * B₂)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
     (by refine Nat.lt_of_le_of_lt (Nat.le_of_eq ?_) hbm; grind)
     (by rw [hX, hX2, hX3, hX4, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /--
 The shape of Toom-4 by 2: 4 pieces of `k` limbs of `a` and 2 of `b`, at most, the top ones
@@ -139,11 +139,11 @@ and their products in windows of one array each (`pointsW`).
 -/
 @[expose, specialize] public def toom42 (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl k : Nat) (hk : Shape42 al bl k) (mul : MulFn A (al + bl)) : A :=
-  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   let d := mul d (o + 4 * k) a (ao + 3 * k) (al - 3 * k) b (bo + k)
-    (bl - k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+    (bl - k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   interp4W d o (al + bl) k (k + k + 2)
-    (pointsW mul a ao al b bo bl k 4 2 3 (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch))
+    (pointsW mul a ao al b bo bl k 4 2 3 (by obtain ⟨_, _, _, _, _⟩ := hk; lia))
 
 public theorem toom42_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl k : Nat)
     (hk : Shape42 al bl k) (mul : MulFn A (al + bl)) (hmul : IsMul mul)
@@ -153,26 +153,26 @@ public theorem toom42_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   obtain ⟨hk₁, ha₁, ha₂, hb₁, hb₂⟩ := hk
   dsimp only [toom42]
   have hab := mul_lt a b ao al bo bl
-  have hA := valAt_eq_pieces a k 4 ao al (by lia -filterFacts +splitMatch)
-  have hB := valAt_eq_pieces b k 2 bo bl (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 4 ao al (by lia)
+  have hB := valAt_eq_pieces b k 2 bo bl (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA hB
   obtain ⟨sW, pW⟩ := pointsW_spec mul hmul a ao al b bo bl k 4 2 3 (by decide) (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia -filterFacts +splitMatch))
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia))
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 3 (by lia -filterFacts +splitMatch)
-  have b₀ := piece_full b bo bl k 0 (by lia -filterFacts +splitMatch)
-  have bT := piece_top b bo bl k 1 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 3 (by lia)
+  have b₀ := piece_full b bo bl k 0 (by lia)
+  have bT := piece_top b bo bl k 1 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero, Nat.one_mul] at a₀ aT b₀ bT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -187,20 +187,20 @@ public theorem toom42_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   generalize piece b bo bl k 0 = B₀ at *
   generalize piece b bo bl k 1 = B₁ at *
   -- The products of the low pieces and of the top pieces.
-  have p₁ : k + k < al + bl := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k + k < al + bl := by lia
+  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia)
   rw [← a₀, ← b₀] at v₁
   generalize mul d o a ao k b bo k p₁ = d₁ at *
-  have p₂ : al - 3 * k + (bl - k) < al + bl := by lia -filterFacts +splitMatch
+  have p₂ : al - 3 * k + (bl - k) < al + bl := by lia
   obtain ⟨w₂, v₂⟩ := hmul d₁ (o + 4 * k) a (ao + 3 * k) (al - 3 * k) b (bo + k)
-    (bl - k) p₂ (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, ← bT, show al - 3 * k + (bl - k) = al + bl - 4 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 3 * k + (bl - k) = al + bl - 4 * k by lia -filterFacts +splitMatch] at w₂
+    (bl - k) p₂ (by rw [w₁.1]; lia)
+  rw [← aT, ← bT, show al - 3 * k + (bl - k) = al + bl - 4 * k by lia] at v₂
+  rw [show al - 3 * k + (bl - k) = al + bl - 4 * k by lia] at w₂
   generalize mul d₁ (o + 4 * k) a (ao + 3 * k) (al - 3 * k) b (bo + k)
     (bl - k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 + (k + 1) < al + bl := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 + (k + 1) < al + bl := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -212,22 +212,22 @@ public theorem toom42_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   have hbm : (A₀ + A₁ * 3 + A₂ * 3 ^ 2 + A₃ * 3 ^ 3) * (B₀ + B₁ * 3) < 2 ^ (LA.w * (k + k + 2 - 1)) := by
     have h32 : 2 ^ 32 ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by decide) R.w_ge
     rw [show 2 ^ (LA.w * (k + k + 2 - 1)) = X * X * 2 ^ LA.w by
-      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch]
-    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 + A₃ * 3 ^ 3 < 40 * X by lia -filterFacts +splitMatch)
-      (show B₀ + B₁ * 3 < 4 * X by lia -filterFacts +splitMatch)
+      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia]
+    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 + A₃ * 3 ^ 3 < 40 * X by lia)
+      (show B₀ + B₁ * 3 < 4 * X by lia)
     rw [show 40 * X * (4 * X) = 160 * (X * X) by grind] at this
     have := Nat.mul_le_mul_left (X * X) h32
-    lia -filterFacts +splitMatch
+    lia
   obtain ⟨f₁, f₂⟩ := interp4W_spec d₂ o (al + bl) k (k + k + 2) _ 
     (A₀ * B₀) (A₀ * B₁ + A₁ * B₀) (A₁ * B₁ + A₂ * B₀) (A₂ * B₁ + A₃ * B₀) (A₃ * B₁)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
     (by refine Nat.lt_of_le_of_lt (Nat.le_of_eq ?_) hbm; grind)
     (by rw [hX, hX2, hX3, hX4, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /--
 The shape of Toom-3 by 2: 3 pieces of `k` limbs of `a` and 2 of `b`, at most, the top ones
@@ -242,11 +242,11 @@ and their products in windows of one array each (`pointsW`).
 -/
 @[expose, specialize] public def toom32 (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl k : Nat) (hk : Shape32 al bl k) (mul : MulFn A (al + bl)) : A :=
-  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   let d := mul d (o + 3 * k) a (ao + 2 * k) (al - 2 * k) b (bo + k)
-    (bl - k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+    (bl - k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   interp3W d o (al + bl) k (k + k + 2)
-    (pointsW mul a ao al b bo bl k 3 2 2 (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch))
+    (pointsW mul a ao al b bo bl k 3 2 2 (by obtain ⟨_, _, _, _, _⟩ := hk; lia))
 
 public theorem toom32_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl k : Nat)
     (hk : Shape32 al bl k) (mul : MulFn A (al + bl)) (hmul : IsMul mul)
@@ -256,24 +256,24 @@ public theorem toom32_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   obtain ⟨hk₁, ha₁, ha₂, hb₁, hb₂⟩ := hk
   dsimp only [toom32]
   have hab := mul_lt a b ao al bo bl
-  have hA := valAt_eq_pieces a k 3 ao al (by lia -filterFacts +splitMatch)
-  have hB := valAt_eq_pieces b k 2 bo bl (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 3 ao al (by lia)
+  have hB := valAt_eq_pieces b k 2 bo bl (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA hB
   obtain ⟨sW, pW⟩ := pointsW_spec mul hmul a ao al b bo bl k 3 2 2 (by decide) (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ => by decide | _ + 3, h => absurd h (by lia -filterFacts +splitMatch))
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ => by decide | _ + 3, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ => by decide | _ + 3, h => absurd h (by lia))
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ => by decide | _ + 3, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 2 (by lia -filterFacts +splitMatch)
-  have b₀ := piece_full b bo bl k 0 (by lia -filterFacts +splitMatch)
-  have bT := piece_top b bo bl k 1 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 2 (by lia)
+  have b₀ := piece_full b bo bl k 0 (by lia)
+  have bT := piece_top b bo bl k 1 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero, Nat.one_mul] at a₀ aT b₀ bT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -286,20 +286,20 @@ public theorem toom32_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   generalize piece b bo bl k 0 = B₀ at *
   generalize piece b bo bl k 1 = B₁ at *
   -- The products of the low pieces and of the top pieces.
-  have p₁ : k + k < al + bl := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k + k < al + bl := by lia
+  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia)
   rw [← a₀, ← b₀] at v₁
   generalize mul d o a ao k b bo k p₁ = d₁ at *
-  have p₂ : al - 2 * k + (bl - k) < al + bl := by lia -filterFacts +splitMatch
+  have p₂ : al - 2 * k + (bl - k) < al + bl := by lia
   obtain ⟨w₂, v₂⟩ := hmul d₁ (o + 3 * k) a (ao + 2 * k) (al - 2 * k) b (bo + k)
-    (bl - k) p₂ (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, ← bT, show al - 2 * k + (bl - k) = al + bl - 3 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 2 * k + (bl - k) = al + bl - 3 * k by lia -filterFacts +splitMatch] at w₂
+    (bl - k) p₂ (by rw [w₁.1]; lia)
+  rw [← aT, ← bT, show al - 2 * k + (bl - k) = al + bl - 3 * k by lia] at v₂
+  rw [show al - 2 * k + (bl - k) = al + bl - 3 * k by lia] at w₂
   generalize mul d₁ (o + 3 * k) a (ao + 2 * k) (al - 2 * k) b (bo + k)
     (bl - k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 + (k + 1) < al + bl := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 + (k + 1) < al + bl := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -310,21 +310,21 @@ public theorem toom32_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   have hbm : (A₀ + A₁ * 2 + A₂ * 2 ^ 2) * (B₀ + B₁ * 2) < 2 ^ (LA.w * (k + k + 2 - 1)) := by
     have h32 : 2 ^ 32 ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by decide) R.w_ge
     rw [show 2 ^ (LA.w * (k + k + 2 - 1)) = X * X * 2 ^ LA.w by
-      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch]
-    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 2 + A₂ * 2 ^ 2 < 7 * X by lia -filterFacts +splitMatch)
-      (show B₀ + B₁ * 2 < 3 * X by lia -filterFacts +splitMatch)
+      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia]
+    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 2 + A₂ * 2 ^ 2 < 7 * X by lia)
+      (show B₀ + B₁ * 2 < 3 * X by lia)
     rw [show 7 * X * (3 * X) = 21 * (X * X) by grind] at this
     have := Nat.mul_le_mul_left (X * X) h32
-    lia -filterFacts +splitMatch
+    lia
   obtain ⟨f₁, f₂⟩ := interp3W_spec d₂ o (al + bl) k (k + k + 2) _ 
     (A₀ * B₀) (A₀ * B₁ + A₁ * B₀) (A₁ * B₁ + A₂ * B₀) (A₂ * B₁)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by refine Nat.lt_of_le_of_lt (Nat.le_of_eq ?_) hbm; grind)
     (by rw [hX, hX2, hX3, ← hval]; exact hab)
   rw [hX, hX2, hX3, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /--
 The shape of Toom-4: 4 pieces of `k` limbs of `a` and 4 of `b`, at most, the top ones
@@ -339,11 +339,11 @@ and their products in windows of one array each (`pointsW`).
 -/
 @[expose, specialize] public def toom44 (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl k : Nat) (hk : Shape44 al bl k) (mul : MulFn A (al + bl)) : A :=
-  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   let d := mul d (o + 6 * k) a (ao + 3 * k) (al - 3 * k) b (bo + 3 * k)
-    (bl - 3 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+    (bl - 3 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   interp6W d o (al + bl) k (k + k + 2)
-    (pointsW mul a ao al b bo bl k 4 4 5 (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch))
+    (pointsW mul a ao al b bo bl k 4 4 5 (by obtain ⟨_, _, _, _, _⟩ := hk; lia))
 
 set_option maxHeartbeats 2000000 in
 public theorem toom44_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl k : Nat)
@@ -354,30 +354,30 @@ public theorem toom44_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   obtain ⟨hk₁, ha₁, ha₂, hb₁, hb₂⟩ := hk
   dsimp only [toom44]
   have hab := mul_lt a b ao al bo bl
-  have hA := valAt_eq_pieces a k 4 ao al (by lia -filterFacts +splitMatch)
-  have hB := valAt_eq_pieces b k 4 bo bl (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 4 ao al (by lia)
+  have hB := valAt_eq_pieces b k 4 bo bl (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA hB
   obtain ⟨sW, pW⟩ := pointsW_spec mul hmul a ao al b bo bl k 4 4 5 (by decide) (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => by decide | _ + 6, h => absurd h (by lia -filterFacts +splitMatch))
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => by decide | _ + 6, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => by decide | _ + 6, h => absurd h (by lia))
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => by decide | _ + 6, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   have e₄ := pW 4 (by decide) (by decide)
-  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia -filterFacts +splitMatch] at e₄
+  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia] at e₄
   have e₅ := pW 5 (by decide) (by decide)
-  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia -filterFacts +splitMatch] at e₅
+  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia] at e₅
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃ e₄ e₅
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 3 (by lia -filterFacts +splitMatch)
-  have b₀ := piece_full b bo bl k 0 (by lia -filterFacts +splitMatch)
-  have bT := piece_top b bo bl k 3 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 3 (by lia)
+  have b₀ := piece_full b bo bl k 0 (by lia)
+  have bT := piece_top b bo bl k 3 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT b₀ bT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -396,20 +396,20 @@ public theorem toom44_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   generalize piece b bo bl k 2 = B₂ at *
   generalize piece b bo bl k 3 = B₃ at *
   -- The products of the low pieces and of the top pieces.
-  have p₁ : k + k < al + bl := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k + k < al + bl := by lia
+  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia)
   rw [← a₀, ← b₀] at v₁
   generalize mul d o a ao k b bo k p₁ = d₁ at *
-  have p₂ : al - 3 * k + (bl - 3 * k) < al + bl := by lia -filterFacts +splitMatch
+  have p₂ : al - 3 * k + (bl - 3 * k) < al + bl := by lia
   obtain ⟨w₂, v₂⟩ := hmul d₁ (o + 6 * k) a (ao + 3 * k) (al - 3 * k) b (bo + 3 * k)
-    (bl - 3 * k) p₂ (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, ← bT, show al - 3 * k + (bl - 3 * k) = al + bl - 6 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 3 * k + (bl - 3 * k) = al + bl - 6 * k by lia -filterFacts +splitMatch] at w₂
+    (bl - 3 * k) p₂ (by rw [w₁.1]; lia)
+  rw [← aT, ← bT, show al - 3 * k + (bl - 3 * k) = al + bl - 6 * k by lia] at v₂
+  rw [show al - 3 * k + (bl - 3 * k) = al + bl - 6 * k by lia] at w₂
   generalize mul d₁ (o + 6 * k) a (ao + 3 * k) (al - 3 * k) b (bo + 3 * k)
     (bl - 3 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 + (k + 1) < al + bl := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 + (k + 1) < al + bl := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -422,7 +422,7 @@ public theorem toom44_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
     rw [hA, hB]; grind
   obtain ⟨f₁, f₂⟩ := interp6W_spec d₂ o (al + bl) k (k + k + 2) _ 
     (A₀ * B₀) (A₀ * B₁ + A₁ * B₀) (A₀ * B₂ + A₁ * B₁ + A₂ * B₀) (A₀ * B₃ + A₁ * B₂ + A₂ * B₁ + A₃ * B₀) (A₁ * B₃ + A₂ * B₂ + A₃ * B₁) (A₂ * B₃ + A₃ * B₂) (A₃ * B₃)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
@@ -430,7 +430,7 @@ public theorem toom44_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
     (by rw [e₅]; grind)
     (by rw [hX, hX2, hX3, hX4, hX5, hX6, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, hX5, hX6, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /--
 The shape of Toom-4 by 3: 4 pieces of `k` limbs of `a` and 3 of `b`, at most, the top ones
@@ -445,11 +445,11 @@ and their products in windows of one array each (`pointsW`).
 -/
 @[expose, specialize] public def toom43 (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl k : Nat) (hk : Shape43 al bl k) (mul : MulFn A (al + bl)) : A :=
-  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   let d := mul d (o + 5 * k) a (ao + 3 * k) (al - 3 * k) b (bo + 2 * k)
-    (bl - 2 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+    (bl - 2 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   interp5W d o (al + bl) k (k + k + 2)
-    (pointsW mul a ao al b bo bl k 4 3 4 (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch))
+    (pointsW mul a ao al b bo bl k 4 3 4 (by obtain ⟨_, _, _, _, _⟩ := hk; lia))
 
 set_option maxHeartbeats 2000000 in
 public theorem toom43_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl k : Nat)
@@ -460,28 +460,28 @@ public theorem toom43_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   obtain ⟨hk₁, ha₁, ha₂, hb₁, hb₂⟩ := hk
   dsimp only [toom43]
   have hab := mul_lt a b ao al bo bl
-  have hA := valAt_eq_pieces a k 4 ao al (by lia -filterFacts +splitMatch)
-  have hB := valAt_eq_pieces b k 3 bo bl (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 4 ao al (by lia)
+  have hB := valAt_eq_pieces b k 3 bo bl (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA hB
   obtain ⟨sW, pW⟩ := pointsW_spec mul hmul a ao al b bo bl k 4 3 4 (by decide) (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => by decide | _ + 5, h => absurd h (by lia -filterFacts +splitMatch))
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => by decide | _ + 5, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => by decide | _ + 5, h => absurd h (by lia))
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ => by decide | _ + 5, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   have e₄ := pW 4 (by decide) (by decide)
-  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia -filterFacts +splitMatch] at e₄
+  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia] at e₄
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃ e₄
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 3 (by lia -filterFacts +splitMatch)
-  have b₀ := piece_full b bo bl k 0 (by lia -filterFacts +splitMatch)
-  have bT := piece_top b bo bl k 2 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 3 (by lia)
+  have b₀ := piece_full b bo bl k 0 (by lia)
+  have bT := piece_top b bo bl k 2 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT b₀ bT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -498,20 +498,20 @@ public theorem toom43_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   generalize piece b bo bl k 1 = B₁ at *
   generalize piece b bo bl k 2 = B₂ at *
   -- The products of the low pieces and of the top pieces.
-  have p₁ : k + k < al + bl := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k + k < al + bl := by lia
+  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia)
   rw [← a₀, ← b₀] at v₁
   generalize mul d o a ao k b bo k p₁ = d₁ at *
-  have p₂ : al - 3 * k + (bl - 2 * k) < al + bl := by lia -filterFacts +splitMatch
+  have p₂ : al - 3 * k + (bl - 2 * k) < al + bl := by lia
   obtain ⟨w₂, v₂⟩ := hmul d₁ (o + 5 * k) a (ao + 3 * k) (al - 3 * k) b (bo + 2 * k)
-    (bl - 2 * k) p₂ (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, ← bT, show al - 3 * k + (bl - 2 * k) = al + bl - 5 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 3 * k + (bl - 2 * k) = al + bl - 5 * k by lia -filterFacts +splitMatch] at w₂
+    (bl - 2 * k) p₂ (by rw [w₁.1]; lia)
+  rw [← aT, ← bT, show al - 3 * k + (bl - 2 * k) = al + bl - 5 * k by lia] at v₂
+  rw [show al - 3 * k + (bl - 2 * k) = al + bl - 5 * k by lia] at w₂
   generalize mul d₁ (o + 5 * k) a (ao + 3 * k) (al - 3 * k) b (bo + 2 * k)
     (bl - 2 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 + (k + 1) < al + bl := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 + (k + 1) < al + bl := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -523,14 +523,14 @@ public theorem toom43_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
     rw [hA, hB]; grind
   obtain ⟨f₁, f₂⟩ := interp5W_spec d₂ o (al + bl) k (k + k + 2) _ 
     (A₀ * B₀) (A₀ * B₁ + A₁ * B₀) (A₀ * B₂ + A₁ * B₁ + A₂ * B₀) (A₁ * B₂ + A₂ * B₁ + A₃ * B₀) (A₂ * B₂ + A₃ * B₁) (A₃ * B₂)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
     (by rw [e₄]; grind)
     (by rw [hX, hX2, hX3, hX4, hX5, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, hX5, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /--
 The shape of Toom-6: 6 pieces of `k` limbs of `a` and 6 of `b`, at most, the top ones
@@ -545,11 +545,11 @@ and their products in windows of one array each (`pointsW`).
 -/
 @[expose, specialize] public def toom66 (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl k : Nat) (hk : Shape66 al bl k) (mul : MulFn A (al + bl)) : A :=
-  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   let d := mul d (o + 10 * k) a (ao + 5 * k) (al - 5 * k) b (bo + 5 * k)
-    (bl - 5 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+    (bl - 5 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   interp10W d o (al + bl) k (k + k + 2)
-    (pointsW mul a ao al b bo bl k 6 6 9 (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch))
+    (pointsW mul a ao al b bo bl k 6 6 9 (by obtain ⟨_, _, _, _, _⟩ := hk; lia))
 
 set_option maxHeartbeats 8000000 in
 public theorem toom66_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl k : Nat)
@@ -560,38 +560,38 @@ public theorem toom66_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   obtain ⟨hk₁, ha₁, ha₂, hb₁, hb₂⟩ := hk
   dsimp only [toom66]
   have hab := mul_lt a b ao al bo bl
-  have hA := valAt_eq_pieces a k 6 ao al (by lia -filterFacts +splitMatch)
-  have hB := valAt_eq_pieces b k 6 bo bl (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 6 ao al (by lia)
+  have hB := valAt_eq_pieces b k 6 bo bl (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA hB
   obtain ⟨sW, pW⟩ := pointsW_spec mul hmul a ao al b bo bl k 6 6 9 (by decide) (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => by decide | _ + 10, h => absurd h (by lia -filterFacts +splitMatch))
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => by decide | _ + 10, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => by decide | _ + 10, h => absurd h (by lia))
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => by decide | _ + 10, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   have e₄ := pW 4 (by decide) (by decide)
-  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia -filterFacts +splitMatch] at e₄
+  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia] at e₄
   have e₅ := pW 5 (by decide) (by decide)
-  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia -filterFacts +splitMatch] at e₅
+  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia] at e₅
   have e₆ := pW 6 (by decide) (by decide)
-  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia -filterFacts +splitMatch] at e₆
+  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia] at e₆
   have e₇ := pW 7 (by decide) (by decide)
-  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia -filterFacts +splitMatch] at e₇
+  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia] at e₇
   have e₈ := pW 8 (by decide) (by decide)
-  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia -filterFacts +splitMatch] at e₈
+  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia] at e₈
   have e₉ := pW 9 (by decide) (by decide)
-  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia -filterFacts +splitMatch] at e₉
+  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia] at e₉
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃ e₄ e₅ e₆ e₇ e₈ e₉
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 5 (by lia -filterFacts +splitMatch)
-  have b₀ := piece_full b bo bl k 0 (by lia -filterFacts +splitMatch)
-  have bT := piece_top b bo bl k 5 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 5 (by lia)
+  have b₀ := piece_full b bo bl k 0 (by lia)
+  have bT := piece_top b bo bl k 5 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT b₀ bT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -618,20 +618,20 @@ public theorem toom66_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   generalize piece b bo bl k 4 = B₄ at *
   generalize piece b bo bl k 5 = B₅ at *
   -- The products of the low pieces and of the top pieces.
-  have p₁ : k + k < al + bl := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k + k < al + bl := by lia
+  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia)
   rw [← a₀, ← b₀] at v₁
   generalize mul d o a ao k b bo k p₁ = d₁ at *
-  have p₂ : al - 5 * k + (bl - 5 * k) < al + bl := by lia -filterFacts +splitMatch
+  have p₂ : al - 5 * k + (bl - 5 * k) < al + bl := by lia
   obtain ⟨w₂, v₂⟩ := hmul d₁ (o + 10 * k) a (ao + 5 * k) (al - 5 * k) b (bo + 5 * k)
-    (bl - 5 * k) p₂ (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, ← bT, show al - 5 * k + (bl - 5 * k) = al + bl - 10 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 5 * k + (bl - 5 * k) = al + bl - 10 * k by lia -filterFacts +splitMatch] at w₂
+    (bl - 5 * k) p₂ (by rw [w₁.1]; lia)
+  rw [← aT, ← bT, show al - 5 * k + (bl - 5 * k) = al + bl - 10 * k by lia] at v₂
+  rw [show al - 5 * k + (bl - 5 * k) = al + bl - 10 * k by lia] at w₂
   generalize mul d₁ (o + 10 * k) a (ao + 5 * k) (al - 5 * k) b (bo + 5 * k)
     (bl - 5 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 + (k + 1) < al + bl := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 + (k + 1) < al + bl := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -648,7 +648,7 @@ public theorem toom66_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
     rw [hA, hB]; grind
   obtain ⟨f₁, f₂⟩ := interp10W_spec d₂ o (al + bl) k (k + k + 2) _ 
     (A₀ * B₀) (A₀ * B₁ + A₁ * B₀) (A₀ * B₂ + A₁ * B₁ + A₂ * B₀) (A₀ * B₃ + A₁ * B₂ + A₂ * B₁ + A₃ * B₀) (A₀ * B₄ + A₁ * B₃ + A₂ * B₂ + A₃ * B₁ + A₄ * B₀) (A₀ * B₅ + A₁ * B₄ + A₂ * B₃ + A₃ * B₂ + A₄ * B₁ + A₅ * B₀) (A₁ * B₅ + A₂ * B₄ + A₃ * B₃ + A₄ * B₂ + A₅ * B₁) (A₂ * B₅ + A₃ * B₄ + A₄ * B₃ + A₅ * B₂) (A₃ * B₅ + A₄ * B₄ + A₅ * B₃) (A₄ * B₅ + A₅ * B₄) (A₅ * B₅)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
@@ -660,7 +660,7 @@ public theorem toom66_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
     (by rw [e₉]; grind)
     (by rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /--
 The shape of Toom-8: 8 pieces of `k` limbs of `a` and 8 of `b`, at most, the top ones
@@ -675,11 +675,11 @@ and their products in windows of one array each (`pointsW`).
 -/
 @[expose, specialize] public def toom88 (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl k : Nat) (hk : Shape88 al bl k) (mul : MulFn A (al + bl)) : A :=
-  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+  let d := mul d o a ao k b bo k (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   let d := mul d (o + 14 * k) a (ao + 7 * k) (al - 7 * k) b (bo + 7 * k)
-    (bl - 7 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch)
+    (bl - 7 * k) (by obtain ⟨_, _, _, _, _⟩ := hk; lia)
   interp14W d o (al + bl) k (k + k + 2)
-    (pointsW mul a ao al b bo bl k 8 8 13 (by obtain ⟨_, _, _, _, _⟩ := hk; lia -filterFacts +splitMatch))
+    (pointsW mul a ao al b bo bl k 8 8 13 (by obtain ⟨_, _, _, _, _⟩ := hk; lia))
 
 set_option maxHeartbeats 16000000 in
 public theorem toom88_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl k : Nat)
@@ -690,46 +690,46 @@ public theorem toom88_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   obtain ⟨hk₁, ha₁, ha₂, hb₁, hb₂⟩ := hk
   dsimp only [toom88]
   have hab := mul_lt a b ao al bo bl
-  have hA := valAt_eq_pieces a k 8 ao al (by lia -filterFacts +splitMatch)
-  have hB := valAt_eq_pieces b k 8 bo bl (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 8 ao al (by lia)
+  have hB := valAt_eq_pieces b k 8 bo bl (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA hB
   obtain ⟨sW, pW⟩ := pointsW_spec mul hmul a ao al b bo bl k 8 8 13 (by decide) (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ => by decide | _ + 14, h => absurd h (by lia -filterFacts +splitMatch))
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ => by decide | _ + 14, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ => by decide | _ + 14, h => absurd h (by lia))
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ => by decide | _ + 14, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   have e₄ := pW 4 (by decide) (by decide)
-  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia -filterFacts +splitMatch] at e₄
+  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia] at e₄
   have e₅ := pW 5 (by decide) (by decide)
-  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia -filterFacts +splitMatch] at e₅
+  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia] at e₅
   have e₆ := pW 6 (by decide) (by decide)
-  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia -filterFacts +splitMatch] at e₆
+  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia] at e₆
   have e₇ := pW 7 (by decide) (by decide)
-  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia -filterFacts +splitMatch] at e₇
+  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia] at e₇
   have e₈ := pW 8 (by decide) (by decide)
-  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia -filterFacts +splitMatch] at e₈
+  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia] at e₈
   have e₉ := pW 9 (by decide) (by decide)
-  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia -filterFacts +splitMatch] at e₉
+  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia] at e₉
   have e₁₀ := pW 10 (by decide) (by decide)
-  rw [show (10 - 1) * (k + k + 2) = 9 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₀
+  rw [show (10 - 1) * (k + k + 2) = 9 * (k + k + 2) by lia] at e₁₀
   have e₁₁ := pW 11 (by decide) (by decide)
-  rw [show (11 - 1) * (k + k + 2) = 10 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₁
+  rw [show (11 - 1) * (k + k + 2) = 10 * (k + k + 2) by lia] at e₁₁
   have e₁₂ := pW 12 (by decide) (by decide)
-  rw [show (12 - 1) * (k + k + 2) = 11 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₂
+  rw [show (12 - 1) * (k + k + 2) = 11 * (k + k + 2) by lia] at e₁₂
   have e₁₃ := pW 13 (by decide) (by decide)
-  rw [show (13 - 1) * (k + k + 2) = 12 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₃
+  rw [show (13 - 1) * (k + k + 2) = 12 * (k + k + 2) by lia] at e₁₃
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃ e₄ e₅ e₆ e₇ e₈ e₉ e₁₀ e₁₁ e₁₂ e₁₃
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 7 (by lia -filterFacts +splitMatch)
-  have b₀ := piece_full b bo bl k 0 (by lia -filterFacts +splitMatch)
-  have bT := piece_top b bo bl k 7 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 7 (by lia)
+  have b₀ := piece_full b bo bl k 0 (by lia)
+  have bT := piece_top b bo bl k 7 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT b₀ bT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -764,20 +764,20 @@ public theorem toom88_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
   generalize piece b bo bl k 6 = B₆ at *
   generalize piece b bo bl k 7 = B₇ at *
   -- The products of the low pieces and of the top pieces.
-  have p₁ : k + k < al + bl := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k + k < al + bl := by lia
+  obtain ⟨w₁, v₁⟩ := hmul d o a ao k b bo k p₁ (by lia)
   rw [← a₀, ← b₀] at v₁
   generalize mul d o a ao k b bo k p₁ = d₁ at *
-  have p₂ : al - 7 * k + (bl - 7 * k) < al + bl := by lia -filterFacts +splitMatch
+  have p₂ : al - 7 * k + (bl - 7 * k) < al + bl := by lia
   obtain ⟨w₂, v₂⟩ := hmul d₁ (o + 14 * k) a (ao + 7 * k) (al - 7 * k) b (bo + 7 * k)
-    (bl - 7 * k) p₂ (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, ← bT, show al - 7 * k + (bl - 7 * k) = al + bl - 14 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 7 * k + (bl - 7 * k) = al + bl - 14 * k by lia -filterFacts +splitMatch] at w₂
+    (bl - 7 * k) p₂ (by rw [w₁.1]; lia)
+  rw [← aT, ← bT, show al - 7 * k + (bl - 7 * k) = al + bl - 14 * k by lia] at v₂
+  rw [show al - 7 * k + (bl - 7 * k) = al + bl - 14 * k by lia] at w₂
   generalize mul d₁ (o + 14 * k) a (ao + 7 * k) (al - 7 * k) b (bo + 7 * k)
     (bl - 7 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * B₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 + (k + 1) < al + bl := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 + (k + 1) < al + bl := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -798,7 +798,7 @@ public theorem toom88_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
     rw [hA, hB]; grind
   obtain ⟨f₁, f₂⟩ := interp14W_spec d₂ o (al + bl) k (k + k + 2) _ 
     (A₀ * B₀) (A₀ * B₁ + A₁ * B₀) (A₀ * B₂ + A₁ * B₁ + A₂ * B₀) (A₀ * B₃ + A₁ * B₂ + A₂ * B₁ + A₃ * B₀) (A₀ * B₄ + A₁ * B₃ + A₂ * B₂ + A₃ * B₁ + A₄ * B₀) (A₀ * B₅ + A₁ * B₄ + A₂ * B₃ + A₃ * B₂ + A₄ * B₁ + A₅ * B₀) (A₀ * B₆ + A₁ * B₅ + A₂ * B₄ + A₃ * B₃ + A₄ * B₂ + A₅ * B₁ + A₆ * B₀) (A₀ * B₇ + A₁ * B₆ + A₂ * B₅ + A₃ * B₄ + A₄ * B₃ + A₅ * B₂ + A₆ * B₁ + A₇ * B₀) (A₁ * B₇ + A₂ * B₆ + A₃ * B₅ + A₄ * B₄ + A₅ * B₃ + A₆ * B₂ + A₇ * B₁) (A₂ * B₇ + A₃ * B₆ + A₄ * B₅ + A₅ * B₄ + A₆ * B₃ + A₇ * B₂) (A₃ * B₇ + A₄ * B₆ + A₅ * B₅ + A₆ * B₄ + A₇ * B₃) (A₄ * B₇ + A₅ * B₆ + A₆ * B₅ + A₇ * B₄) (A₅ * B₇ + A₆ * B₆ + A₇ * B₅) (A₆ * B₇ + A₇ * B₆) (A₇ * B₇)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
@@ -814,7 +814,7 @@ public theorem toom88_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo b
     (by rw [e₁₃]; grind)
     (by rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, hX11, hX12, hX13, hX14, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, hX11, hX12, hX13, hX14, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /-- The shape of the toom-3 square: 3 pieces of `k` limbs, at most, the top one nonempty. -/
 public abbrev Shape3S (al k : Nat) : Prop :=
@@ -826,9 +826,9 @@ squares in windows of one array each (`pointsSqrW`).
 -/
 @[expose, specialize] public def toom3Sqr (d : A) (o : Nat) (a : A) (ao al k : Nat)
     (hk : Shape3S al k) (sq : SqrFn A al) : A :=
-  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  let d := sq d (o + 4 * k) a (ao + 2 * k) (al - 2 * k) (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  interp4W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 3 3 (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch))
+  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia)
+  let d := sq d (o + 4 * k) a (ao + 2 * k) (al - 2 * k) (by obtain ⟨_, _, _⟩ := hk; lia)
+  interp4W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 3 3 (by obtain ⟨_, _, _⟩ := hk; lia))
 
 public theorem toom3Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Shape3S al k)
     (sq : SqrFn A al) (hsq : IsSqr sq) (hd : o + (al + al) ≤ LA.size d) :
@@ -837,22 +837,22 @@ public theorem toom3Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   obtain ⟨hk₁, ha₁, ha₂⟩ := hk
   dsimp only [toom3Sqr]
   have hab := mul_lt a a ao al ao al
-  have hA := valAt_eq_pieces a k 3 ao al (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 3 ao al (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA
   obtain ⟨sW, pW⟩ := pointsSqrW_spec sq hsq a ao al k 3 3 (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ => by decide | _ + 4, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 2 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 2 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -861,19 +861,19 @@ public theorem toom3Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   generalize piece a ao al k 1 = A₁ at *
   generalize piece a ao al k 2 = A₂ at *
   -- The squares of the low piece and of the top piece.
-  have p₁ : k < al := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k < al := by lia
+  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia)
   rw [← a₀] at v₁
   generalize sq d o a ao k p₁ = d₁ at *
-  have p₂ : al - 2 * k < al := by lia -filterFacts +splitMatch
+  have p₂ : al - 2 * k < al := by lia
   obtain ⟨w₂, v₂⟩ := hsq d₁ (o + 4 * k) a (ao + 2 * k) (al - 2 * k) p₂
-    (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, show al - 2 * k + (al - 2 * k) = al + al - 4 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 2 * k + (al - 2 * k) = al + al - 4 * k by lia -filterFacts +splitMatch] at w₂
+    (by rw [w₁.1]; lia)
+  rw [← aT, show al - 2 * k + (al - 2 * k) = al + al - 4 * k by lia] at v₂
+  rw [show al - 2 * k + (al - 2 * k) = al + al - 4 * k by lia] at w₂
   generalize sq d₁ (o + 4 * k) a (ao + 2 * k) (al - 2 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 < al := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 < al := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -885,22 +885,22 @@ public theorem toom3Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   have hbm : (A₀ + A₁ * 3 + A₂ * 3 ^ 2) * (A₀ + A₁ * 3 + A₂ * 3 ^ 2) < 2 ^ (LA.w * (k + k + 2 - 1)) := by
     have h32 : 2 ^ 32 ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by decide) R.w_ge
     rw [show 2 ^ (LA.w * (k + k + 2 - 1)) = X * X * 2 ^ LA.w by
-      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch]
-    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 < 13 * X by lia -filterFacts +splitMatch)
-      (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 < 13 * X by lia -filterFacts +splitMatch)
+      rw [← hX, ← Nat.pow_add, ← Nat.pow_add]; congr 1; lia]
+    have := Nat.mul_lt_mul_of_lt_of_lt (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 < 13 * X by lia)
+      (show A₀ + A₁ * 3 + A₂ * 3 ^ 2 < 13 * X by lia)
     rw [show 13 * X * (13 * X) = 169 * (X * X) by grind] at this
     have := Nat.mul_le_mul_left (X * X) h32
-    lia -filterFacts +splitMatch
+    lia
   obtain ⟨f₁, f₂⟩ := interp4W_spec d₂ o (al + al) k (k + k + 2) _ 
     (A₀ * A₀) (A₀ * A₁ + A₁ * A₀) (A₀ * A₂ + A₁ * A₁ + A₂ * A₀) (A₁ * A₂ + A₂ * A₁) (A₂ * A₂)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
     (by refine Nat.lt_of_le_of_lt (Nat.le_of_eq ?_) hbm; grind)
     (by rw [hX, hX2, hX3, hX4, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /-- The shape of the toom-4 square: 4 pieces of `k` limbs, at most, the top one nonempty. -/
 public abbrev Shape4S (al k : Nat) : Prop :=
@@ -912,9 +912,9 @@ squares in windows of one array each (`pointsSqrW`).
 -/
 @[expose, specialize] public def toom4Sqr (d : A) (o : Nat) (a : A) (ao al k : Nat)
     (hk : Shape4S al k) (sq : SqrFn A al) : A :=
-  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  let d := sq d (o + 6 * k) a (ao + 3 * k) (al - 3 * k) (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  interp6W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 4 5 (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch))
+  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia)
+  let d := sq d (o + 6 * k) a (ao + 3 * k) (al - 3 * k) (by obtain ⟨_, _, _⟩ := hk; lia)
+  interp6W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 4 5 (by obtain ⟨_, _, _⟩ := hk; lia))
 
 set_option maxHeartbeats 2000000 in
 public theorem toom4Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Shape4S al k)
@@ -924,26 +924,26 @@ public theorem toom4Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   obtain ⟨hk₁, ha₁, ha₂⟩ := hk
   dsimp only [toom4Sqr]
   have hab := mul_lt a a ao al ao al
-  have hA := valAt_eq_pieces a k 4 ao al (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 4 ao al (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA
   obtain ⟨sW, pW⟩ := pointsSqrW_spec sq hsq a ao al k 4 5 (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => by decide | _ + 6, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ => by decide | _ + 6, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   have e₄ := pW 4 (by decide) (by decide)
-  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia -filterFacts +splitMatch] at e₄
+  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia] at e₄
   have e₅ := pW 5 (by decide) (by decide)
-  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia -filterFacts +splitMatch] at e₅
+  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia] at e₅
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃ e₄ e₅
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 3 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 3 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -954,19 +954,19 @@ public theorem toom4Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   generalize piece a ao al k 2 = A₂ at *
   generalize piece a ao al k 3 = A₃ at *
   -- The squares of the low piece and of the top piece.
-  have p₁ : k < al := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k < al := by lia
+  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia)
   rw [← a₀] at v₁
   generalize sq d o a ao k p₁ = d₁ at *
-  have p₂ : al - 3 * k < al := by lia -filterFacts +splitMatch
+  have p₂ : al - 3 * k < al := by lia
   obtain ⟨w₂, v₂⟩ := hsq d₁ (o + 6 * k) a (ao + 3 * k) (al - 3 * k) p₂
-    (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, show al - 3 * k + (al - 3 * k) = al + al - 6 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 3 * k + (al - 3 * k) = al + al - 6 * k by lia -filterFacts +splitMatch] at w₂
+    (by rw [w₁.1]; lia)
+  rw [← aT, show al - 3 * k + (al - 3 * k) = al + al - 6 * k by lia] at v₂
+  rw [show al - 3 * k + (al - 3 * k) = al + al - 6 * k by lia] at w₂
   generalize sq d₁ (o + 6 * k) a (ao + 3 * k) (al - 3 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 < al := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 < al := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -979,7 +979,7 @@ public theorem toom4Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
     rw [hA]; grind
   obtain ⟨f₁, f₂⟩ := interp6W_spec d₂ o (al + al) k (k + k + 2) _ 
     (A₀ * A₀) (A₀ * A₁ + A₁ * A₀) (A₀ * A₂ + A₁ * A₁ + A₂ * A₀) (A₀ * A₃ + A₁ * A₂ + A₂ * A₁ + A₃ * A₀) (A₁ * A₃ + A₂ * A₂ + A₃ * A₁) (A₂ * A₃ + A₃ * A₂) (A₃ * A₃)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
@@ -987,7 +987,7 @@ public theorem toom4Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
     (by rw [e₅]; grind)
     (by rw [hX, hX2, hX3, hX4, hX5, hX6, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, hX5, hX6, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /-- The shape of the toom-6 square: 6 pieces of `k` limbs, at most, the top one nonempty. -/
 public abbrev Shape6S (al k : Nat) : Prop :=
@@ -999,9 +999,9 @@ squares in windows of one array each (`pointsSqrW`).
 -/
 @[expose, specialize] public def toom6Sqr (d : A) (o : Nat) (a : A) (ao al k : Nat)
     (hk : Shape6S al k) (sq : SqrFn A al) : A :=
-  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  let d := sq d (o + 10 * k) a (ao + 5 * k) (al - 5 * k) (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  interp10W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 6 9 (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch))
+  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia)
+  let d := sq d (o + 10 * k) a (ao + 5 * k) (al - 5 * k) (by obtain ⟨_, _, _⟩ := hk; lia)
+  interp10W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 6 9 (by obtain ⟨_, _, _⟩ := hk; lia))
 
 set_option maxHeartbeats 8000000 in
 public theorem toom6Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Shape6S al k)
@@ -1011,34 +1011,34 @@ public theorem toom6Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   obtain ⟨hk₁, ha₁, ha₂⟩ := hk
   dsimp only [toom6Sqr]
   have hab := mul_lt a a ao al ao al
-  have hA := valAt_eq_pieces a k 6 ao al (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 6 ao al (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA
   obtain ⟨sW, pW⟩ := pointsSqrW_spec sq hsq a ao al k 6 9 (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => by decide | _ + 10, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => by decide | _ + 10, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   have e₄ := pW 4 (by decide) (by decide)
-  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia -filterFacts +splitMatch] at e₄
+  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia] at e₄
   have e₅ := pW 5 (by decide) (by decide)
-  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia -filterFacts +splitMatch] at e₅
+  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia] at e₅
   have e₆ := pW 6 (by decide) (by decide)
-  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia -filterFacts +splitMatch] at e₆
+  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia] at e₆
   have e₇ := pW 7 (by decide) (by decide)
-  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia -filterFacts +splitMatch] at e₇
+  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia] at e₇
   have e₈ := pW 8 (by decide) (by decide)
-  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia -filterFacts +splitMatch] at e₈
+  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia] at e₈
   have e₉ := pW 9 (by decide) (by decide)
-  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia -filterFacts +splitMatch] at e₉
+  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia] at e₉
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃ e₄ e₅ e₆ e₇ e₈ e₉
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 5 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 5 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -1053,19 +1053,19 @@ public theorem toom6Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   generalize piece a ao al k 4 = A₄ at *
   generalize piece a ao al k 5 = A₅ at *
   -- The squares of the low piece and of the top piece.
-  have p₁ : k < al := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k < al := by lia
+  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia)
   rw [← a₀] at v₁
   generalize sq d o a ao k p₁ = d₁ at *
-  have p₂ : al - 5 * k < al := by lia -filterFacts +splitMatch
+  have p₂ : al - 5 * k < al := by lia
   obtain ⟨w₂, v₂⟩ := hsq d₁ (o + 10 * k) a (ao + 5 * k) (al - 5 * k) p₂
-    (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, show al - 5 * k + (al - 5 * k) = al + al - 10 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 5 * k + (al - 5 * k) = al + al - 10 * k by lia -filterFacts +splitMatch] at w₂
+    (by rw [w₁.1]; lia)
+  rw [← aT, show al - 5 * k + (al - 5 * k) = al + al - 10 * k by lia] at v₂
+  rw [show al - 5 * k + (al - 5 * k) = al + al - 10 * k by lia] at w₂
   generalize sq d₁ (o + 10 * k) a (ao + 5 * k) (al - 5 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 < al := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 < al := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -1082,7 +1082,7 @@ public theorem toom6Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
     rw [hA]; grind
   obtain ⟨f₁, f₂⟩ := interp10W_spec d₂ o (al + al) k (k + k + 2) _ 
     (A₀ * A₀) (A₀ * A₁ + A₁ * A₀) (A₀ * A₂ + A₁ * A₁ + A₂ * A₀) (A₀ * A₃ + A₁ * A₂ + A₂ * A₁ + A₃ * A₀) (A₀ * A₄ + A₁ * A₃ + A₂ * A₂ + A₃ * A₁ + A₄ * A₀) (A₀ * A₅ + A₁ * A₄ + A₂ * A₃ + A₃ * A₂ + A₄ * A₁ + A₅ * A₀) (A₁ * A₅ + A₂ * A₄ + A₃ * A₃ + A₄ * A₂ + A₅ * A₁) (A₂ * A₅ + A₃ * A₄ + A₄ * A₃ + A₅ * A₂) (A₃ * A₅ + A₄ * A₄ + A₅ * A₃) (A₄ * A₅ + A₅ * A₄) (A₅ * A₅)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
@@ -1094,7 +1094,7 @@ public theorem toom6Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
     (by rw [e₉]; grind)
     (by rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 /-- The shape of the toom-8 square: 8 pieces of `k` limbs, at most, the top one nonempty. -/
 public abbrev Shape8S (al k : Nat) : Prop :=
@@ -1106,9 +1106,9 @@ squares in windows of one array each (`pointsSqrW`).
 -/
 @[expose, specialize] public def toom8Sqr (d : A) (o : Nat) (a : A) (ao al k : Nat)
     (hk : Shape8S al k) (sq : SqrFn A al) : A :=
-  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  let d := sq d (o + 14 * k) a (ao + 7 * k) (al - 7 * k) (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch)
-  interp14W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 8 13 (by obtain ⟨_, _, _⟩ := hk; lia -filterFacts +splitMatch))
+  let d := sq d o a ao k (by obtain ⟨_, _, _⟩ := hk; lia)
+  let d := sq d (o + 14 * k) a (ao + 7 * k) (al - 7 * k) (by obtain ⟨_, _, _⟩ := hk; lia)
+  interp14W d o (al + al) k (k + k + 2) (pointsSqrW sq a ao al k 8 13 (by obtain ⟨_, _, _⟩ := hk; lia))
 
 set_option maxHeartbeats 16000000 in
 public theorem toom8Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Shape8S al k)
@@ -1118,42 +1118,42 @@ public theorem toom8Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   obtain ⟨hk₁, ha₁, ha₂⟩ := hk
   dsimp only [toom8Sqr]
   have hab := mul_lt a a ao al ao al
-  have hA := valAt_eq_pieces a k 8 ao al (by lia -filterFacts +splitMatch)
+  have hA := valAt_eq_pieces a k 8 ao al (by lia)
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at hA
   obtain ⟨sW, pW⟩ := pointsSqrW_spec sq hsq a ao al k 8 13 (by decide)
-    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ => by decide | _ + 14, h => absurd h (by lia -filterFacts +splitMatch))
-    (by lia -filterFacts +splitMatch)
+    (fun j hj => match j, hj with | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ | 10, _ | 11, _ | 12, _ | 13, _ => by decide | _ + 14, h => absurd h (by lia))
+    (by lia)
   have e₁ := pW 1 (by decide) (by decide)
-  rw [show (1 - 1) * (k + k + 2) = 0 by lia -filterFacts +splitMatch] at e₁
+  rw [show (1 - 1) * (k + k + 2) = 0 by lia] at e₁
   have e₂ := pW 2 (by decide) (by decide)
-  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia -filterFacts +splitMatch] at e₂
+  rw [show (2 - 1) * (k + k + 2) = (k + k + 2) by lia] at e₂
   have e₃ := pW 3 (by decide) (by decide)
-  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia -filterFacts +splitMatch] at e₃
+  rw [show (3 - 1) * (k + k + 2) = 2 * (k + k + 2) by lia] at e₃
   have e₄ := pW 4 (by decide) (by decide)
-  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia -filterFacts +splitMatch] at e₄
+  rw [show (4 - 1) * (k + k + 2) = 3 * (k + k + 2) by lia] at e₄
   have e₅ := pW 5 (by decide) (by decide)
-  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia -filterFacts +splitMatch] at e₅
+  rw [show (5 - 1) * (k + k + 2) = 4 * (k + k + 2) by lia] at e₅
   have e₆ := pW 6 (by decide) (by decide)
-  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia -filterFacts +splitMatch] at e₆
+  rw [show (6 - 1) * (k + k + 2) = 5 * (k + k + 2) by lia] at e₆
   have e₇ := pW 7 (by decide) (by decide)
-  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia -filterFacts +splitMatch] at e₇
+  rw [show (7 - 1) * (k + k + 2) = 6 * (k + k + 2) by lia] at e₇
   have e₈ := pW 8 (by decide) (by decide)
-  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia -filterFacts +splitMatch] at e₈
+  rw [show (8 - 1) * (k + k + 2) = 7 * (k + k + 2) by lia] at e₈
   have e₉ := pW 9 (by decide) (by decide)
-  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia -filterFacts +splitMatch] at e₉
+  rw [show (9 - 1) * (k + k + 2) = 8 * (k + k + 2) by lia] at e₉
   have e₁₀ := pW 10 (by decide) (by decide)
-  rw [show (10 - 1) * (k + k + 2) = 9 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₀
+  rw [show (10 - 1) * (k + k + 2) = 9 * (k + k + 2) by lia] at e₁₀
   have e₁₁ := pW 11 (by decide) (by decide)
-  rw [show (11 - 1) * (k + k + 2) = 10 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₁
+  rw [show (11 - 1) * (k + k + 2) = 10 * (k + k + 2) by lia] at e₁₁
   have e₁₂ := pW 12 (by decide) (by decide)
-  rw [show (12 - 1) * (k + k + 2) = 11 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₂
+  rw [show (12 - 1) * (k + k + 2) = 11 * (k + k + 2) by lia] at e₁₂
   have e₁₃ := pW 13 (by decide) (by decide)
-  rw [show (13 - 1) * (k + k + 2) = 12 * (k + k + 2) by lia -filterFacts +splitMatch] at e₁₃
+  rw [show (13 - 1) * (k + k + 2) = 12 * (k + k + 2) by lia] at e₁₃
   simp only [sumRange_succ, sumRange_zero, Nat.zero_add, Nat.pow_zero, Nat.mul_one,
     Nat.pow_one] at e₁ e₂ e₃ e₄ e₅ e₆ e₇ e₈ e₉ e₁₀ e₁₁ e₁₂ e₁₃
-  have a₀ := piece_full a ao al k 0 (by lia -filterFacts +splitMatch)
-  have aT := piece_top a ao al k 7 (by lia -filterFacts +splitMatch)
+  have a₀ := piece_full a ao al k 0 (by lia)
+  have aT := piece_top a ao al k 7 (by lia)
   simp only [Nat.zero_mul, Nat.add_zero] at a₀ aT
   have lA₀ := piece_lt a ao al k 0
   have lA₁ := piece_lt a ao al k 1
@@ -1172,19 +1172,19 @@ public theorem toom8Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
   generalize piece a ao al k 6 = A₆ at *
   generalize piece a ao al k 7 = A₇ at *
   -- The squares of the low piece and of the top piece.
-  have p₁ : k < al := by lia -filterFacts +splitMatch
-  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia -filterFacts +splitMatch)
+  have p₁ : k < al := by lia
+  obtain ⟨w₁, v₁⟩ := hsq d o a ao k p₁ (by lia)
   rw [← a₀] at v₁
   generalize sq d o a ao k p₁ = d₁ at *
-  have p₂ : al - 7 * k < al := by lia -filterFacts +splitMatch
+  have p₂ : al - 7 * k < al := by lia
   obtain ⟨w₂, v₂⟩ := hsq d₁ (o + 14 * k) a (ao + 7 * k) (al - 7 * k) p₂
-    (by rw [w₁.1]; lia -filterFacts +splitMatch)
-  rw [← aT, show al - 7 * k + (al - 7 * k) = al + al - 14 * k by lia -filterFacts +splitMatch] at v₂
-  rw [show al - 7 * k + (al - 7 * k) = al + al - 14 * k by lia -filterFacts +splitMatch] at w₂
+    (by rw [w₁.1]; lia)
+  rw [← aT, show al - 7 * k + (al - 7 * k) = al + al - 14 * k by lia] at v₂
+  rw [show al - 7 * k + (al - 7 * k) = al + al - 14 * k by lia] at w₂
   generalize sq d₁ (o + 14 * k) a (ao + 7 * k) (al - 7 * k) p₂ = d₂ at *
-  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia -filterFacts +splitMatch)
+  have hc₀ : valAt d₂ o (k + k) = A₀ * A₀ := by rw [← v₁]; exact w₂.valAt_eq (by lia)
   -- The values at the points.
-  have p₃ : k + 1 < al := by lia -filterFacts +splitMatch
+  have p₃ : k + 1 < al := by lia
   -- The interpolation.
   generalize hX : 2 ^ (LA.w * k) = X at *
   have hX2 : 2 ^ (LA.w * (2 * k)) = X * X := by rw [pow_mul_k, hX]; grind
@@ -1205,7 +1205,7 @@ public theorem toom8Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
     rw [hA]; grind
   obtain ⟨f₁, f₂⟩ := interp14W_spec d₂ o (al + al) k (k + k + 2) _ 
     (A₀ * A₀) (A₀ * A₁ + A₁ * A₀) (A₀ * A₂ + A₁ * A₁ + A₂ * A₀) (A₀ * A₃ + A₁ * A₂ + A₂ * A₁ + A₃ * A₀) (A₀ * A₄ + A₁ * A₃ + A₂ * A₂ + A₃ * A₁ + A₄ * A₀) (A₀ * A₅ + A₁ * A₄ + A₂ * A₃ + A₃ * A₂ + A₄ * A₁ + A₅ * A₀) (A₀ * A₆ + A₁ * A₅ + A₂ * A₄ + A₃ * A₃ + A₄ * A₂ + A₅ * A₁ + A₆ * A₀) (A₀ * A₇ + A₁ * A₆ + A₂ * A₅ + A₃ * A₄ + A₄ * A₃ + A₅ * A₂ + A₆ * A₁ + A₇ * A₀) (A₁ * A₇ + A₂ * A₆ + A₃ * A₅ + A₄ * A₄ + A₅ * A₃ + A₆ * A₂ + A₇ * A₁) (A₂ * A₇ + A₃ * A₆ + A₄ * A₅ + A₅ * A₄ + A₆ * A₃ + A₇ * A₂) (A₃ * A₇ + A₄ * A₆ + A₅ * A₅ + A₆ * A₄ + A₇ * A₃) (A₄ * A₇ + A₅ * A₆ + A₆ * A₅ + A₇ * A₄) (A₅ * A₇ + A₆ * A₆ + A₇ * A₅) (A₆ * A₇ + A₇ * A₆) (A₇ * A₇)
-    (by rw [w₂.1, w₁.1]; exact hd) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) sW hc₀ v₂
+    (by rw [w₂.1, w₁.1]; exact hd) (by lia) (by lia) sW hc₀ v₂
     (by rw [e₁]; grind)
     (by rw [e₂]; grind)
     (by rw [e₃]; grind)
@@ -1221,6 +1221,6 @@ public theorem toom8Sqr_spec (d : A) (o : Nat) (a : A) (ao al k : Nat) (hk : Sha
     (by rw [e₁₃]; grind)
     (by rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, hX11, hX12, hX13, hX14, ← hval]; exact hab)
   rw [hX, hX2, hX3, hX4, hX5, hX6, hX7, hX8, hX9, hX10, hX11, hX12, hX13, hX14, ← hval] at f₂
-  exact ⟨f₁.trans ((w₂.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans (w₁.mono (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))), f₂⟩
+  exact ⟨f₁.trans ((w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia))), f₂⟩
 
 end MPN.Toom

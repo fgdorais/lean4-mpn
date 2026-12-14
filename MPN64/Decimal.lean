@@ -44,10 +44,10 @@ public theorem toNat_pow10U (j : Nat) (hj : j ≤ 19) : (pow10U j).toNat = 10 ^ 
   induction j with
   | zero => rfl
   | succ j ih =>
-    have : 10 ^ j ≤ 10 ^ 18 := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
-    rw [pow10U, UInt64.toNat_mul, ih (by lia -filterFacts +splitMatch), Nat.pow_succ]
+    have : 10 ^ j ≤ 10 ^ 18 := Nat.pow_le_pow_right (by decide) (by lia)
+    rw [pow10U, UInt64.toNat_mul, ih (by lia), Nat.pow_succ]
     simp only [UInt64.reduceToNat]
-    exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
+    exact Nat.mod_eq_of_lt (by lia)
 
 /-- Decimal strings by chunks of nineteen digits, the largest power of ten below `β`. -/
 public instance dec64 : DecOps UInt64Array UInt64 where
@@ -90,7 +90,7 @@ public instance dec64 : DecOps UInt64Array UInt64 where
     change c.toNat < 10 ^ 18 at hc
     rw [UInt64.toNat_add, UInt64.toNat_mul, UInt32.toNat_toUInt64]
     simp only [UInt64.reduceToNat]
-    rw [Nat.mod_eq_of_lt (a := c.toNat * 10) (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    rw [Nat.mod_eq_of_lt (a := c.toNat * 10) (by lia), Nat.mod_eq_of_lt (by lia)]
   St := DecState
   mkSt := DecState.mk
   acc := DecState.acc

@@ -44,9 +44,9 @@ public theorem Fits.bounds {a : A} {ao m : Nat} {b : A} {bo n : Nat} (h : Fits a
   obtain ⟨-, h₁, h₂, h₃, h₄⟩ := h
   have := lt_of_fitsU h₃
   have := lt_of_fitsU h₄
-  exact ⟨win_bound a h₁ (by lia -filterFacts +splitMatch), win_bound b h₂ (by lia -filterFacts +splitMatch), toNat_toUSize_of_lt (by lia -filterFacts +splitMatch),
-    toNat_toUSize_of_lt (by lia -filterFacts +splitMatch), toNat_toUSize_of_lt (by lia -filterFacts +splitMatch), toNat_toUSize_of_lt (by lia -filterFacts +splitMatch),
-    by lia -filterFacts +splitMatch⟩
+  exact ⟨win_bound a h₁ (by lia), win_bound b h₂ (by lia), toNat_toUSize_of_lt (by lia),
+    toNat_toUSize_of_lt (by lia), toNat_toUSize_of_lt (by lia), toNat_toUSize_of_lt (by lia),
+    by lia⟩
 
 /--
 `a / b` and `a % b`, for the `m` limbs of `a` from `ao` and the `n ≥ 2` limbs of `b` from `bo`
@@ -60,7 +60,7 @@ with a nonzero top limb, untrimmed.
     else if n < c.divDC then
       Schoolbook.divRemN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize h.bounds.1
         h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)
     else
       let s := normBits A (LA.get b (bo + n - 1))
@@ -80,7 +80,7 @@ with a nonzero top limb, untrimmed.
     else if n < c.divDC then
       Schoolbook.divQN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize h.bounds.1
         h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)
     else
       let s := normBits A (LA.get b (bo + n - 1))
@@ -101,7 +101,7 @@ the division itself (`Schoolbook.modN`), and from there the remainder of `divRem
     else if n < c.divDC then
       Schoolbook.modN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize h.bounds.1
         h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)
     else (divRemG o base toα ofα c t t₂ a ao m b bo n).2
   else ofNatW (R := R) (valAt a ao m % valAt b bo n)
@@ -132,9 +132,9 @@ private theorem norm_facts (b : A) (bo n : Nat) (hn : 1 ≤ n)
   generalize (LA.val (LA.get b (bo + n - 1))).log2 = Lg at hL hb₂
   have hβn : 2 ^ (LA.w * (n - 1)) * 2 ^ (Lg + 1) * 2 ^ (LA.w - 1 - Lg) = 2 ^ (LA.w * n) := by
     rw [← Nat.pow_add, ← Nat.pow_add]; congr 1
-    have : LA.w * n = LA.w * (n - 1) + LA.w := by rw [← Nat.mul_succ]; congr 1; lia -filterFacts +splitMatch
-    lia -filterFacts +splitMatch
-  refine ⟨by lia -filterFacts +splitMatch, Nat.lt_of_lt_of_le (Nat.two_pow_pos _) hb₁, hb₁, ?_⟩
+    have : LA.w * n = LA.w * (n - 1) + LA.w := by rw [← Nat.mul_succ]; congr 1; lia
+    lia
+  refine ⟨by lia, Nat.lt_of_lt_of_le (Nat.two_pow_pos _) hb₁, hb₁, ?_⟩
   rw [← hβn]; exact Nat.mul_lt_mul_of_pos_right hb₂ (Nat.two_pow_pos _)
 
 omit R F in
@@ -144,7 +144,7 @@ private theorem dividend_lt (a : A) (ao m : Nat) (b : A) (bo n : Nat) (hn : 1 �
     valAt a ao m < valAt b bo n * 2 ^ (LA.w * (m + 1 - n)) := by
   have hA := valAt_lt a ao m
   have e : 2 ^ (LA.w * m) = 2 ^ (LA.w * (n - 1)) * 2 ^ (LA.w * (m + 1 - n)) := by
-    rw [← Nat.pow_add]; congr 1; rw [← Nat.mul_add]; congr 1; lia -filterFacts +splitMatch
+    rw [← Nat.pow_add]; congr 1; rw [← Nat.mul_add]; congr 1; lia
   rw [e] at hA
   exact Nat.lt_of_lt_of_le hA (Nat.mul_le_mul_right _ hb)
 
@@ -164,7 +164,7 @@ private theorem normed_vals {o : NatOps α} {base : α → α → α × α} {to�
         o.val (toα (Schoolbook.shlFit b bo.toUSize n.toUSize h.bounds.2.1 s)) *
           o.B ^ (m + 1 - n) := by
   intro s
-  obtain ⟨hs, hB, hb₁, hfit⟩ := norm_facts b bo n (by have := h.1; lia -filterFacts +splitMatch) htop
+  obtain ⟨hs, hB, hb₁, hfit⟩ := norm_facts b bo n (by have := h.1; lia) htop
   obtain ⟨-, -, eo, em, ebo, en, -⟩ := h.bounds
   obtain ⟨u₁, u₂⟩ := Schoolbook.shlTop_spec a ao.toUSize m.toUSize h.bounds.1
     (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2) s hs
@@ -182,7 +182,7 @@ private theorem normed_vals {o : NatOps α} {base : α → α → α × α} {to�
   refine ⟨hU, hV, hs, hB, ?_, ?_⟩
   · rw [hV, D.B_eq, ← Nat.pow_mul]; exact hfit
   · rw [hU, hV, D.B_eq, ← Nat.pow_mul, Nat.mul_right_comm]
-    exact Nat.mul_lt_mul_of_pos_right (dividend_lt a ao m b bo n (by have := h.1; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) hb₁)
+    exact Nat.mul_lt_mul_of_pos_right (dividend_lt a ao m b bo n (by have := h.1; lia) (by lia) hb₁)
       (Nat.two_pow_pos _)
 
 /-- The schoolbook branch on the guarded windows. -/
@@ -190,26 +190,26 @@ private theorem school {a : A} {ao m : Nat} {b : A} {bo n : Nat} (t t₂ : USize
     (h : Fits a ao m b bo n) (hnm : n ≤ m) (htop : LA.val (LA.get b (bo + n - 1)) ≠ 0) :
     valAt (Schoolbook.divRemN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize h.bounds.1
         h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)).1 0
         (LA.size (Schoolbook.divRemN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize
           h.bounds.1 h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
           (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)).1) =
         valAt a ao m / valAt b bo n ∧
       valAt (Schoolbook.divRemN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize h.bounds.1
         h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)).2 0
         (LA.size (Schoolbook.divRemN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize
           h.bounds.1 h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
           (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)).2) =
         valAt a ao m % valAt b bo n := by
   obtain ⟨-, -, eo, em, ebo, en, -⟩ := h.bounds
   obtain ⟨d₁, d₂, d₃, d₄⟩ := Schoolbook.divRemN_spec t t₂ a ao.toUSize m.toUSize b bo.toUSize
     n.toUSize h.bounds.1 h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-    (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+    (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
     (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2) (by rw [ebo, en]; exact htop)
   simp only [eo, ebo, em, en] at d₁ d₂ d₃ d₄
   exact ⟨by rw [d₁]; exact d₂, by rw [d₃]; exact d₄⟩
@@ -219,17 +219,17 @@ private theorem schoolQ {a : A} {ao m : Nat} {b : A} {bo n : Nat} (t t₂ : USiz
     (h : Fits a ao m b bo n) (hnm : n ≤ m) (htop : LA.val (LA.get b (bo + n - 1)) ≠ 0) :
     valAt (Schoolbook.divQN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize h.bounds.1
         h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)) 0
         (LA.size (Schoolbook.divQN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize
           h.bounds.1 h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
           (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2))) =
       valAt a ao m / valAt b bo n := by
   obtain ⟨-, -, eo, em, ebo, en, -⟩ := h.bounds
   obtain ⟨d₁, d₂⟩ := Schoolbook.divQN_spec t t₂ a ao.toUSize m.toUSize b bo.toUSize
     n.toUSize h.bounds.1 h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-    (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+    (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
     (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2) (by rw [ebo, en]; exact htop)
   simp only [eo, ebo, em, en] at d₁ d₂
   rw [d₁]; exact d₂
@@ -239,17 +239,17 @@ private theorem schoolR {a : A} {ao m : Nat} {b : A} {bo n : Nat} (t t₂ : USiz
     (h : Fits a ao m b bo n) (hnm : n ≤ m) (htop : LA.val (LA.get b (bo + n - 1)) ≠ 0) :
     valAt (Schoolbook.modN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize h.bounds.1
         h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+        (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)) 0
         (LA.size (Schoolbook.modN t t₂ a ao.toUSize m.toUSize b bo.toUSize n.toUSize
           h.bounds.1 h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+          (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
           (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2))) =
       valAt a ao m % valAt b bo n := by
   obtain ⟨-, -, eo, em, ebo, en, -⟩ := h.bounds
   obtain ⟨d₁, d₂⟩ := Schoolbook.modN_spec t t₂ a ao.toUSize m.toUSize b bo.toUSize
     n.toUSize h.bounds.1 h.bounds.2.1 (by rw [h.bounds.2.2.2.2.2.1]; exact h.1)
-    (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia -filterFacts +splitMatch)
+    (by rw [h.bounds.2.2.2.2.2.1, h.bounds.2.2.2.1]; lia)
     (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2) (by rw [ebo, en]; exact htop)
   simp only [eo, ebo, em, en] at d₁ d₂
   rw [d₁]; exact d₂
@@ -264,7 +264,7 @@ public theorem divRemG_spec {o : NatOps α} {base : α → α → α × α} {to�
       valAt (divRemG o base toα ofα c t t₂ a ao m b bo n).2 0
         (LA.size (divRemG o base toα ofα c t t₂ a ao m b bo n).2) =
         valAt a ao m % valAt b bo n := by
-  obtain ⟨hs, hB, hb₁, -⟩ := norm_facts b bo n (by lia -filterFacts +splitMatch) htop
+  obtain ⟨hs, hB, hb₁, -⟩ := norm_facts b bo n (by lia) htop
   unfold divRemG
   split
   · rename_i h
@@ -274,15 +274,15 @@ public theorem divRemG_spec {o : NatOps α} {base : α → α → α × α} {to�
       have hlt : valAt a ao m < valAt b bo n :=
         Nat.lt_of_lt_of_le (valAt_lt a ao m)
           (Nat.le_trans (Nat.pow_le_pow_right (by decide) (by
-            have := Nat.mul_le_mul_left LA.w (show m ≤ n - 1 by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch)) hb₁)
+            have := Nat.mul_le_mul_left LA.w (show m ≤ n - 1 by lia); lia)) hb₁)
       have e := extract_spec a ao m h.2.1
       rw [Nat.div_eq_of_lt hlt, Nat.mod_eq_of_lt hlt, R.size_zeros, valAt_zero, e.1]
       exact ⟨rfl, e.2⟩
     · split
-      · exact school t t₂ h (by lia -filterFacts +splitMatch) htop
+      · exact school t t₂ h (by lia) htop
       · rename_i hmn hdc
         dsimp only
-        obtain ⟨hU, hV, hs', hB', hVn, hUV⟩ := normed_vals D a ao m b bo n h (by lia -filterFacts +splitMatch) htop
+        obtain ⟨hU, hV, hs', hB', hVn, hUV⟩ := normed_vals D a ao m b bo n h (by lia) htop
         obtain ⟨r₁, r₂⟩ := Dispatch.divN_scaled c D.base_ok hU hV (Nat.two_pow_pos _) hB'
           hVn hUV
         obtain ⟨-, s₂⟩ := Schoolbook.shrArr_spec (ofα (Dispatch.divN o c base _ _ n
@@ -299,7 +299,7 @@ public theorem divQG_spec {o : NatOps α} {base : α → α → α × α} {toα 
     valAt (divQG o base toα ofα c t t₂ a ao m b bo n) 0
         (LA.size (divQG o base toα ofα c t t₂ a ao m b bo n)) =
       valAt a ao m / valAt b bo n := by
-  obtain ⟨hs, hB, hb₁, -⟩ := norm_facts b bo n (by lia -filterFacts +splitMatch) htop
+  obtain ⟨hs, hB, hb₁, -⟩ := norm_facts b bo n (by lia) htop
   unfold divQG
   split
   · rename_i h
@@ -308,12 +308,12 @@ public theorem divQG_spec {o : NatOps α} {base : α → α → α × α} {toα 
       have hlt : valAt a ao m < valAt b bo n :=
         Nat.lt_of_lt_of_le (valAt_lt a ao m)
           (Nat.le_trans (Nat.pow_le_pow_right (by decide) (by
-            have := Nat.mul_le_mul_left LA.w (show m ≤ n - 1 by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch)) hb₁)
+            have := Nat.mul_le_mul_left LA.w (show m ≤ n - 1 by lia); lia)) hb₁)
       rw [Nat.div_eq_of_lt hlt, R.size_zeros, valAt_zero]
     · split
-      · exact schoolQ t t₂ h (by lia -filterFacts +splitMatch) htop
+      · exact schoolQ t t₂ h (by lia) htop
       · dsimp only
-        obtain ⟨hU, hV, -, hB', hVn, hUV⟩ := normed_vals D a ao m b bo n h (by lia -filterFacts +splitMatch) htop
+        obtain ⟨hU, hV, -, hB', hVn, hUV⟩ := normed_vals D a ao m b bo n h (by lia) htop
         rw [D.val_ofα]
         exact Dispatch.divQN_scaled c D.base_ok hU hV (Nat.two_pow_pos _) hB' hVn hUV
   · rw [valAt_ofNatW]
@@ -325,7 +325,7 @@ public theorem divRG_spec {o : NatOps α} {base : α → α → α × α} {toα 
     valAt (divRG o base toα ofα c t t₂ a ao m b bo n) 0
         (LA.size (divRG o base toα ofα c t t₂ a ao m b bo n)) =
       valAt a ao m % valAt b bo n := by
-  obtain ⟨hs, hB, hb₁, -⟩ := norm_facts b bo n (by lia -filterFacts +splitMatch) htop
+  obtain ⟨hs, hB, hb₁, -⟩ := norm_facts b bo n (by lia) htop
   unfold divRG
   split
   · rename_i h
@@ -334,12 +334,12 @@ public theorem divRG_spec {o : NatOps α} {base : α → α → α × α} {toα 
       have hlt : valAt a ao m < valAt b bo n :=
         Nat.lt_of_lt_of_le (valAt_lt a ao m)
           (Nat.le_trans (Nat.pow_le_pow_right (by decide) (by
-            have := Nat.mul_le_mul_left LA.w (show m ≤ n - 1 by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch)) hb₁)
+            have := Nat.mul_le_mul_left LA.w (show m ≤ n - 1 by lia); lia)) hb₁)
       have e := extract_spec a ao m h.2.1
       rw [Nat.mod_eq_of_lt hlt, e.1]
       exact e.2
     · split
-      · exact schoolR t t₂ h (by lia -filterFacts +splitMatch) htop
+      · exact schoolR t t₂ h (by lia) htop
       · exact (divRemG_spec D c t t₂ a ao m b bo n hn htop).2
   · rw [valAt_ofNatW]
 

@@ -46,14 +46,14 @@ public theorem wsum_pad (a : A) (lo len m : Nat) : ∀ j, len ≤ j + m →
     wsum LA.w (fun i => if i < len then LA.val (LA.get a (lo + i)) else 0) j m =
       valAt a (lo + j) (len - j) := by
   induction m with
-  | zero => intro j hj; rw [wsum, show len - j = 0 by lia -filterFacts +splitMatch, valAt_zero]
+  | zero => intro j hj; rw [wsum, show len - j = 0 by lia, valAt_zero]
   | succ m ih =>
     intro j hj
-    rw [wsum, ih (j + 1) (by lia -filterFacts +splitMatch)]
+    rw [wsum, ih (j + 1) (by lia)]
     by_cases hjl : j < len
     · simp only [hjl, ↓reduceIte]
-      rw [show len - j = len - (j + 1) + 1 by lia -filterFacts +splitMatch, valAt_succ, Nat.add_assoc]
-    · simp only [hjl, ↓reduceIte, show len - (j + 1) = 0 by lia -filterFacts +splitMatch, show len - j = 0 by lia -filterFacts +splitMatch,
+      rw [show len - j = len - (j + 1) + 1 by lia, valAt_succ, Nat.add_assoc]
+    · simp only [hjl, ↓reduceIte, show len - (j + 1) = 0 by lia, show len - j = 0 by lia,
         valAt_zero, Nat.mul_zero, Nat.add_zero]
 
 /-! ## The loop -/
@@ -93,19 +93,19 @@ private theorem fold_mid (n : USize) (f : (j : USize) → j < n → L → L → 
     rw [R.size_uset] at ih₁
     have hv : LA.get (foldUInPlace n f (R.uset arr (rs + j) p.1 (hr.uset_bound h)) rs
         (hr.of_uset ..) (j + 1) p.2).1 (rs.toNat + j.toNat) = p.1 := by
-      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)), R.get_uset]
+      rw [ih₂ _ (.inl (by lia)), R.get_uset]
       simp [hri]
     have hZ : valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           valAt arr (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia -filterFacts +splitMatch)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia)
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
-    · rw [ih₂ i (by lia -filterFacts +splitMatch), R.get_uset]
+    · rw [ih₂ i (by lia), R.get_uset]
       simp only [hri]
-      split <;> lia -filterFacts +splitMatch
+      split <;> lia
     · rw [hZ] at ih₃
-      obtain ⟨m, hm⟩ : ∃ m, n.toNat - j.toNat = m + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
-      rw [show n.toNat - (j.toNat + 1) = m by lia -filterFacts +splitMatch, ← Nat.add_assoc] at ih₃
+      obtain ⟨m, hm⟩ : ∃ m, n.toNat - j.toNat = m + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
+      rw [show n.toNat - (j.toNat + 1) = m by lia, ← Nat.add_assoc] at ih₃
       rw [hm, valAt_succ, valAt_succ, hv, wsum, wsum, wsum, Nat.mul_succ, Nat.pow_add]
       rw [hz'] at hp₁
       simp only [p, hz'] at *
@@ -127,14 +127,14 @@ private theorem fold_mid (n : USize) (f : (j : USize) → j < n → L → L → 
       grind
   | case2 arr hr j c h =>
     rw [foldUInPlace_ge _ _ _ _ _ _ _ h]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
     simp [this, hc, wsum]
 
 /-! ## The middle term -/
 
 omit F in
 private theorem toNat_toUSize₄ {n : Nat} (h : n < 4294967295) : n.toUSize.toNat = n := by
-  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by have := USize.size_eq; lia -filterFacts +splitMatch)]
+  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by have := USize.size_eq; lia)]
 
 /-- The length of the window, `min (n - k) (2 k + 2)`. -/
 @[inline, expose] public def midLen (k n : Nat) : Nat := min (n - k) (k + k + 2)
@@ -174,41 +174,41 @@ public theorem e (h : MidOK d o k n t) :
       (k + k).toUSize.toNat = k + k ∧ (n - (k + k)).toUSize.toNat = n - (k + k) ∧
       n.toUSize.toNat = n ∧ (k + midLen k n).toUSize.toNat = k + midLen k n := by
   have := h.hd; have := h.hdS; have := h.hk
-  exact ⟨toNat_toUSize₄ (by lia -filterFacts +splitMatch), toNat_toUSize₄ (by lia -filterFacts +splitMatch), toNat_toUSize₄ (by lia -filterFacts +splitMatch),
-    toNat_toUSize₄ (by unfold midLen; lia -filterFacts +splitMatch), toNat_toUSize₄ (by lia -filterFacts +splitMatch), toNat_toUSize₄ (by lia -filterFacts +splitMatch),
-    toNat_toUSize₄ (by lia -filterFacts +splitMatch), toNat_toUSize₄ (by unfold midLen; lia -filterFacts +splitMatch)⟩
+  exact ⟨toNat_toUSize₄ (by lia), toNat_toUSize₄ (by lia), toNat_toUSize₄ (by lia),
+    toNat_toUSize₄ (by unfold midLen; lia), toNat_toUSize₄ (by lia), toNat_toUSize₄ (by lia),
+    toNat_toUSize₄ (by lia), toNat_toUSize₄ (by unfold midLen; lia)⟩
 
 omit R F in
 public theorem lbv (h : MidOK d o k n t) :
     LoopBound d (o + k).toUSize (midLen k n).toUSize := by
   obtain ⟨-, e₂, -, e₄, -⟩ := h.e
   have := h.hd; have := h.hdS; have := h.hk; have := USize.le_size
-  constructor <;> rw [e₂, e₄] <;> unfold midLen <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₂, e₄] <;> unfold midLen <;> lia
 
 omit R F in
 public theorem lby (h : MidOK d o k n t) : LoopBound d o.toUSize (k + k).toUSize := by
   obtain ⟨e₁, -, -, -, e₅, -⟩ := h.e
   have := h.hd; have := h.hdS; have := h.hk; have := USize.le_size
-  constructor <;> rw [e₁, e₅] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₁, e₅] <;> lia
 
 omit R F in
 public theorem lbz (h : MidOK d o k n t) :
     LoopBound d (o + (k + k)).toUSize (n - (k + k)).toUSize := by
   obtain ⟨-, -, e₃, -, -, e₆, -⟩ := h.e
   have := h.hd; have := h.hdS; have := h.hk; have := USize.le_size
-  constructor <;> rw [e₃, e₆] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₃, e₆] <;> lia
 
 omit R F in
 public theorem lbt (h : MidOK d o k n t) : LoopBound t 0 (midLen k n).toUSize := by
   obtain ⟨-, -, -, e₄, -⟩ := h.e
   have := h.hd; have := h.hdS; have := h.ht; have := USize.le_size
-  constructor <;> rw [USize.toNat_zero, e₄] <;> unfold midLen <;> lia -filterFacts +splitMatch
+  constructor <;> rw [USize.toNat_zero, e₄] <;> unfold midLen <;> lia
 
 omit R F in
 public theorem lbd (h : MidOK d o k n t) : LoopBound d o.toUSize n.toUSize := by
   obtain ⟨e₁, -, -, -, -, -, e₇, -⟩ := h.e
   have := h.hd; have := h.hdS; have := USize.le_size
-  constructor <;> rw [e₁, e₇] <;> lia -filterFacts +splitMatch
+  constructor <;> rw [e₁, e₇] <;> lia
 
 end MidOK
 
@@ -251,7 +251,7 @@ private theorem midStep_spec (d : A) (vo yo zo len ny nz : USize) (hv : LoopBoun
     · rw [dite_eq_left h, ite_eq_left (USize.lt_iff_toNat_lt.1 h), R.uget_eq, hz.toNat_add h]
     · rw [dite_eq_right h, ite_eq_right (fun e => h (USize.lt_iff_toNat_lt.2 e)), R.val_zero]
   rw [hvv, hyy, hzz] at e
-  exact ⟨by unfold midStep; lia -filterFacts +splitMatch, e.2⟩
+  exact ⟨by unfold midStep; lia, e.2⟩
 
 /--
 `d` with `t - z₀ - z₂` added to its limbs from `o + k` to `o + n - 1`, where `z₀` is in limbs
@@ -267,7 +267,7 @@ public def midW (d : A) (o k n : Nat) (t : A) : A :=
       fun t' e c =>
         (FFT.incrAt (R.copyIn d (o + k) t' 0 (midLen k n)) o.toUSize n.toUSize
           (hm.lbd.of_size (R.size_copyIn _ _ _ _ _ (by
-            have := hm.hd; have := hm.hk; unfold midLen; lia -filterFacts +splitMatch)))
+            have := hm.hd; have := hm.hk; unfold midLen; lia)))
           (k + midLen k n).toUSize (R.sub c (R.ofUSize 2))).1
   else
     writeNat d o n (valAt d o (k + k) +
@@ -296,7 +296,7 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
     refine ⟨writes_writeNat .., fun Z₁ hT hlt => ?_⟩
     rw [valAt_writeNat _ _ _ _ hd, hT,
       show valAt d o (k + k) + Z₁ + valAt d (o + (k + k)) (n - (k + k)) - valAt d o (k + k) -
-        valAt d (o + (k + k)) (n - (k + k)) = Z₁ by lia -filterFacts +splitMatch]
+        valAt d (o + (k + k)) (n - (k + k)) = Z₁ by lia]
     exact Nat.mod_eq_of_lt hlt
   rename_i h
   have hm := midOK_spec h
@@ -308,9 +308,9 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
   -- The fold over the window of `t`.
   have hm2 : LA.val (R.ofUSize 2) = 2 := by
     have h2 : (2 : USize).toNat = 2 := by
-      have : 4294967296 ≤ USize.size := by cases USize.size_eq <;> lia -filterFacts +splitMatch
-      rw [USize.toNat_ofNat, Nat.mod_eq_of_lt (by simp only [USize.size] at this; lia -filterFacts +splitMatch)]
-    rw [R.val_ofUSize, h2]; have := four_le (R := R); exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
+      have : 4294967296 ≤ USize.size := by cases USize.size_eq <;> lia
+      rw [USize.toNat_ofNat, Nat.mod_eq_of_lt (by simp only [USize.size] at this; lia)]
+    rw [R.val_ofUSize, h2]; have := four_le (R := R); exact Nat.mod_eq_of_lt (by lia)
   obtain ⟨hp₁, hp₄, -, hp₅⟩ := fold_mid (midLen k n).toUSize
     (midStep A d (o + k).toUSize o.toUSize (o + (k + k)).toUSize (midLen k n).toUSize
       (k + k).toUSize (n - (k + k)).toUSize hm.lbv hm.lby hm.lbz)
@@ -327,15 +327,15 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
       (k + k).toUSize (n - (k + k)).toUSize hm.lbv hm.lby hm.lbz) t 0 hm.lbt 0 (R.ofUSize 2) =
     p at *
   simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, e₄, hm2] at hp₅
-  rw [wsum_get d (o + k) _ 0, wsum_pad d o (k + k) _ 0 (by rw [hL]; lia -filterFacts +splitMatch),
-    wsum_pad d (o + (k + k)) (n - (k + k)) _ 0 (by rw [hL]; lia -filterFacts +splitMatch)] at hp₅
+  rw [wsum_get d (o + k) _ 0, wsum_pad d o (k + k) _ 0 (by rw [hL]; lia),
+    wsum_pad d (o + (k + k)) (n - (k + k)) _ 0 (by rw [hL]; lia)] at hp₅
   simp only [Nat.add_zero, Nat.sub_zero] at hp₅
   -- The copy into `d`.
   have hcs : LA.size (R.copyIn d (o + k) p.1 0 (midLen k n)) = LA.size d :=
-    R.size_copyIn _ _ _ _ _ (by have := hm.hd; rw [hL]; lia -filterFacts +splitMatch)
+    R.size_copyIn _ _ _ _ _ (by have := hm.hd; rw [hL]; lia)
   have hc (i : Nat) : LA.get (R.copyIn d (o + k) p.1 0 (midLen k n)) i =
       if o + k ≤ i ∧ i < o + k + midLen k n then LA.get p.1 (i - (o + k)) else LA.get d i := by
-    rw [R.get_copyIn _ _ _ _ _ _ (by have := hm.hd; rw [hL]; lia -filterFacts +splitMatch) (by rw [hp₁, h₄, hL]; lia -filterFacts +splitMatch),
+    rw [R.get_copyIn _ _ _ _ _ _ (by have := hm.hd; rw [hL]; lia) (by rw [hp₁, h₄, hL]; lia),
       Nat.zero_add]
   -- The carry above the window.
   obtain ⟨a₁, a₂, a₃⟩ := FFT.incrAt_spec (R.copyIn d (o + k) p.1 0 (midLen k n)) o.toUSize
@@ -345,11 +345,11 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
   generalize R.copyIn d (o + k) p.1 0 (midLen k n) = d' at *
   simp only [e₁, e₇, e₈] at a₂ a₃
   refine ⟨⟨by rw [a₁, hcs], fun i hi => ?_⟩, fun Z₁ hT hW => ?_⟩
-  · rw [a₂ i (by lia -filterFacts +splitMatch), hc i, ite_eq_right (by lia -filterFacts +splitMatch)]
+  · rw [a₂ i (by lia), hc i, ite_eq_right (by lia)]
   -- The value, from its three parts: below the window, the window, and above it.
   generalize hLL : midLen k n = L at *
   have hlo : valAt q.1 o k = valAt d o k :=
-    valAt_congr _ fun i h₁ h₂ => by rw [a₂ i (by lia -filterFacts +splitMatch), hc i, ite_eq_right (by lia -filterFacts +splitMatch)]
+    valAt_congr _ fun i h₁ h₂ => by rw [a₂ i (by lia), hc i, ite_eq_right (by lia)]
   have hmid : valAt q.1 (o + k) L = valAt p.1 0 L := by
     have h₁ := wsum_get q.1 (o + k) L 0
     have h₂ := wsum_get p.1 0 L 0
@@ -362,28 +362,28 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
       | zero => intro j _; rfl
       | succ m ih =>
         intro j hj
-        rw [wsum, wsum, ih (j + 1) (by lia -filterFacts +splitMatch), a₂ _ (by lia -filterFacts +splitMatch), hc, ite_eq_left (by lia -filterFacts +splitMatch),
-          show o + k + j - (o + k) = 0 + j by lia -filterFacts +splitMatch]
-    exact hg L 0 (by lia -filterFacts +splitMatch)
+        rw [wsum, wsum, ih (j + 1) (by lia), a₂ _ (by lia), hc, ite_eq_left (by lia),
+          show o + k + j - (o + k) = 0 + j by lia]
+    exact hg L 0 (by lia)
   have hhi : valAt d' (o + (k + L)) (n - (k + L)) = valAt d (o + (k + L)) (n - (k + L)) :=
-    valAt_congr _ fun i h₁ h₂ => by rw [hc i, ite_eq_right (by lia -filterFacts +splitMatch)]
+    valAt_congr _ fun i h₁ h₂ => by rw [hc i, ite_eq_right (by lia)]
   rw [show o + (k + L) = o + (k + L) from rfl, hhi] at a₃
   have hsplit (a : A) : valAt a o n =
       valAt a o k + 2 ^ (LA.w * k) * (valAt a (o + k) L +
         2 ^ (LA.w * L) * valAt a (o + (k + L)) (n - (k + L))) := by
-    have e : n = k + (L + (n - (k + L))) := by lia -filterFacts +splitMatch
+    have e : n = k + (L + (n - (k + L))) := by lia
     calc valAt a o n = valAt a o (k + (L + (n - (k + L)))) := by rw [← e]
       _ = _ := by rw [valAt_add, valAt_add, Nat.add_assoc o]
   have hsplit₂ : valAt d o n = valAt d o (k + k) +
       2 ^ (LA.w * (k + k)) * valAt d (o + (k + k)) (n - (k + k)) := by
-    rw [← valAt_add, show k + k + (n - (k + k)) = n by lia -filterFacts +splitMatch]
+    rw [← valAt_add, show k + k + (n - (k + k)) = n by lia]
   rw [hsplit q.1, hlo, hmid]
   have hA := hsplit d
   rw [hsplit₂] at hA
   have hPow : 2 ^ (LA.w * (k + k)) = 2 ^ (LA.w * k) * 2 ^ (LA.w * k) := by
     rw [← Nat.pow_add, ← Nat.mul_add]
   have hPN : 2 ^ (LA.w * n) = 2 ^ (LA.w * k) * (2 ^ (LA.w * L) * 2 ^ (LA.w * (n - (k + L)))) := by
-    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.mul_add, ← Nat.mul_add]; congr 2; lia -filterFacts +splitMatch
+    rw [← Nat.pow_add, ← Nat.pow_add, ← Nat.mul_add, ← Nat.mul_add]; congr 2; lia
   have hX := valAt_lt p.1 0 L
   have hQ : 0 < 2 ^ (LA.w * k) := Nat.two_pow_pos _
   have hlt := valAt_lt q.1 o n
@@ -398,7 +398,7 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
   generalize 2 ^ (LA.w * k) = Q at *
   rcases Nat.lt_or_ge L (k + k + 2) with hLt | hLe
   · -- The window ends at `n`: `t` was cut to `L` limbs, and nothing is above the window.
-    have hNL : n - (k + L) = 0 := by lia -filterFacts +splitMatch
+    have hNL : n - (k + L) = 0 := by lia
     rw [hNL, valAt_zero, Nat.mul_zero, Nat.add_zero] at hA ⊢
     have hTL := valAt_mod t 0 (Nat.le_of_lt hLt)
     rw [hTL] at hp₅
@@ -407,7 +407,7 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
     have hdm := Nat.div_add_mod T P
     have hPpos : 0 < P := by
       rcases Nat.eq_zero_or_pos P with e | e
-      · rw [e] at hX; lia -filterFacts +splitMatch
+      · rw [e] at hX; lia
       · exact e
     -- `V + Z₁` fits in the window, since the result fits in `n` limbs.
     have hVZ : V + Z₁ < P := by
@@ -415,7 +415,7 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
         simp only [hNL, Nat.mul_zero, Nat.pow_zero, Nat.mul_one] at hW
         have : R₀ + Q * V = Z₀ + Q * Q * Z₂ := hA.symm
         have e : Z₀ + Q * Z₁ + Q * Q * Z₂ = R₀ + Q * (V + Z₁) := by grind
-        lia -filterFacts +splitMatch
+        lia
       exact Nat.lt_of_mul_lt_mul_left hW'
     have hXe : X = V + Z₁ := by
       apply eq_of_add_mul hX hVZ (a := LA.val p.2 + T / P) (b := 2)
@@ -423,14 +423,14 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
       generalize P * (T / P) = PT at *
       generalize T % P = TP at *
       generalize P * LA.val p.2 = Pc at *
-      lia -filterFacts +splitMatch
+      lia
     rw [hXe, Nat.mul_add]
     generalize Q * V = QV at *
     generalize Q * Z₁ = QZ at *
     generalize Q * Q * Z₂ = QQZ at *
-    lia -filterFacts +splitMatch
+    lia
   · -- The window has all of `t`: the carry out of it goes on above.
-    have hLe' : L = k + k + 2 := by lia -filterFacts +splitMatch
+    have hLe' : L = k + k + 2 := by lia
     subst hLe'
     rw [hT] at hp₅
     generalize 2 ^ (LA.w * (k + k + 2)) = P at *
@@ -440,14 +440,14 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
     generalize LA.val q.2 = cout at *
     -- The carry out of the window is `2` or `3`, the true carry `0` or `1`.
     have hc23 : LA.val p.2 = 2 ∨ LA.val p.2 = 3 := by
-      have : LA.val p.2 = 0 ∨ LA.val p.2 = 1 ∨ LA.val p.2 = 2 ∨ LA.val p.2 = 3 := by lia -filterFacts +splitMatch
-      rcases this with e | e | e | e <;> rw [e] at hp₅ <;> first | lia -filterFacts +splitMatch | simp [e]
+      have : LA.val p.2 = 0 ∨ LA.val p.2 = 1 ∨ LA.val p.2 = 2 ∨ LA.val p.2 = 3 := by lia
+      rcases this with e | e | e | e <;> rw [e] at hp₅ <;> first | lia | simp [e]
     have hsub : LA.val (R.sub p.2 (R.ofUSize 2)) = LA.val p.2 - 2 := by
       rw [R.val_sub, hm2]
       have := four_le (R := R)
       have := LA.val_lt p.2
-      rw [show LA.val p.2 + (2 ^ LA.w - 2) = (LA.val p.2 - 2) + 2 ^ LA.w by lia -filterFacts +splitMatch, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+      rw [show LA.val p.2 + (2 ^ LA.w - 2) = (LA.val p.2 - 2) + 2 ^ LA.w by lia, Nat.add_mod_right,
+        Nat.mod_eq_of_lt (by lia)]
     rw [hsub] at a₃
     -- The value plus the carry out of `n` limbs is the product.
     have hres : R₀ + Q * (X + P * Hq) + Q * (P * P') * cout = Z₀ + Q * Z₁ + Q * Q * Z₂ := by
@@ -458,7 +458,7 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
       rw [e₁, Nat.mul_add, e₃]
       rw [Nat.mul_add, e₂] at hA
       rcases hc23 with e | e <;> rw [e] at hp₅ a₃
-      · have hx : X = V + Z₁ := by lia -filterFacts +splitMatch
+      · have hx : X = V + Z₁ := by lia
         have ha : Q * P * Hq + Q * P * (P' * cout) = Q * P * H := by
           rw [← Nat.mul_add, a₃, Nat.sub_self, Nat.add_zero]
         rw [hx, Nat.mul_add]
@@ -468,8 +468,8 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
         generalize Q * V = QV at *
         generalize Q * Z₁ = QZ at *
         generalize Q * Q * Z₂ = QQZ at *
-        lia -filterFacts +splitMatch
-      · have hx : X + P = V + Z₁ := by lia -filterFacts +splitMatch
+        lia
+      · have hx : X + P = V + Z₁ := by lia
         have ha : Q * P * Hq + Q * P * (P' * cout) = Q * P * H + Q * P := by
           rw [← Nat.mul_add, a₃, Nat.mul_add, Nat.mul_one]
         have hb : Q * X + Q * P = Q * V + Q * Z₁ := by
@@ -482,7 +482,7 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
         generalize Q * Q * Z₂ = QQZ at *
         generalize Q * X = QX at *
         generalize Q * P = QP at *
-        lia -filterFacts +splitMatch
+        lia
     -- Both are below `βⁿ`, so the carry out is `0`.
     have hcout : cout = 0 := by
       rcases Nat.eq_zero_or_pos cout with e | e
@@ -490,7 +490,7 @@ public theorem midW_spec (d : A) (o k n : Nat) (t : A) (hd : o + n ≤ LA.size d
       · have : Q * (P * P') ≤ Q * (P * P') * cout := Nat.le_mul_of_pos_right _ e
         generalize Q * (P * P') * cout = D at *
         generalize Q * (P * P') = E at *
-        lia -filterFacts +splitMatch
+        lia
     rw [hcout, Nat.mul_zero, Nat.add_zero] at hres
     exact hres
 
