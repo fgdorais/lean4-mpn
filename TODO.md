@@ -30,16 +30,12 @@ from about 12288 limbs. The items over the target come first.
 
 Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
 
-- [ ] **The square root** is 9–24× `mpn_sqrtrem` from 4 to 64 limbs on 64-bit limbs (`908dbdf`),
-  6–35× on 32-bit limbs, a gap the `Nat` column hid, since Lean's `Nat.sqrt` is not GMP's. The
-  remainder comes from the recursion (`Bridge.sqrtRemZ`) and two words are done in words
-  (`sqrtRem2`); what is left is the recursion itself. Measured per level (2026-11-09): the
-  division, the square and the linear operations of a level are 4–7× GMP's at these sizes, mostly
-  their fixed costs, and about half of the time is outside them (the generic layer's closures, the
-  conversions, joins, extracts and trims). A port of GMP's in-place `mpn_dc_sqrtrem`, with the
-  in-place division of `Schoolbook.workS` and kernels into one scratch buffer, would come to about
-  4.3× at 16 limbs and 3× at 64 by that measurement; the recursion on arrays with the `Num`
-  operations directly, without the generic layer, perhaps 1.5–1.8×.
+- [ ] **The square root** in place (`SqrtW.sqrtRemW`, GMP's `mpn_dc_sqrtrem`, since `c89fbe6`) is
+  5–6× `mpn_sqrtrem` from 3 to 12 limbs on an Apple M2, 4–4.5× at 16 to 24, 2.7–3× at 64 and about
+  2× from 128 to 512 (it was 15–21× below 16 limbs and 6× at 64). What is left at small sizes is
+  the fixed cost of each kernel call (300–1000 instructions against GMP's few dozen) and the three
+  arrays it allocates; two limbs (`sqrtRem2`, on words) are still 9×. 32-bit limbs still take
+  Newton's iteration as the base of Zimmermann's recursion (6–35× `mpn_sqrtrem`, untuned).
 - [ ] **Decimal strings** below 256 limbs are 2.2–3.9× `mpn_set_str` to read on an Apple M2
   (2026-12-06, 3.9× at 16 limbs) and 2.5–4.1× `mpn_get_str` to write (`81dfc27`). `bofstr`, through
   `GNat.ofString?`, is still 6.2× at 16 limbs and 4.3× at 64.
@@ -88,10 +84,8 @@ Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
   v1.6.0 (lean4-scalar-arrays#100, here since `c0b4cf3`): main is within ±3% of `53e387d` on the M2
   except 32-bit `mul` and `bmul`, 7–8% slower at 16 limbs only (likely code layout), and 64-bit
   `and`, `or` and `xor`, 5–13% slower at 2 to 6 limbs.
-- [ ] **Small sizes accepted for sharing**: `MPN.W64.sqrtRem` on arrays is 11.5% slower at 4
-  limbs, from its conversions through `GNat` (`Bridge.sqrtRem`), and `MPN.W32.ofNat` 2–10% from the
-  shared writer of a `Nat` (`WordArray.ofNatW`), against the old two limbs per word of 32-bit
-  limbs. 32-bit `add` is 6–10% slower at 4 to 32 limbs on the shared `addW` (`478b578`), about
+- [ ] **Small sizes accepted for sharing**: `MPN.W32.ofNat` is 2–10% slower from the shared
+  writer of a `Nat` (`WordArray.ofNatW`), against the old two limbs per word of 32-bit limbs. 32-bit `add` is 6–10% slower at 4 to 32 limbs on the shared `addW` (`478b578`), about
   3 ns: two folds and their setup, where the old loop copied `a` with a `memcpy` and added `b` in
   place with one fold.
 
