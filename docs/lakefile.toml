@@ -7,7 +7,7 @@ buildDir = "."
 scope = "leanprover"
 name = "doc-gen4"
 # The tag of the toolchain in `lean-toolchain`: doc-gen4's main moves to newer Lean versions.
-rev = "v4.37.0-rc1"
+rev = "v4.37.0"
 
 [[require]]
 name = "lean4-mpn"
