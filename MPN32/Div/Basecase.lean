@@ -32,10 +32,10 @@ namespace MPN.W32
 
 /-- A divisor with top limb `vt` is at least `vt βⁿ⁻¹`. -/
 public theorem top_limb_le (v : UInt32Array.Slice) (hn : 1 ≤ v.size) :
-    (v[v.size - 1]'(by lia)).toNat * 2 ^ (32 * (v.size - 1)) ≤ toNat v := by
+    (v[v.size - 1]'(by lia -filterFacts +splitMatch)).toNat * 2 ^ (32 * (v.size - 1)) ≤ toNat v := by
   have h := UInt32Array.valAt_add v.array v.start (v.size - 1) 1
-  rw [show v.size - 1 + 1 = v.size by lia, UInt32Array.valAt_one,
-    ← UInt32Array.Slice.getElem_eq_getElem! v (v.size - 1) (by lia)] at h
+  rw [show v.size - 1 + 1 = v.size by lia -filterFacts +splitMatch, UInt32Array.valAt_one,
+    ← UInt32Array.Slice.getElem_eq_getElem! v (v.size - 1) (by lia -filterFacts +splitMatch)] at h
   rw [toNat_eq_valAt, h, Nat.mul_comm]
   exact Nat.le_add_left _ _
 
@@ -86,12 +86,12 @@ private theorem refine_arith {q r T qt vt vs wl B : Nat} (hT : q * vt + r = T)
   have e₁ : q * (vt * B + vs) = q * vt * B + q * vs := by
     rw [Nat.mul_add, Nat.mul_assoc]
   have e₂ : T * B = q * vt * B + r * B := by rw [← hT, Nat.add_mul]
-  have hgt : qt * (vt * B + vs) < q * (vt * B + vs) := by lia
+  have hgt : qt * (vt * B + vs) < q * (vt * B + vs) := by lia -filterFacts +splitMatch
   have hq := Nat.lt_of_mul_lt_mul_right hgt
   refine ⟨hq, ?_⟩
-  have : vt ≤ q * vt := Nat.le_mul_of_pos_left _ (by lia)
+  have : vt ≤ q * vt := Nat.le_mul_of_pos_left _ (by lia -filterFacts +splitMatch)
   rw [Nat.sub_mul, Nat.one_mul]
-  lia
+  lia -filterFacts +splitMatch
 
 /-- `qRefine` keeps `q vt + r = T` and never goes below a quotient `qt` with `qt V' ≤ W'`. -/
 private theorem qRefine_spec (q : UInt32) (r : UInt64) (wl vt vs : UInt32) (T qt : Nat)
@@ -120,18 +120,18 @@ private theorem qRefine_spec (q : UInt32) (r : UInt64) (wl vt vs : UInt32) (T qt
         have : r.toNat * 2 ^ 32 < 2 ^ 64 := by
           have := Nat.mul_lt_mul_of_pos_right hr' (by decide : 0 < 2 ^ 32)
           simpa using this
-        rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+        rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
       have hc' : r.toNat * 2 ^ 32 + wl.toNat < q.toNat * vs.toNat := by
         have := UInt64.lt_iff_toNat_lt.1 hc
         rwa [hsh, hmul] at this
       obtain ⟨hgt, hsum⟩ := refine_arith hT hW hc'
       have hq1 : (q - 1).toNat = q.toNat - 1 := by
-        rw [UInt32.toNat_sub_of_le _ _ (by simp [UInt32.le_iff_toNat_le]; lia)]
+        rw [UInt32.toNat_sub_of_le _ _ (by simp [UInt32.le_iff_toNat_le]; lia -filterFacts +splitMatch)]
         simp
       have hrv : (r + vt.toUInt64).toNat = r.toNat + vt.toNat := by
         rw [UInt64.toNat_add, UInt32.toNat_toUInt64]
-        exact Nat.mod_eq_of_lt (by simp; lia)
-      exact ⟨by rw [hq1, hrv]; exact hsum, by rw [hq1]; lia⟩
+        exact Nat.mod_eq_of_lt (by simp; lia -filterFacts +splitMatch)
+      exact ⟨by rw [hq1, hrv]; exact hsum, by rw [hq1]; lia -filterFacts +splitMatch⟩
     · exact ⟨hT, hq⟩
   · exact ⟨hT, hq⟩
 
@@ -149,7 +149,7 @@ public theorem qEstimate3_ge (q wt wn wl vt vs : UInt32) (qt : Nat)
     have := wn.toNat_lt
     simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt32.toNat_toUInt64,
       UInt64.reduceToNat, Nat.reduceMod, Nat.shiftLeft_eq]
-    lia
+    lia -filterFacts +splitMatch
   have hqv : (q.toUInt64 * vt.toUInt64).toNat = q.toNat * vt.toNat := by
     rw [UInt64.toNat_mul, UInt32.toNat_toUInt64, UInt32.toNat_toUInt64]
     apply Nat.mod_eq_of_lt
@@ -188,12 +188,12 @@ private theorem slice_bound (v : UInt32Array.Slice) (h : v.start + v.size < USiz
   have := v.stop_le_array_size
   have := v.start_le_stop
   have hs := v.size_eq
-  have h₁ : v.start.toUSize.toNat = v.start := toNat_toUSize' (by lia)
-  have h₂ : v.size.toUSize.toNat = v.size := toNat_toUSize' (by lia)
+  have h₁ : v.start.toUSize.toNat = v.start := toNat_toUSize' (by lia -filterFacts +splitMatch)
+  have h₂ : v.size.toUSize.toNat = v.size := toNat_toUSize' (by lia -filterFacts +splitMatch)
   show v.start.toUSize.toNat + v.size.toUSize.toNat ≤ v.array.size ∧
     v.start.toUSize.toNat + v.size.toUSize.toNat < USize.size
   rw [h₁, h₂]
-  exact ⟨by lia, by lia⟩
+  exact ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
 
 /-- `config.div2Rows` as a `USize`, at most `4294967295`. -/
 public def div2RowsU : USize := (min config.div2Rows 4294967295).toUSize
@@ -213,27 +213,27 @@ public def divRemBasecase (t : USize) (u v : UInt32Array.Slice) (hn : 2 ≤ v.si
     have h₁ := WordArray.lt_of_fitsU h.2.1
     have h₂ := WordArray.lt_of_fitsU h.2.2
     Schoolbook.divRemN t div2RowsU u.array u.start.toUSize u.size.toUSize v.array v.start.toUSize
-      v.size.toUSize (slice_bound u (by lia)) (slice_bound v h₂)
-      (by rw [toNat_toUSize' (by lia)]; exact hn)
-      (by rw [toNat_toUSize' (by lia), toNat_toUSize' (by lia)]; exact h.1)
-      (by rw [toNat_toUSize' (by lia)]; lia)
+      v.size.toUSize (slice_bound u (by lia -filterFacts +splitMatch)) (slice_bound v h₂)
+      (by rw [toNat_toUSize' (by lia -filterFacts +splitMatch)]; exact hn)
+      (by rw [toNat_toUSize' (by lia -filterFacts +splitMatch), toNat_toUSize' (by lia -filterFacts +splitMatch)]; exact h.1)
+      (by rw [toNat_toUSize' (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch)
   else if u.size < v.size then (.empty, u.copy)
   else (ofNat (toNat u / toNat v), ofNat (toNat u % toNat v))
 
 /-- `divRemBasecase` divides: `u = q v + r` with `r < v`. -/
 public theorem divRemBasecase_spec (t : USize) (u v : UInt32Array.Slice) (hn : 2 ≤ v.size)
-    (hvt : v[v.size - 1]'(by lia) ≠ 0) :
+    (hvt : v[v.size - 1]'(by lia -filterFacts +splitMatch) ≠ 0) :
     toNat (divRemBasecase t u v hn).1 * toNat v + toNat (divRemBasecase t u v hn).2 = toNat u ∧
       toNat (divRemBasecase t u v hn).2 < toNat v := by
-  have hvt' : 0 < (v[v.size - 1]'(by lia)).toNat := by
-    rcases Nat.eq_zero_or_pos (v[v.size - 1]'(by lia)).toNat with h | h
+  have hvt' : 0 < (v[v.size - 1]'(by lia -filterFacts +splitMatch)).toNat := by
+    rcases Nat.eq_zero_or_pos (v[v.size - 1]'(by lia -filterFacts +splitMatch)).toNat with h | h
     · exact absurd (UInt32.toNat_inj.1 (by simpa using h)) hvt
     · exact h
   have hv₀ : 0 < toNat v := by
-    have := top_limb_le v (by lia)
+    have := top_limb_le v (by lia -filterFacts +splitMatch)
     have := Nat.two_pow_pos (32 * (v.size - 1))
     have := Nat.mul_le_mul_right (2 ^ (32 * (v.size - 1))) hvt'
-    lia
+    lia -filterFacts +splitMatch
   suffices hqr : toNat (divRemBasecase t u v hn).1 = toNat u / toNat v ∧
       toNat (divRemBasecase t u v hn).2 = toNat u % toNat v by
     rw [hqr.1, hqr.2, Nat.mul_comm]
@@ -244,19 +244,19 @@ public theorem divRemBasecase_spec (t : USize) (u v : UInt32Array.Slice) (hn : 2
     replace h : v.size ≤ u.size ∧ u.start + u.size + 1 < USize.size ∧
         v.start + v.size < USize.size :=
       ⟨h.1, WordArray.lt_of_fitsU h.2.1, WordArray.lt_of_fitsU h.2.2⟩
-    have hus := toNat_toUSize' (a := u.start) (by lia)
-    have hum := toNat_toUSize' (a := u.size) (by lia)
-    have hvs := toNat_toUSize' (a := v.start) (by lia)
-    have hvm := toNat_toUSize' (a := v.size) (by lia)
+    have hus := toNat_toUSize' (a := u.start) (by lia -filterFacts +splitMatch)
+    have hum := toNat_toUSize' (a := u.size) (by lia -filterFacts +splitMatch)
+    have hvs := toNat_toUSize' (a := v.start) (by lia -filterFacts +splitMatch)
+    have hvm := toNat_toUSize' (a := v.size) (by lia -filterFacts +splitMatch)
     obtain ⟨d₁, d₂, d₃, d₄⟩ := Schoolbook.divRemN_spec t div2RowsU u.array u.start.toUSize
-      u.size.toUSize v.array v.start.toUSize v.size.toUSize (slice_bound u (by lia))
+      u.size.toUSize v.array v.start.toUSize v.size.toUSize (slice_bound u (by lia -filterFacts +splitMatch))
       (slice_bound v h.2.2) (by rw [hvm]; exact hn) (by rw [hum, hvm]; exact h.1)
-      (by rw [hum]; lia) (by
+      (by rw [hum]; lia -filterFacts +splitMatch) (by
         rw [hvs, hvm]
         intro e
         apply hvt
         rw [UInt32Array.Slice.getElem_eq_getElem!,
-          show v.start + (v.size - 1) = v.start + v.size - 1 by lia]
+          show v.start + (v.size - 1) = v.start + v.size - 1 by lia -filterFacts +splitMatch]
         exact UInt32.toNat_inj.1 e)
     simp only [hus, hum, hvs, hvm] at d₁ d₂ d₃ d₄
     rw [toNat_toSlice, toNat_toSlice, Nat.sub_zero, Nat.sub_zero]
@@ -267,11 +267,11 @@ public theorem divRemBasecase_spec (t : USize) (u v : UInt32Array.Slice) (hn : 2
     · rw [ite_eq_left hlt]
       have hu : toNat u < toNat v := by
         have := toNat_lt u
-        have := top_limb_le v (by lia)
+        have := top_limb_le v (by lia -filterFacts +splitMatch)
         have := Nat.mul_le_mul_right (2 ^ (32 * (v.size - 1))) hvt'
         have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 32 * u.size ≤ 32 * (v.size - 1)
-          by lia)
-        lia
+          by lia -filterFacts +splitMatch)
+        lia -filterFacts +splitMatch
       rw [Nat.div_eq_of_lt hu, Nat.mod_eq_of_lt hu]
       exact ⟨toNat_empty, toNat_copy u⟩
     · rw [ite_eq_right hlt]

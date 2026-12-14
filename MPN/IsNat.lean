@@ -149,7 +149,7 @@ private theorem first_byte (c : Char) (h : c.utf8Size ≠ 1) :
   have h4 := Char.utf8Size_le_four c
   have hor : ∀ x y : UInt8, y.toNat ≤ (x ||| y).toNat := fun x y => by
     rw [UInt8.toNat_or]; exact Nat.right_le_or
-  rcases (by lia : c.utf8Size = 2 ∨ c.utf8Size = 3 ∨ c.utf8Size = 4) with e | e | e
+  rcases (by lia -filterFacts +splitMatch : c.utf8Size = 2 ∨ c.utf8Size = 3 ∨ c.utf8Size = 4) with e | e | e
   · rw [String.utf8EncodeChar_eq_cons_cons e]
     exact ⟨_, _, rfl, Nat.le_trans (by decide) (hor _ 0xc0)⟩
   · rw [String.utf8EncodeChar_eq_cons_cons_cons e]
@@ -165,7 +165,7 @@ private theorem foldl_char (q : UInt8) (c : Char) :
     have hv := Char.utf8Size_eq_one_iff.1 h
     have hb : c.val.toUInt8.toNat = c.val.toNat := by
       rw [UInt32.toNat_toUInt8, Nat.mod_eq_of_lt (by
-        have := UInt32.le_iff_toNat_le.1 hv; simp at this; lia)]
+        have := UInt32.le_iff_toNat_le.1 hv; simp at this; lia -filterFacts +splitMatch)]
     have hu : c.val.toUInt8 = 95 ↔ c = '_' := by
       constructor
       · intro e
@@ -186,7 +186,7 @@ private theorem foldl_char (q : UInt8) (c : Char) :
     have hdig : (48 ≤ b && b ≤ 57) = false := by
       simp only [Bool.and_eq_false_iff, decide_eq_false_iff_not, UInt8.not_le,
         UInt8.lt_iff_toNat_lt]
-      right; simp; lia
+      right; simp; lia -filterFacts +splitMatch
     have hc : c ≠ '_' := by rintro rfl; exact h rfl
     have hcd : c.isDigit = false := by
       cases hcd : c.isDigit
@@ -195,7 +195,7 @@ private theorem foldl_char (q : UInt8) (c : Char) :
         simp only [Char.isDigit, Bool.and_eq_true, decide_eq_true_eq] at hcd
         apply Char.utf8Size_eq_one_iff.2
         exact UInt32.le_iff_toNat_le.2 (by
-          have := UInt32.le_iff_toNat_le.1 hcd.2; simp at this ⊢; lia)
+          have := UInt32.le_iff_toNat_le.1 hcd.2; simp at this ⊢; lia -filterFacts +splitMatch)
     have : natStepB q b = 2 := by
       unfold natStepB
       by_cases hq2 : q = 2
@@ -246,13 +246,13 @@ termination_by n.toNat - i.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   have h₂ := n.toNat_lt_size
-  rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia)]
-  lia
+  rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+  lia -filterFacts +splitMatch
 
 /-- A size below `2³¹` is a machine word. -/
 public theorem toNat_toUSize_of_lt31 (n : Nat) (h : n < 2147483648) : n.toUSize.toNat = n := by
   rw [Nat.toUSize, USize.toNat_ofNat', Nat.mod_eq_of_lt (by
-    cases System.Platform.numBits_eq <;> rename_i e <;> rw [e] <;> lia)]
+    cases System.Platform.numBits_eq <;> rename_i e <;> rw [e] <;> lia -filterFacts +splitMatch)]
 
 /--
 `String.isNat` by bytes, and whether the string has an `_`: `0` when it is not a number, `1` when
@@ -275,7 +275,7 @@ private theorem length_bytes (s : String) : (bytes s).length = s.utf8ByteSize :=
   simp only [bytes, Array.length_toList]; rfl
 
 private theorem isDigitB_iff (b : UInt8) : b - 48 < 10 ↔ 48 ≤ b ∧ b ≤ 57 := by
-  revert b; decide
+  simp only [UInt8.lt_iff_toNat_lt, UInt8.le_iff_toNat_le, UInt8.toNat_sub]; grind
 
 /-- The automaton on digits: state `1` from any state but `2`, when there is one. -/
 private theorem foldl_digits (l : List UInt8) (hl : ∀ b ∈ l, 48 ≤ b ∧ b ≤ 57) (q : UInt8)
@@ -305,24 +305,24 @@ private theorem digitsEnd_spec (s : String) (n : USize) (hn : n.toNat ≤ s.utf8
     have h₁ := USize.lt_iff_toNat_lt.1 h
     have h₂ := n.toNat_lt_size
     have e : (i + 1).toNat = i.toNat + 1 := by
-      rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia)]
-    obtain ⟨r₁, r₂, r₃, r₄⟩ := ih (USize.le_iff_toNat_le.2 (by rw [e]; lia))
+      rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    obtain ⟨r₁, r₂, r₃, r₄⟩ := ih (USize.le_iff_toNat_le.2 (by rw [e]; lia -filterFacts +splitMatch))
     rw [digitsEnd, dite_eq_left h, ite_eq_left hb]
-    refine ⟨USize.le_iff_toNat_le.2 (by have := USize.le_iff_toNat_le.1 r₁; rw [e] at this; lia),
+    refine ⟨USize.le_iff_toNat_le.2 (by have := USize.le_iff_toNat_le.1 r₁; rw [e] at this; lia -filterFacts +splitMatch),
       r₂, fun k hk₁ hk₂ hk => ?_, r₄⟩
     rcases Nat.eq_or_lt_of_le hk₁ with e' | e'
     · subst e'
       rw [String.getUTF8Byte_eq_getElem] at hb
       exact (isDigitB_iff _).1 hb
-    · exact r₃ k (by rw [e]; lia) hk₂ hk
+    · exact r₃ k (by rw [e]; lia -filterFacts +splitMatch) hk₂ hk
   | case2 i h hb =>
     rw [digitsEnd, dite_eq_left h, ite_eq_right hb]
-    refine ⟨USize.le_refl _, hi, fun k hk₁ hk₂ => absurd hk₂ (by lia), fun _ hk => ?_⟩
+    refine ⟨USize.le_refl _, hi, fun k hk₁ hk₂ => absurd hk₂ (by lia -filterFacts +splitMatch), fun _ hk => ?_⟩
     rw [String.getUTF8Byte_eq_getElem] at hb
     exact fun h' => hb ((isDigitB_iff _).2 h')
   | case3 i h =>
     rw [digitsEnd, dite_eq_right h]
-    refine ⟨USize.le_refl _, hi, fun k hk₁ hk₂ => absurd hk₂ (by lia), fun h' => absurd h' h⟩
+    refine ⟨USize.le_refl _, hi, fun k hk₁ hk₂ => absurd hk₂ (by lia -filterFacts +splitMatch), fun h' => absurd h' h⟩
 
 private theorem bytes_eq (s : String) : bytes s = s.toList.flatMap String.utf8EncodeChar := by
   rw [bytes, ← String.utf8Encode_toList, List.utf8Encode]
@@ -357,7 +357,7 @@ private theorem scanB_cases (s : String) :
       exact r₃ k (by simp) (Nat.lt_of_lt_of_le hk' (Nat.min_le_left _ _)) _
     have hq := foldl_digits _ htake 0 (by decide)
     have hq' : ((bytes s).take j.toNat = []) ↔ j.toNat = 0 := by
-      rw [List.take_eq_nil_iff, ← List.length_eq_zero_iff, hlen]; lia
+      rw [List.take_eq_nil_iff, ← List.length_eq_zero_iff, hlen]; lia -filterFacts +splitMatch
     have hisNat : isNatB s = isNatBLoop s j.toNat (if j = 0 then 0 else 1) := by
       rw [isNatB_bytes, loop_eq, hsplit, List.foldl_append, hq]
       congr 2
@@ -370,13 +370,13 @@ private theorem scanB_cases (s : String) :
       have e : j.toNat = s.utf8ByteSize := by rw [hjn, hn]
       have hz : (s.utf8ByteSize.toUSize = 0) ↔ s.utf8ByteSize = 0 := by
         rw [← USize.toNat_inj, hn]; simp
-      refine ⟨by rw [ite_eq_left hjn]; simp only [hz], ?_, fun k hk => r₃ k (by simp) (by lia) hk⟩
-      rw [isNatB_bytes, hsplit, List.foldl_append, hq, List.drop_of_length_le (by lia),
+      refine ⟨by rw [ite_eq_left hjn]; simp only [hz], ?_, fun k hk => r₃ k (by simp) (by lia -filterFacts +splitMatch) hk⟩
+      rw [isNatB_bytes, hsplit, List.foldl_append, hq, List.drop_of_length_le (by lia -filterFacts +splitMatch),
         List.foldl_nil]
       by_cases e0 : s.utf8ByteSize = 0
-      · have : (bytes s).take j.toNat = [] := by rw [hq']; lia
+      · have : (bytes s).take j.toNat = [] := by rw [hq']; lia -filterFacts +splitMatch
         simp [this, e0]
-      · have : ¬ (bytes s).take j.toNat = [] := by rw [hq']; lia
+      · have : ¬ (bytes s).take j.toNat = [] := by rw [hq']; lia -filterFacts +splitMatch
         simp [this, e0]
     · left
       rw [ite_eq_right hjn, ← hisNat]

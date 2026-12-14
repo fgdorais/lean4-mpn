@@ -47,30 +47,30 @@ public theorem shlStep_spec (s : Nat) (hs : s < 32) (v c : UInt32) (hc : c.toNat
   have hv := v.toNat_lt
   have hs' : s.toUInt64.toNat = s := by
     simp only [Nat.toUInt64, UInt64.toNat_ofNat']
-    exact Nat.mod_eq_of_lt (by lia)
+    exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
   have hQ : (2 : Nat) ^ 32 = 2 ^ s * 2 ^ (32 - s) := by
-    rw [← Nat.pow_add]; congr 1; lia
+    rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
   have hlt : v.toNat * 2 ^ s < 2 ^ 32 * 2 ^ s := Nat.mul_lt_mul_of_pos_right hv (Nat.two_pow_pos _)
   have h64 : 2 ^ 32 * 2 ^ s ≤ 2 ^ 64 := by
-    rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by decide) (by lia)
+    rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
   have hw : (v.toUInt64 <<< s.toUInt64).toNat = v.toNat * 2 ^ s := by
-    rw [UInt64.toNat_shiftLeft, hs', Nat.mod_eq_of_lt (show s < 64 by lia),
-      UInt32.toNat_toUInt64, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia)]
+    rw [UInt64.toNat_shiftLeft, hs', Nat.mod_eq_of_lt (show s < 64 by lia -filterFacts +splitMatch),
+      UInt32.toNat_toUInt64, Nat.shiftLeft_eq, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   -- The low limb of `v 2^s` is a multiple of `2^s`, so adding `c < 2^s` stays below `β`.
   have hlow : v.toNat * 2 ^ s % 2 ^ 32 + c.toNat < 2 ^ 32 := by
     rw [hQ, Nat.mul_comm v.toNat, Nat.mul_mod_mul_left]
     have hm := Nat.mod_lt v.toNat (Nat.two_pow_pos (32 - s))
-    have := Nat.mul_le_mul_left (2 ^ s) (show v.toNat % 2 ^ (32 - s) + 1 ≤ 2 ^ (32 - s) by lia)
+    have := Nat.mul_le_mul_left (2 ^ s) (show v.toNat % 2 ^ (32 - s) + 1 ≤ 2 ^ (32 - s) by lia -filterFacts +splitMatch)
     rw [Nat.mul_succ] at this
-    lia
+    lia -filterFacts +splitMatch
   have hq : v.toNat * 2 ^ s / 2 ^ 32 < 2 ^ s := by
     rw [Nat.div_lt_iff_lt_mul (by decide)]; exact Nat.lt_of_lt_of_eq hlt (Nat.mul_comm _ _)
   simp only [shlStep, UInt32.toNat_add, UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, hw,
     UInt64.reduceToNat, Nat.shiftRight_eq_div_pow, Nat.reduceMod]
-  rw [Nat.mod_eq_of_lt (show v.toNat * 2 ^ s / 2 ^ 32 < 2 ^ 32 by lia), Nat.mod_eq_of_lt hlow]
+  rw [Nat.mod_eq_of_lt (show v.toNat * 2 ^ s / 2 ^ 32 < 2 ^ 32 by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt hlow]
   refine ⟨?_, hq⟩
   have := Nat.mod_add_div (v.toNat * 2 ^ s) (2 ^ 32)
-  lia
+  lia -filterFacts +splitMatch
 
 /-! ## Shifts of slices
 

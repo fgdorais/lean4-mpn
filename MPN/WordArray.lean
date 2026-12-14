@@ -37,8 +37,8 @@ public theorem _root_.USize.toNat_add_one_of_lt {j n : USize} (h : j < n) :
     (j + 1).toNat = j.toNat + 1 := by
   have := USize.lt_iff_toNat_lt.1 h
   have := n.toNat_lt_size
-  have : 4294967296 ≤ USize.size := by cases USize.size_eq <;> lia
-  rw [USize.toNat_add_of_lt (a := j) (b := 1) (by rw [USize.toNat_one]; lia), USize.toNat_one]
+  have : 4294967296 ≤ USize.size := by cases USize.size_eq <;> lia -filterFacts +splitMatch
+  rw [USize.toNat_add_of_lt (a := j) (b := 1) (by rw [USize.toNat_one]; lia -filterFacts +splitMatch), USize.toNat_one]
 
 namespace WordArray
 
@@ -53,8 +53,8 @@ public theorem lt_of_fitsU {n : Nat} (h : fitsU n = true) : n < USize.size := by
   simp only [fitsU, Bool.or_eq_true, decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq] at h
   have := USize.size_eq
   rcases h with h | ⟨h₁, h₂⟩
-  · rcases this with e | e <;> rw [e] <;> lia
-  · rw [USize.size, h₁]; lia
+  · rcases this with e | e <;> rw [e] <;> lia -filterFacts +splitMatch
+  · rw [USize.size, h₁]; lia -filterFacts +splitMatch
 
 variable {A L : Type} [LA : LimbArray A L]
 
@@ -68,13 +68,15 @@ public abbrev LoopBound (arr : A) (rs n : USize) : Prop :=
 public theorem LoopBound.toNat_add {arr : A} {rs n j : USize} (hr : LoopBound arr rs n)
     (h : j < n) : (rs + j).toNat = rs.toNat + j.toNat := by
   have := USize.lt_iff_toNat_lt.1 h
-  exact USize.toNat_add_of_lt (by lia)
+  have := hr.2
+  exact USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)
 
 public theorem LoopBound.uset_bound {arr : A} {rs n j : USize} (hr : LoopBound arr rs n)
     (h : j < n) : (rs + j).toNat < LA.size arr := by
   have := USize.lt_iff_toNat_lt.1 h
+  have := hr.1
   rw [hr.toNat_add h]
-  lia
+  lia -filterFacts +splitMatch
 
 /-- The same bounds on an array of the same size. -/
 public theorem LoopBound.of_size {arr arr' : A} {rs n : USize} (hr : LoopBound arr rs n)
@@ -239,16 +241,16 @@ namespace WordArray
 
 /-- A sum below `2 B` carries at most `1`. -/
 public theorem carry_le {s B : Nat} (h : s < 2 * B) : s / B ≤ 1 :=
-  Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul (by lia)).2 (by lia))
+  Nat.le_of_lt_succ ((Nat.div_lt_iff_lt_mul (by lia -filterFacts +splitMatch)).2 (by lia -filterFacts +splitMatch))
 
 /-- `(a - b) % B` with its borrow, for `a, b < B`. -/
 public theorem sub_mod_eq {a b B : Nat} (ha : a < B) (hb : b < B) :
     (a + (B - b)) % B + b = a + B * (if a < b then 1 else 0) := by
   split
-  · rw [Nat.mod_eq_of_lt (by lia)]; lia
-  · rw [show a + (B - b) = (a - b) + B * 1 by lia, Nat.add_mul_mod_self_left,
-      Nat.mod_eq_of_lt (by lia)]
-    lia
+  · rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+  · rw [show a + (B - b) = (a - b) + B * 1 by lia -filterFacts +splitMatch, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    lia -filterFacts +splitMatch
 
 variable {A L : Type} [LA : LimbArray A L] [R : WordArray A L]
 
@@ -269,28 +271,28 @@ public theorem div2_rem (hi lo d : L) (h : LA.val hi < LA.val d) :
   generalize LA.val lo = Lo at *
   generalize LA.val d = D at *
   generalize 2 ^ LA.w = B at *
-  have hD : 0 < D := by lia
+  have hD : 0 < D := by lia -filterFacts +splitMatch
   have e := Nat.div_add_mod (H * B + Lo) D
   have hr := Nat.mod_lt (H * B + Lo) hD
   generalize (H * B + Lo) / D = q at *
   generalize (H * B + Lo) % D = r at *
   -- `m` is `q D` modulo `B`, and `m + r` is `Lo` or `Lo + B`.
-  have hB : 0 < B := by lia
+  have hB : 0 < B := by lia -filterFacts +splitMatch
   have hm := Nat.mod_lt (q * D) hB
   have hmr : (q * D % B + r) % B = Lo := by
     rw [Nat.mod_add_mod, Nat.mul_comm, e, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hl]
-  have hk := carry_le (s := q * D % B + r) (B := B) (by lia)
+  have hk := carry_le (s := q * D % B + r) (B := B) (by lia -filterFacts +splitMatch)
   have e₂ := Nat.mod_add_div (q * D % B + r) B
   rw [hmr] at e₂
   generalize q * D % B = m at *
   generalize (m + r) / B = k at *
   have h₁ : (Lo + (B - m)) % B = r := by
     rcases Nat.lt_or_ge k 1 with h₀ | h₁
-    · obtain rfl : k = 0 := by lia
-      rw [show Lo + (B - m) = r + B * 1 by lia, Nat.add_mul_mod_self_left,
-        Nat.mod_eq_of_lt (by lia)]
-    · obtain rfl : k = 1 := by lia
-      rw [show Lo + (B - m) = r by lia, Nat.mod_eq_of_lt (by lia)]
+    · obtain rfl : k = 0 := by lia -filterFacts +splitMatch
+      rw [show Lo + (B - m) = r + B * 1 by lia -filterFacts +splitMatch, Nat.add_mul_mod_self_left,
+        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    · obtain rfl : k = 1 := by lia -filterFacts +splitMatch
+      rw [show Lo + (B - m) = r by lia -filterFacts +splitMatch, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   exact ⟨h₁, by rw [h₁]; exact e⟩
 
 /-- `x + c` with its carry. -/
@@ -298,8 +300,8 @@ public theorem incr_step (x c : L) :
     LA.val (R.add x c) + 2 ^ LA.w * LA.val (R.addh R.zero x c) = LA.val x + LA.val c := by
   have hx := LA.val_lt x; have hc := LA.val_lt c; have hB := four_le (R := R)
   rw [R.val_add, R.val_addh, R.val_zero, Nat.zero_add]
-  have := carry_le (s := LA.val x + LA.val c) (B := 2 ^ LA.w) (by lia)
-  rw [Nat.mod_eq_of_lt (a := _ / _) (by lia)]
+  have := carry_le (s := LA.val x + LA.val c) (B := 2 ^ LA.w) (by lia -filterFacts +splitMatch)
+  rw [Nat.mod_eq_of_lt (a := _ / _) (by lia -filterFacts +splitMatch)]
   exact Nat.mod_add_div _ _
 
 /-- `x - c` with its borrow. -/
@@ -307,7 +309,7 @@ public theorem decr_step (x c : L) :
     LA.val (R.sub x c) + LA.val c = LA.val x + 2 ^ LA.w * LA.val (R.subh R.zero x c) := by
   have hx := LA.val_lt x; have hc := LA.val_lt c; have hB := four_le (R := R)
   rw [R.val_sub, R.val_subh, R.val_zero, Nat.zero_add, sub_mod_eq hx hc]
-  split <;> simp [Nat.mod_eq_of_lt (show 1 < 2 ^ LA.w by lia)]
+  split <;> simp [Nat.mod_eq_of_lt (show 1 < 2 ^ LA.w by lia -filterFacts +splitMatch)]
 
 /-- `x + y + c` with its carry. -/
 public theorem add_step (x y c : L) :
@@ -320,16 +322,16 @@ public theorem add_step (x y c : L) :
   generalize LA.val y = Y at *
   generalize LA.val c = C at *
   generalize 2 ^ LA.w = B at *
-  have h₁ : (X + Y) / B ≤ 1 := carry_le (by lia)
-  have hm := Nat.mod_lt (X + Y) (show 0 < B by lia)
-  have h₂ : ((X + Y) % B + C) / B ≤ 1 := carry_le (by lia)
-  rw [Nat.mod_eq_of_lt (a := (X + Y) / B) (by lia), Nat.mod_eq_of_lt (a := (X + Y) / B + _) (by lia)]
+  have h₁ : (X + Y) / B ≤ 1 := carry_le (by lia -filterFacts +splitMatch)
+  have hm := Nat.mod_lt (X + Y) (show 0 < B by lia -filterFacts +splitMatch)
+  have h₂ : ((X + Y) % B + C) / B ≤ 1 := carry_le (by lia -filterFacts +splitMatch)
+  rw [Nat.mod_eq_of_lt (a := (X + Y) / B) (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (a := (X + Y) / B + _) (by lia -filterFacts +splitMatch)]
   have e₁ := Nat.mod_add_div (X + Y) B
   have e₂ := Nat.mod_add_div ((X + Y) % B + C) B
   generalize (X + Y) / B = q₁ at *
   generalize ((X + Y) % B + C) / B = q₂ at *
   rw [Nat.mul_add]
-  lia
+  lia -filterFacts +splitMatch
 
 /-- `x - y - c` with its borrow. -/
 public theorem sub_step (x y c : L) :
@@ -343,15 +345,15 @@ public theorem sub_step (x y c : L) :
   generalize LA.val c = C at *
   generalize 2 ^ LA.w = B at *
   have e₁ := sub_mod_eq hx hy
-  have hm := Nat.mod_lt (X + (B - Y)) (show 0 < B by lia)
+  have hm := Nat.mod_lt (X + (B - Y)) (show 0 < B by lia -filterFacts +splitMatch)
   have e₂ := sub_mod_eq hm hc
   generalize (X + (B - Y)) % B = D at *
-  rw [Nat.mod_eq_of_lt (a := if X < Y then 1 else 0) (by split <;> lia),
-    Nat.mod_eq_of_lt (a := (if X < Y then 1 else 0) + _) (by split <;> split <;> lia)]
+  rw [Nat.mod_eq_of_lt (a := if X < Y then 1 else 0) (by split <;> lia -filterFacts +splitMatch),
+    Nat.mod_eq_of_lt (a := (if X < Y then 1 else 0) + _) (by split <;> split <;> lia -filterFacts +splitMatch)]
   generalize (if X < Y then 1 else 0) = b₁ at *
   generalize (if D < C then 1 else 0) = b₂ at *
   rw [Nat.mul_add]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem LoopBound.of_uset {arr : A} {rs n : USize} (hr : LoopBound arr rs n)
     (i : USize) (v : L) (h) : LoopBound (R.uset arr i v h) rs n :=
@@ -363,7 +365,7 @@ public theorem valAt_uset_of (a : A) (i : USize) (v : L) (h : i.toNat < LA.size 
     LimbArray.valAt (R.uset a i v h) lo n = LimbArray.valAt a lo n :=
   LimbArray.valAt_congr _ fun k h₁ h₂ => by
     rw [R.get_uset]
-    simp only [show ¬(i.toNat = k) by lia, ↓reduceIte]
+    simp only [show ¬(i.toNat = k) by lia -filterFacts +splitMatch, ↓reduceIte]
 
 /-! ## In-place loops
 
@@ -384,7 +386,7 @@ termination_by n.toNat - j.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   rw [USize.toNat_add_one_of_lt h]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem foldUInPlace_lt {β : Type} (n : USize) (f : (j : USize) → j < n → L → β → L × β)
     (arr : A) (rs : USize) (hr : LoopBound arr rs n) (j : USize) (b : β) (h : j < n) :
@@ -444,7 +446,7 @@ termination_by n.toNat - j.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   rw [USize.toNat_add_one_of_lt h]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem size_foldUInPlace2 {β : Type} (n : USize)
     (f : (j : USize) → j < n → L → L → β → L × β) (arr : A)
@@ -521,27 +523,27 @@ public theorem foldUInPlace2_spec {β : Type} (n : USize)
     have hv : LA.get (foldUInPlace2 n f (R.uset arr (rs + j) p.1 (hr.uset_bound h)) rs xs ys
         (hr.of_uset ..) (hx.of_uset ..) (hy.of_uset ..) (j + 1) p.2).1 (rs.toNat + j.toNat) =
           p.1 := by
-      rw [ih₂ _ (.inl (by lia)), R.get_uset]
+      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)), R.get_uset]
       simp [hri]
     have hX : LimbArray.valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (xs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (xs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia -filterFacts +splitMatch)
     have hY : LimbArray.valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (ys.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (ys.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia -filterFacts +splitMatch)
     have hx' : R.uget arr (xs + j) (hx.uset_bound h) = LA.get arr (xs.toNat + j.toNat) := by
       rw [R.uget_eq, hxi]
     have hy' : R.uget arr (ys + j) (hy.uset_bound h) = LA.get arr (ys.toNat + j.toNat) := by
       rw [R.uget_eq, hyi]
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
-    · rw [ih₂ i (by lia), R.get_uset]
+    · rw [ih₂ i (by lia -filterFacts +splitMatch), R.get_uset]
       simp only [hri]
-      split <;> lia
+      split <;> lia -filterFacts +splitMatch
     · rw [hX, hY] at ih₃
-      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
-      rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc,
+      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
+      rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch, ← Nat.add_assoc, ← Nat.add_assoc,
         ← Nat.add_assoc] at ih₃
       have hl := law j h (R.uget arr (xs + j) (hx.uset_bound h))
         (R.uget arr (ys + j) (hy.uset_bound h)) b hb
@@ -563,7 +565,7 @@ public theorem foldUInPlace2_spec {β : Type} (n : USize)
       grind
   | case2 arr hr hx hy j b h =>
     rw [foldUInPlace2]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
     simp [h, this, Nat.add_comm, hb]
 
 /-- One step of the carry law of a fold, from the law of the rest. -/
@@ -602,7 +604,7 @@ termination_by n.toNat - j.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   rw [USize.toNat_add_one_of_lt h]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem size_foldUInPlace2x2 {β₁ β₂ : Type} (n : USize)
     (f₁ : (j : USize) → j < n → L → L → β₁ → L × β₁)
@@ -713,40 +715,40 @@ public theorem foldUInPlace2x2_spec {β₁ β₂ : Type} (n : USize)
       by_cases e₁ : i = ts.toNat + j.toNat
       · simp [e₁]
       · by_cases e₂ : i = rs.toNat + j.toNat
-        · simp [e₂, show ¬ ts.toNat = rs.toNat by lia, show ¬ rs.toNat = ts.toNat by lia]
-        · simp [e₁, e₂, show ¬ ts.toNat + j.toNat = i by lia,
-            show ¬ rs.toNat + j.toNat = i by lia]
+        · simp [e₂, show ¬ ts.toNat = rs.toNat by lia -filterFacts +splitMatch, show ¬ rs.toNat = ts.toNat by lia -filterFacts +splitMatch]
+        · simp [e₁, e₂, show ¬ ts.toNat + j.toNat = i by lia -filterFacts +splitMatch,
+            show ¬ rs.toNat + j.toNat = i by lia -filterFacts +splitMatch]
     have hv₁ : LA.get F.1 (rs.toNat + j.toNat) = p.1 := by
-      rw [ih₂ _ (.inl (by lia)) (by lia), hget]
-      simp only [show ¬ rs.toNat + j.toNat = ts.toNat + j.toNat by lia, ↓reduceIte]
+      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ rs.toNat + j.toNat = ts.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hv₂ : LA.get F.1 (ts.toNat + j.toNat) = q.1 := by
-      rw [ih₂ _ (by lia) (.inl (by lia)), hget]
+      rw [ih₂ _ (by lia -filterFacts +splitMatch) (.inl (by lia -filterFacts +splitMatch)), hget]
       simp only [↓reduceIte]
     have hX : LimbArray.valAt (R.uset a₁ (ts + j) q.1 ((ht.of_uset ..).uset_bound h))
         (xs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (xs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
       LimbArray.valAt_congr _ fun i _ _ => by
         rw [hget]
-        simp only [show ¬ i = ts.toNat + j.toNat by lia, show ¬ i = rs.toNat + j.toNat by lia,
+        simp only [show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch,
           ↓reduceIte]
     have hY : LimbArray.valAt (R.uset a₁ (ts + j) q.1 ((ht.of_uset ..).uset_bound h))
         (ys.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (ys.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
       LimbArray.valAt_congr _ fun i _ _ => by
         rw [hget]
-        simp only [show ¬ i = ts.toNat + j.toNat by lia, show ¬ i = rs.toNat + j.toNat by lia,
+        simp only [show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch,
           ↓reduceIte]
     have hx' : x = LA.get arr (xs.toNat + j.toNat) := by simp only [x]; rw [R.uget_eq, hxi]
     have hy' : y = LA.get arr (ys.toNat + j.toNat) := by simp only [y]; rw [R.uget_eq, hyi]
     rw [hX, hY] at ih₃ ih₄
-    obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
-    rw [show n.toNat - (j.toNat + 1) = k by lia] at ih₃ ih₄
+    obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
+    rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch] at ih₃ ih₄
     simp only [← Nat.add_assoc] at ih₃ ih₄
     have hl₁ := law₁ j h x y b₁ hb₁
     have hl₂ := law₂ j h x y b₂ hb₂
     refine ⟨ih₁, ih₀₁, ih₀₂, fun i hi₁ hi₂ => ?_, ?_, ?_⟩
-    · rw [ih₂ i (by lia) (by lia), hget]
-      simp only [show ¬ i = ts.toNat + j.toNat by lia, show ¬ i = rs.toNat + j.toNat by lia,
+    · rw [ih₂ i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch,
         ↓reduceIte]
     · rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, LimbArray.valAt_succ, hv₁, Nat.mul_succ,
         Nat.pow_add, ← hx', ← hy']
@@ -756,7 +758,7 @@ public theorem foldUInPlace2x2_spec {β₁ β₂ : Type} (n : USize)
       exact law_step ih₄ hl₂
   | case2 arr hr ht hx hy j b₁ b₂ h =>
     rw [foldUInPlace2x2]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
     simp [h, this, Nat.add_comm, hb₁, hb₂]
 
 /--
@@ -789,7 +791,7 @@ termination_by n.toNat - j.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   rw [USize.toNat_add_one_of_lt h]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem size_foldUInPlace3 {β₁ β₂ β₃ : Type} (n : USize)
     (f₁ : (j : USize) → j < n → L → β₁ → L × β₁)
@@ -915,21 +917,21 @@ public theorem foldUInPlace3_spec {β₁ β₂ β₃ : Type} (n : USize)
       by_cases e₁ : i = us.toNat + j.toNat
       · simp [e₁]
       · by_cases e₂ : i = ts.toNat + j.toNat
-        · simp [e₂, show ¬ us.toNat = ts.toNat by lia, show ¬ ts.toNat = us.toNat by lia]
+        · simp [e₂, show ¬ us.toNat = ts.toNat by lia -filterFacts +splitMatch, show ¬ ts.toNat = us.toNat by lia -filterFacts +splitMatch]
         · by_cases e₃ : i = rs.toNat + j.toNat
-          · simp [e₃, show ¬ us.toNat = rs.toNat by lia, show ¬ rs.toNat = us.toNat by lia,
-              show ¬ ts.toNat = rs.toNat by lia, show ¬ rs.toNat = ts.toNat by lia]
-          · simp [e₁, e₂, e₃, show ¬ us.toNat + j.toNat = i by lia,
-              show ¬ ts.toNat + j.toNat = i by lia, show ¬ rs.toNat + j.toNat = i by lia]
+          · simp [e₃, show ¬ us.toNat = rs.toNat by lia -filterFacts +splitMatch, show ¬ rs.toNat = us.toNat by lia -filterFacts +splitMatch,
+              show ¬ ts.toNat = rs.toNat by lia -filterFacts +splitMatch, show ¬ rs.toNat = ts.toNat by lia -filterFacts +splitMatch]
+          · simp [e₁, e₂, e₃, show ¬ us.toNat + j.toNat = i by lia -filterFacts +splitMatch,
+              show ¬ ts.toNat + j.toNat = i by lia -filterFacts +splitMatch, show ¬ rs.toNat + j.toNat = i by lia -filterFacts +splitMatch]
     have hv₁ : LA.get F.1 (rs.toNat + j.toNat) = p.1 := by
-      rw [ih₂ _ (.inl (by lia)) (by lia) (by lia), hget]
-      simp only [show ¬ rs.toNat + j.toNat = us.toNat + j.toNat by lia,
-        show ¬ rs.toNat + j.toNat = ts.toNat + j.toNat by lia, ↓reduceIte]
+      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ rs.toNat + j.toNat = us.toNat + j.toNat by lia -filterFacts +splitMatch,
+        show ¬ rs.toNat + j.toNat = ts.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hv₂ : LA.get F.1 (ts.toNat + j.toNat) = q.1 := by
-      rw [ih₂ _ (by lia) (.inl (by lia)) (by lia), hget]
-      simp only [show ¬ ts.toNat + j.toNat = us.toNat + j.toNat by lia, ↓reduceIte]
+      rw [ih₂ _ (by lia -filterFacts +splitMatch) (.inl (by lia -filterFacts +splitMatch)) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ ts.toNat + j.toNat = us.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hv₃ : LA.get F.1 (us.toNat + j.toNat) = r.1 := by
-      rw [ih₂ _ (by lia) (by lia) (.inl (by lia)), hget]
+      rw [ih₂ _ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (.inl (by lia -filterFacts +splitMatch)), hget]
       simp only [↓reduceIte]
     have hWr : LimbArray.valAt
         (R.uset a₂ (us + j) r.1 (((hu.of_uset ..).of_uset ..).uset_bound h))
@@ -937,40 +939,40 @@ public theorem foldUInPlace3_spec {β₁ β₂ β₃ : Type} (n : USize)
         LimbArray.valAt arr (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
       LimbArray.valAt_congr _ fun i _ _ => by
         rw [hget]
-        simp only [show ¬ i = us.toNat + j.toNat by lia, show ¬ i = ts.toNat + j.toNat by lia,
-          show ¬ i = rs.toNat + j.toNat by lia, ↓reduceIte]
+        simp only [show ¬ i = us.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch,
+          show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hWt : LimbArray.valAt
         (R.uset a₂ (us + j) r.1 (((hu.of_uset ..).of_uset ..).uset_bound h))
           (ts.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
         LimbArray.valAt arr (ts.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
       LimbArray.valAt_congr _ fun i _ _ => by
         rw [hget]
-        simp only [show ¬ i = us.toNat + j.toNat by lia, show ¬ i = ts.toNat + j.toNat by lia,
-          show ¬ i = rs.toNat + j.toNat by lia, ↓reduceIte]
+        simp only [show ¬ i = us.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch,
+          show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hWu : LimbArray.valAt
         (R.uset a₂ (us + j) r.1 (((hu.of_uset ..).of_uset ..).uset_bound h))
           (us.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
         LimbArray.valAt arr (us.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
       LimbArray.valAt_congr _ fun i _ _ => by
         rw [hget]
-        simp only [show ¬ i = us.toNat + j.toNat by lia, show ¬ i = ts.toNat + j.toNat by lia,
-          show ¬ i = rs.toNat + j.toNat by lia, ↓reduceIte]
+        simp only [show ¬ i = us.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch,
+          show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hx' : x = LA.get arr (rs.toNat + j.toNat) := by simp only [x]; rw [R.uget_eq, hri]
     have hy' : y = LA.get arr (ts.toNat + j.toNat) := by simp only [y]; rw [R.uget_eq, hti]
     have hz' : z = LA.get arr (us.toNat + j.toNat) := by simp only [z]; rw [R.uget_eq, hui]
     rw [hWr] at ih₃
     rw [hWt] at ih₄
     rw [hWu] at ih₅
-    obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
-    rw [show n.toNat - (j.toNat + 1) = k by lia] at ih₃ ih₄ ih₅
+    obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
+    rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch] at ih₃ ih₄ ih₅
     simp only [← Nat.add_assoc] at ih₃ ih₄ ih₅
     have hl₁ := law₁ j h x b₁ hb₁
     have hl₂ := law₂ j h y b₂ hb₂
     have hl₃ := law₃ j h z b₃ hb₃
     refine ⟨ih₁, ih₀₁, ih₀₂, ih₀₃, fun i hi₁ hi₂ hi₃ => ?_, ?_, ?_, ?_⟩
-    · rw [ih₂ i (by lia) (by lia) (by lia), hget]
-      simp only [show ¬ i = us.toNat + j.toNat by lia, show ¬ i = ts.toNat + j.toNat by lia,
-        show ¬ i = rs.toNat + j.toNat by lia, ↓reduceIte]
+    · rw [ih₂ i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ i = us.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch,
+        show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     · rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, wsum_succ, hv₁, Nat.mul_succ,
         Nat.pow_add, ← hx', wsum_succ]
       exact law3_step ih₃ hl₁
@@ -982,7 +984,7 @@ public theorem foldUInPlace3_spec {β₁ β₂ β₃ : Type} (n : USize)
       exact law3_step ih₅ hl₃
   | case2 arr hr ht hu j b₁ b₂ b₃ h =>
     rw [foldUInPlace3]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
     simp [h, this, wsum, hb₁, hb₂, hb₃, Nat.add_comm]
 
 /-- `foldUInPlace3` followed by `g` on the new array and the last accumulators. -/
@@ -1034,7 +1036,7 @@ termination_by n.toNat - j.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   rw [USize.toNat_add_one_of_lt h]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem size_foldUInPlace3Chain {β₁ β₂ β₃ : Type} (n : USize)
     (f₁ : (j : USize) → j < n → L → L → β₁ → L × β₁)
@@ -1144,21 +1146,21 @@ public theorem foldUInPlace3Chain_spec {β₁ β₂ β₃ : Type} (n : USize)
       by_cases e₁ : i = us.toNat + j.toNat
       · simp [e₁]
       · by_cases e₂ : i = ts.toNat + j.toNat
-        · simp [e₂, show ¬ us.toNat = ts.toNat by lia, show ¬ ts.toNat = us.toNat by lia]
+        · simp [e₂, show ¬ us.toNat = ts.toNat by lia -filterFacts +splitMatch, show ¬ ts.toNat = us.toNat by lia -filterFacts +splitMatch]
         · by_cases e₃ : i = rs.toNat + j.toNat
-          · simp [e₃, show ¬ us.toNat = rs.toNat by lia, show ¬ rs.toNat = us.toNat by lia,
-              show ¬ ts.toNat = rs.toNat by lia, show ¬ rs.toNat = ts.toNat by lia]
-          · simp [e₁, e₂, e₃, show ¬ us.toNat + j.toNat = i by lia,
-              show ¬ ts.toNat + j.toNat = i by lia, show ¬ rs.toNat + j.toNat = i by lia]
+          · simp [e₃, show ¬ us.toNat = rs.toNat by lia -filterFacts +splitMatch, show ¬ rs.toNat = us.toNat by lia -filterFacts +splitMatch,
+              show ¬ ts.toNat = rs.toNat by lia -filterFacts +splitMatch, show ¬ rs.toNat = ts.toNat by lia -filterFacts +splitMatch]
+          · simp [e₁, e₂, e₃, show ¬ us.toNat + j.toNat = i by lia -filterFacts +splitMatch,
+              show ¬ ts.toNat + j.toNat = i by lia -filterFacts +splitMatch, show ¬ rs.toNat + j.toNat = i by lia -filterFacts +splitMatch]
     have hv₁ : LA.get F.1 (rs.toNat + j.toNat) = p.1 := by
-      rw [ih₂ _ (.inl (by lia)) (by lia) (by lia), hget]
-      simp only [show ¬ rs.toNat + j.toNat = us.toNat + j.toNat by lia,
-        show ¬ rs.toNat + j.toNat = ts.toNat + j.toNat by lia, ↓reduceIte]
+      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ rs.toNat + j.toNat = us.toNat + j.toNat by lia -filterFacts +splitMatch,
+        show ¬ rs.toNat + j.toNat = ts.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hv₂ : LA.get F.1 (ts.toNat + j.toNat) = q.1 := by
-      rw [ih₂ _ (by lia) (.inl (by lia)) (by lia), hget]
-      simp only [show ¬ ts.toNat + j.toNat = us.toNat + j.toNat by lia, ↓reduceIte]
+      rw [ih₂ _ (by lia -filterFacts +splitMatch) (.inl (by lia -filterFacts +splitMatch)) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ ts.toNat + j.toNat = us.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hv₃ : LA.get F.1 (us.toNat + j.toNat) = r.1 := by
-      rw [ih₂ _ (by lia) (by lia) (.inl (by lia)), hget]
+      rw [ih₂ _ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (.inl (by lia -filterFacts +splitMatch)), hget]
       simp only [↓reduceIte]
     have hW : ∀ o, (o = rs.toNat ∨ o = ts.toNat ∨ o = us.toNat ∨ o = vs.toNat) →
         LimbArray.valAt
@@ -1168,8 +1170,8 @@ public theorem foldUInPlace3Chain_spec {β₁ β₂ β₃ : Type} (n : USize)
       intro o ho
       exact LimbArray.valAt_congr _ fun i _ _ => by
         rw [hget]
-        simp only [show ¬ i = us.toNat + j.toNat by lia, show ¬ i = ts.toNat + j.toNat by lia,
-          show ¬ i = rs.toNat + j.toNat by lia, ↓reduceIte]
+        simp only [show ¬ i = us.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch,
+          show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     have hx' : x = LA.get arr (rs.toNat + j.toNat) := by simp only [x]; rw [R.uget_eq, hri]
     have hy' : y = LA.get arr (ts.toNat + j.toNat) := by simp only [y]; rw [R.uget_eq, hti]
     have hz' : z = LA.get arr (us.toNat + j.toNat) := by simp only [z]; rw [R.uget_eq, hui]
@@ -1177,16 +1179,16 @@ public theorem foldUInPlace3Chain_spec {β₁ β₂ β₃ : Type} (n : USize)
     rw [hW _ (.inl rfl), hW _ (.inr (.inl rfl))] at ih₃
     rw [hW _ (.inr (.inl rfl)), hW _ (.inr (.inr (.inl rfl)))] at ih₄
     rw [hW _ (.inr (.inr (.inl rfl))), hW _ (.inr (.inr (.inr rfl)))] at ih₅
-    obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
-    rw [show n.toNat - (j.toNat + 1) = k by lia] at ih₃ ih₄ ih₅
+    obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
+    rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch] at ih₃ ih₄ ih₅
     simp only [← Nat.add_assoc] at ih₃ ih₄ ih₅
     have hl₁ := law₁ j h x y b₁ hb₁
     have hl₂ := law₂ j h y z b₂ hb₂
     have hl₃ := law₃ j h z u b₃ hb₃
     refine ⟨ih₁, fun i hi₁ hi₂ hi₃ => ?_, ?_, ?_, ?_⟩
-    · rw [ih₂ i (by lia) (by lia) (by lia), hget]
-      simp only [show ¬ i = us.toNat + j.toNat by lia, show ¬ i = ts.toNat + j.toNat by lia,
-        show ¬ i = rs.toNat + j.toNat by lia, ↓reduceIte]
+    · rw [ih₂ i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), hget]
+      simp only [show ¬ i = us.toNat + j.toNat by lia -filterFacts +splitMatch, show ¬ i = ts.toNat + j.toNat by lia -filterFacts +splitMatch,
+        show ¬ i = rs.toNat + j.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
     · rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, LimbArray.valAt_succ, hv₁, Nat.mul_succ,
         Nat.pow_add, ← hx', ← hy']
       exact chain_step ih₃ hl₁
@@ -1198,7 +1200,7 @@ public theorem foldUInPlace3Chain_spec {β₁ β₂ β₃ : Type} (n : USize)
       exact chain_step ih₅ hl₃
   | case2 arr hr ht hu hv j b₁ b₂ b₃ h =>
     rw [foldUInPlace3Chain]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
     simp [h, this, Nat.add_comm]
 
 /-- `foldUInPlace3Chain` followed by `g` on the new array and the last accumulators. -/
@@ -1240,7 +1242,7 @@ termination_by n.toNat - j.toNat
 decreasing_by
   have := USize.lt_iff_toNat_lt.1 h
   rw [USize.toNat_add_one_of_lt h]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem size_foldUInPlace3R {β : Type} (n : USize)
     (f : (j : USize) → j < n → L → L → L → β → L × β) (arr : A)
@@ -1329,20 +1331,20 @@ public theorem foldUInPlace3R_spec {β : Type} (n : USize)
     have hv : LA.get (foldUInPlace3R n f (R.uset arr (rs + j) p.1 (hr.uset_bound h)) rs xs ys zs
         (hr.of_uset ..) (hx.of_uset ..) (hy.of_uset ..) (hz.of_uset ..) (j + 1) p.2).1
           (rs.toNat + j.toNat) = p.1 := by
-      rw [ih₂ _ (.inl (by lia)), R.get_uset]
+      rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)), R.get_uset]
       simp [hri]
     have hX : LimbArray.valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (xs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (xs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia -filterFacts +splitMatch)
     have hY : LimbArray.valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (ys.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (ys.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia -filterFacts +splitMatch)
     have hZ : LimbArray.valAt (R.uset arr (rs + j) p.1 (hr.uset_bound h))
         (zs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) =
           LimbArray.valAt arr (zs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia)
+      valAt_uset_of _ _ _ _ _ _ (by rw [hri]; lia -filterFacts +splitMatch)
     have hx' : R.uget arr (xs + j) (hx.uset_bound h) = LA.get arr (xs.toNat + j.toNat) := by
       rw [R.uget_eq, hxi]
     have hy' : R.uget arr (ys + j) (hy.uset_bound h) = LA.get arr (ys.toNat + j.toNat) := by
@@ -1350,12 +1352,12 @@ public theorem foldUInPlace3R_spec {β : Type} (n : USize)
     have hz' : R.uget arr (zs + j) (hz.uset_bound h) = LA.get arr (zs.toNat + j.toNat) := by
       rw [R.uget_eq, hzi]
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
-    · rw [ih₂ i (by lia), R.get_uset]
+    · rw [ih₂ i (by lia -filterFacts +splitMatch), R.get_uset]
       simp only [hri]
-      split <;> lia
+      split <;> lia -filterFacts +splitMatch
     · rw [hX, hY, hZ] at ih₃
-      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
-      rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc,
+      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
+      rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch, ← Nat.add_assoc, ← Nat.add_assoc,
         ← Nat.add_assoc, ← Nat.add_assoc] at ih₃
       have hl := law j h (R.uget arr (xs + j) (hx.uset_bound h))
         (R.uget arr (ys + j) (hy.uset_bound h)) (R.uget arr (zs + j) (hz.uset_bound h)) b hb
@@ -1371,7 +1373,7 @@ public theorem foldUInPlace3R_spec {β : Type} (n : USize)
       exact law3R_step ih₃ hl
   | case2 arr hr hx hy hz j b h =>
     rw [foldUInPlace3R]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
     simp [h, this, Nat.add_comm, hb]
 
 end WordArray

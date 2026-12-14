@@ -29,12 +29,12 @@ public theorem eq_sqrt {r N : Nat} (h₁ : r * r ≤ N) (h₂ : N < (r + 1) * (r
   have s₁ := Nat.sqrt_le N
   have s₂ := Nat.lt_succ_sqrt N
   rcases Nat.lt_trichotomy r (_root_.Nat.sqrt N) with h | h | h
-  · have := Nat.mul_self_le_mul_self (show r + 1 ≤ _root_.Nat.sqrt N by lia)
-    lia
+  · have := Nat.mul_self_le_mul_self (show r + 1 ≤ _root_.Nat.sqrt N by lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
   · exact h
-  · have := Nat.mul_self_le_mul_self (show _root_.Nat.sqrt N + 1 ≤ r by lia)
+  · have := Nat.mul_self_le_mul_self (show _root_.Nat.sqrt N + 1 ≤ r by lia -filterFacts +splitMatch)
     simp only [Nat.succ_eq_add_one] at s₂
-    lia
+    lia -filterFacts +splitMatch
 
 /-- `x ≤ ⌊√N⌋` when `x² ≤ N`. -/
 public theorem le_sqrt_of {x N : Nat} (h : x * x ≤ N) : x ≤ _root_.Nat.sqrt N := by
@@ -42,7 +42,7 @@ public theorem le_sqrt_of {x N : Nat} (h : x * x ≤ N) : x ≤ _root_.Nat.sqrt 
   have := Nat.mul_self_le_mul_self (show _root_.Nat.sqrt N + 1 ≤ x from hlt)
   have := Nat.lt_succ_sqrt N
   simp only [Nat.succ_eq_add_one] at this
-  lia
+  lia -filterFacts +splitMatch
 
 /-- One step of Newton's iteration stays at or above `s` when `s² ≤ N`, by AM-GM. -/
 public theorem le_newton {x s N : Nat} (hx : 0 < x) (hs : s * s ≤ N) :
@@ -50,7 +50,7 @@ public theorem le_newton {x s N : Nat} (hx : 0 < x) (hs : s * s ≤ N) :
   refine Nat.le_of_not_lt fun hlt => ?_
   have hN : N < x * (N / x + 1) := Nat.lt_mul_div_succ N hx
   generalize N / x = q at *
-  have h2 : x + q + 1 ≤ 2 * s := by lia
+  have h2 : x + q + 1 ≤ 2 * s := by lia -filterFacts +splitMatch
   have h3 := Nat.mul_self_le_mul_self h2
   -- `4 x (q + 1) ≤ (x + q + 1)²`, since their difference is a square.
   have h4 : 4 * (x * (q + 1)) ≤ (x + q + 1) * (x + q + 1) := by
@@ -61,10 +61,10 @@ public theorem le_newton {x s N : Nat} (hx : 0 < x) (hs : s * s ≤ N) :
       · exact Int.mul_nonneg h h
       · exact Int.mul_nonneg_of_nonpos_of_nonpos h h
     have h : ((4 * (x * (q + 1)) : Nat) : Int) ≤ (((x + q + 1) * (x + q + 1) : Nat) : Int) := by
-      push_cast; lia
+      push_cast; lia -filterFacts +splitMatch
     exact_mod_cast h
   have : 2 * s * (2 * s) = 4 * (s * s) := by rw [Nat.mul_mul_mul_comm]
-  lia
+  lia -filterFacts +splitMatch
 
 /-! ## Zimmermann's step -/
 
@@ -91,14 +91,14 @@ public theorem karatsuba_sqrt {B N' a₁ a₀ t q u : Nat} (ht : t = _root_.Nat.
   simp only [Nat.succ_eq_add_one] at h₂
   rw [← ht] at h₁ h₂
   have hr : N' - t * t ≤ 2 * t := by
-    rw [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul] at h₂; lia
-  have ht : 0 < 2 * t := by lia
+    rw [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul] at h₂; lia -filterFacts +splitMatch
+  have ht : 0 < 2 * t := by lia -filterFacts +splitMatch
   have hdm := Nat.div_add_mod ((N' - t * t) * B + a₁) (2 * t)
   have hu := Nat.mod_lt ((N' - t * t) * B + a₁) ht
   generalize ((N' - t * t) * B + a₁) / (2 * t) = q at *
   generalize ((N' - t * t) * B + a₁) % (2 * t) = u at *
   generalize hR : N' - t * t = r at *
-  have hN' : N' = t * t + r := by lia
+  have hN' : N' = t * t + r := by lia -filterFacts +splitMatch
   subst hN'
   -- `q ≤ B`.
   have hqB : q ≤ B := by
@@ -107,11 +107,11 @@ public theorem karatsuba_sqrt {B N' a₁ a₀ t q u : Nat} (ht : t = _root_.Nat.
     have := Nat.mul_le_mul_right B hr
     have := Nat.mul_le_mul_left (2 * t) hs
     rw [Nat.mul_add, Nat.mul_one] at *
-    lia
+    lia -filterFacts +splitMatch
   -- `N + q² = s² + T`.
   have key : (t * t + r) * B * B + a₁ * B + a₀ + q * q =
       (t * B + q) * (t * B + q) + (u * B + a₀) := by
-    have e : r * B + a₁ = 2 * t * q + u := by lia
+    have e : r * B + a₁ = 2 * t * q + u := by lia -filterFacts +splitMatch
     have e' : (r * B + a₁) * B = (2 * t * q + u) * B := by rw [e]
     grind
   have hq2 : q * q ≤ B * B := Nat.mul_self_le_mul_self hqB
@@ -119,15 +119,15 @@ public theorem karatsuba_sqrt {B N' a₁ a₀ t q u : Nat} (ht : t = _root_.Nat.
   have huB : u * B + a₀ < 2 * t * B := by
     have := Nat.mul_le_mul_right B (show u + 1 ≤ 2 * t from hu)
     rw [Nat.add_mul, Nat.one_mul] at this
-    lia
+    lia -filterFacts +splitMatch
   generalize (t * t + r) * B * B + a₁ * B + a₀ = N at *
   constructor
   · intro hle
-    refine ⟨(eq_sqrt (by lia) ?_).symm, by lia⟩
+    refine ⟨(eq_sqrt (by lia -filterFacts +splitMatch) ?_).symm, by lia -filterFacts +splitMatch⟩
     have : (t * B + q + 1) * (t * B + q + 1) =
         (t * B + q) * (t * B + q) + 2 * (t * B) + 2 * q + 1 := by grind
     have : 2 * (t * B) = 2 * t * B := by rw [Nat.mul_assoc]
-    lia
+    lia -filterFacts +splitMatch
   · intro hlt
     have hq1 : 1 ≤ q := by
       rcases Nat.eq_zero_or_pos q with h | h
@@ -135,13 +135,13 @@ public theorem karatsuba_sqrt {B N' a₁ a₀ t q u : Nat} (ht : t = _root_.Nat.
       · exact h
     have e : (t * B + q - 1) * (t * B + q - 1) + 2 * (t * B + q) =
         (t * B + q) * (t * B + q) + 1 := by
-      obtain ⟨p, hp⟩ : ∃ p, t * B + q = p + 1 := ⟨t * B + q - 1, by lia⟩
+      obtain ⟨p, hp⟩ : ∃ p, t * B + q = p + 1 := ⟨t * B + q - 1, by lia -filterFacts +splitMatch⟩
       rw [hp, Nat.add_sub_cancel]
       grind
     have : 2 * (t * B) = 2 * t * B := by rw [Nat.mul_assoc]
-    refine ⟨(eq_sqrt (by lia) ?_).symm, by lia, hq1, by lia⟩
-    rw [Nat.sub_add_cancel (by lia)]
-    lia
+    refine ⟨(eq_sqrt (by lia -filterFacts +splitMatch) ?_).symm, by lia -filterFacts +splitMatch, hq1, by lia -filterFacts +splitMatch⟩
+    rw [Nat.sub_add_cancel (by lia -filterFacts +splitMatch)]
+    lia -filterFacts +splitMatch
 
 /-- The three parts of `N` at `B²` and `B`. -/
 public theorem split3 (N B : Nat) : N = N / (B * B) * B * B + N / B % B * B + N % B := by
@@ -169,21 +169,21 @@ public theorem mod_two_mul (X s : Nat) (hs : 0 < s) : X % (2 * s) = 2 * (X / 2 %
     subst h1 h2
     grind
   conv => lhs; rw [e]
-  rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia)]
+  rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
 
 /-- The root of a value below `β^(2n)` is below `βⁿ`. -/
 public theorem sqrt_lt_of {N P : Nat} (h : N < P * P) : _root_.Nat.sqrt N < P := by
   refine Nat.lt_of_not_le fun hge => ?_
   have := Nat.mul_self_le_mul_self hge
   have := Nat.sqrt_le N
-  lia
+  lia -filterFacts +splitMatch
 
 /-- The remainder of the root is at most twice the root. -/
 public theorem sqrt_rem_le (N : Nat) :
     N - _root_.Nat.sqrt N * _root_.Nat.sqrt N ≤ 2 * _root_.Nat.sqrt N := by
   have := Nat.lt_succ_sqrt N
   simp only [Nat.succ_eq_add_one, Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul] at this
-  lia
+  lia -filterFacts +splitMatch
 
 /-- Normalizing by `4ᶜ`: `⌊√(a 4ᶜ)⌋ / 2ᶜ = ⌊√a⌋`. -/
 public theorem sqrt_mul_four_pow (a c : Nat) :
@@ -192,7 +192,7 @@ public theorem sqrt_mul_four_pow (a c : Nat) :
   have h₂ := Nat.lt_succ_sqrt a
   simp only [Nat.succ_eq_add_one] at h₂
   generalize _root_.Nat.sqrt a = t at *
-  have hP : 2 ^ (2 * c) = 2 ^ c * 2 ^ c := by rw [← Nat.pow_add]; congr 1; lia
+  have hP : 2 ^ (2 * c) = 2 ^ c * 2 ^ c := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
   have hlo : t * 2 ^ c ≤ _root_.Nat.sqrt (a * 2 ^ (2 * c)) := le_sqrt_of (by
     rw [hP]
     have := Nat.mul_le_mul_right (2 ^ c * 2 ^ c) h₁
@@ -210,7 +210,7 @@ public theorem sqrt_mul_four_pow (a c : Nat) :
   · rw [Nat.div_le_iff_le_mul_add_pred (Nat.two_pow_pos _)]
     have := Nat.two_pow_pos c
     rw [Nat.add_mul, Nat.one_mul] at hhi
-    lia
+    lia -filterFacts +splitMatch
   · exact (Nat.le_div_iff_mul_le (Nat.two_pow_pos _)).2 hlo
 
 namespace NatOps
@@ -239,7 +239,7 @@ public def sqrtRemAux (base : α → α × α) (T : Nat) (N : α) (n : Nat) : α
     if o.le q₂ U then (s, o.sub U q₂)
     else (o.sub s o.one, o.sub (o.add U (o.sub (o.add s s) o.one)) q₂)
 termination_by n
-decreasing_by lia
+decreasing_by lia -filterFacts +splitMatch
 
 public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
     (hbase : ∀ N n, 1 ≤ n → (n ≤ T ∨ n ≤ 1) → o.val N < o.B ^ (2 * n) →
@@ -250,7 +250,7 @@ public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
       o.B ^ (2 * n) ≤ 4 * o.val N →
       o.val (o.sqrtRemAux base T N n).1 = Nat.sqrt (o.val N) ∧
         o.val (o.sqrtRemAux base T N n).2 = o.val N - Nat.sqrt (o.val N) * Nat.sqrt (o.val N) := by
-  have hBpos : ∀ m, 0 < o.B ^ m := fun _ => Nat.pow_pos (by have := o.one_lt_B; lia)
+  have hBpos : ∀ m, 0 < o.B ^ m := fun _ => Nat.pow_pos (by have := o.one_lt_B; lia -filterFacts +splitMatch)
   induction n using Nat.strongRecOn with
   | ind n ih =>
   intro N hn hNlt hnorm
@@ -261,23 +261,23 @@ public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
   · rename_i h
     dsimp only
     generalize hl : n / 2 = l
-    have hl1 : 1 ≤ l := by lia
-    have hln : l ≤ n - l := by lia
+    have hl1 : 1 ≤ l := by lia -filterFacts +splitMatch
+    have hln : l ≤ n - l := by lia -filterFacts +splitMatch
     generalize hh : n - l = h' at hln
-    have hnl : n = h' + l := by lia
+    have hnl : n = h' + l := by lia -filterFacts +splitMatch
     subst hnl
     -- `B' = Bˡ`, and the top part `N₁ = N / B'²` with its root `t`.
     generalize hB' : o.B ^ l = B at *
     have hB0 : 0 < B := by rw [← hB']; exact hBpos _
     have hBB : o.B ^ (l + l) = B * B := by rw [Nat.pow_add, hB']
     have hP : o.B ^ (2 * (h' + l)) = o.B ^ (2 * h') * (B * B) := by
-      rw [← hBB, ← Nat.pow_add]; congr 1; lia
+      rw [← hBB, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
     have hN₁v : o.val (o.hi (l + l) N) = o.val N / (B * B) := by rw [o.val_hi, hBB]
     -- `4 ∣ B^(2h')`, so the normalization passes to `N₁`.
     have h4 : 4 ∣ o.B ^ (2 * h') := by
       obtain ⟨c, hc⟩ := hB
       refine ⟨c * c * o.B ^ (2 * h' - 2), ?_⟩
-      rw [show 2 * h' = 2 + (2 * h' - 2) by lia, Nat.pow_add, hc]
+      rw [show 2 * h' = 2 + (2 * h' - 2) by lia -filterFacts +splitMatch, Nat.pow_add, hc]
       grind
     obtain ⟨Q, hQ⟩ := h4
     have hnorm₁ : o.B ^ (2 * h') ≤ 4 * (o.val N / (B * B)) := by
@@ -286,11 +286,11 @@ public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
       apply (Nat.le_div_iff_mul_le (Nat.mul_pos hB0 hB0)).2
       rw [hP, hQ] at hnorm
       have : 4 * (Q * (B * B)) ≤ 4 * o.val N := by rw [← Nat.mul_assoc]; exact hnorm
-      lia
+      lia -filterFacts +splitMatch
     have hN₁lt : o.val N / (B * B) < o.B ^ (2 * h') := by
       apply (Nat.div_lt_iff_lt_mul (Nat.mul_pos hB0 hB0)).2
       rw [← hP]; exact hNlt
-    obtain ⟨i₃, i₄⟩ := ih h' (by lia) _ (by lia) (by rw [hN₁v]; exact hN₁lt)
+    obtain ⟨i₃, i₄⟩ := ih h' (by lia -filterFacts +splitMatch) _ (by lia -filterFacts +splitMatch) (by rw [hN₁v]; exact hN₁lt)
       (by rw [hN₁v]; exact hnorm₁)
     clear ih
     rw [hN₁v] at i₃ i₄
@@ -298,23 +298,23 @@ public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
     generalize hN₁ : o.val N / (B * B) = N₁ at i₃ i₄ hnorm₁ hN₁lt
     generalize ht : Nat.sqrt N₁ = t at i₃ i₄
     -- `B' ≤ 2 t`, from the normalization of the top part.
-    have hH : o.B ^ (2 * h') = o.B ^ h' * o.B ^ h' := by rw [← Nat.pow_add]; congr 1; lia
+    have hH : o.B ^ (2 * h') = o.B ^ h' * o.B ^ h' := by rw [← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
     obtain ⟨c, hc⟩ := hB
     have hHc : o.B ^ h' = 2 * (c * o.B ^ (h' - 1)) := by
-      rw [show h' = 1 + (h' - 1) by lia, Nat.pow_add, Nat.pow_one, hc]; grind
+      rw [show h' = 1 + (h' - 1) by lia -filterFacts +splitMatch, Nat.pow_add, Nat.pow_one, hc]; grind
     generalize hk : c * o.B ^ (h' - 1) = k at hHc
     have htge : k ≤ t := by
       rw [← ht]
       apply le_sqrt_of
       rw [hH, hHc] at hnorm₁
       have : 2 * k * (2 * k) = 4 * (k * k) := by grind
-      lia
+      lia -filterFacts +splitMatch
     have hBt : B ≤ 2 * t := by
-      have : B ≤ o.B ^ h' := by rw [← hB']; exact Nat.pow_le_pow_right (by have := o.one_lt_B; lia) hln
-      lia
+      have : B ≤ o.B ^ h' := by rw [← hB']; exact Nat.pow_le_pow_right (by have := o.one_lt_B; lia -filterFacts +splitMatch) hln
+      lia -filterFacts +splitMatch
     have ht0 : 0 < t := by
       have : 0 < o.B ^ h' := hBpos _
-      lia
+      lia -filterFacts +splitMatch
     -- The parts `a₁` and `a₀`.
     have hA₁v : o.val (o.lo l (o.hi l N)) = o.val N / B % B := by
       rw [o.val_lo, o.val_hi, hB']
@@ -324,8 +324,8 @@ public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
       rw [o.val_join, hB', i₄, o.val_hi, hB']
     generalize o.join l p.2 (o.hi l N) = X at hXv ⊢
     generalize hXn : (N₁ - t * t) * B + o.val N / B % B = Xn at hXv
-    have h2t : o.val (o.add p.1 p.1) = 2 * t := by rw [o.val_add, i₃]; lia
-    obtain ⟨f₁, huv⟩ := o.val_divRem X (o.add p.1 p.1) (by rw [h2t]; lia)
+    have h2t : o.val (o.add p.1 p.1) = 2 * t := by rw [o.val_add, i₃]; lia -filterFacts +splitMatch
+    obtain ⟨f₁, huv⟩ := o.val_divRem X (o.add p.1 p.1) (by rw [h2t]; lia -filterFacts +splitMatch)
     rw [hXv, h2t] at f₁ huv
     generalize o.divRem X (o.add p.1 p.1) = hd at f₁ huv ⊢
     generalize hd.2 = u at huv ⊢
@@ -354,12 +354,12 @@ public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
       rw [o.val_sub _ _ (by rw [hq₂v, hUv]; exact hle), hUv, hq₂v, ← e₂, e₁]
     · rename_i hle
       rw [o.le_iff, hq₂v, hUv] at hle
-      obtain ⟨e₁, e₂, e₃, e₄⟩ := k₂ (by lia)
+      obtain ⟨e₁, e₂, e₃, e₄⟩ := k₂ (by lia -filterFacts +splitMatch)
       have hs1 : o.val (o.sub sv o.one) = t * B + Xn / (2 * t) - 1 := by
-        rw [o.val_sub _ _ (by rw [o.val_one, hsv]; lia), hsv, o.val_one]
+        rw [o.val_sub _ _ (by rw [o.val_one, hsv]; lia -filterFacts +splitMatch), hsv, o.val_one]
       have hs2 : o.val (o.sub (o.add sv sv) o.one) = 2 * (t * B + Xn / (2 * t)) - 1 := by
-        rw [o.val_sub _ _ (by rw [o.val_one, o.val_add, hsv]; lia), o.val_add, hsv, o.val_one]
-        lia
+        rw [o.val_sub _ _ (by rw [o.val_one, o.val_add, hsv]; lia -filterFacts +splitMatch), o.val_add, hsv, o.val_one]
+        lia -filterFacts +splitMatch
       have hadd : o.val (o.add U (o.sub (o.add sv sv) o.one)) =
           Xn % (2 * t) * B + o.val N % B + (2 * (t * B + Xn / (2 * t)) - 1) := by
         rw [o.val_add, hUv, hs2]

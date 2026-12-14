@@ -22,7 +22,7 @@ termination_by b.toNat
 decreasing_by
   have : b.toNat ≠ 0 := fun h' => _h (UInt64.toNat_inj.1 (by simpa using h'))
   rw [UInt64.toNat_mod]
-  exact Nat.mod_lt _ (by lia)
+  exact Nat.mod_lt _ (by lia -filterFacts +splitMatch)
 
 public theorem toNat_wordGcd (a b : UInt64) :
     (wordGcd a b).toNat = Nat.gcd a.toNat b.toNat := by

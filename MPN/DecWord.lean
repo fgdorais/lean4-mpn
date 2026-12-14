@@ -31,7 +31,7 @@ omit F in
 omit F in
 public theorem isZeroA_iff (a : A) : isZeroA a = true ↔ valAt a 0 (LA.size a) = 0 := by
   rw [isZeroA, Bool.not_eq_true', ← Bool.not_eq_true, ltA_iff, R.size_zeros, valAt_zero]
-  lia
+  lia -filterFacts +splitMatch
 
 variable (A) in
 /-- A limb of value `v % 2ʷ`. -/
@@ -39,7 +39,7 @@ variable (A) in
 
 omit F in
 public theorem val_limbOf (v : Nat) : LA.val (limbOf A v) = v % 2 ^ LA.w :=
-  LA.val_get_set_self _ _ _ (by rw [R.size_zeros]; lia)
+  LA.val_get_set_self _ _ _ (by rw [R.size_zeros]; lia -filterFacts +splitMatch)
 
 omit F in
 /-- `a / d` and `a % d`, the quotient trimmed to `k` limbs, by `divRem1W` with the thresholds `t`
@@ -142,13 +142,13 @@ public theorem val_mod1A (t tu : USize) (a : A) (d : L) (hd : 0 < LA.val d) :
     let p := mul1W (R.zeros (LA.size a + 1)) 0 a 0 (LA.size a).toUSize m v
       (by
         have := zeros_bound' (R := R) (lt_of_fitsU h)
-        exact ⟨by rw [R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; simp,
-          by rw [toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; have := lt_of_fitsU h
-             simp; lia⟩)
-      (full_bound a (by have := lt_of_fitsU h; lia))
+        exact ⟨by rw [R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia -filterFacts +splitMatch)]; simp,
+          by rw [toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia -filterFacts +splitMatch)]; have := lt_of_fitsU h
+             simp; lia -filterFacts +splitMatch⟩)
+      (full_bound a (by have := lt_of_fitsU h; lia -filterFacts +splitMatch))
     trimTo k (R.uset p.1 (LA.size a).toUSize p.2
-      (by rw [(mul1W_spec ..).1, R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]
-          lia))
+      (by rw [(mul1W_spec ..).1, R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia -filterFacts +splitMatch)]
+          lia -filterFacts +splitMatch))
   else trimTo k (ofNatW (R := R) (valAt a 0 (LA.size a) * LA.val m + LA.val v))
 
 public theorem mulAddA_spec (k : Nat) (a : A) (m v : L) :
@@ -158,9 +158,9 @@ public theorem mulAddA_spec (k : Nat) (a : A) (m v : L) :
   split
   · rename_i h
     have hU := lt_of_fitsU h
-    have e := toNat_toUSize_of_lt (show LA.size a < USize.size by lia)
+    have e := toNat_toUSize_of_lt (show LA.size a < USize.size by lia -filterFacts +splitMatch)
     obtain ⟨p₁, p₂, p₃⟩ := mul1W_spec (R.zeros (LA.size a + 1)) 0 a 0 (LA.size a).toUSize m v
-      ⟨by rw [R.size_zeros, e]; simp, by rw [e]; simp; lia⟩ (full_bound a (by lia))
+      ⟨by rw [R.size_zeros, e]; simp, by rw [e]; simp; lia -filterFacts +splitMatch⟩ (full_bound a (by lia -filterFacts +splitMatch))
     simp only [USize.toNat_zero, e] at p₂ p₃
     simp only [R.size_zeros] at p₁
     dsimp only
@@ -168,7 +168,7 @@ public theorem mulAddA_spec (k : Nat) (a : A) (m v : L) :
     simp only [R.size_uset, p₁]
     rw [valAt_add, valAt_one, Nat.zero_add, R.get_uset, e]
     simp only [↓reduceIte]
-    rw [valAt_uset_of _ _ _ _ _ _ (.inr (by rw [e]; lia))]
+    rw [valAt_uset_of _ _ _ _ _ _ (.inr (by rw [e]; lia -filterFacts +splitMatch))]
     exact p₃
   · rw [valAt_trimTo, valAt_ofNatW]
 
@@ -176,8 +176,8 @@ omit R F in
 /-- The value of limbs that are zero from `u` on is that of their low `u` limbs. -/
 public theorem valAt_of_zeros_from (a : A) (u n : Nat) (hn : u ≤ n)
     (hz : ∀ i, u ≤ i → LA.val (LA.get a i) = 0) : valAt a 0 n = valAt a 0 u := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = u + k := ⟨n - u, by lia⟩
-  rw [valAt_add, valAt_eq_zero k (fun i h _ => hz i (by lia)), Nat.mul_zero, Nat.add_zero]
+  obtain ⟨k, rfl⟩ : ∃ k, n = u + k := ⟨n - u, by lia -filterFacts +splitMatch⟩
+  rw [valAt_add, valAt_eq_zero k (fun i h _ => hz i (by lia -filterFacts +splitMatch)), Nat.mul_zero, Nat.add_zero]
 
 /--
 `a m + v` for limbs `a` that are zero from `u` on, and the limb from which the result is zero: in
@@ -189,8 +189,8 @@ place when `u` is below the size of `a`, by one pass over its `u + 1` low limbs,
     (F.foldThen (u + 1).toUSize (fun _ _ z c => R.mulAdd2 z m R.zero c) a 0
       (by
         have := lt_of_fitsU h.2
-        have e : (u + 1).toUSize.toNat = u + 1 := toNat_toUSize_of_lt (by lia)
-        exact ⟨by rw [e]; simp; lia, by rw [e]; simp; lia⟩) 0 v fun arr _ _ => arr, u + 1)
+        have e : (u + 1).toUSize.toNat = u + 1 := toNat_toUSize_of_lt (by lia -filterFacts +splitMatch)
+        exact ⟨by rw [e]; simp; lia -filterFacts +splitMatch, by rw [e]; simp; lia -filterFacts +splitMatch⟩) 0 v fun arr _ _ => arr, u + 1)
   else
     let r := mulAddA k a m v
     (r, LA.size r)
@@ -205,8 +205,8 @@ public theorem mulAddInA_spec (k : Nat) (a : A) (u : Nat) (m v : L) (hu : u ≤ 
   split
   · rename_i h
     have hU := lt_of_fitsU h.2
-    have e : (u + 1).toUSize.toNat = u + 1 := toNat_toUSize_of_lt (by lia)
-    have hb : LoopBound a 0 (u + 1).toUSize := ⟨by rw [e]; simp; lia, by rw [e]; simp; lia⟩
+    have e : (u + 1).toUSize.toNat = u + 1 := toNat_toUSize_of_lt (by lia -filterFacts +splitMatch)
+    have hb : LoopBound a 0 (u + 1).toUSize := ⟨by rw [e]; simp; lia -filterFacts +splitMatch, by rw [e]; simp; lia -filterFacts +splitMatch⟩
     rw [F.foldThen_eq, foldUInPlaceThen]
     dsimp only
     obtain ⟨q, hq⟩ : ∃ q, foldUInPlace (u + 1).toUSize (fun _ _ z c => R.mulAdd2 z m R.zero c) a 0
@@ -218,13 +218,13 @@ public theorem mulAddInA_spec (k : Nat) (a : A) (u : Nat) (m v : L) (hu : u ≤ 
         have := R.val_mulAdd2 z m R.zero c
         rw [R.val_zero] at this
         rw [Nat.mul_comm (LA.val m)]
-        lia) a 0 hb 0 v trivial
+        lia -filterFacts +splitMatch) a 0 hb 0 v trivial
     rw [hq] at i₁ i₂ i₃
     rw [hq]
     simp only [USize.toNat_zero, e, Nat.zero_add, Nat.sub_zero, Nat.one_mul, Nat.zero_mul,
       Nat.add_zero, Nat.mul_zero] at i₁ i₂ i₃
     have hau : valAt a 0 (u + 1) = valAt a 0 u :=
-      valAt_of_zeros_from a u (u + 1) (by lia) hz
+      valAt_of_zeros_from a u (u + 1) (by lia -filterFacts +splitMatch) hz
     have hsz : valAt a 0 (LA.size a) = valAt a 0 u := valAt_of_zeros_from a u _ hu hz
     -- the carry out is zero: the product fits in `u + 1` limbs
     have hlt : valAt a 0 u * LA.val m + LA.val v < 2 ^ (LA.w * (u + 1)) := by
@@ -235,21 +235,21 @@ public theorem mulAddInA_spec (k : Nat) (a : A) (u : Nat) (m v : L) (hu : u ≤ 
       generalize 2 ^ (LA.w * u) = P at h₁ ⊢
       generalize 2 ^ LA.w = W at h₂ h₃ ⊢
       have : valAt a 0 u * LA.val m ≤ (P - 1) * (W - 1) :=
-        Nat.mul_le_mul (by lia) (by lia)
+        Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
       have : (P - 1) * (W - 1) + (W - 1) = P * (W - 1) := by
-        rw [← Nat.succ_mul]; congr 1; lia
-      have : P * (W - 1) < P * W := (Nat.mul_lt_mul_left (by lia)).2 (by lia)
-      lia
+        rw [← Nat.succ_mul]; congr 1; lia -filterFacts +splitMatch
+      have : P * (W - 1) < P * W := (Nat.mul_lt_mul_left (by lia -filterFacts +splitMatch)).2 (by lia -filterFacts +splitMatch)
+      lia -filterFacts +splitMatch
     have hc : LA.val q.2 = 0 := by
       rw [hau] at i₃
       rcases Nat.eq_zero_or_pos (LA.val q.2) with h0 | h0
       · exact h0
       · have : 2 ^ (LA.w * (u + 1)) ≤ 2 ^ (LA.w * (u + 1)) * LA.val q.2 := Nat.le_mul_of_pos_right _ h0
-        lia
+        lia -filterFacts +splitMatch
     have htop : ∀ i, u + 1 ≤ i → LA.val (LA.get q.1 i) = 0 := fun i hi => by
-      rw [i₂ i (.inr hi)]; exact hz i (by lia)
-    refine ⟨by rw [i₁]; lia, htop, ?_⟩
-    rw [valAt_of_zeros_from q.1 (u + 1) _ (by rw [i₁]; lia) htop, hsz]
+      rw [i₂ i (.inr hi)]; exact hz i (by lia -filterFacts +splitMatch)
+    refine ⟨by rw [i₁]; lia -filterFacts +splitMatch, htop, ?_⟩
+    rw [valAt_of_zeros_from q.1 (u + 1) _ (by rw [i₁]; lia -filterFacts +splitMatch) htop, hsz]
     rw [hc, Nat.mul_zero, Nat.add_zero, hau, Nat.mul_comm] at i₃
     rw [i₃, Nat.mul_comm]
   · dsimp only
@@ -275,13 +275,13 @@ from which the result is zero: in place when there are two limbs of room, by one
     A × Nat :=
   if h : u + 2 ≤ LA.size a ∧ fitsU (LA.size a) = true then
     have hU := lt_of_fitsU h.2
-    have e : (u + 2).toUSize.toNat = u + 2 := toNat_toUSize_of_lt (by lia)
-    have h0 : (0 : USize).toNat < LA.size a := by simp; lia
+    have e : (u + 2).toUSize.toNat = u + 2 := toNat_toUSize_of_lt (by lia -filterFacts +splitMatch)
+    have h0 : (0 : USize).toNat < LA.size a := by simp; lia -filterFacts +splitMatch
     let v := R.mulAdd2 hi b lo R.zero
     let z := R.uget a 0 h0
     let r := R.mulAdd2 z m₀ v.1 R.zero
     (F.foldThen2 (u + 2).toUSize (fun _ _ z p c => mulBy2Step (A := A) m₀ m₁ z p c) (R.uset a 0 r.1 h0) 0
-      ⟨by rw [e]; simp [R.size_uset]; lia, by rw [e]; simp; lia⟩ 1 z
+      ⟨by rw [e]; simp [R.size_uset]; lia -filterFacts +splitMatch, by rw [e]; simp; lia -filterFacts +splitMatch⟩ 1 z
       (R.add r.2 v.2) fun arr _ _ _ => arr, u + 2)
   else
     let r := mulAddInA k a u b hi
@@ -293,44 +293,44 @@ private theorem mulBy2_arith (W A B c z p m0 m1 : Nat) (hA : A = z * m0) (hB : B
   have hbound : A + B + c < W * W := by
     have : A + B ≤ (W - 1) * (m0 + m1) := by
       rw [hA, hB, Nat.mul_add]
-      exact Nat.add_le_add (Nat.mul_le_mul_right _ (by lia)) (Nat.mul_le_mul_right _ (by lia))
-    have : (W - 1) * (m0 + m1) ≤ (W - 1) * (W - 1) := Nat.mul_le_mul_left _ (by lia)
+      exact Nat.add_le_add (Nat.mul_le_mul_right _ (by lia -filterFacts +splitMatch)) (Nat.mul_le_mul_right _ (by lia -filterFacts +splitMatch))
+    have : (W - 1) * (m0 + m1) ≤ (W - 1) * (W - 1) := Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)
     have : (W - 1) * (W - 1) + W ≤ W * W := by
       cases W with
-      | zero => lia
+      | zero => lia -filterFacts +splitMatch
       | succ V => simp [Nat.succ_mul, Nat.mul_succ]
-    lia
+    lia -filterFacts +splitMatch
   have eA := Nat.div_add_mod A W
   have eB := Nat.div_add_mod B W
-  have lA := Nat.mod_lt A (show 0 < W by lia)
-  have lB := Nat.mod_lt B (show 0 < W by lia)
+  have lA := Nat.mod_lt A (show 0 < W by lia -filterFacts +splitMatch)
+  have lB := Nat.mod_lt B (show 0 < W by lia -filterFacts +splitMatch)
   generalize A / W = hi0 at *
   generalize A % W = lo0 at *
   generalize B / W = hi1 at *
   generalize B % W = lo1 at *
   have e1 := Nat.div_add_mod (lo0 + lo1) W
-  have l1 := Nat.mod_lt (lo0 + lo1) (show 0 < W by lia)
+  have l1 := Nat.mod_lt (lo0 + lo1) (show 0 < W by lia -filterFacts +splitMatch)
   generalize (lo0 + lo1) / W = q1 at *
   generalize (lo0 + lo1) % W = s at *
   have e2 := Nat.div_add_mod (s + c) W
-  have l2 := Nat.mod_lt (s + c) (show 0 < W by lia)
+  have l2 := Nat.mod_lt (s + c) (show 0 < W by lia -filterFacts +splitMatch)
   generalize (s + c) / W = q2 at *
   generalize (s + c) % W = out at *
   have hq1 : q1 ≤ 1 := by
     false_or_by_contra
-    have : W * 2 ≤ W * q1 := Nat.mul_le_mul_left _ (by lia)
-    lia
+    have : W * 2 ≤ W * q1 := Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
   have hT : hi0 + hi1 + q1 < W := by
     apply Nat.lt_of_mul_lt_mul_left (a := W)
-    rw [Nat.mul_add, Nat.mul_add]; lia
-  rw [Nat.mod_eq_of_lt (a := hi0 + hi1) (by lia), Nat.mod_eq_of_lt hT]
+    rw [Nat.mul_add, Nat.mul_add]; lia -filterFacts +splitMatch
+  rw [Nat.mod_eq_of_lt (a := hi0 + hi1) (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt hT]
   have hU : hi0 + hi1 + q1 + q2 < W := by
     apply Nat.lt_of_mul_lt_mul_left (a := W)
-    rw [Nat.mul_add, Nat.mul_add, Nat.mul_add]; lia
+    rw [Nat.mul_add, Nat.mul_add, Nat.mul_add]; lia -filterFacts +splitMatch
   rw [Nat.mod_eq_of_lt hU, Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.mul_add, Nat.add_mul,
     Nat.mul_assoc, Nat.mul_comm m0 z, Nat.mul_comm m1 p]
   rw [hA] at eA; rw [hB] at eB
-  lia
+  lia -filterFacts +splitMatch
 
 omit F in
 /-- `mulBy2Step` as one limb of `(m₀ + 2ʷ m₁) z` plus what the previous limb carries into it. -/
@@ -356,12 +356,12 @@ public theorem mulAddIn2A_spec (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : 
   split
   · rename_i h
     have hU := lt_of_fitsU h.2
-    have e : (u + 2).toUSize.toNat = u + 2 := toNat_toUSize_of_lt (by lia)
-    have h0 : (0 : USize).toNat < LA.size a := by simp; lia
+    have e : (u + 2).toUSize.toNat = u + 2 := toNat_toUSize_of_lt (by lia -filterFacts +splitMatch)
+    have h0 : (0 : USize).toNat < LA.size a := by simp; lia -filterFacts +splitMatch
     have hW : 0 < 2 ^ LA.w := Nat.two_pow_pos _
     have hb' : LoopBound (R.uset a 0 (R.mulAdd2 (R.uget a 0 h0) m₀ (R.mulAdd2 hi b lo R.zero).1
         R.zero).1 h0) 0 (u + 2).toUSize :=
-      ⟨by rw [e]; simp [R.size_uset]; lia, by rw [e]; simp; lia⟩
+      ⟨by rw [e]; simp [R.size_uset]; lia -filterFacts +splitMatch, by rw [e]; simp; lia -filterFacts +splitMatch⟩
     dsimp only
     rw [F.foldThen2_eq, foldUInPlaceThen]
     obtain ⟨q, hq⟩ : ∃ q, foldUInPlace (u + 2).toUSize
@@ -395,10 +395,10 @@ public theorem mulAddIn2A_spec (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : 
       rw [← hb2]
       have : LA.val hi * LA.val b + LA.val b ≤ LA.val b * LA.val b := by
         rw [Nat.mul_comm (LA.val b), ← Nat.succ_mul]; exact Nat.mul_le_mul_right _ hhi
-      lia
+      lia -filterFacts +splitMatch
     have hv2 : LA.val v.2 ≤ LA.val m₁ := by
       have : 2 ^ LA.w * LA.val v.2 < 2 ^ LA.w * (LA.val m₁ + 1) := by
-        rw [Nat.mul_add_one]; lia
+        rw [Nat.mul_add_one]; lia -filterFacts +splitMatch
       exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_left this)
     have hr2 : LA.val r.2 ≤ LA.val m₀ := by
       have h₁ : LA.val z * LA.val m₀ + LA.val m₀ ≤ 2 ^ LA.w * LA.val m₀ := by
@@ -407,20 +407,20 @@ public theorem mulAddIn2A_spec (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : 
       have : 2 ^ LA.w * LA.val r.2 < 2 ^ LA.w * (LA.val m₀ + 1) := by
         rw [Nat.mul_add_one]
         rcases Nat.eq_zero_or_pos (LA.val m₀) with h₀ | h₀
-        · rw [h₀, Nat.mul_zero] at h₁ ⊢; rw [h₀, Nat.mul_zero] at hr; lia
+        · rw [h₀, Nat.mul_zero] at h₁ ⊢; rw [h₀, Nat.mul_zero] at hr; lia -filterFacts +splitMatch
         · have : 2 ^ LA.w ≤ 2 ^ LA.w * LA.val m₀ := Nat.le_mul_of_pos_right _ h₀
-          lia
+          lia -filterFacts +splitMatch
       exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_left this)
     have hc0 : LA.val (R.add r.2 v.2) = LA.val r.2 + LA.val v.2 := by
-      rw [R.val_add, Nat.mod_eq_of_lt (by lia)]
+      rw [R.val_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
     have e1 : (1 : USize).toNat = 1 := USize.toNat_one
     simp only [e, e1, Nat.zero_add, Nat.one_mul, Nat.zero_mul, Nat.add_zero,
       Nat.mul_zero, R.size_uset] at i₁ i₂ i₃
-    have hsub : u + 2 - 1 = u + 1 := by lia
+    have hsub : u + 2 - 1 = u + 1 := by lia -filterFacts +splitMatch
     rw [hsub, hc0] at i₃
     -- limb `0` is the low limb of the first product, and the other limbs of `a` are untouched
     have hq0 : LA.val (LA.get q.1 0) = LA.val r.1 := by
-      rw [i₂ 0 (.inl (by lia)), R.get_uset]; simp
+      rw [i₂ 0 (.inl (by lia -filterFacts +splitMatch)), R.get_uset]; simp
     have ha1 : valAt (R.uset a 0 r.1 h0) 1 (u + 1) = valAt a 1 (u + 1) :=
       valAt_uset_of _ _ _ _ _ _ (.inl (by simp))
     rw [ha1] at i₃
@@ -428,7 +428,7 @@ public theorem mulAddIn2A_spec (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : 
       rw [valAt_succ, hq0]
     have hA : valAt a 0 (u + 2) = LA.val z + 2 ^ LA.w * valAt a 1 (u + 1) := by
       rw [valAt_succ, ← hz0]
-    have hau : valAt a 0 (u + 2) = valAt a 0 u := valAt_of_zeros_from a u (u + 2) (by lia) hz
+    have hau : valAt a 0 (u + 2) = valAt a 0 u := valAt_of_zeros_from a u (u + 2) (by lia -filterFacts +splitMatch) hz
     have hsz : valAt a 0 (LA.size a) = valAt a 0 u := valAt_of_zeros_from a u _ hu hz
     -- the whole product, with what the pass carries out of limb `u + 1`
     have htot : valAt q.1 0 (u + 2) + 2 ^ (LA.w * (u + 2)) *
@@ -451,7 +451,7 @@ public theorem mulAddIn2A_spec (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : 
       rw [hau, ← hb2]
       have h₁ := valAt_lt a 0 u
       have h₂ := LA.val_lt b
-      have h₃ : LA.val b * LA.val b ≤ 2 ^ LA.w * 2 ^ LA.w := Nat.mul_le_mul (by lia) (by lia)
+      have h₃ : LA.val b * LA.val b ≤ 2 ^ LA.w * 2 ^ LA.w := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
       rw [show LA.w * (u + 2) = LA.w * u + (LA.w + LA.w) by rw [Nat.mul_add, Nat.mul_two],
         Nat.pow_add, Nat.pow_add]
       rw [← hb2] at hvb
@@ -461,18 +461,18 @@ public theorem mulAddIn2A_spec (k : Nat) (a : A) (u : Nat) (b m₀ m₁ hi lo : 
         rw [← Nat.mul_add_one]; exact Nat.mul_le_mul_left _ h₁
       have : B * P ≤ P * (2 ^ LA.w * 2 ^ LA.w) := by
         rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ h₃
-      lia
+      lia -filterFacts +splitMatch
     have hPf : LA.val q.2.2 + LA.val m₁ * LA.val q.2.1 = 0 := by
       rcases Nat.eq_zero_or_pos (LA.val q.2.2 + LA.val m₁ * LA.val q.2.1) with h' | h'
       · exact h'
       · have : 2 ^ (LA.w * (u + 2)) ≤ 2 ^ (LA.w * (u + 2)) *
             (LA.val q.2.2 + LA.val m₁ * LA.val q.2.1) := Nat.le_mul_of_pos_right _ h'
-        lia
+        lia -filterFacts +splitMatch
     rw [hPf, Nat.mul_zero, Nat.add_zero] at htot
     have htop : ∀ i, u + 2 ≤ i → LA.val (LA.get q.1 i) = 0 := fun i hi' => by
-      rw [i₂ i (.inr hi'), R.get_uset, ite_eq_right (by simp; lia)]; exact hz i (by lia)
-    refine ⟨by rw [i₁]; lia, htop, ?_⟩
-    rw [valAt_of_zeros_from q.1 (u + 2) _ (by rw [i₁]; lia) htop, htot, hau, hsz, ← hb2]
+      rw [i₂ i (.inr hi'), R.get_uset, ite_eq_right (by simp; lia -filterFacts +splitMatch)]; exact hz i (by lia -filterFacts +splitMatch)
+    refine ⟨by rw [i₁]; lia -filterFacts +splitMatch, htop, ?_⟩
+    rw [valAt_of_zeros_from q.1 (u + 2) _ (by rw [i₁]; lia -filterFacts +splitMatch) htop, htot, hau, hsz, ← hb2]
     grind
   · dsimp only
     obtain ⟨p₁, p₂, p₃⟩ := mulAddInA_spec k a u b hi hu hz

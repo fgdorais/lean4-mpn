@@ -52,11 +52,11 @@ public theorem toNat_eq_valAt (s : UInt32Array.Slice) :
   by_cases h : i ≤ min j a.size
   · rw [Nat.min_eq_left h, ← UInt32Array.valAt_size_sub a i (j - i)]
     congr 1
-    lia
-  · rw [show min j a.size - i = 0 by lia, UInt32Array.valAt_zero]
+    lia -filterFacts +splitMatch
+  · rw [show min j a.size - i = 0 by lia -filterFacts +splitMatch, UInt32Array.valAt_zero]
     by_cases hj : j ≤ i
-    · rw [show j - i = 0 by lia, UInt32Array.valAt_zero]
-    · rw [UInt32Array.valAt_of_size_le _ _ (by lia)]
+    · rw [show j - i = 0 by lia -filterFacts +splitMatch, UInt32Array.valAt_zero]
+    · rw [UInt32Array.valAt_of_size_le _ _ (by lia -filterFacts +splitMatch)]
 
 /-- The value of an array, by `valAt`. -/
 public theorem toNat_array_eq_valAt (a : UInt32Array) :
@@ -70,9 +70,9 @@ public theorem toNat_array_eq_valAt (a : UInt32Array) :
   by_cases h : i ≤ s.size
   · rw [Nat.min_eq_left h]
     congr 1
-    lia
-  · rw [Nat.min_eq_right (by lia), show min j s.size - i = 0 by lia,
-      show s.start + min j s.size - (s.start + s.size) = 0 by lia]
+    lia -filterFacts +splitMatch
+  · rw [Nat.min_eq_right (by lia -filterFacts +splitMatch), show min j s.size - i = 0 by lia -filterFacts +splitMatch,
+      show s.start + min j s.size - (s.start + s.size) = 0 by lia -filterFacts +splitMatch]
     simp
 
 /-- The limbs of `s` from `j` on, with limb `j` apart, which `getD` reads as `0` past the end. -/
@@ -81,9 +81,9 @@ public theorem valAt_from (s : UInt32Array.Slice) (j : Nat) :
       (s.getD j 0).toNat + 2 ^ 32 * s.array.valAt (s.start + (j + 1)) (s.size - (j + 1)) := by
   rw [UInt32Array.Slice.getD_eq]
   by_cases h : j < s.size
-  · rw [show s.size - j = s.size - (j + 1) + 1 by lia, UInt32Array.valAt_succ, dite_eq_left h,
+  · rw [show s.size - j = s.size - (j + 1) + 1 by lia -filterFacts +splitMatch, UInt32Array.valAt_succ, dite_eq_left h,
       UInt32Array.Slice.getElem_eq_getElem!, Nat.add_assoc]
-  · rw [show s.size - j = 0 by lia, show s.size - (j + 1) = 0 by lia, dite_eq_right h]
+  · rw [show s.size - j = 0 by lia -filterFacts +splitMatch, show s.size - (j + 1) = 0 by lia -filterFacts +splitMatch, dite_eq_right h]
     simp
 
 /-- The limbs of `s` from `j` on, with limb `j` apart. -/
@@ -95,7 +95,7 @@ public theorem valAt_from_of_lt (s : UInt32Array.Slice) {j : Nat} (h : j < s.siz
 /-- No limbs of `s` from `j` on. -/
 public theorem valAt_from_of_le (s : UInt32Array.Slice) {j : Nat} (h : s.size ≤ j) :
     s.array.valAt (s.start + j) (s.size - j) = 0 := by
-  rw [show s.size - j = 0 by lia, UInt32Array.valAt_zero]
+  rw [show s.size - j = 0 by lia -filterFacts +splitMatch, UInt32Array.valAt_zero]
 
 /-- `valAt` only depends on the limbs it reads, wherever they sit. -/
 public theorem valAt_shift {a b : UInt32Array} {i j : Nat} :
@@ -103,25 +103,25 @@ public theorem valAt_shift {a b : UInt32Array} {i j : Nat} :
   | 0, _ => rfl
   | n + 1, h => by
     rw [UInt32Array.valAt_succ, UInt32Array.valAt_succ, ← Nat.add_zero j, ← Nat.add_zero i,
-      h 0 (by lia), Nat.add_zero, Nat.add_zero,
+      h 0 (by lia -filterFacts +splitMatch), Nat.add_zero, Nat.add_zero,
       valAt_shift (i := i + 1) (j := j + 1) n fun k hk => by
         rw [Nat.add_right_comm, Nat.add_right_comm i, Nat.add_assoc, Nat.add_assoc]
-        exact h (k + 1) (by lia)]
+        exact h (k + 1) (by lia -filterFacts +splitMatch)]
 
 /-- The value of the limbs `i` to `j - 1` of an array, extracted. -/
 @[simp] public theorem toNat_extract (a : UInt32Array) (i j : Nat) :
     toNat (a.extract i j) = a.valAt i (j - i) := by
   rw [toNat_array_eq_valAt, UInt32Array.size_extract, ← UInt32Array.valAt_size_sub a i (j - i),
-    show min (j - i) (a.size - i) = min j a.size - i by lia]
+    show min (j - i) (a.size - i) = min j a.size - i by lia -filterFacts +splitMatch]
   exact valAt_shift _ fun k hk => by
-    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia), getElem!_pos a (i + k) (by lia),
+    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia -filterFacts +splitMatch), getElem!_pos a (i + k) (by lia -filterFacts +splitMatch),
       UInt32Array.getElem_extract]
 
 public theorem toNat_of_size_eq_zero {s : UInt32Array.Slice} (h : s.size = 0) : toNat s = 0 := by
   rw [toNat_eq_valAt, h, UInt32Array.valAt_zero]
 
 public theorem toNat_of_size_eq_one {s : UInt32Array.Slice} (h : s.size = 1) :
-    toNat s = (s[0]'(by lia)).toNat := by
+    toNat s = (s[0]'(by lia -filterFacts +splitMatch)).toNat := by
   rw [toNat_eq_valAt, h, UInt32Array.valAt_one, UInt32Array.Slice.getElem_eq_getElem!,
     Nat.add_zero]
 
@@ -129,7 +129,7 @@ public theorem toNat_of_size_eq_one {s : UInt32Array.Slice} (h : s.size = 1) :
 public theorem toNat_slice_add_toNat_slice (s : UInt32Array.Slice) (k : Nat) (hk : k ≤ s.size) :
     toNat (s.slice 0 k) + 2 ^ (32 * k) * toNat (s.slice k s.size) = toNat s := by
   have h := UInt32Array.valAt_add s.array s.start k (s.size - k)
-  rw [show k + (s.size - k) = s.size by lia] at h
+  rw [show k + (s.size - k) = s.size by lia -filterFacts +splitMatch] at h
   rw [toNat_slice, toNat_slice, toNat_eq_valAt, h, Nat.min_eq_left hk, Nat.min_self,
     Nat.add_zero, Nat.sub_zero]
 
@@ -139,25 +139,25 @@ public theorem toNat_slice_split (s : UInt32Array.Slice) (i m : Nat) :
       toNat (s.slice i (i + m)) + 2 ^ (32 * m) * toNat (s.slice (i + m) s.size) := by
   rw [toNat_slice, toNat_slice, toNat_slice, Nat.min_self, ← Nat.add_assoc]
   by_cases h : i + m ≤ s.size
-  · rw [Nat.min_eq_left h, show s.size - i = (i + m - i) + (s.size - (i + m)) by lia,
-      UInt32Array.valAt_add, show i + m - i = m by lia, Nat.add_assoc]
-  · rw [Nat.min_eq_right (by lia), show s.size - (i + m) = 0 by lia, UInt32Array.valAt_zero,
+  · rw [Nat.min_eq_left h, show s.size - i = (i + m - i) + (s.size - (i + m)) by lia -filterFacts +splitMatch,
+      UInt32Array.valAt_add, show i + m - i = m by lia -filterFacts +splitMatch, Nat.add_assoc]
+  · rw [Nat.min_eq_right (by lia -filterFacts +splitMatch), show s.size - (i + m) = 0 by lia -filterFacts +splitMatch, UInt32Array.valAt_zero,
       Nat.mul_zero, Nat.add_zero]
 
 /-- The value of an array is its low `m` limbs plus `2^(32 m)` times the rest. -/
 public theorem toNat_split (x : UInt32Array) (m : Nat) (hm : m ≤ x.size) :
     toNat x = toNat (x.toSlice 0 m) + 2 ^ (32 * m) * toNat (x.toSlice m x.size) := by
   rw [toNat_toSlice, toNat_toSlice, toNat_toSlice, Nat.sub_zero, Nat.sub_zero,
-    show x.size = m + (x.size - m) by lia, UInt32Array.valAt_add, Nat.zero_add,
-    show m + (x.size - m) - m = x.size - m by lia]
+    show x.size = m + (x.size - m) by lia -filterFacts +splitMatch, UInt32Array.valAt_add, Nat.zero_add,
+    show m + (x.size - m) - m = x.size - m by lia -filterFacts +splitMatch]
 
 /-- Cutting an array to its first `n` limbs keeps a value below `2^(32 n)`. -/
 public theorem toNat_toSlice_of_lt (a : UInt32Array) (n : Nat) (h : toNat a < 2 ^ (32 * n)) :
     toNat (a.toSlice 0 n) = toNat a := by
   simp only [toNat_toSlice, Nat.sub_zero] at h ⊢
   by_cases hn : a.size ≤ n
-  · exact UInt32Array.valAt_extend a n (by lia) hn
-  · rw [UInt32Array.valAt_mod a 0 (show n ≤ a.size by lia), Nat.mod_eq_of_lt h]
+  · exact UInt32Array.valAt_extend a n (by lia -filterFacts +splitMatch) hn
+  · rw [UInt32Array.valAt_mod a 0 (show n ≤ a.size by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt h]
 
 public theorem toNat_lt (s : UInt32Array.Slice) : toNat s < 2 ^ (32 * s.size) :=
   UInt32Array.valAt_lt ..
@@ -167,14 +167,14 @@ public theorem toNat_lt_of_zero_from (a : UInt32Array) (m : Nat)
     (h : ∀ k (hk : k < a.size), m ≤ k → a[k] = 0) : toNat a < 2 ^ (32 * m) := by
   rw [toNat_toSlice, Nat.sub_zero]
   by_cases hm : a.size ≤ m
-  · rw [← UInt32Array.valAt_extend a m (by lia) hm]
+  · rw [← UInt32Array.valAt_extend a m (by lia -filterFacts +splitMatch) hm]
     exact UInt32Array.valAt_lt ..
   · have hz : a.valAt m (a.size - m) = 0 :=
       MPN.LimbArray.valAt_eq_zero _ fun i h₁ h₂ => by
         change a[i]!.toNat = 0
-        rw [UInt32Array.getElem!_eq_getElem _ _ (by lia), h i (by lia) h₁]
+        rw [UInt32Array.getElem!_eq_getElem _ _ (by lia -filterFacts +splitMatch), h i (by lia -filterFacts +splitMatch) h₁]
         rfl
-    rw [show a.size = m + (a.size - m) by lia, UInt32Array.valAt_add, Nat.zero_add, hz,
+    rw [show a.size = m + (a.size - m) by lia -filterFacts +splitMatch, UInt32Array.valAt_add, Nat.zero_add, hz,
       Nat.mul_zero, Nat.add_zero]
     exact UInt32Array.valAt_lt ..
 
@@ -198,9 +198,9 @@ public theorem isTrimmed_of_isTrimmedTo {a : UInt32Array} (h : WordArray.isTrimm
   split
   · rename_i hp
     rcases h with h | h
-    · exact absurd h (by show ¬a.size ≤ 0; lia)
+    · exact absurd h (by show ¬a.size ≤ 0; lia -filterFacts +splitMatch)
     · have h' : (a[a.size - 1]!).toNat ≠ 0 := h
-      rw [getElem!_pos a (a.size - 1) (by lia)] at h'
+      rw [getElem!_pos a (a.size - 1) (by lia -filterFacts +splitMatch)] at h'
       simp only [bne_iff_ne, ne_eq]
       exact fun e => h' (by rw [e]; rfl)
   · rfl
@@ -225,7 +225,7 @@ public theorem isTrimmed_ofNat (n : Nat) : isTrimmed (ofNat n) = true := by
     have hpos : 0 < (WordArray.ofNatW (A := UInt32Array) n).size := by
       rw [show (WordArray.ofNatW (A := UInt32Array) n).size =
         LimbArray.size (WordArray.ofNatW (A := UInt32Array) n) from rfl, WordArray.size_ofNatW]
-      lia
+      lia -filterFacts +splitMatch
     have ht := WordArray.top_ofNatW (A := UInt32Array) hn
     rw [isTrimmed, dite_eq_left hpos, bne_iff_ne, ne_eq]
     intro h0
@@ -240,23 +240,23 @@ private theorem pow_le_toNat {b : UInt32Array} (hb : isTrimmed b = true) (hs : 0
     2 ^ (32 * (b.size - 1)) ≤ toNat b := by
   have ht := getElem_top_ne_zero hb hs
   have e := UInt32Array.valAt_add b 0 (b.size - 1) 1
-  rw [show b.size - 1 + 1 = b.size by lia, UInt32Array.valAt_one, Nat.zero_add,
-    UInt32Array.getElem!_eq_getElem _ _ (by lia)] at e
+  rw [show b.size - 1 + 1 = b.size by lia -filterFacts +splitMatch, UInt32Array.valAt_one, Nat.zero_add,
+    UInt32Array.getElem!_eq_getElem _ _ (by lia -filterFacts +splitMatch)] at e
   have hpos : 1 ≤ b[b.size - 1].toNat :=
     Nat.pos_of_ne_zero fun h0 => ht (UInt32.toNat_inj.1 (by rw [h0]; rfl))
   have := Nat.mul_le_mul_left (2 ^ (32 * (b.size - 1))) hpos
   rw [toNat_array_eq_valAt, e]
-  lia
+  lia -filterFacts +splitMatch
 
 /-- An array with fewer limbs than a trimmed array is below it. -/
 private theorem toNat_lt_of_size_lt {a b : UInt32Array} (hb : isTrimmed b = true)
     (h : a.size < b.size) : toNat a < toNat b := by
   have := UInt32Array.valAt_lt a 0 a.size
-  have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 32 * a.size ≤ 32 * (b.size - 1) by lia)
-  have := pow_le_toNat hb (by lia)
+  have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 32 * a.size ≤ 32 * (b.size - 1) by lia -filterFacts +splitMatch)
+  have := pow_le_toNat hb (by lia -filterFacts +splitMatch)
   rw [toNat_array_eq_valAt] at this
   rw [toNat_array_eq_valAt, toNat_array_eq_valAt]
-  lia
+  lia -filterFacts +splitMatch
 
 /-- Trimmed arrays of the same value have the same size. -/
 public theorem size_eq_of_toNat_eq {a b : UInt32Array} (ha : isTrimmed a = true)
@@ -336,13 +336,13 @@ slice.
 -/
 @[inline] public def limbU (arr : UInt32Array) (st len : USize) (has : arr.size < USize.size)
     (h : st.toNat + len.toNat ≤ arr.size) (k : USize) (hk : k.toNat < len.toNat) : UInt32 :=
-  arr.uget (st + k) (by rw [toNat_add_usize (by lia)]; lia)
+  arr.uget (st + k) (by rw [toNat_add_usize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch)
 
 /-- `limbU` reads the element of `arr` at `st + k`. -/
 public theorem limbU_eq_getElem (arr : UInt32Array) (st len : USize) (has : arr.size < USize.size)
     (h : st.toNat + len.toNat ≤ arr.size) (k : USize) (hk : k.toNat < len.toNat) (i : Nat)
-    (hi : st.toNat + k.toNat = i) : limbU arr st len has h k hk = arr[i]'(by lia) := by
-  rw [limbU, uget_eq_getElem _ _ i (by rw [toNat_add_usize (by lia)]; exact hi)]
+    (hi : st.toNat + k.toNat = i) : limbU arr st len has h k hk = arr[i]'(by lia -filterFacts +splitMatch) := by
+  rw [limbU, uget_eq_getElem _ _ i (by rw [toNat_add_usize (by lia -filterFacts +splitMatch)]; exact hi)]
 
 /-- The bound that `limbU` needs to read the limbs of a slice. -/
 public theorem limbU_bound (a : UInt32Array.Slice) (has : a.array.size < USize.size) :
@@ -350,8 +350,8 @@ public theorem limbU_bound (a : UInt32Array.Slice) (has : a.array.size < USize.s
   have := a.stop_le_array_size
   have := a.start_le_stop
   have := a.size_eq
-  rw [toNat_toUSize (by lia), toNat_toUSize (by lia)]
-  lia
+  rw [toNat_toUSize (by lia -filterFacts +splitMatch), toNat_toUSize (by lia -filterFacts +splitMatch)]
+  lia -filterFacts +splitMatch
 
 public theorem limbU_eq (a : UInt32Array.Slice) (has : a.array.size < USize.size) (k : Nat)
     (hk) (hk' : k < a.size) :
@@ -360,8 +360,8 @@ public theorem limbU_eq (a : UInt32Array.Slice) (has : a.array.size < USize.size
   have := a.start_le_stop
   have := a.size_eq
   have hidx : (a.start.toUSize + k.toUSize).toNat = a.start + k := by
-    rw [toNat_add_usize (by rw [toNat_toUSize (by lia), toNat_toUSize (by lia)]; lia),
-      toNat_toUSize (by lia), toNat_toUSize (by lia)]
+    rw [toNat_add_usize (by rw [toNat_toUSize (by lia -filterFacts +splitMatch), toNat_toUSize (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch),
+      toNat_toUSize (by lia -filterFacts +splitMatch), toNat_toUSize (by lia -filterFacts +splitMatch)]
   rw [limbU, uget_eq_getElem _ _ _ hidx]
   rfl
 
@@ -369,7 +369,7 @@ public theorem limbU_eq (a : UInt32Array.Slice) (has : a.array.size < USize.size
 @[simp] public theorem toNat_copy (a : UInt32Array.Slice) : toNat a.copy = toNat a := by
   rw [toNat_array_eq_valAt, UInt32Array.Slice.size_copy, toNat_eq_valAt]
   exact valAt_shift _ fun k hk => by
-    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia), UInt32Array.Slice.getElem_copy,
+    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia -filterFacts +splitMatch), UInt32Array.Slice.getElem_copy,
       UInt32Array.Slice.getElem_eq_getElem!]
 
 /-- `a` followed by `n` zero limbs, which has the same value. -/
@@ -386,13 +386,13 @@ public def padZeros (a : UInt32Array) (n : Nat) : UInt32Array := a ++ .replicate
   have hz : (padZeros a n).valAt a.size n = 0 :=
     MPN.LimbArray.valAt_eq_zero _ fun i h₁ h₂ => by
       change (padZeros a n)[i]!.toNat = 0
-      rw [getElem!_pos _ i (by simp; lia)]
-      simp only [padZeros, UInt32Array.getElem_append, dite_eq_right (show ¬i < a.size by lia),
+      rw [getElem!_pos _ i (by simp; lia -filterFacts +splitMatch)]
+      simp only [padZeros, UInt32Array.getElem_append, dite_eq_right (show ¬i < a.size by lia -filterFacts +splitMatch),
         UInt32Array.getElem_replicate]
       rfl
   rw [hz, Nat.mul_zero, Nat.add_zero]
   exact valAt_shift _ fun k hk => by
-    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia), getElem!_pos a k hk]
+    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia -filterFacts +splitMatch), getElem!_pos a k hk]
     simp only [padZeros, UInt32Array.getElem_append, dite_eq_left hk]
 
 /-- The limbs of `a` in a new array of `n` limbs, padded with zeros, copied with one `memcpy`. -/
@@ -404,8 +404,8 @@ public theorem toList_copyPadded (a : UInt32Array.Slice) (n : Nat) :
   have := a.stop_le_array_size
   have := a.start_le_stop
   have hs := a.size_eq
-  have hstop : a.start + a.size = a.stop := by lia
-  have hmin : min a.size (a.array.size - a.start) = a.size := by lia
+  have hstop : a.start + a.size = a.stop := by lia -filterFacts +splitMatch
+  have hmin : min a.size (a.array.size - a.start) = a.size := by lia -filterFacts +splitMatch
   simp only [copyPadded, UInt32Array.toList_copySlice, UInt32Array.toList_replicate,
     UInt32Array.size_replicate, Nat.zero_add, hstop, hmin, List.extract_eq_take_drop,
     List.drop_replicate, Nat.sub_zero, List.take_replicate, Nat.min_def, UInt32Array.Slice.copy,
@@ -417,7 +417,7 @@ public theorem toList_copyPadded (a : UInt32Array.Slice) (n : Nat) :
     (copyPadded a n).size = n := by
   rw [← UInt32Array.length_toList, toList_copyPadded a n, List.length_append,
     UInt32Array.length_toList, UInt32Array.Slice.size_copy, List.length_replicate]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem toNat_copyPadded (a : UInt32Array.Slice) (n : Nat) :
     toNat (copyPadded a n) = toNat a := by
@@ -440,16 +440,16 @@ public def shiftLimbs (a : UInt32Array) (k : Nat) : UInt32Array :=
     have hz : (UInt32Array.replicate k 0 ++ a).valAt 0 k = 0 :=
       MPN.LimbArray.valAt_eq_zero _ fun i h₁ h₂ => by
         change (UInt32Array.replicate k 0 ++ a)[i]!.toNat = 0
-        rw [getElem!_pos _ i (by simp; lia)]
+        rw [getElem!_pos _ i (by simp; lia -filterFacts +splitMatch)]
         simp only [UInt32Array.getElem_append, UInt32Array.size_replicate,
-          dite_eq_left (show i < k by lia), UInt32Array.getElem_replicate]
+          dite_eq_left (show i < k by lia -filterFacts +splitMatch), UInt32Array.getElem_replicate]
         rfl
     rw [hz, Nat.zero_add, Nat.mul_comm]
     congr 1
     exact valAt_shift _ fun j hj => by
-      rw [Nat.zero_add, getElem!_pos _ (k + j) (by simp; lia), getElem!_pos a j hj]
+      rw [Nat.zero_add, getElem!_pos _ (k + j) (by simp; lia -filterFacts +splitMatch), getElem!_pos a j hj]
       simp only [UInt32Array.getElem_append, UInt32Array.size_replicate,
-        dite_eq_right (show ¬k + j < k by lia), Nat.add_sub_cancel_left]
+        dite_eq_right (show ¬k + j < k by lia -filterFacts +splitMatch), Nat.add_sub_cancel_left]
 
 @[simp] public theorem toNat_empty : toNat UInt32Array.empty = 0 := rfl
 
@@ -464,7 +464,7 @@ public theorem isTrimmed_empty : isTrimmed UInt32Array.empty = true := by
   simp only [UInt32Array.getElem_push, dite_eq_right (Nat.lt_irrefl _)]
   congr 1
   exact valAt_shift _ fun k hk => by
-    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia), getElem!_pos a k hk]
+    rw [Nat.zero_add, getElem!_pos _ k (by simp; lia -filterFacts +splitMatch), getElem!_pos a k hk]
     simp only [UInt32Array.getElem_push, dite_eq_left hk]
 
 /-- A nonzero limb pushed on top of an array makes it trimmed. -/
@@ -493,17 +493,17 @@ public theorem toNat_window (r : UInt32Array) (j k : Nat) (hjk : j ≤ k)
     toNat (r.toSlice j k) = toNat r / 2 ^ (32 * j) := by
   rw [toNat_toSlice, toNat_array_eq_valAt]
   rw [toNat_array_eq_valAt] at hr
-  have hN := UInt32Array.valAt_extend r (lo := 0) (m := r.size) (max k r.size) (by lia) (by lia)
+  have hN := UInt32Array.valAt_extend r (lo := 0) (m := r.size) (max k r.size) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   have hsplit := UInt32Array.valAt_add r 0 j (max k r.size - j)
-  rw [show j + (max k r.size - j) = max k r.size by lia, hN, Nat.zero_add] at hsplit
+  rw [show j + (max k r.size - j) = max k r.size by lia -filterFacts +splitMatch, hN, Nat.zero_add] at hsplit
   have hdiv : r.valAt 0 r.size / 2 ^ (32 * j) = r.valAt j (max k r.size - j) := by
     rw [hsplit, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
       Nat.div_eq_of_lt (UInt32Array.valAt_lt ..), Nat.zero_add]
   have hbound : r.valAt j (max k r.size - j) < 2 ^ (32 * (k - j)) := by
     rw [← hdiv, Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _), ← Nat.pow_add,
-      show 32 * (k - j) + 32 * j = 32 * k by lia]
+      show 32 * (k - j) + 32 * j = 32 * k by lia -filterFacts +splitMatch]
     exact hr
-  rw [hdiv, UInt32Array.valAt_mod r j (show k - j ≤ max k r.size - j by lia),
+  rw [hdiv, UInt32Array.valAt_mod r j (show k - j ≤ max k r.size - j by lia -filterFacts +splitMatch),
     Nat.mod_eq_of_lt hbound]
 
 /-! ## Compiled conversions
@@ -535,21 +535,21 @@ private theorem toNatRange_eq (s : UInt32Array.Slice) (i n : Nat) (h : i + n ≤
     · subst n; simp
     · split
       · subst n
-        rw [UInt32Array.valAt_one, hg i (by lia), UInt32Array.Slice.getElem_eq_getElem!]
+        rw [UInt32Array.valAt_one, hg i (by lia -filterFacts +splitMatch), UInt32Array.Slice.getElem_eq_getElem!]
       · split
         · subst n
-          rw [UInt32Array.valAt_succ, UInt32Array.valAt_one, hg i (by lia), hg (i + 1) (by lia),
+          rw [UInt32Array.valAt_succ, UInt32Array.valAt_one, hg i (by lia -filterFacts +splitMatch), hg (i + 1) (by lia -filterFacts +splitMatch),
             UInt32Array.Slice.getElem_eq_getElem!, UInt32Array.Slice.getElem_eq_getElem!,
             ← Nat.add_assoc]
           have := (s.array[s.start + i]!).toNat_lt
           have := (s.array[s.start + i + 1]!).toNat_lt
           simp only [UInt64.toNat_add, UInt64.toNat_mul, UInt32.toNat_toUInt64,
             UInt64.reduceToNat]
-          lia
+          lia -filterFacts +splitMatch
         · rename_i h0 h1 h2
-          rw [ih _ (by lia) i (by lia), ih _ (by lia) (i + n / 2) (by lia), Nat.shiftLeft_eq]
-          conv => rhs; rw [show n = n / 2 + (n - n / 2) by lia]
-          rw [UInt32Array.valAt_add, show s.start + i + n / 2 = s.start + (i + n / 2) by lia,
+          rw [ih _ (by lia -filterFacts +splitMatch) i (by lia -filterFacts +splitMatch), ih _ (by lia -filterFacts +splitMatch) (i + n / 2) (by lia -filterFacts +splitMatch), Nat.shiftLeft_eq]
+          conv => rhs; rw [show n = n / 2 + (n - n / 2) by lia -filterFacts +splitMatch]
+          rw [UInt32Array.valAt_add, show s.start + i + n / 2 = s.start + (i + n / 2) by lia -filterFacts +splitMatch,
             Nat.mul_comm (2 ^ (32 * (n / 2)))]
 
 /-- `toNat` by halves, which the compiler uses in its place. -/
@@ -557,6 +557,6 @@ public def toNatFast (s : UInt32Array.Slice) : Nat := toNatRange s 0 s.size
 
 @[csimp] public theorem toNat_eq_toNatFast : @toNat = @toNatFast := by
   funext s
-  rw [toNatFast, toNatRange_eq s 0 s.size (by lia), Nat.add_zero, toNat_eq_valAt]
+  rw [toNatFast, toNatRange_eq s 0 s.size (by lia -filterFacts +splitMatch), Nat.add_zero, toNat_eq_valAt]
 
 end MPN.W32

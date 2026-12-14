@@ -66,7 +66,7 @@ public theorem isTrim_norm (x : UInt64Array) : isTrim (norm x) = true := by
   unfold norm
   split
   · simp [isTrim, zero]
-  · exact isTrim_trimA x (by lia)
+  · exact isTrim_trimA x (by lia -filterFacts +splitMatch)
 
 /-- A trimmed array of more than one limb is at least `2^(64 (n - 1))`. -/
 public theorem pow_le_of_isTrim {x : UInt64Array} (h : isTrim x = true) (hs : 2 ≤ x.size) :
@@ -75,21 +75,21 @@ public theorem pow_le_of_isTrim {x : UInt64Array} (h : isTrim x = true) (hs : 2 
     bne_iff_ne, ne_eq] at h
   have ht : x[x.size - 1]! ≠ 0 := by
     rcases h with h | h
-    · lia
+    · lia -filterFacts +splitMatch
     · exact h.2
   have ht' : 1 ≤ x[x.size - 1]!.toNat :=
     Nat.pos_of_ne_zero fun e => ht (UInt64.toNat_inj.1 (by rw [e]; rfl))
-  rw [toNat_eq_valAt, show x.size = (x.size - 1) + 1 by lia, UInt64Array.valAt_add, valAt_one,
-    Nat.zero_add, show x.size - 1 + 1 - 1 = x.size - 1 by lia]
+  rw [toNat_eq_valAt, show x.size = (x.size - 1) + 1 by lia -filterFacts +splitMatch, UInt64Array.valAt_add, valAt_one,
+    Nat.zero_add, show x.size - 1 + 1 - 1 = x.size - 1 by lia -filterFacts +splitMatch]
   have := Nat.mul_le_mul_left (2 ^ (64 * (x.size - 1))) ht'
-  lia
+  lia -filterFacts +splitMatch
 
 /-- A trimmed array is below `2⁶⁴` exactly when it has one limb. -/
 public theorem size_one_iff {x : UInt64Array} (h : isTrim x = true) :
     x.size = 1 ↔ x.toNat < 2 ^ 64 := by
   have hs : 1 ≤ x.size := by
     simp only [isTrim, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at h
-    lia
+    lia -filterFacts +splitMatch
   constructor
   · intro e
     have := valAt_lt x 0 x.size
@@ -98,43 +98,43 @@ public theorem size_one_iff {x : UInt64Array} (h : isTrim x = true) :
     simpa using this
   · intro hv
     refine Nat.le_antisymm (Nat.le_of_not_lt fun h₂ => ?_) hs
-    have := pow_le_of_isTrim h (by lia)
-    have : 2 ^ 64 ≤ 2 ^ (64 * (x.size - 1)) := Nat.pow_le_pow_right (by decide) (by lia)
-    lia
+    have := pow_le_of_isTrim h (by lia -filterFacts +splitMatch)
+    have : 2 ^ 64 ≤ 2 ^ (64 * (x.size - 1)) := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
 
 /-- Two trimmed arrays of the same value are the same. -/
 public theorem eq_of_toNat {a b : UInt64Array} (ha : isTrim a = true) (hb : isTrim b = true)
     (h : a.toNat = b.toNat) : a = b := by
   have hsa : 1 ≤ a.size := by
     simp only [isTrim, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at ha
-    lia
+    lia -filterFacts +splitMatch
   have hsb : 1 ≤ b.size := by
     simp only [isTrim, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at hb
-    lia
+    lia -filterFacts +splitMatch
   -- The sizes: one limb, or the number of limbs of the value.
   have hs : a.size = b.size := by
     by_cases h1 : a.toNat < 2 ^ 64
     · rw [(size_one_iff ha).2 h1, (size_one_iff hb).2 (by rw [← h]; exact h1)]
     · have ha2 : 2 ≤ a.size := by
         have : a.size ≠ 1 := fun e => h1 ((size_one_iff ha).1 e)
-        lia
+        lia -filterFacts +splitMatch
       have hb2 : 2 ≤ b.size := by
         have : b.size ≠ 1 := fun e => h1 (h ▸ (size_one_iff hb).1 e)
-        lia
+        lia -filterFacts +splitMatch
       have la := pow_le_of_isTrim ha ha2
       have lb := pow_le_of_isTrim hb hb2
       have ua : a.toNat < 2 ^ (64 * a.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
       have ub : b.toNat < 2 ^ (64 * b.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
       have e₁ : 64 * (a.size - 1) < 64 * b.size :=
-        (Nat.pow_lt_pow_iff_right (a := 2) (by decide)).1 (by lia)
+        (Nat.pow_lt_pow_iff_right (a := 2) (by decide)).1 (by lia -filterFacts +splitMatch)
       have e₂ : 64 * (b.size - 1) < 64 * a.size :=
-        (Nat.pow_lt_pow_iff_right (a := 2) (by decide)).1 (by lia)
-      lia
+        (Nat.pow_lt_pow_iff_right (a := 2) (by decide)).1 (by lia -filterFacts +splitMatch)
+      lia -filterFacts +splitMatch
   -- The limbs, as the digits of the value.
   have hl : ∀ i, i < a.size → a[i]! = b[i]! := by
     intro i hi
     have e₁ := LimbArray.val_get_eq a hi
-    have e₂ := LimbArray.val_get_eq b (show i < b.size by lia)
+    have e₂ := LimbArray.val_get_eq b (show i < b.size by lia -filterFacts +splitMatch)
     change (a[i]!).toNat = UInt64Array.valAt a 0 a.size / _ % _ at e₁
     change (b[i]!).toNat = UInt64Array.valAt b 0 b.size / _ % _ at e₂
     rw [← toNat_eq_valAt] at e₁ e₂
@@ -166,10 +166,10 @@ private theorem isTrim_of {x : UInt64Array} (h : WordArray.isTrimmedTo 1 x = tru
   simp only [isTrim, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq,
     bne_iff_ne, ne_eq]
   rcases h with h | h
-  · exact .inl (by show x.size = 1; have : x.size ≤ 1 := h; lia)
+  · exact .inl (by show x.size = 1; have : x.size ≤ 1 := h; lia -filterFacts +splitMatch)
   · by_cases h1 : x.size = 1
     · exact .inl h1
-    · exact .inr ⟨by lia, fun e => h (by show x[x.size - 1]!.toNat = 0; rw [e]; rfl)⟩
+    · exact .inr ⟨by lia -filterFacts +splitMatch, fun e => h (by show x[x.size - 1]!.toNat = 0; rw [e]; rfl)⟩
 
 public theorem isTrim_land (a b : UInt64Array) : isTrim (land a b) = true :=
   isTrim_of (WordArray.isTrimmedTo_bitA ..) (WordArray.size_bitA_ge ..)
@@ -224,7 +224,7 @@ public theorem toNat_sub (a b : UInt64Array) (hle : b.toNat ≤ a.toNat) :
   split
   · rename_i h
     have := lt_of_fits h
-    rw [toNat_norm, Num.toNat_sub _ _ hle (by lia) (by lia)]
+    rw [toNat_norm, Num.toNat_sub _ _ hle (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
   · rw [toNat_norm, toNat_ofNat]
 
 /-- Whether `a < b`. -/
@@ -234,7 +234,7 @@ public def lt (a b : UInt64Array) : Bool :=
 public theorem lt_iff (a b : UInt64Array) : lt a b = true ↔ a.toNat < b.toNat := by
   unfold lt
   split
-  · rename_i h; exact Num.lt_iff a b (by have := lt_of_fits h; lia)
+  · rename_i h; exact Num.lt_iff a b (by have := lt_of_fits h; lia -filterFacts +splitMatch)
   · exact decide_eq_true_iff
 
 /-- `a b`. -/
@@ -244,7 +244,7 @@ public def mul (a b : UInt64Array) : UInt64Array :=
 public theorem toNat_mul (a b : UInt64Array) : (mul a b).toNat = a.toNat * b.toNat := by
   unfold mul
   split
-  · rename_i h; rw [toNat_norm, Num.toNat_mul _ _ (by have := lt_of_fits h; lia)]
+  · rename_i h; rw [toNat_norm, Num.toNat_mul _ _ (by have := lt_of_fits h; lia -filterFacts +splitMatch)]
   · rw [toNat_norm, toNat_ofNat]
 
 /-- `a²`. -/
@@ -254,7 +254,7 @@ public def sqr (a : UInt64Array) : UInt64Array :=
 public theorem toNat_sqr (a : UInt64Array) : (sqr a).toNat = a.toNat * a.toNat := by
   unfold sqr
   split
-  · rename_i h; rw [toNat_norm, Num.toNat_sqr _ (by have := lt_of_fits h; lia)]
+  · rename_i h; rw [toNat_norm, Num.toNat_sqr _ (by have := lt_of_fits h; lia -filterFacts +splitMatch)]
   · rw [toNat_norm, toNat_ofNat]
 
 /-- `1`, as one limb. -/
@@ -275,12 +275,12 @@ public theorem toNat_div (a b : UInt64Array) : (div a b).toNat = a.toNat / b.toN
     have hU := lt_of_fits h
     split
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
-      rw [show b.toNat = 0 by lia, Nat.div_zero]
+      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia -filterFacts +splitMatch), toNat_one] at h0
+      rw [show b.toNat = 0 by lia -filterFacts +splitMatch, Nat.div_zero]
       simp [zero, toNat_eq_valAt]
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
-      rw [toNat_norm, Num.toNat_div _ _ (by lia) (by lia)]
+      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia -filterFacts +splitMatch), toNat_one] at h0
+      rw [toNat_norm, Num.toNat_div _ _ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
   · rw [toNat_norm, toNat_ofNat]
 
 /-- `a % b`, and `a` for `b = 0`. -/
@@ -296,11 +296,11 @@ public theorem toNat_mod (a b : UInt64Array) : (mod a b).toNat = a.toNat % b.toN
     have hU := lt_of_fits h
     split
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
-      rw [show b.toNat = 0 by lia, Nat.mod_zero, toNat_norm]
+      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia -filterFacts +splitMatch), toNat_one] at h0
+      rw [show b.toNat = 0 by lia -filterFacts +splitMatch, Nat.mod_zero, toNat_norm]
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
-      rw [toNat_norm, Num.toNat_mod _ _ (by lia) (by lia)]
+      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia -filterFacts +splitMatch), toNat_one] at h0
+      rw [toNat_norm, Num.toNat_mod _ _ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
   · rw [toNat_norm, toNat_ofNat]
 
 /-- `a 2ⁿ`. -/
@@ -378,11 +378,11 @@ public instance natLimbs64 : NatLimbs UInt64Array where
     have : 1 ≤ a.size := by
       simp only [Limbs64.isTrim, Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true,
         decide_eq_true_eq] at h
-      lia
+      lia -filterFacts +splitMatch
     change a.size ≤ 1 ↔ a.toNat < 2 ^ 64
     constructor
-    · intro hs; exact (Limbs64.size_one_iff h).1 (by lia)
-    · intro hv; have := (Limbs64.size_one_iff h).2 hv; lia
+    · intro hs; exact (Limbs64.size_one_iff h).1 (by lia -filterFacts +splitMatch)
+    · intro hv; have := (Limbs64.size_one_iff h).2 hv; lia -filterFacts +splitMatch
   toWord := Limbs64.toWord
   val_toWord a h hv := Limbs64.toNat_toWord a h hv
   add := Limbs64.add
@@ -510,13 +510,13 @@ public theorem val_two (x : GNat UInt64Array) (h : fits2 x = true) :
     show (Num.limbAt a 1).toNat * 2 ^ 64 + (Num.limbAt a 0).toNat = a.toNat
     rw [Num.limbAt_eq, Num.limbAt_eq]
     rcases Nat.lt_or_ge a.size 2 with h1 | h1
-    · rw [getElem!_neg a 1 (by lia), toNat_eq_valAt]
+    · rw [getElem!_neg a 1 (by lia -filterFacts +splitMatch), toNat_eq_valAt]
       change 0 * 2 ^ 64 + _ = _
       rcases Nat.lt_or_ge a.size 1 with h0 | h0
-      · rw [show a.size = 0 by lia, getElem!_neg a 0 (by lia), valAt_zero]; rfl
-      · rw [show a.size = 1 by lia, valAt_one]; lia
-    · rw [toNat_eq_valAt, show a.size = 2 by lia, valAt_succ, valAt_one]
-      lia
+      · rw [show a.size = 0 by lia -filterFacts +splitMatch, getElem!_neg a 0 (by lia -filterFacts +splitMatch), valAt_zero]; rfl
+      · rw [show a.size = 1 by lia -filterFacts +splitMatch, valAt_one]; lia -filterFacts +splitMatch
+    · rw [toNat_eq_valAt, show a.size = 2 by lia -filterFacts +splitMatch, valAt_succ, valAt_one]
+      lia -filterFacts +splitMatch
 
 /-- The size of a number, in limbs. -/
 public def size : GNat UInt64Array → Nat
@@ -596,7 +596,7 @@ public def sqrtWith (Z T : Nat) (n : MPN.W64.Nat) : MPN.W64.Nat :=
     rw [GNat.toNat_small, toNat_sqrt2, Limbs64.val_two n hf]
   · exact Dispatch.toNat_sqrtBy _ _ (fun a h _ => Limbs64.bridge64.toNat_sqrtZ sqrtBaseN T
       (fun N _ _ _ _ _ => sqrtBaseN_spec N) _ (by
-        show NatLimbs.val a ≠ 0; have := h.2; lia)) n
+        show NatLimbs.val a ≠ 0; have := h.2; lia -filterFacts +splitMatch)) n
 
 /-- `sqrtWith` from roots of `config.sqrtZimmermann` limbs, down to `config.sqrtBase`. -/
 public def sqrt (n : MPN.W64.Nat) : MPN.W64.Nat := sqrtWith config.sqrtZimmermann config.sqrtBase n
@@ -652,7 +652,7 @@ private theorem toNat_sqrtRemN (x : MPN.W64.Nat) :
     | large a h =>
       exact Limbs64.bridge64.toNat_sqrtRemZ Nat.sqrtBaseN config.sqrtBase config.sqrtRemRenorm
         (fun N _ _ _ _ _ => Nat.sqrtBaseN_spec N)
-        _ (by show NatLimbs.val a ≠ 0; have := h.2; lia)
+        _ (by show NatLimbs.val a ≠ 0; have := h.2; lia -filterFacts +splitMatch)
 
 /--
 `(⌊√a⌋, a - ⌊√a⌋²)` on arrays, like GMP's `mpn_sqrtrem`: in place (`sqrtRemIn`) for trimmed `a` of

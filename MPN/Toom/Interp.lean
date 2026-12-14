@@ -57,87 +57,87 @@ public theorem interp3W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
           (LA.w * (3 * k)) * c₃ := by
   unfold interp3W
   extract_lets q₁ q₂ q₃ q₄ q₅ q₆ q₇ A₀ A₁
-  obtain ⟨w₁, e₁⟩ := subW_val (q := W) (o := 0) (len := L) (by rw [hW]; lia) d o (k + k)
-      (V := c₁ + c₂ + c₃) hv₁ hc₀ (by lia)
+  obtain ⟨w₁, e₁⟩ := subW_val (q := W) (o := 0) (len := L) (by rw [hW]; lia -filterFacts +splitMatch) d o (k + k)
+      (V := c₁ + c₂ + c₃) hv₁ hc₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₁ = R.subInto W 0 L d o (k + k) from rfl)] at w₁ e₁
   clear_value q₁
   have s₁ := w₁.1.trans hW
-  have v₂q₁ := (w₁.valAt_eq (lo := L) (n := L) (by lia)).trans hv₂
+  have v₂q₁ := (w₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans hv₂
   clear w₁ hv₁ hv₂
-  obtain ⟨w₂, e₂⟩ := subW_val (q := q₁) (o := 0) (len := L) (by rw [s₁]; lia) d (o + 3 * k) (n - 3 * k)
-      (V := c₁ + c₂) e₁ hc₃ (by lia)
+  obtain ⟨w₂, e₂⟩ := subW_val (q := q₁) (o := 0) (len := L) (by rw [s₁]; lia -filterFacts +splitMatch) d (o + 3 * k) (n - 3 * k)
+      (V := c₁ + c₂) e₁ hc₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₂ = R.subInto q₁ 0 L d (o + 3 * k) (n - 3 * k) from rfl)] at w₂ e₂
   clear_value q₂
   have s₂ := w₂.1.trans s₁
-  have v₂q₂ := (w₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁
+  have v₂q₂ := (w₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁
   clear w₂ e₁ s₁ v₂q₁
-  obtain ⟨w₃, e₃⟩ := subW_val (q := q₂) (o := L) (len := L) (by rw [s₂]; lia) d o (k + k)
-      (V := 2 * c₁ + 4 * c₂ + 8 * c₃) v₂q₂ hc₀ (by lia)
+  obtain ⟨w₃, e₃⟩ := subW_val (q := q₂) (o := L) (len := L) (by rw [s₂]; lia -filterFacts +splitMatch) d o (k + k)
+      (V := 2 * c₁ + 4 * c₂ + 8 * c₃) v₂q₂ hc₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₃ = R.subInto q₂ L L d o (k + k) from rfl)] at w₃ e₃
   clear_value q₃
   have s₃ := w₃.1.trans s₂
-  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia)).trans e₂
+  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₂
   clear w₃ v₂q₂ s₂ e₂
-  obtain ⟨w₄, e₄⟩ := subMulW_val (q := q₃) (o := L) (len := L) (by rw [s₃]; lia) d (o + 3 * k) (n - 3 * k) 8 (by decide)
-      (V := 2 * c₁ + 4 * c₂) e₃ hc₃ (by lia)
+  obtain ⟨w₄, e₄⟩ := subMulW_val (q := q₃) (o := L) (len := L) (by rw [s₃]; lia -filterFacts +splitMatch) d (o + 3 * k) (n - 3 * k) 8 (by decide)
+      (V := 2 * c₁ + 4 * c₂) e₃ hc₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₄ = R.subMulInto q₃ L L d (o + 3 * k) (n - 3 * k) 8 from rfl)] at w₄ e₄
   clear_value q₄
   have s₄ := w₄.1.trans s₃
-  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃
+  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃
   clear w₄ e₃ s₃ v₁q₃
-  obtain ⟨w₅, e₅⟩ := halfW_val (q := q₄) (b := L) (len := L) (by rw [s₄]; lia) (by lia)
-      (V := c₁ + 2 * c₂) e₄ (by lia) (by lia)
+  obtain ⟨w₅, e₅⟩ := halfW_val (q := q₄) (b := L) (len := L) (by rw [s₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      (V := c₁ + 2 * c₂) e₄ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₅ = R.shlTop q₄ L L from rfl)] at w₅ e₅
   clear_value q₅
   have s₅ := w₅.1.trans s₄
-  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄
+  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄
   clear w₅ e₄ s₄ v₁q₄
-  have l₆ := lowW_val (b := 0) (by lia) v₁q₅ (by lia)
-  obtain ⟨w₆, e₆⟩ := subMulWin_val (q := q₅) (o := (L + 1)) (len := (L - 1)) (by rw [s₅]; lia) 0 (L - 1) 1
-      (by rw [s₅]; lia) (by lia) (by lia) (by decide)
-      (V := c₂) e₅ l₆ (by lia)
+  have l₆ := lowW_val (b := 0) (by lia -filterFacts +splitMatch) v₁q₅ (by lia -filterFacts +splitMatch)
+  obtain ⟨w₆, e₆⟩ := subMulWin_val (q := q₅) (o := (L + 1)) (len := (L - 1)) (by rw [s₅]; lia -filterFacts +splitMatch) 0 (L - 1) 1
+      (by rw [s₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₂) e₅ l₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₆ = R.subMulWin q₅ (L + 1) (L - 1) 0 (L - 1) 1 from rfl)] at w₆ e₆
   clear_value q₆
   have s₆ := w₆.1.trans s₅
-  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅
+  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅
   clear w₆ e₅ l₆ s₅ v₁q₅
-  obtain ⟨w₇, e₇⟩ := subMulWin_val (q := q₆) (o := 0) (len := L) (by rw [s₆]; lia) (L + 1) (L - 1) 1
-      (by rw [s₆]; lia) (by lia) (by lia) (by decide)
-      (V := c₁) v₁q₆ e₆ (by lia)
+  obtain ⟨w₇, e₇⟩ := subMulWin_val (q := q₆) (o := 0) (len := L) (by rw [s₆]; lia -filterFacts +splitMatch) (L + 1) (L - 1) 1
+      (by rw [s₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁) v₁q₆ e₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₇ = R.subMulWin q₆ 0 L (L + 1) (L - 1) 1 from rfl)] at w₇ e₇
   clear_value q₇
   have s₇ := w₇.1.trans s₆
-  have v₂q₇ := (w₇.valAt_eq (lo := (L + 1)) (n := (L - 1)) (by lia)).trans e₆
+  have v₂q₇ := (w₇.valAt_eq (lo := (L + 1)) (n := (L - 1)) (by lia -filterFacts +splitMatch)).trans e₆
   clear w₇ v₁q₆ s₆ e₆
   -- The recombination.
-  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (3 * k) hd (by lia) (by lia)
+  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (3 * k) hd (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [hc₀, hc₃] at z₂
   rw [← (show A₀ = R.zeroInto d (o + (k + k)) (3 * k - (k + k)) from rfl)] at z₁ z₂
-  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia) (by lia)
-  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia)
+  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₇ 0 L c₁ e₇ (by
     rw [z₂]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
     generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [z₂] at a₁v
   rw [← (show A₁ = R.addInto A₀ (o + k) (n - k) q₇ 0 (min (n - k) L) from rfl)] at a₁w a₁v
-  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans z₁
-  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia)
+  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans z₁
+  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₇ (L + 1) (L - 1) c₂ v₂q₇ (by
     rw [a₁v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
     generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁v] at a₂v
-  refine ⟨(a₂w.mono (o' := o) (len' := n) (by lia) (by lia)).trans a₁w', ?_⟩
+  refine ⟨(a₂w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans a₁w', ?_⟩
   rw [a₂v]
   generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
   generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
   generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
-  lia
+  lia -filterFacts +splitMatch
 
 /--
 `interp4` on one array: the values at `1, …, 3` in the windows of `L` limbs of `W`
@@ -168,62 +168,62 @@ public theorem interp4W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
   unfold interp4W
   extract_lets q₁ q₂ A₀ A₁ A₂
   obtain ⟨w₁, e₁a, e₁b, e₁c⟩ := sub3W_val (q := W) (o₁ := 0) (o₂ := L)
-      (o₃ := (2 * L)) (len := L) (by rw [hW]; lia) (by lia) (by lia)
+      (o₃ := (2 * L)) (len := L) (by rw [hW]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
       d o (k + k) (o + 4 * k) (n - 4 * k) 1 16 81
       (V₁ := c₁ + c₂ + c₃) (V₂ := 2 * c₁ + 4 * c₂ + 8 * c₃) (V₃ := 3 * c₁ + 9 * c₂ + 27 * c₃)
-      hv₁ hv₂ hv₃ hc₀ hc₄ (by lia) (by lia) (by lia)
+      hv₁ hv₂ hv₃ hc₀ hc₄ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁ = R.sub3Lin W 0 L (2 * L) L d o (k + k) (o + 4 * k) (n - 4 * k) 1 16 81 from rfl)] at w₁ e₁a e₁b e₁c
   clear_value q₁
   have s₁ := w₁.1.trans hW
   clear w₁ hv₁ hv₂ hv₃
   obtain ⟨s₂, e₂a, e₂b, e₂c⟩ := R.toom3Stage_spec q₁ L c₁ c₂ c₃ hL s₁
-      e₁a e₁b e₁c (by lia)
+      e₁a e₁b e₁c (by lia -filterFacts +splitMatch)
   rw [← (show q₂ = R.toom3Stage q₁ L from rfl)] at s₂ e₂a e₂b e₂c
   clear_value q₂
   clear e₁a e₁b e₁c s₁
   -- The recombination.
-  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (4 * k) hd (by lia) (by lia)
+  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (4 * k) hd (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [hc₀, hc₄] at z₂
   rw [← (show A₀ = R.zeroInto d (o + (k + k)) (4 * k - (k + k)) from rfl)] at z₁ z₂
-  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia) (by lia)
-  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia)
+  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂ 0 L c₁ e₂a (by
     rw [z₂]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
     generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [z₂] at a₁v
   rw [← (show A₁ = R.addInto A₀ (o + k) (n - k) q₂ 0 (min (n - k) L) from rfl)] at a₁w a₁v
-  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans z₁
-  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia)
+  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans z₁
+  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂ (L + 1) (L - 1) c₂ e₂b (by
     rw [a₁v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
     generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁v] at a₂v
   rw [← (show A₂ = R.addInto A₁ (o + (2 * k)) (n - (2 * k)) q₂ (L + 1) (min (n - (2 * k)) (L - 1)) from rfl)] at a₂w a₂v
-  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₁w'
-  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia)
+  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₁w'
+  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂ (2 * L + 1) (L - 1) c₃ e₂c (by
     rw [a₂v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
     generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₂v] at a₃v
-  refine ⟨(a₃w.mono (o' := o) (len' := n) (by lia) (by lia)).trans a₂w', ?_⟩
+  refine ⟨(a₃w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans a₂w', ?_⟩
   rw [a₃v]
   generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
   generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
   generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
   generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
-  lia
+  lia -filterFacts +splitMatch
 
 /--
 `interp5` on one array: the values at `1, …, 4` in the windows of `L` limbs of `W`
@@ -271,171 +271,171 @@ public theorem interp5W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
   unfold interp5W
   extract_lets q₁ q₂ q₃ q₄ q₅ q₆ q₇ q₈ q₉ q₁₀ q₁₁ q₁₂ q₁₃ q₁₄ q₁₅ q₁₆ q₁₇ A₀ A₁ A₂ A₃
   obtain ⟨w₁, e₁a, e₁b, e₁c⟩ := sub3W_val (q := W) (o₁ := 0) (o₂ := L)
-      (o₃ := (2 * L)) (len := L) (by rw [hW]; lia) (by lia) (by lia)
+      (o₃ := (2 * L)) (len := L) (by rw [hW]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
       d o (k + k) (o + 5 * k) (n - 5 * k) 1 32 243
       (V₁ := c₁ + c₂ + c₃ + c₄) (V₂ := 2 * c₁ + 4 * c₂ + 8 * c₃ + 16 * c₄) (V₃ := 3 * c₁ + 9 * c₂ + 27 * c₃ + 81 * c₄)
-      hv₁ hv₂ hv₃ hc₀ hc₅ (by lia) (by lia) (by lia)
+      hv₁ hv₂ hv₃ hc₀ hc₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁ = R.sub3Lin W 0 L (2 * L) L d o (k + k) (o + 5 * k) (n - 5 * k) 1 32 243 from rfl)] at w₁ e₁a e₁b e₁c
   clear_value q₁
   have s₁ := w₁.1.trans hW
-  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans hv₄
+  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₄
   clear w₁ hv₁ hv₂ hv₃ hv₄
-  obtain ⟨w₂, e₂⟩ := shrW_val (q := q₁) (o := L) (len := L) (by rw [s₁]; lia) 1 (by decide) (by decide)
-      (V := c₁ + 2 * c₂ + 4 * c₃ + 8 * c₄) e₁b (by lia)
+  obtain ⟨w₂, e₂⟩ := shrW_val (q := q₁) (o := L) (len := L) (by rw [s₁]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₁ + 2 * c₂ + 4 * c₃ + 8 * c₄) e₁b (by lia -filterFacts +splitMatch)
   rw [← (show q₂ = R.shr q₁ L L 1 from rfl)] at w₂ e₂
   clear_value q₂
   have s₂ := w₂.1.trans s₁
-  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia)).trans e₁a
-  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁c
-  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁
+  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₁a
+  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁c
+  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁
   clear w₂ e₁b s₁ e₁a e₁c v₄q₁
-  obtain ⟨w₃, e₃⟩ := divW_val (q := q₂) (o := (2 * L)) (len := L) (by rw [s₂]; lia) 3 (by decide) (by decide)
-      (V := c₁ + 3 * c₂ + 9 * c₃ + 27 * c₄) v₃q₂ (by lia)
+  obtain ⟨w₃, e₃⟩ := divW_val (q := q₂) (o := (2 * L)) (len := L) (by rw [s₂]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₁ + 3 * c₂ + 9 * c₃ + 27 * c₄) v₃q₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₃ = R.divExact q₂ (2 * L) L 3 from rfl)] at w₃ e₃
   clear_value q₃
   have s₃ := w₃.1.trans s₂
-  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂
-  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia)).trans e₂
-  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂
+  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂
+  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₂
+  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂
   clear w₃ v₃q₂ s₂ v₁q₂ e₂ v₄q₂
-  obtain ⟨w₄, e₄⟩ := subW_val (q := q₃) (o := (3 * L)) (len := L) (by rw [s₃]; lia) d o (k + k)
-      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅) v₄q₃ hc₀ (by lia)
+  obtain ⟨w₄, e₄⟩ := subW_val (q := q₃) (o := (3 * L)) (len := L) (by rw [s₃]; lia -filterFacts +splitMatch) d o (k + k)
+      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅) v₄q₃ hc₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₄ = R.subInto q₃ (3 * L) L d o (k + k) from rfl)] at w₄ e₄
   clear_value q₄
   have s₄ := w₄.1.trans s₃
-  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃
-  have v₂q₄ := (w₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃
-  have v₃q₄ := (w₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₃
+  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃
+  have v₂q₄ := (w₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃
+  have v₃q₄ := (w₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃
   clear w₄ v₄q₃ s₃ v₁q₃ v₂q₃ e₃
-  obtain ⟨w₅, e₅⟩ := subMulW_val (q := q₄) (o := (3 * L)) (len := L) (by rw [s₄]; lia) d (o + 5 * k) (n - 5 * k) 1024 (by decide)
-      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄) e₄ hc₅ (by lia)
+  obtain ⟨w₅, e₅⟩ := subMulW_val (q := q₄) (o := (3 * L)) (len := L) (by rw [s₄]; lia -filterFacts +splitMatch) d (o + 5 * k) (n - 5 * k) 1024 (by decide)
+      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄) e₄ hc₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₅ = R.subMulInto q₄ (3 * L) L d (o + 5 * k) (n - 5 * k) 1024 from rfl)] at w₅ e₅
   clear_value q₅
   have s₅ := w₅.1.trans s₄
-  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄
-  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄
-  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄
+  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄
+  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄
+  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄
   clear w₅ e₄ s₄ v₁q₄ v₂q₄ v₃q₄
-  obtain ⟨w₆, e₆⟩ := shrW_val (q := q₅) (o := (3 * L)) (len := L) (by rw [s₅]; lia) 2 (by decide) (by decide)
-      (V := c₁ + 4 * c₂ + 16 * c₃ + 64 * c₄) e₅ (by lia)
+  obtain ⟨w₆, e₆⟩ := shrW_val (q := q₅) (o := (3 * L)) (len := L) (by rw [s₅]; lia -filterFacts +splitMatch) 2 (by decide) (by decide)
+      (V := c₁ + 4 * c₂ + 16 * c₃ + 64 * c₄) e₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₆ = R.shr q₅ (3 * L) L 2 from rfl)] at w₆ e₆
   clear_value q₆
   have s₆ := w₆.1.trans s₅
-  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅
-  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅
-  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅
+  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅
+  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅
+  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅
   clear w₆ e₅ s₅ v₁q₅ v₂q₅ v₃q₅
   obtain ⟨w₇, e₇a, e₇b, e₇c⟩ := sub3ChainW_val (q := q₆) (o₁ := (3 * L)) (o₂ := (2 * L))
-      (o₃ := L) (o₄ := 0) (len := L) L (3 * L) (by rw [s₆]; lia) (by lia) (by lia) 1
+      (o₃ := L) (o₄ := 0) (len := L) L (3 * L) (by rw [s₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₂ + 7 * c₃ + 37 * c₄) (V₂ := c₂ + 5 * c₃ + 19 * c₄) (V₃ := c₂ + 3 * c₃ + 7 * c₄)
-      e₆ v₃q₆ v₂q₆ v₁q₆ (by lia) (by lia) (by lia)
+      e₆ v₃q₆ v₂q₆ v₁q₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₇ = R.sub3Chain q₆ (3 * L) (2 * L) L 0 L 1 from rfl)] at w₇ e₇a e₇b e₇c
   clear_value q₇
   have s₇ := w₇.1.trans s₆
-  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆
+  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆
   clear w₇ e₆ v₃q₆ v₂q₆ s₆ v₁q₆
-  obtain ⟨w₈, e₈⟩ := subMulWin_val (q := q₇) (o := (3 * L)) (len := L) (by rw [s₇]; lia) (2 * L) L 1
-      (by rw [s₇]; lia) (by lia) (by lia) (by decide)
-      (V := 2 * c₃ + 18 * c₄) e₇a e₇b (by lia)
+  obtain ⟨w₈, e₈⟩ := subMulWin_val (q := q₇) (o := (3 * L)) (len := L) (by rw [s₇]; lia -filterFacts +splitMatch) (2 * L) L 1
+      (by rw [s₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 2 * c₃ + 18 * c₄) e₇a e₇b (by lia -filterFacts +splitMatch)
   rw [← (show q₈ = R.subMulWin q₇ (3 * L) L (2 * L) L 1 from rfl)] at w₈ e₈
   clear_value q₈
   have s₈ := w₈.1.trans s₇
-  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇
-  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia)).trans e₇c
-  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₇b
+  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇
+  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₇c
+  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇b
   clear w₈ e₇a s₇ v₁q₇ e₇c e₇b
-  obtain ⟨w₉, e₉⟩ := shrW_val (q := q₈) (o := (3 * L)) (len := L) (by rw [s₈]; lia) 1 (by decide) (by decide)
-      (V := c₃ + 9 * c₄) e₈ (by lia)
+  obtain ⟨w₉, e₉⟩ := shrW_val (q := q₈) (o := (3 * L)) (len := L) (by rw [s₈]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₃ + 9 * c₄) e₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₉ = R.shr q₈ (3 * L) L 1 from rfl)] at w₉ e₉
   clear_value q₉
   have s₉ := w₉.1.trans s₈
-  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈
-  have v₂q₉ := (w₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈
-  have v₃q₉ := (w₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈
+  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈
+  have v₂q₉ := (w₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈
+  have v₃q₉ := (w₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈
   clear w₉ e₈ s₈ v₁q₈ v₂q₈ v₃q₈
-  obtain ⟨w₁₀, e₁₀⟩ := subMulWin_val (q := q₉) (o := (2 * L)) (len := L) (by rw [s₉]; lia) L L 1
-      (by rw [s₉]; lia) (by lia) (by lia) (by decide)
-      (V := 2 * c₃ + 12 * c₄) v₃q₉ v₂q₉ (by lia)
+  obtain ⟨w₁₀, e₁₀⟩ := subMulWin_val (q := q₉) (o := (2 * L)) (len := L) (by rw [s₉]; lia -filterFacts +splitMatch) L L 1
+      (by rw [s₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 2 * c₃ + 12 * c₄) v₃q₉ v₂q₉ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀ = R.subMulWin q₉ (2 * L) L L L 1 from rfl)] at w₁₀ e₁₀
   clear_value q₁₀
   have s₁₀ := w₁₀.1.trans s₉
-  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉
-  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉
-  have v₄q₁₀ := (w₁₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₉
+  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉
+  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉
+  have v₄q₁₀ := (w₁₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉
   clear w₁₀ v₃q₉ s₉ v₁q₉ v₂q₉ e₉
-  obtain ⟨w₁₁, e₁₁⟩ := shrW_val (q := q₁₀) (o := (2 * L)) (len := L) (by rw [s₁₀]; lia) 1 (by decide) (by decide)
-      (V := c₃ + 6 * c₄) e₁₀ (by lia)
+  obtain ⟨w₁₁, e₁₁⟩ := shrW_val (q := q₁₀) (o := (2 * L)) (len := L) (by rw [s₁₀]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₃ + 6 * c₄) e₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₁ = R.shr q₁₀ (2 * L) L 1 from rfl)] at w₁₁ e₁₁
   clear_value q₁₁
   have s₁₁ := w₁₁.1.trans s₁₀
-  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀
-  have v₂q₁₁ := (w₁₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀
-  have v₄q₁₁ := (w₁₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀
+  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀
+  have v₂q₁₁ := (w₁₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀
+  have v₄q₁₁ := (w₁₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀
   clear w₁₁ e₁₀ s₁₀ v₁q₁₀ v₂q₁₀ v₄q₁₀
-  obtain ⟨w₁₂, e₁₂⟩ := subMulWin_val (q := q₁₁) (o := (3 * L)) (len := L) (by rw [s₁₁]; lia) (2 * L) L 1
-      (by rw [s₁₁]; lia) (by lia) (by lia) (by decide)
-      (V := 3 * c₄) v₄q₁₁ e₁₁ (by lia)
+  obtain ⟨w₁₂, e₁₂⟩ := subMulWin_val (q := q₁₁) (o := (3 * L)) (len := L) (by rw [s₁₁]; lia -filterFacts +splitMatch) (2 * L) L 1
+      (by rw [s₁₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 3 * c₄) v₄q₁₁ e₁₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₂ = R.subMulWin q₁₁ (3 * L) L (2 * L) L 1 from rfl)] at w₁₂ e₁₂
   clear_value q₁₂
   have s₁₂ := w₁₂.1.trans s₁₁
-  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₁
-  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₁
-  have v₃q₁₂ := (w₁₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₁
+  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₁
+  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₁
+  have v₃q₁₂ := (w₁₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁
   clear w₁₂ v₄q₁₁ s₁₁ v₁q₁₁ v₂q₁₁ e₁₁
-  obtain ⟨w₁₃, e₁₃⟩ := divW_val (q := q₁₂) (o := (3 * L)) (len := L) (by rw [s₁₂]; lia) 3 (by decide) (by decide)
-      (V := c₄) e₁₂ (by lia)
+  obtain ⟨w₁₃, e₁₃⟩ := divW_val (q := q₁₂) (o := (3 * L)) (len := L) (by rw [s₁₂]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₄) e₁₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₃ = R.divExact q₁₂ (3 * L) L 3 from rfl)] at w₁₃ e₁₃
   clear_value q₁₃
   have s₁₃ := w₁₃.1.trans s₁₂
-  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₂
-  have v₂q₁₃ := (w₁₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₂
-  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₂
+  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₂
+  have v₂q₁₃ := (w₁₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₂
+  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₂
   clear w₁₃ e₁₂ s₁₂ v₁q₁₂ v₂q₁₂ v₃q₁₂
-  obtain ⟨w₁₄, e₁₄⟩ := subMulWin_val (q := q₁₃) (o := (2 * L)) (len := L) (by rw [s₁₃]; lia) (3 * L) L 3
-      (by rw [s₁₃]; lia) (by lia) (by lia) (by decide)
-      (V := c₃ + 3 * c₄) v₃q₁₃ e₁₃ (by lia)
+  obtain ⟨w₁₄, e₁₄⟩ := subMulWin_val (q := q₁₃) (o := (2 * L)) (len := L) (by rw [s₁₃]; lia -filterFacts +splitMatch) (3 * L) L 3
+      (by rw [s₁₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₃ + 3 * c₄) v₃q₁₃ e₁₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₄ = R.subMulWin q₁₃ (2 * L) L (3 * L) L 3 from rfl)] at w₁₄ e₁₄
   clear_value q₁₄
   have s₁₄ := w₁₄.1.trans s₁₃
-  have v₁q₁₄ := (w₁₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₃
-  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₃
-  have v₄q₁₄ := (w₁₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₃
+  have v₁q₁₄ := (w₁₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₃
+  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₃
+  have v₄q₁₄ := (w₁₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₃
   clear w₁₄ v₃q₁₃ s₁₃ v₁q₁₃ v₂q₁₃ e₁₃
-  obtain ⟨w₁₅, e₁₅⟩ := subMulWin_val (q := q₁₄) (o := L) (len := L) (by rw [s₁₄]; lia) (2 * L) L 2
-      (by rw [s₁₄]; lia) (by lia) (by lia) (by decide)
-      (V := c₂ + c₃ + c₄) v₂q₁₄ e₁₄ (by lia)
+  obtain ⟨w₁₅, e₁₅⟩ := subMulWin_val (q := q₁₄) (o := L) (len := L) (by rw [s₁₄]; lia -filterFacts +splitMatch) (2 * L) L 2
+      (by rw [s₁₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₂ + c₃ + c₄) v₂q₁₄ e₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₅ = R.subMulWin q₁₄ L L (2 * L) L 2 from rfl)] at w₁₅ e₁₅
   clear_value q₁₅
   have s₁₅ := w₁₅.1.trans s₁₄
-  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₄
-  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₄
-  have v₄q₁₅ := (w₁₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₄
+  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₄
+  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₄
+  have v₄q₁₅ := (w₁₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₄
   clear w₁₅ v₂q₁₄ s₁₄ v₁q₁₄ e₁₄ v₄q₁₄
-  obtain ⟨w₁₆, e₁₆⟩ := subMulWin_val (q := q₁₅) (o := (2 * L)) (len := L) (by rw [s₁₅]; lia) (3 * L) L 2
-      (by rw [s₁₅]; lia) (by lia) (by lia) (by decide)
-      (V := c₃ + c₄) v₃q₁₅ v₄q₁₅ (by lia)
+  obtain ⟨w₁₆, e₁₆⟩ := subMulWin_val (q := q₁₅) (o := (2 * L)) (len := L) (by rw [s₁₅]; lia -filterFacts +splitMatch) (3 * L) L 2
+      (by rw [s₁₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₃ + c₄) v₃q₁₅ v₄q₁₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₆ = R.subMulWin q₁₅ (2 * L) L (3 * L) L 2 from rfl)] at w₁₆ e₁₆
   clear_value q₁₆
   have s₁₆ := w₁₆.1.trans s₁₅
-  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₅
-  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia)).trans e₁₅
-  have v₄q₁₆ := (w₁₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₅
+  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₅
+  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅
+  have v₄q₁₆ := (w₁₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₅
   clear w₁₆ v₃q₁₅ s₁₅ v₁q₁₅ e₁₅ v₄q₁₅
   obtain ⟨w₁₇, e₁₇a, e₁₇b, e₁₇c⟩ := sub3ChainW_val (q := q₁₆) (o₁ := 0) (o₂ := L)
-      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₁₆]; lia) (by lia) (by lia) 1
+      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₁₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁) (V₂ := c₂) (V₃ := c₃)
-      v₁q₁₆ v₂q₁₆ e₁₆ v₄q₁₆ (by lia) (by lia) (by lia)
+      v₁q₁₆ v₂q₁₆ e₁₆ v₄q₁₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₇ = R.sub3Chain q₁₆ 0 L (2 * L) (3 * L) L 1 from rfl)] at w₁₇ e₁₇a e₁₇b e₁₇c
   clear_value q₁₇
   have s₁₇ := w₁₇.1.trans s₁₆
-  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₆
+  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₆
   clear w₁₇ v₁q₁₆ v₂q₁₆ e₁₆ s₁₆ v₄q₁₆
   -- The recombination.
-  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (5 * k) hd (by lia) (by lia)
+  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (5 * k) hd (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [hc₀, hc₅] at z₂
   rw [← (show A₀ = R.zeroInto d (o + (k + k)) (5 * k - (k + k)) from rfl)] at z₁ z₂
-  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia) (by lia)
-  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia)
+  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₇ 0 L c₁ e₁₇a (by
     rw [z₂]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -443,11 +443,11 @@ public theorem interp5W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [z₂] at a₁v
   rw [← (show A₁ = R.addInto A₀ (o + k) (n - k) q₁₇ 0 (min (n - k) L) from rfl)] at a₁w a₁v
-  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans z₁
-  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia)
+  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans z₁
+  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₇ L L c₂ e₁₇b (by
     rw [a₁v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -455,11 +455,11 @@ public theorem interp5W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁v] at a₂v
   rw [← (show A₂ = R.addInto A₁ (o + (2 * k)) (n - (2 * k)) q₁₇ L (min (n - (2 * k)) L) from rfl)] at a₂w a₂v
-  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₁w'
-  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia)
+  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₁w'
+  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₇ (2 * L) L c₃ e₁₇c (by
     rw [a₂v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -467,11 +467,11 @@ public theorem interp5W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₂v] at a₃v
   rw [← (show A₃ = R.addInto A₂ (o + (3 * k)) (n - (3 * k)) q₁₇ (2 * L) (min (n - (3 * k)) L) from rfl)] at a₃w a₃v
-  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₂w'
-  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia)
+  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₂w'
+  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₇ (3 * L) L c₄ v₄q₁₇ (by
     rw [a₃v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -479,16 +479,16 @@ public theorem interp5W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₃v] at a₄v
-  refine ⟨(a₄w.mono (o' := o) (len' := n) (by lia) (by lia)).trans a₃w', ?_⟩
+  refine ⟨(a₄w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans a₃w', ?_⟩
   rw [a₄v]
   generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
   generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
   generalize 2 ^ (LA.w * (3 * k)) * c₃ = T₃ at htot ⊢
   generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
   generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
-  lia
+  lia -filterFacts +splitMatch
 
 /--
 `interp6` on one array: the values at `1, …, 5` in the windows of `L` limbs of `W`
@@ -553,313 +553,313 @@ public theorem interp6W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
   extract_lets q₁ q₂ q₃ q₄ q₅ q₆ q₇ q₈ q₉ q₁₀ q₁₁ q₁₂ q₁₃ q₁₄ q₁₅ q₁₆ q₁₇ q₁₈ q₁₉ q₂₀ q₂₁ q₂₂ q₂₃
      q₂₄ q₂₅ q₂₆ q₂₇ q₂₈ q₂₉ A₀ A₁ A₂ A₃ A₄
   obtain ⟨w₁, e₁a, e₁b, e₁c⟩ := sub3W_val (q := W) (o₁ := 0) (o₂ := L)
-      (o₃ := (2 * L)) (len := L) (by rw [hW]; lia) (by lia) (by lia)
+      (o₃ := (2 * L)) (len := L) (by rw [hW]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
       d o (k + k) (o + 6 * k) (n - 6 * k) 1 64 729
       (V₁ := c₁ + c₂ + c₃ + c₄ + c₅) (V₂ := 2 * c₁ + 4 * c₂ + 8 * c₃ + 16 * c₄ + 32 * c₅) (V₃ := 3 * c₁ + 9 * c₂ + 27 * c₃ + 81 * c₄ + 243 * c₅)
-      hv₁ hv₂ hv₃ hc₀ hc₆ (by lia) (by lia) (by lia)
+      hv₁ hv₂ hv₃ hc₀ hc₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁ = R.sub3Lin W 0 L (2 * L) L d o (k + k) (o + 6 * k) (n - 6 * k) 1 64 729 from rfl)] at w₁ e₁a e₁b e₁c
   clear_value q₁
   have s₁ := w₁.1.trans hW
-  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans hv₄
-  have v₅q₁ := (w₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans hv₅
+  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₄
+  have v₅q₁ := (w₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₅
   clear w₁ hv₁ hv₂ hv₃ hv₄ hv₅
-  obtain ⟨w₂, e₂⟩ := shrW_val (q := q₁) (o := L) (len := L) (by rw [s₁]; lia) 1 (by decide) (by decide)
-      (V := c₁ + 2 * c₂ + 4 * c₃ + 8 * c₄ + 16 * c₅) e₁b (by lia)
+  obtain ⟨w₂, e₂⟩ := shrW_val (q := q₁) (o := L) (len := L) (by rw [s₁]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₁ + 2 * c₂ + 4 * c₃ + 8 * c₄ + 16 * c₅) e₁b (by lia -filterFacts +splitMatch)
   rw [← (show q₂ = R.shr q₁ L L 1 from rfl)] at w₂ e₂
   clear_value q₂
   have s₂ := w₂.1.trans s₁
-  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia)).trans e₁a
-  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁c
-  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁
-  have v₅q₂ := (w₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁
+  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₁a
+  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁c
+  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁
+  have v₅q₂ := (w₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁
   clear w₂ e₁b s₁ e₁a e₁c v₄q₁ v₅q₁
-  obtain ⟨w₃, e₃⟩ := divW_val (q := q₂) (o := (2 * L)) (len := L) (by rw [s₂]; lia) 3 (by decide) (by decide)
-      (V := c₁ + 3 * c₂ + 9 * c₃ + 27 * c₄ + 81 * c₅) v₃q₂ (by lia)
+  obtain ⟨w₃, e₃⟩ := divW_val (q := q₂) (o := (2 * L)) (len := L) (by rw [s₂]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₁ + 3 * c₂ + 9 * c₃ + 27 * c₄ + 81 * c₅) v₃q₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₃ = R.divExact q₂ (2 * L) L 3 from rfl)] at w₃ e₃
   clear_value q₃
   have s₃ := w₃.1.trans s₂
-  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂
-  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia)).trans e₂
-  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂
-  have v₅q₃ := (w₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂
+  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂
+  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₂
+  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂
+  have v₅q₃ := (w₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂
   clear w₃ v₃q₂ s₂ v₁q₂ e₂ v₄q₂ v₅q₂
-  obtain ⟨w₄, e₄⟩ := subW_val (q := q₃) (o := (3 * L)) (len := L) (by rw [s₃]; lia) d o (k + k)
-      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅ + 4096 * c₆) v₄q₃ hc₀ (by lia)
+  obtain ⟨w₄, e₄⟩ := subW_val (q := q₃) (o := (3 * L)) (len := L) (by rw [s₃]; lia -filterFacts +splitMatch) d o (k + k)
+      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅ + 4096 * c₆) v₄q₃ hc₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₄ = R.subInto q₃ (3 * L) L d o (k + k) from rfl)] at w₄ e₄
   clear_value q₄
   have s₄ := w₄.1.trans s₃
-  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃
-  have v₂q₄ := (w₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃
-  have v₃q₄ := (w₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₃
-  have v₅q₄ := (w₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃
+  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃
+  have v₂q₄ := (w₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃
+  have v₃q₄ := (w₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃
+  have v₅q₄ := (w₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃
   clear w₄ v₄q₃ s₃ v₁q₃ v₂q₃ e₃ v₅q₃
-  obtain ⟨w₅, e₅⟩ := subMulW_val (q := q₄) (o := (3 * L)) (len := L) (by rw [s₄]; lia) d (o + 6 * k) (n - 6 * k) 4096 (by decide)
-      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅) e₄ hc₆ (by lia)
+  obtain ⟨w₅, e₅⟩ := subMulW_val (q := q₄) (o := (3 * L)) (len := L) (by rw [s₄]; lia -filterFacts +splitMatch) d (o + 6 * k) (n - 6 * k) 4096 (by decide)
+      (V := 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅) e₄ hc₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₅ = R.subMulInto q₄ (3 * L) L d (o + 6 * k) (n - 6 * k) 4096 from rfl)] at w₅ e₅
   clear_value q₅
   have s₅ := w₅.1.trans s₄
-  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄
-  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄
-  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄
-  have v₅q₅ := (w₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄
+  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄
+  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄
+  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄
+  have v₅q₅ := (w₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄
   clear w₅ e₄ s₄ v₁q₄ v₂q₄ v₃q₄ v₅q₄
-  obtain ⟨w₆, e₆⟩ := shrW_val (q := q₅) (o := (3 * L)) (len := L) (by rw [s₅]; lia) 2 (by decide) (by decide)
-      (V := c₁ + 4 * c₂ + 16 * c₃ + 64 * c₄ + 256 * c₅) e₅ (by lia)
+  obtain ⟨w₆, e₆⟩ := shrW_val (q := q₅) (o := (3 * L)) (len := L) (by rw [s₅]; lia -filterFacts +splitMatch) 2 (by decide) (by decide)
+      (V := c₁ + 4 * c₂ + 16 * c₃ + 64 * c₄ + 256 * c₅) e₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₆ = R.shr q₅ (3 * L) L 2 from rfl)] at w₆ e₆
   clear_value q₆
   have s₆ := w₆.1.trans s₅
-  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅
-  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅
-  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅
-  have v₅q₆ := (w₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅
+  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅
+  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅
+  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅
+  have v₅q₆ := (w₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅
   clear w₆ e₅ s₅ v₁q₅ v₂q₅ v₃q₅ v₅q₅
-  obtain ⟨w₇, e₇⟩ := subW_val (q := q₆) (o := (4 * L)) (len := L) (by rw [s₆]; lia) d o (k + k)
-      (V := 5 * c₁ + 25 * c₂ + 125 * c₃ + 625 * c₄ + 3125 * c₅ + 15625 * c₆) v₅q₆ hc₀ (by lia)
+  obtain ⟨w₇, e₇⟩ := subW_val (q := q₆) (o := (4 * L)) (len := L) (by rw [s₆]; lia -filterFacts +splitMatch) d o (k + k)
+      (V := 5 * c₁ + 25 * c₂ + 125 * c₃ + 625 * c₄ + 3125 * c₅ + 15625 * c₆) v₅q₆ hc₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₇ = R.subInto q₆ (4 * L) L d o (k + k) from rfl)] at w₇ e₇
   clear_value q₇
   have s₇ := w₇.1.trans s₆
-  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆
-  have v₂q₇ := (w₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆
-  have v₃q₇ := (w₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆
-  have v₄q₇ := (w₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₆
+  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆
+  have v₂q₇ := (w₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆
+  have v₃q₇ := (w₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆
+  have v₄q₇ := (w₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆
   clear w₇ v₅q₆ s₆ v₁q₆ v₂q₆ v₃q₆ e₆
-  obtain ⟨w₈, e₈⟩ := subMulW_val (q := q₇) (o := (4 * L)) (len := L) (by rw [s₇]; lia) d (o + 6 * k) (n - 6 * k) 15625 (by decide)
-      (V := 5 * c₁ + 25 * c₂ + 125 * c₃ + 625 * c₄ + 3125 * c₅) e₇ hc₆ (by lia)
+  obtain ⟨w₈, e₈⟩ := subMulW_val (q := q₇) (o := (4 * L)) (len := L) (by rw [s₇]; lia -filterFacts +splitMatch) d (o + 6 * k) (n - 6 * k) 15625 (by decide)
+      (V := 5 * c₁ + 25 * c₂ + 125 * c₃ + 625 * c₄ + 3125 * c₅) e₇ hc₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₈ = R.subMulInto q₇ (4 * L) L d (o + 6 * k) (n - 6 * k) 15625 from rfl)] at w₈ e₈
   clear_value q₈
   have s₈ := w₈.1.trans s₇
-  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇
-  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇
-  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇
-  have v₄q₈ := (w₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇
+  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇
+  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇
+  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇
+  have v₄q₈ := (w₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇
   clear w₈ e₇ s₇ v₁q₇ v₂q₇ v₃q₇ v₄q₇
-  obtain ⟨w₉, e₉⟩ := divW_val (q := q₈) (o := (4 * L)) (len := L) (by rw [s₈]; lia) 5 (by decide) (by decide)
-      (V := c₁ + 5 * c₂ + 25 * c₃ + 125 * c₄ + 625 * c₅) e₈ (by lia)
+  obtain ⟨w₉, e₉⟩ := divW_val (q := q₈) (o := (4 * L)) (len := L) (by rw [s₈]; lia -filterFacts +splitMatch) 5 (by decide) (by decide)
+      (V := c₁ + 5 * c₂ + 25 * c₃ + 125 * c₄ + 625 * c₅) e₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₉ = R.divExact q₈ (4 * L) L 5 from rfl)] at w₉ e₉
   clear_value q₉
   have s₉ := w₉.1.trans s₈
-  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈
-  have v₂q₉ := (w₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈
-  have v₃q₉ := (w₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈
-  have v₄q₉ := (w₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈
+  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈
+  have v₂q₉ := (w₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈
+  have v₃q₉ := (w₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈
+  have v₄q₉ := (w₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈
   clear w₉ e₈ s₈ v₁q₈ v₂q₈ v₃q₈ v₄q₈
   obtain ⟨w₁₀, e₁₀a, e₁₀b, e₁₀c⟩ := sub3ChainW_val (q := q₉) (o₁ := (4 * L)) (o₂ := (3 * L))
-      (o₃ := (2 * L)) (o₄ := L) (len := L) (2 * L) (3 * L) (by rw [s₉]; lia) (by lia) (by lia) 1
+      (o₃ := (2 * L)) (o₄ := L) (len := L) (2 * L) (3 * L) (by rw [s₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₂ + 9 * c₃ + 61 * c₄ + 369 * c₅) (V₂ := c₂ + 7 * c₃ + 37 * c₄ + 175 * c₅) (V₃ := c₂ + 5 * c₃ + 19 * c₄ + 65 * c₅)
-      e₉ v₄q₉ v₃q₉ v₂q₉ (by lia) (by lia) (by lia)
+      e₉ v₄q₉ v₃q₉ v₂q₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀ = R.sub3Chain q₉ (4 * L) (3 * L) (2 * L) L L 1 from rfl)] at w₁₀ e₁₀a e₁₀b e₁₀c
   clear_value q₁₀
   have s₁₀ := w₁₀.1.trans s₉
-  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉
-  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉
+  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉
+  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉
   clear w₁₀ e₉ v₄q₉ v₃q₉ s₉ v₁q₉ v₂q₉
-  obtain ⟨w₁₁, e₁₁⟩ := subMulWin_val (q := q₁₀) (o := L) (len := L) (by rw [s₁₀]; lia) 0 L 1
-      (by rw [s₁₀]; lia) (by lia) (by lia) (by decide)
-      (V := c₂ + 3 * c₃ + 7 * c₄ + 15 * c₅) v₂q₁₀ v₁q₁₀ (by lia)
+  obtain ⟨w₁₁, e₁₁⟩ := subMulWin_val (q := q₁₀) (o := L) (len := L) (by rw [s₁₀]; lia -filterFacts +splitMatch) 0 L 1
+      (by rw [s₁₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₂ + 3 * c₃ + 7 * c₄ + 15 * c₅) v₂q₁₀ v₁q₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₁ = R.subMulWin q₁₀ L L 0 L 1 from rfl)] at w₁₁ e₁₁
   clear_value q₁₁
   have s₁₁ := w₁₁.1.trans s₁₀
-  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀
-  have v₃q₁₁ := (w₁₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₀c
-  have v₄q₁₁ := (w₁₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₀b
-  have v₅q₁₁ := (w₁₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₀a
+  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀
+  have v₃q₁₁ := (w₁₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀c
+  have v₄q₁₁ := (w₁₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀b
+  have v₅q₁₁ := (w₁₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀a
   clear w₁₁ v₂q₁₀ s₁₀ v₁q₁₀ e₁₀c e₁₀b e₁₀a
-  obtain ⟨w₁₂, e₁₂⟩ := subMulWin_val (q := q₁₁) (o := (4 * L)) (len := L) (by rw [s₁₁]; lia) (3 * L) L 1
-      (by rw [s₁₁]; lia) (by lia) (by lia) (by decide)
-      (V := 2 * c₃ + 24 * c₄ + 194 * c₅) v₅q₁₁ v₄q₁₁ (by lia)
+  obtain ⟨w₁₂, e₁₂⟩ := subMulWin_val (q := q₁₁) (o := (4 * L)) (len := L) (by rw [s₁₁]; lia -filterFacts +splitMatch) (3 * L) L 1
+      (by rw [s₁₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 2 * c₃ + 24 * c₄ + 194 * c₅) v₅q₁₁ v₄q₁₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₂ = R.subMulWin q₁₁ (4 * L) L (3 * L) L 1 from rfl)] at w₁₂ e₁₂
   clear_value q₁₂
   have s₁₂ := w₁₂.1.trans s₁₁
-  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₁
-  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia)).trans e₁₁
-  have v₃q₁₂ := (w₁₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₁
-  have v₄q₁₂ := (w₁₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₁
+  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₁
+  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁
+  have v₃q₁₂ := (w₁₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₁
+  have v₄q₁₂ := (w₁₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₁
   clear w₁₂ v₅q₁₁ s₁₁ v₁q₁₁ e₁₁ v₃q₁₁ v₄q₁₁
-  obtain ⟨w₁₃, e₁₃⟩ := shrW_val (q := q₁₂) (o := (4 * L)) (len := L) (by rw [s₁₂]; lia) 1 (by decide) (by decide)
-      (V := c₃ + 12 * c₄ + 97 * c₅) e₁₂ (by lia)
+  obtain ⟨w₁₃, e₁₃⟩ := shrW_val (q := q₁₂) (o := (4 * L)) (len := L) (by rw [s₁₂]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₃ + 12 * c₄ + 97 * c₅) e₁₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₃ = R.shr q₁₂ (4 * L) L 1 from rfl)] at w₁₃ e₁₃
   clear_value q₁₃
   have s₁₃ := w₁₃.1.trans s₁₂
-  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₂
-  have v₂q₁₃ := (w₁₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₂
-  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₂
-  have v₄q₁₃ := (w₁₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₂
+  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₂
+  have v₂q₁₃ := (w₁₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₂
+  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₂
+  have v₄q₁₃ := (w₁₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₂
   clear w₁₃ e₁₂ s₁₂ v₁q₁₂ v₂q₁₂ v₃q₁₂ v₄q₁₂
-  obtain ⟨w₁₄, e₁₄⟩ := subMulWin_val (q := q₁₃) (o := (3 * L)) (len := L) (by rw [s₁₃]; lia) (2 * L) L 1
-      (by rw [s₁₃]; lia) (by lia) (by lia) (by decide)
-      (V := 2 * c₃ + 18 * c₄ + 110 * c₅) v₄q₁₃ v₃q₁₃ (by lia)
+  obtain ⟨w₁₄, e₁₄⟩ := subMulWin_val (q := q₁₃) (o := (3 * L)) (len := L) (by rw [s₁₃]; lia -filterFacts +splitMatch) (2 * L) L 1
+      (by rw [s₁₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 2 * c₃ + 18 * c₄ + 110 * c₅) v₄q₁₃ v₃q₁₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₄ = R.subMulWin q₁₃ (3 * L) L (2 * L) L 1 from rfl)] at w₁₄ e₁₄
   clear_value q₁₄
   have s₁₄ := w₁₄.1.trans s₁₃
-  have v₁q₁₄ := (w₁₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₃
-  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₃
-  have v₃q₁₄ := (w₁₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₃
-  have v₅q₁₄ := (w₁₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₃
+  have v₁q₁₄ := (w₁₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₃
+  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₃
+  have v₃q₁₄ := (w₁₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₃
+  have v₅q₁₄ := (w₁₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₃
   clear w₁₄ v₄q₁₃ s₁₃ v₁q₁₃ v₂q₁₃ v₃q₁₃ e₁₃
-  obtain ⟨w₁₅, e₁₅⟩ := shrW_val (q := q₁₄) (o := (3 * L)) (len := L) (by rw [s₁₄]; lia) 1 (by decide) (by decide)
-      (V := c₃ + 9 * c₄ + 55 * c₅) e₁₄ (by lia)
+  obtain ⟨w₁₅, e₁₅⟩ := shrW_val (q := q₁₄) (o := (3 * L)) (len := L) (by rw [s₁₄]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₃ + 9 * c₄ + 55 * c₅) e₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₅ = R.shr q₁₄ (3 * L) L 1 from rfl)] at w₁₅ e₁₅
   clear_value q₁₅
   have s₁₅ := w₁₅.1.trans s₁₄
-  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₄
-  have v₂q₁₅ := (w₁₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₄
-  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₄
-  have v₅q₁₅ := (w₁₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₄
+  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₄
+  have v₂q₁₅ := (w₁₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₄
+  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₄
+  have v₅q₁₅ := (w₁₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₄
   clear w₁₅ e₁₄ s₁₄ v₁q₁₄ v₂q₁₄ v₃q₁₄ v₅q₁₄
-  obtain ⟨w₁₆, e₁₆⟩ := subMulWin_val (q := q₁₅) (o := (2 * L)) (len := L) (by rw [s₁₅]; lia) L L 1
-      (by rw [s₁₅]; lia) (by lia) (by lia) (by decide)
-      (V := 2 * c₃ + 12 * c₄ + 50 * c₅) v₃q₁₅ v₂q₁₅ (by lia)
+  obtain ⟨w₁₆, e₁₆⟩ := subMulWin_val (q := q₁₅) (o := (2 * L)) (len := L) (by rw [s₁₅]; lia -filterFacts +splitMatch) L L 1
+      (by rw [s₁₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 2 * c₃ + 12 * c₄ + 50 * c₅) v₃q₁₅ v₂q₁₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₆ = R.subMulWin q₁₅ (2 * L) L L L 1 from rfl)] at w₁₆ e₁₆
   clear_value q₁₆
   have s₁₆ := w₁₆.1.trans s₁₅
-  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₅
-  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₅
-  have v₄q₁₆ := (w₁₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₅
-  have v₅q₁₆ := (w₁₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₅
+  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₅
+  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₅
+  have v₄q₁₆ := (w₁₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅
+  have v₅q₁₆ := (w₁₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₅
   clear w₁₆ v₃q₁₅ s₁₅ v₁q₁₅ v₂q₁₅ e₁₅ v₅q₁₅
-  obtain ⟨w₁₇, e₁₇⟩ := shrW_val (q := q₁₆) (o := (2 * L)) (len := L) (by rw [s₁₆]; lia) 1 (by decide) (by decide)
-      (V := c₃ + 6 * c₄ + 25 * c₅) e₁₆ (by lia)
+  obtain ⟨w₁₇, e₁₇⟩ := shrW_val (q := q₁₆) (o := (2 * L)) (len := L) (by rw [s₁₆]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₃ + 6 * c₄ + 25 * c₅) e₁₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₇ = R.shr q₁₆ (2 * L) L 1 from rfl)] at w₁₇ e₁₇
   clear_value q₁₇
   have s₁₇ := w₁₇.1.trans s₁₆
-  have v₁q₁₇ := (w₁₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₆
-  have v₂q₁₇ := (w₁₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₆
-  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₆
-  have v₅q₁₇ := (w₁₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₆
+  have v₁q₁₇ := (w₁₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₆
+  have v₂q₁₇ := (w₁₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₆
+  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₆
+  have v₅q₁₇ := (w₁₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₆
   clear w₁₇ e₁₆ s₁₆ v₁q₁₆ v₂q₁₆ v₄q₁₆ v₅q₁₆
-  obtain ⟨w₁₈, e₁₈⟩ := subMulWin_val (q := q₁₇) (o := (4 * L)) (len := L) (by rw [s₁₇]; lia) (3 * L) L 1
-      (by rw [s₁₇]; lia) (by lia) (by lia) (by decide)
-      (V := 3 * c₄ + 42 * c₅) v₅q₁₇ v₄q₁₇ (by lia)
+  obtain ⟨w₁₈, e₁₈⟩ := subMulWin_val (q := q₁₇) (o := (4 * L)) (len := L) (by rw [s₁₇]; lia -filterFacts +splitMatch) (3 * L) L 1
+      (by rw [s₁₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 3 * c₄ + 42 * c₅) v₅q₁₇ v₄q₁₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₈ = R.subMulWin q₁₇ (4 * L) L (3 * L) L 1 from rfl)] at w₁₈ e₁₈
   clear_value q₁₈
   have s₁₈ := w₁₈.1.trans s₁₇
-  have v₁q₁₈ := (w₁₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₇
-  have v₂q₁₈ := (w₁₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₇
-  have v₃q₁₈ := (w₁₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₇
-  have v₄q₁₈ := (w₁₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₇
+  have v₁q₁₈ := (w₁₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₇
+  have v₂q₁₈ := (w₁₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₇
+  have v₃q₁₈ := (w₁₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₇
+  have v₄q₁₈ := (w₁₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₇
   clear w₁₈ v₅q₁₇ s₁₇ v₁q₁₇ v₂q₁₇ e₁₇ v₄q₁₇
-  obtain ⟨w₁₉, e₁₉⟩ := divW_val (q := q₁₈) (o := (4 * L)) (len := L) (by rw [s₁₈]; lia) 3 (by decide) (by decide)
-      (V := c₄ + 14 * c₅) e₁₈ (by lia)
+  obtain ⟨w₁₉, e₁₉⟩ := divW_val (q := q₁₈) (o := (4 * L)) (len := L) (by rw [s₁₈]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₄ + 14 * c₅) e₁₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₉ = R.divExact q₁₈ (4 * L) L 3 from rfl)] at w₁₉ e₁₉
   clear_value q₁₉
   have s₁₉ := w₁₉.1.trans s₁₈
-  have v₁q₁₉ := (w₁₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₈
-  have v₂q₁₉ := (w₁₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₈
-  have v₃q₁₉ := (w₁₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₈
-  have v₄q₁₉ := (w₁₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₈
+  have v₁q₁₉ := (w₁₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₈
+  have v₂q₁₉ := (w₁₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₈
+  have v₃q₁₉ := (w₁₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₈
+  have v₄q₁₉ := (w₁₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₈
   clear w₁₉ e₁₈ s₁₈ v₁q₁₈ v₂q₁₈ v₃q₁₈ v₄q₁₈
-  obtain ⟨w₂₀, e₂₀⟩ := subMulWin_val (q := q₁₉) (o := (3 * L)) (len := L) (by rw [s₁₉]; lia) (2 * L) L 1
-      (by rw [s₁₉]; lia) (by lia) (by lia) (by decide)
-      (V := 3 * c₄ + 30 * c₅) v₄q₁₉ v₃q₁₉ (by lia)
+  obtain ⟨w₂₀, e₂₀⟩ := subMulWin_val (q := q₁₉) (o := (3 * L)) (len := L) (by rw [s₁₉]; lia -filterFacts +splitMatch) (2 * L) L 1
+      (by rw [s₁₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 3 * c₄ + 30 * c₅) v₄q₁₉ v₃q₁₉ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₀ = R.subMulWin q₁₉ (3 * L) L (2 * L) L 1 from rfl)] at w₂₀ e₂₀
   clear_value q₂₀
   have s₂₀ := w₂₀.1.trans s₁₉
-  have v₁q₂₀ := (w₂₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₉
-  have v₂q₂₀ := (w₂₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₉
-  have v₃q₂₀ := (w₂₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₉
-  have v₅q₂₀ := (w₂₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₉
+  have v₁q₂₀ := (w₂₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₉
+  have v₂q₂₀ := (w₂₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₉
+  have v₃q₂₀ := (w₂₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₉
+  have v₅q₂₀ := (w₂₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₉
   clear w₂₀ v₄q₁₉ s₁₉ v₁q₁₉ v₂q₁₉ v₃q₁₉ e₁₉
-  obtain ⟨w₂₁, e₂₁⟩ := divW_val (q := q₂₀) (o := (3 * L)) (len := L) (by rw [s₂₀]; lia) 3 (by decide) (by decide)
-      (V := c₄ + 10 * c₅) e₂₀ (by lia)
+  obtain ⟨w₂₁, e₂₁⟩ := divW_val (q := q₂₀) (o := (3 * L)) (len := L) (by rw [s₂₀]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₄ + 10 * c₅) e₂₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₁ = R.divExact q₂₀ (3 * L) L 3 from rfl)] at w₂₁ e₂₁
   clear_value q₂₁
   have s₂₁ := w₂₁.1.trans s₂₀
-  have v₁q₂₁ := (w₂₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₀
-  have v₂q₂₁ := (w₂₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₀
-  have v₃q₂₁ := (w₂₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₀
-  have v₅q₂₁ := (w₂₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₀
+  have v₁q₂₁ := (w₂₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₀
+  have v₂q₂₁ := (w₂₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₀
+  have v₃q₂₁ := (w₂₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₀
+  have v₅q₂₁ := (w₂₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₀
   clear w₂₁ e₂₀ s₂₀ v₁q₂₀ v₂q₂₀ v₃q₂₀ v₅q₂₀
-  obtain ⟨w₂₂, e₂₂⟩ := subMulWin_val (q := q₂₁) (o := (4 * L)) (len := L) (by rw [s₂₁]; lia) (3 * L) L 1
-      (by rw [s₂₁]; lia) (by lia) (by lia) (by decide)
-      (V := 4 * c₅) v₅q₂₁ e₂₁ (by lia)
+  obtain ⟨w₂₂, e₂₂⟩ := subMulWin_val (q := q₂₁) (o := (4 * L)) (len := L) (by rw [s₂₁]; lia -filterFacts +splitMatch) (3 * L) L 1
+      (by rw [s₂₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 4 * c₅) v₅q₂₁ e₂₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₂ = R.subMulWin q₂₁ (4 * L) L (3 * L) L 1 from rfl)] at w₂₂ e₂₂
   clear_value q₂₂
   have s₂₂ := w₂₂.1.trans s₂₁
-  have v₁q₂₂ := (w₂₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₁
-  have v₂q₂₂ := (w₂₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₁
-  have v₃q₂₂ := (w₂₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₁
-  have v₄q₂₂ := (w₂₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₂₁
+  have v₁q₂₂ := (w₂₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₁
+  have v₂q₂₂ := (w₂₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₁
+  have v₃q₂₂ := (w₂₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₁
+  have v₄q₂₂ := (w₂₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₁
   clear w₂₂ v₅q₂₁ s₂₁ v₁q₂₁ v₂q₂₁ v₃q₂₁ e₂₁
-  obtain ⟨w₂₃, e₂₃⟩ := shrW_val (q := q₂₂) (o := (4 * L)) (len := L) (by rw [s₂₂]; lia) 2 (by decide) (by decide)
-      (V := c₅) e₂₂ (by lia)
+  obtain ⟨w₂₃, e₂₃⟩ := shrW_val (q := q₂₂) (o := (4 * L)) (len := L) (by rw [s₂₂]; lia -filterFacts +splitMatch) 2 (by decide) (by decide)
+      (V := c₅) e₂₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₃ = R.shr q₂₂ (4 * L) L 2 from rfl)] at w₂₃ e₂₃
   clear_value q₂₃
   have s₂₃ := w₂₃.1.trans s₂₂
-  have v₁q₂₃ := (w₂₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₂
-  have v₂q₂₃ := (w₂₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₂
-  have v₃q₂₃ := (w₂₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₂
-  have v₄q₂₃ := (w₂₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₂
+  have v₁q₂₃ := (w₂₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₂
+  have v₂q₂₃ := (w₂₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₂
+  have v₃q₂₃ := (w₂₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₂
+  have v₄q₂₃ := (w₂₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₂
   clear w₂₃ e₂₂ s₂₂ v₁q₂₂ v₂q₂₂ v₃q₂₂ v₄q₂₂
-  obtain ⟨w₂₄, e₂₄⟩ := subMulWin_val (q := q₂₃) (o := (3 * L)) (len := L) (by rw [s₂₃]; lia) (4 * L) L 4
-      (by rw [s₂₃]; lia) (by lia) (by lia) (by decide)
-      (V := c₄ + 6 * c₅) v₄q₂₃ e₂₃ (by lia)
+  obtain ⟨w₂₄, e₂₄⟩ := subMulWin_val (q := q₂₃) (o := (3 * L)) (len := L) (by rw [s₂₃]; lia -filterFacts +splitMatch) (4 * L) L 4
+      (by rw [s₂₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₄ + 6 * c₅) v₄q₂₃ e₂₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₄ = R.subMulWin q₂₃ (3 * L) L (4 * L) L 4 from rfl)] at w₂₄ e₂₄
   clear_value q₂₄
   have s₂₄ := w₂₄.1.trans s₂₃
-  have v₁q₂₄ := (w₂₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₃
-  have v₂q₂₄ := (w₂₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₃
-  have v₃q₂₄ := (w₂₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₃
-  have v₅q₂₄ := (w₂₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₂₃
+  have v₁q₂₄ := (w₂₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₃
+  have v₂q₂₄ := (w₂₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₃
+  have v₃q₂₄ := (w₂₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₃
+  have v₅q₂₄ := (w₂₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₃
   clear w₂₄ v₄q₂₃ s₂₃ v₁q₂₃ v₂q₂₃ v₃q₂₃ e₂₃
-  obtain ⟨w₂₅, e₂₅⟩ := subMulWin_val (q := q₂₄) (o := (2 * L)) (len := L) (by rw [s₂₄]; lia) (3 * L) L 3
-      (by rw [s₂₄]; lia) (by lia) (by lia) (by decide)
-      (V := c₃ + 3 * c₄ + 7 * c₅) v₃q₂₄ e₂₄ (by lia)
+  obtain ⟨w₂₅, e₂₅⟩ := subMulWin_val (q := q₂₄) (o := (2 * L)) (len := L) (by rw [s₂₄]; lia -filterFacts +splitMatch) (3 * L) L 3
+      (by rw [s₂₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₃ + 3 * c₄ + 7 * c₅) v₃q₂₄ e₂₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₅ = R.subMulWin q₂₄ (2 * L) L (3 * L) L 3 from rfl)] at w₂₅ e₂₅
   clear_value q₂₅
   have s₂₅ := w₂₅.1.trans s₂₄
-  have v₁q₂₅ := (w₂₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₄
-  have v₂q₂₅ := (w₂₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₄
-  have v₄q₂₅ := (w₂₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₂₄
-  have v₅q₂₅ := (w₂₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₄
+  have v₁q₂₅ := (w₂₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₄
+  have v₂q₂₅ := (w₂₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₄
+  have v₄q₂₅ := (w₂₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₄
+  have v₅q₂₅ := (w₂₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₄
   clear w₂₅ v₃q₂₄ s₂₄ v₁q₂₄ v₂q₂₄ e₂₄ v₅q₂₄
-  obtain ⟨w₂₆, e₂₆⟩ := subMulWin_val (q := q₂₅) (o := (3 * L)) (len := L) (by rw [s₂₅]; lia) (4 * L) L 3
-      (by rw [s₂₅]; lia) (by lia) (by lia) (by decide)
-      (V := c₄ + 3 * c₅) v₄q₂₅ v₅q₂₅ (by lia)
+  obtain ⟨w₂₆, e₂₆⟩ := subMulWin_val (q := q₂₅) (o := (3 * L)) (len := L) (by rw [s₂₅]; lia -filterFacts +splitMatch) (4 * L) L 3
+      (by rw [s₂₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₄ + 3 * c₅) v₄q₂₅ v₅q₂₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₆ = R.subMulWin q₂₅ (3 * L) L (4 * L) L 3 from rfl)] at w₂₆ e₂₆
   clear_value q₂₆
   have s₂₆ := w₂₆.1.trans s₂₅
-  have v₁q₂₆ := (w₂₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₅
-  have v₂q₂₆ := (w₂₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₅
-  have v₃q₂₆ := (w₂₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₂₅
-  have v₅q₂₆ := (w₂₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₅
+  have v₁q₂₆ := (w₂₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₅
+  have v₂q₂₆ := (w₂₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₅
+  have v₃q₂₆ := (w₂₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₅
+  have v₅q₂₆ := (w₂₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₅
   clear w₂₆ v₄q₂₅ s₂₅ v₁q₂₅ v₂q₂₅ e₂₅ v₅q₂₅
   obtain ⟨w₂₇, e₂₇a, e₂₇b, e₂₇c⟩ := sub3ChainW_val (q := q₂₆) (o₁ := L) (o₂ := (2 * L))
-      (o₃ := (3 * L)) (o₄ := (4 * L)) (len := L) L (3 * L) (by rw [s₂₆]; lia) (by lia) (by lia) 2
+      (o₃ := (3 * L)) (o₄ := (4 * L)) (len := L) L (3 * L) (by rw [s₂₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 2
       (V₁ := c₂ + c₃ + c₄ + c₅) (V₂ := c₃ + c₄ + c₅) (V₃ := c₄ + c₅)
-      v₂q₂₆ v₃q₂₆ e₂₆ v₅q₂₆ (by lia) (by lia) (by lia)
+      v₂q₂₆ v₃q₂₆ e₂₆ v₅q₂₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₇ = R.sub3Chain q₂₆ L (2 * L) (3 * L) (4 * L) L 2 from rfl)] at w₂₇ e₂₇a e₂₇b e₂₇c
   clear_value q₂₇
   have s₂₇ := w₂₇.1.trans s₂₆
-  have v₁q₂₇ := (w₂₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₆
-  have v₅q₂₇ := (w₂₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₆
+  have v₁q₂₇ := (w₂₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₆
+  have v₅q₂₇ := (w₂₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₆
   clear w₂₇ v₂q₂₆ v₃q₂₆ e₂₆ s₂₆ v₁q₂₆ v₅q₂₆
   obtain ⟨w₂₈, e₂₈a, e₂₈b, e₂₈c⟩ := sub3ChainW_val (q := q₂₇) (o₁ := 0) (o₂ := L)
-      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₂₇]; lia) (by lia) (by lia) 1
+      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₂₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁) (V₂ := c₂) (V₃ := c₃)
-      v₁q₂₇ e₂₇a e₂₇b e₂₇c (by lia) (by lia) (by lia)
+      v₁q₂₇ e₂₇a e₂₇b e₂₇c (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₈ = R.sub3Chain q₂₇ 0 L (2 * L) (3 * L) L 1 from rfl)] at w₂₈ e₂₈a e₂₈b e₂₈c
   clear_value q₂₈
   have s₂₈ := w₂₈.1.trans s₂₇
-  have v₄q₂₈ := (w₂₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₂₇c
-  have v₅q₂₈ := (w₂₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₇
+  have v₄q₂₈ := (w₂₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₇c
+  have v₅q₂₈ := (w₂₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₇
   clear w₂₈ v₁q₂₇ e₂₇a e₂₇b s₂₇ e₂₇c v₅q₂₇
-  obtain ⟨w₂₉, e₂₉⟩ := subMulWin_val (q := q₂₈) (o := (3 * L)) (len := L) (by rw [s₂₈]; lia) (4 * L) L 1
-      (by rw [s₂₈]; lia) (by lia) (by lia) (by decide)
-      (V := c₄) v₄q₂₈ v₅q₂₈ (by lia)
+  obtain ⟨w₂₉, e₂₉⟩ := subMulWin_val (q := q₂₈) (o := (3 * L)) (len := L) (by rw [s₂₈]; lia -filterFacts +splitMatch) (4 * L) L 1
+      (by rw [s₂₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₄) v₄q₂₈ v₅q₂₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₉ = R.subMulWin q₂₈ (3 * L) L (4 * L) L 1 from rfl)] at w₂₉ e₂₉
   clear_value q₂₉
   have s₂₉ := w₂₉.1.trans s₂₈
-  have v₁q₂₉ := (w₂₉.valAt_eq (lo := 0) (n := L) (by lia)).trans e₂₈a
-  have v₂q₂₉ := (w₂₉.valAt_eq (lo := L) (n := L) (by lia)).trans e₂₈b
-  have v₃q₂₉ := (w₂₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₂₈c
-  have v₅q₂₉ := (w₂₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₈
+  have v₁q₂₉ := (w₂₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₈a
+  have v₂q₂₉ := (w₂₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₈b
+  have v₃q₂₉ := (w₂₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₈c
+  have v₅q₂₉ := (w₂₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₈
   clear w₂₉ v₄q₂₈ s₂₈ e₂₈a e₂₈b e₂₈c v₅q₂₈
   -- The recombination.
-  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (6 * k) hd (by lia) (by lia)
+  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (6 * k) hd (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [hc₀, hc₆] at z₂
   rw [← (show A₀ = R.zeroInto d (o + (k + k)) (6 * k - (k + k)) from rfl)] at z₁ z₂
-  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia) (by lia)
-  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia)
+  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂₉ 0 L c₁ v₁q₂₉ (by
     rw [z₂]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -868,11 +868,11 @@ public theorem interp6W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
     generalize 2 ^ (LA.w * (6 * k)) * c₆ = T₆ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [z₂] at a₁v
   rw [← (show A₁ = R.addInto A₀ (o + k) (n - k) q₂₉ 0 (min (n - k) L) from rfl)] at a₁w a₁v
-  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans z₁
-  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia)
+  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans z₁
+  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂₉ L L c₂ v₂q₂₉ (by
     rw [a₁v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -881,11 +881,11 @@ public theorem interp6W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
     generalize 2 ^ (LA.w * (6 * k)) * c₆ = T₆ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁v] at a₂v
   rw [← (show A₂ = R.addInto A₁ (o + (2 * k)) (n - (2 * k)) q₂₉ L (min (n - (2 * k)) L) from rfl)] at a₂w a₂v
-  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₁w'
-  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia)
+  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₁w'
+  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂₉ (2 * L) L c₃ v₃q₂₉ (by
     rw [a₂v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -894,11 +894,11 @@ public theorem interp6W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
     generalize 2 ^ (LA.w * (6 * k)) * c₆ = T₆ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₂v] at a₃v
   rw [← (show A₃ = R.addInto A₂ (o + (3 * k)) (n - (3 * k)) q₂₉ (2 * L) (min (n - (3 * k)) L) from rfl)] at a₃w a₃v
-  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₂w'
-  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia)
+  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₂w'
+  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂₉ (3 * L) L c₄ e₂₉ (by
     rw [a₃v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -907,11 +907,11 @@ public theorem interp6W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
     generalize 2 ^ (LA.w * (6 * k)) * c₆ = T₆ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₃v] at a₄v
   rw [← (show A₄ = R.addInto A₃ (o + (4 * k)) (n - (4 * k)) q₂₉ (3 * L) (min (n - (4 * k)) L) from rfl)] at a₄w a₄v
-  have a₄w' := a₄w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₃w'
-  obtain ⟨a₅w, a₅v⟩ := add_coef A₄ o n (5 * k) (by rw [a₄w'.1]; exact hd) (by lia)
+  have a₄w' := a₄w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₃w'
+  obtain ⟨a₅w, a₅v⟩ := add_coef A₄ o n (5 * k) (by rw [a₄w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₂₉ (4 * L) L c₅ v₅q₂₉ (by
     rw [a₄v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -920,9 +920,9 @@ public theorem interp6W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
     generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
     generalize 2 ^ (LA.w * (6 * k)) * c₆ = T₆ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₄v] at a₅v
-  refine ⟨(a₅w.mono (o' := o) (len' := n) (by lia) (by lia)).trans a₄w', ?_⟩
+  refine ⟨(a₅w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans a₄w', ?_⟩
   rw [a₅v]
   generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
   generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
@@ -930,7 +930,7 @@ public theorem interp6W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
   generalize 2 ^ (LA.w * (4 * k)) * c₄ = T₄ at htot ⊢
   generalize 2 ^ (LA.w * (5 * k)) * c₅ = T₅ at htot ⊢
   generalize 2 ^ (LA.w * (6 * k)) * c₆ = T₆ at htot ⊢
-  lia
+  lia -filterFacts +splitMatch
 
 /--
 `interp10` on one array: the values at `1, …, 9` in the windows of `L` limbs of `W`
@@ -1050,942 +1050,942 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
      q₂₄ q₂₅ q₂₆ q₂₇ q₂₈ q₂₉ q₃₀ q₃₁ q₃₂ q₃₃ q₃₄ q₃₅ q₃₆ q₃₇ q₃₈ q₃₉ q₄₀ q₄₁ q₄₂ q₄₃ q₄₄ q₄₅ q₄₆ q₄₇
      q₄₈ q₄₉ q₅₀ q₅₁ q₅₂ q₅₃ q₅₄ q₅₅ q₅₆ q₅₇ q₅₈ q₅₉ q₆₀ q₆₁ q₆₂ q₆₃ q₆₄ q₆₅ A₀ A₁ A₂ A₃ A₄ A₅ A₆ A₇
      A₈
-  obtain ⟨w₁, e₁⟩ := subW_val (q := W) (o := 0) (len := L) (by rw [hW]; lia) d (o + 10 * k) (n - 10 * k)
-      (V := c₀ + c₁ + c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉) hv₁ hc₁₀ (by lia)
+  obtain ⟨w₁, e₁⟩ := subW_val (q := W) (o := 0) (len := L) (by rw [hW]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k)
+      (V := c₀ + c₁ + c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉) hv₁ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₁ = R.subInto W 0 L d (o + 10 * k) (n - 10 * k) from rfl)] at w₁ e₁
   clear_value q₁
   have s₁ := w₁.1.trans hW
-  have v₂q₁ := (w₁.valAt_eq (lo := L) (n := L) (by lia)).trans hv₂
-  have v₃q₁ := (w₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans hv₃
-  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans hv₄
-  have v₅q₁ := (w₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans hv₅
-  have v₆q₁ := (w₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans hv₆
-  have v₇q₁ := (w₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans hv₇
-  have v₈q₁ := (w₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans hv₈
-  have v₉q₁ := (w₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans hv₉
+  have v₂q₁ := (w₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans hv₂
+  have v₃q₁ := (w₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₃
+  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₄
+  have v₅q₁ := (w₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₅
+  have v₆q₁ := (w₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₆
+  have v₇q₁ := (w₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₇
+  have v₈q₁ := (w₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₈
+  have v₉q₁ := (w₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₉
   clear w₁ hv₁ hv₂ hv₃ hv₄ hv₅ hv₆ hv₇ hv₈ hv₉
-  obtain ⟨w₂, e₂⟩ := subMulW_val (q := q₁) (o := L) (len := L) (by rw [s₁]; lia) d (o + 10 * k) (n - 10 * k) 1024 (by decide)
-      (V := c₀ + 2 * c₁ + 4 * c₂ + 8 * c₃ + 16 * c₄ + 32 * c₅ + 64 * c₆ + 128 * c₇ + 256 * c₈ + 512 * c₉) v₂q₁ hc₁₀ (by lia)
+  obtain ⟨w₂, e₂⟩ := subMulW_val (q := q₁) (o := L) (len := L) (by rw [s₁]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 1024 (by decide)
+      (V := c₀ + 2 * c₁ + 4 * c₂ + 8 * c₃ + 16 * c₄ + 32 * c₅ + 64 * c₆ + 128 * c₇ + 256 * c₈ + 512 * c₉) v₂q₁ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₂ = R.subMulInto q₁ L L d (o + 10 * k) (n - 10 * k) 1024 from rfl)] at w₂ e₂
   clear_value q₂
   have s₂ := w₂.1.trans s₁
-  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia)).trans e₁
-  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁
-  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁
-  have v₅q₂ := (w₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁
-  have v₆q₂ := (w₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁
-  have v₇q₂ := (w₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁
-  have v₈q₂ := (w₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁
-  have v₉q₂ := (w₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁
+  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₁
+  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁
+  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁
+  have v₅q₂ := (w₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁
+  have v₆q₂ := (w₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁
+  have v₇q₂ := (w₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁
+  have v₈q₂ := (w₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁
+  have v₉q₂ := (w₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁
   clear w₂ v₂q₁ s₁ e₁ v₃q₁ v₄q₁ v₅q₁ v₆q₁ v₇q₁ v₈q₁ v₉q₁
-  obtain ⟨w₃, e₃⟩ := subMulW_val (q := q₂) (o := (2 * L)) (len := L) (by rw [s₂]; lia) d (o + 10 * k) (n - 10 * k) 59049 (by decide)
-      (V := c₀ + 3 * c₁ + 9 * c₂ + 27 * c₃ + 81 * c₄ + 243 * c₅ + 729 * c₆ + 2187 * c₇ + 6561 * c₈ + 19683 * c₉) v₃q₂ hc₁₀ (by lia)
+  obtain ⟨w₃, e₃⟩ := subMulW_val (q := q₂) (o := (2 * L)) (len := L) (by rw [s₂]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 59049 (by decide)
+      (V := c₀ + 3 * c₁ + 9 * c₂ + 27 * c₃ + 81 * c₄ + 243 * c₅ + 729 * c₆ + 2187 * c₇ + 6561 * c₈ + 19683 * c₉) v₃q₂ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₃ = R.subMulInto q₂ (2 * L) L d (o + 10 * k) (n - 10 * k) 59049 from rfl)] at w₃ e₃
   clear_value q₃
   have s₃ := w₃.1.trans s₂
-  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂
-  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia)).trans e₂
-  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂
-  have v₅q₃ := (w₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂
-  have v₆q₃ := (w₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂
-  have v₇q₃ := (w₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₂
-  have v₈q₃ := (w₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₂
-  have v₉q₃ := (w₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₂
+  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂
+  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₂
+  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂
+  have v₅q₃ := (w₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂
+  have v₆q₃ := (w₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂
+  have v₇q₃ := (w₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₂
+  have v₈q₃ := (w₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₂
+  have v₉q₃ := (w₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₂
   clear w₃ v₃q₂ s₂ v₁q₂ e₂ v₄q₂ v₅q₂ v₆q₂ v₇q₂ v₈q₂ v₉q₂
-  obtain ⟨w₄, e₄⟩ := subMulW_val (q := q₃) (o := (3 * L)) (len := L) (by rw [s₃]; lia) d (o + 10 * k) (n - 10 * k) 1048576 (by decide)
-      (V := c₀ + 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅ + 4096 * c₆ + 16384 * c₇ + 65536 * c₈ + 262144 * c₉) v₄q₃ hc₁₀ (by lia)
+  obtain ⟨w₄, e₄⟩ := subMulW_val (q := q₃) (o := (3 * L)) (len := L) (by rw [s₃]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 1048576 (by decide)
+      (V := c₀ + 4 * c₁ + 16 * c₂ + 64 * c₃ + 256 * c₄ + 1024 * c₅ + 4096 * c₆ + 16384 * c₇ + 65536 * c₈ + 262144 * c₉) v₄q₃ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₄ = R.subMulInto q₃ (3 * L) L d (o + 10 * k) (n - 10 * k) 1048576 from rfl)] at w₄ e₄
   clear_value q₄
   have s₄ := w₄.1.trans s₃
-  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃
-  have v₂q₄ := (w₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃
-  have v₃q₄ := (w₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₃
-  have v₅q₄ := (w₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃
-  have v₆q₄ := (w₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃
-  have v₇q₄ := (w₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃
-  have v₈q₄ := (w₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃
-  have v₉q₄ := (w₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃
+  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃
+  have v₂q₄ := (w₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃
+  have v₃q₄ := (w₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃
+  have v₅q₄ := (w₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃
+  have v₆q₄ := (w₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃
+  have v₇q₄ := (w₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃
+  have v₈q₄ := (w₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃
+  have v₉q₄ := (w₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃
   clear w₄ v₄q₃ s₃ v₁q₃ v₂q₃ e₃ v₅q₃ v₆q₃ v₇q₃ v₈q₃ v₉q₃
-  obtain ⟨w₅, e₅⟩ := subMulW_val (q := q₄) (o := (4 * L)) (len := L) (by rw [s₄]; lia) d (o + 10 * k) (n - 10 * k) 9765625 (by decide)
-      (V := c₀ + 5 * c₁ + 25 * c₂ + 125 * c₃ + 625 * c₄ + 3125 * c₅ + 15625 * c₆ + 78125 * c₇ + 390625 * c₈ + 1953125 * c₉) v₅q₄ hc₁₀ (by lia)
+  obtain ⟨w₅, e₅⟩ := subMulW_val (q := q₄) (o := (4 * L)) (len := L) (by rw [s₄]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 9765625 (by decide)
+      (V := c₀ + 5 * c₁ + 25 * c₂ + 125 * c₃ + 625 * c₄ + 3125 * c₅ + 15625 * c₆ + 78125 * c₇ + 390625 * c₈ + 1953125 * c₉) v₅q₄ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₅ = R.subMulInto q₄ (4 * L) L d (o + 10 * k) (n - 10 * k) 9765625 from rfl)] at w₅ e₅
   clear_value q₅
   have s₅ := w₅.1.trans s₄
-  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄
-  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄
-  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄
-  have v₄q₅ := (w₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₄
-  have v₆q₅ := (w₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄
-  have v₇q₅ := (w₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄
-  have v₈q₅ := (w₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄
-  have v₉q₅ := (w₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄
+  have v₁q₅ := (w₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄
+  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄
+  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄
+  have v₄q₅ := (w₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄
+  have v₆q₅ := (w₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄
+  have v₇q₅ := (w₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄
+  have v₈q₅ := (w₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄
+  have v₉q₅ := (w₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄
   clear w₅ v₅q₄ s₄ v₁q₄ v₂q₄ v₃q₄ e₄ v₆q₄ v₇q₄ v₈q₄ v₉q₄
-  obtain ⟨w₆, e₆⟩ := subMulW_val (q := q₅) (o := (5 * L)) (len := L) (by rw [s₅]; lia) d (o + 10 * k) (n - 10 * k) 60466176 (by decide)
-      (V := c₀ + 6 * c₁ + 36 * c₂ + 216 * c₃ + 1296 * c₄ + 7776 * c₅ + 46656 * c₆ + 279936 * c₇ + 1679616 * c₈ + 10077696 * c₉) v₆q₅ hc₁₀ (by lia)
+  obtain ⟨w₆, e₆⟩ := subMulW_val (q := q₅) (o := (5 * L)) (len := L) (by rw [s₅]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 60466176 (by decide)
+      (V := c₀ + 6 * c₁ + 36 * c₂ + 216 * c₃ + 1296 * c₄ + 7776 * c₅ + 46656 * c₆ + 279936 * c₇ + 1679616 * c₈ + 10077696 * c₉) v₆q₅ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₆ = R.subMulInto q₅ (5 * L) L d (o + 10 * k) (n - 10 * k) 60466176 from rfl)] at w₆ e₆
   clear_value q₆
   have s₆ := w₆.1.trans s₅
-  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅
-  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅
-  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅
-  have v₄q₆ := (w₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅
-  have v₅q₆ := (w₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₅
-  have v₇q₆ := (w₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅
-  have v₈q₆ := (w₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅
-  have v₉q₆ := (w₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅
+  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅
+  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅
+  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅
+  have v₄q₆ := (w₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅
+  have v₅q₆ := (w₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅
+  have v₇q₆ := (w₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅
+  have v₈q₆ := (w₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅
+  have v₉q₆ := (w₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅
   clear w₆ v₆q₅ s₅ v₁q₅ v₂q₅ v₃q₅ v₄q₅ e₅ v₇q₅ v₈q₅ v₉q₅
-  obtain ⟨w₇, e₇⟩ := subMulW_val (q := q₆) (o := (6 * L)) (len := L) (by rw [s₆]; lia) d (o + 10 * k) (n - 10 * k) 282475249 (by decide)
-      (V := c₀ + 7 * c₁ + 49 * c₂ + 343 * c₃ + 2401 * c₄ + 16807 * c₅ + 117649 * c₆ + 823543 * c₇ + 5764801 * c₈ + 40353607 * c₉) v₇q₆ hc₁₀ (by lia)
+  obtain ⟨w₇, e₇⟩ := subMulW_val (q := q₆) (o := (6 * L)) (len := L) (by rw [s₆]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 282475249 (by decide)
+      (V := c₀ + 7 * c₁ + 49 * c₂ + 343 * c₃ + 2401 * c₄ + 16807 * c₅ + 117649 * c₆ + 823543 * c₇ + 5764801 * c₈ + 40353607 * c₉) v₇q₆ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₇ = R.subMulInto q₆ (6 * L) L d (o + 10 * k) (n - 10 * k) 282475249 from rfl)] at w₇ e₇
   clear_value q₇
   have s₇ := w₇.1.trans s₆
-  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆
-  have v₂q₇ := (w₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆
-  have v₃q₇ := (w₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆
-  have v₄q₇ := (w₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆
-  have v₅q₇ := (w₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆
-  have v₆q₇ := (w₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₆
-  have v₈q₇ := (w₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆
-  have v₉q₇ := (w₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆
+  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆
+  have v₂q₇ := (w₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆
+  have v₃q₇ := (w₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆
+  have v₄q₇ := (w₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆
+  have v₅q₇ := (w₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆
+  have v₆q₇ := (w₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆
+  have v₈q₇ := (w₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆
+  have v₉q₇ := (w₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆
   clear w₇ v₇q₆ s₆ v₁q₆ v₂q₆ v₃q₆ v₄q₆ v₅q₆ e₆ v₈q₆ v₉q₆
-  obtain ⟨w₈, e₈⟩ := subMulW_val (q := q₇) (o := (7 * L)) (len := L) (by rw [s₇]; lia) d (o + 10 * k) (n - 10 * k) 1073741824 (by decide)
-      (V := c₀ + 8 * c₁ + 64 * c₂ + 512 * c₃ + 4096 * c₄ + 32768 * c₅ + 262144 * c₆ + 2097152 * c₇ + 16777216 * c₈ + 134217728 * c₉) v₈q₇ hc₁₀ (by lia)
+  obtain ⟨w₈, e₈⟩ := subMulW_val (q := q₇) (o := (7 * L)) (len := L) (by rw [s₇]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 1073741824 (by decide)
+      (V := c₀ + 8 * c₁ + 64 * c₂ + 512 * c₃ + 4096 * c₄ + 32768 * c₅ + 262144 * c₆ + 2097152 * c₇ + 16777216 * c₈ + 134217728 * c₉) v₈q₇ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₈ = R.subMulInto q₇ (7 * L) L d (o + 10 * k) (n - 10 * k) 1073741824 from rfl)] at w₈ e₈
   clear_value q₈
   have s₈ := w₈.1.trans s₇
-  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇
-  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇
-  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇
-  have v₄q₈ := (w₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇
-  have v₅q₈ := (w₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇
-  have v₆q₈ := (w₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇
-  have v₇q₈ := (w₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₇
-  have v₉q₈ := (w₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₇
+  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇
+  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇
+  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇
+  have v₄q₈ := (w₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇
+  have v₅q₈ := (w₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇
+  have v₆q₈ := (w₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇
+  have v₇q₈ := (w₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇
+  have v₉q₈ := (w₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₇
   clear w₈ v₈q₇ s₇ v₁q₇ v₂q₇ v₃q₇ v₄q₇ v₅q₇ v₆q₇ e₇ v₉q₇
-  obtain ⟨w₉, e₉⟩ := subMulW_val (q := q₈) (o := (8 * L)) (len := L) (by rw [s₈]; lia) d (o + 10 * k) (n - 10 * k) 3486784401 (by decide)
-      (V := c₀ + 9 * c₁ + 81 * c₂ + 729 * c₃ + 6561 * c₄ + 59049 * c₅ + 531441 * c₆ + 4782969 * c₇ + 43046721 * c₈ + 387420489 * c₉) v₉q₈ hc₁₀ (by lia)
+  obtain ⟨w₉, e₉⟩ := subMulW_val (q := q₈) (o := (8 * L)) (len := L) (by rw [s₈]; lia -filterFacts +splitMatch) d (o + 10 * k) (n - 10 * k) 3486784401 (by decide)
+      (V := c₀ + 9 * c₁ + 81 * c₂ + 729 * c₃ + 6561 * c₄ + 59049 * c₅ + 531441 * c₆ + 4782969 * c₇ + 43046721 * c₈ + 387420489 * c₉) v₉q₈ hc₁₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₉ = R.subMulInto q₈ (8 * L) L d (o + 10 * k) (n - 10 * k) 3486784401 from rfl)] at w₉ e₉
   clear_value q₉
   have s₉ := w₉.1.trans s₈
-  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈
-  have v₂q₉ := (w₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈
-  have v₃q₉ := (w₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈
-  have v₄q₉ := (w₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈
-  have v₅q₉ := (w₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈
-  have v₆q₉ := (w₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₈
-  have v₇q₉ := (w₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₈
-  have v₈q₉ := (w₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₈
+  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈
+  have v₂q₉ := (w₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈
+  have v₃q₉ := (w₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈
+  have v₄q₉ := (w₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈
+  have v₅q₉ := (w₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈
+  have v₆q₉ := (w₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₈
+  have v₇q₉ := (w₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₈
+  have v₈q₉ := (w₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈
   clear w₉ v₉q₈ s₈ v₁q₈ v₂q₈ v₃q₈ v₄q₈ v₅q₈ v₆q₈ v₇q₈ e₈
   obtain ⟨w₁₀, e₁₀a, e₁₀b, e₁₀c⟩ := sub3ChainW_val (q := q₉) (o₁ := (8 * L)) (o₂ := (7 * L))
-      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₉]; lia) (by lia) (by lia) 1
+      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁ + 17 * c₂ + 217 * c₃ + 2465 * c₄ + 26281 * c₅ + 269297 * c₆ + 2685817 * c₇ + 26269505 * c₈ + 253202761 * c₉) (V₂ := c₁ + 15 * c₂ + 169 * c₃ + 1695 * c₄ + 15961 * c₅ + 144495 * c₆ + 1273609 * c₇ + 11012415 * c₈ + 93864121 * c₉) (V₃ := c₁ + 13 * c₂ + 127 * c₃ + 1105 * c₄ + 9031 * c₅ + 70993 * c₆ + 543607 * c₇ + 4085185 * c₈ + 30275911 * c₉)
-      e₉ v₈q₉ v₇q₉ v₆q₉ (by lia) (by lia) (by lia)
+      e₉ v₈q₉ v₇q₉ v₆q₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀ = R.sub3Chain q₉ (8 * L) (7 * L) (6 * L) (5 * L) L 1 from rfl)] at w₁₀ e₁₀a e₁₀b e₁₀c
   clear_value q₁₀
   have s₁₀ := w₁₀.1.trans s₉
-  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉
-  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉
-  have v₃q₁₀ := (w₁₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₉
-  have v₄q₁₀ := (w₁₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₉
-  have v₅q₁₀ := (w₁₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉
-  have v₆q₁₀ := (w₁₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉
+  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉
+  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉
+  have v₃q₁₀ := (w₁₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₉
+  have v₄q₁₀ := (w₁₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₉
+  have v₅q₁₀ := (w₁₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉
+  have v₆q₁₀ := (w₁₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉
   clear w₁₀ e₉ v₈q₉ v₇q₉ s₉ v₁q₉ v₂q₉ v₃q₉ v₄q₉ v₅q₉ v₆q₉
   obtain ⟨w₁₁, e₁₁a, e₁₁b, e₁₁c⟩ := sub3ChainW_val (q := q₁₀) (o₁ := (5 * L)) (o₂ := (4 * L))
-      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₀]; lia) (by lia) (by lia) 1
+      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁ + 11 * c₂ + 91 * c₃ + 671 * c₄ + 4651 * c₅ + 31031 * c₆ + 201811 * c₇ + 1288991 * c₈ + 8124571 * c₉) (V₂ := c₁ + 9 * c₂ + 61 * c₃ + 369 * c₄ + 2101 * c₅ + 11529 * c₆ + 61741 * c₇ + 325089 * c₈ + 1690981 * c₉) (V₃ := c₁ + 7 * c₂ + 37 * c₃ + 175 * c₄ + 781 * c₅ + 3367 * c₆ + 14197 * c₇ + 58975 * c₈ + 242461 * c₉)
-      v₆q₁₀ v₅q₁₀ v₄q₁₀ v₃q₁₀ (by lia) (by lia) (by lia)
+      v₆q₁₀ v₅q₁₀ v₄q₁₀ v₃q₁₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₁ = R.sub3Chain q₁₀ (5 * L) (4 * L) (3 * L) (2 * L) L 1 from rfl)] at w₁₁ e₁₁a e₁₁b e₁₁c
   clear_value q₁₁
   have s₁₁ := w₁₁.1.trans s₁₀
-  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀
-  have v₂q₁₁ := (w₁₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀
-  have v₃q₁₁ := (w₁₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀
-  have v₇q₁₁ := (w₁₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₁₀c
-  have v₈q₁₁ := (w₁₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₁₀b
-  have v₉q₁₁ := (w₁₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₁₀a
+  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀
+  have v₂q₁₁ := (w₁₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀
+  have v₃q₁₁ := (w₁₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀
+  have v₇q₁₁ := (w₁₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀c
+  have v₈q₁₁ := (w₁₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀b
+  have v₉q₁₁ := (w₁₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀a
   clear w₁₁ v₆q₁₀ v₅q₁₀ v₄q₁₀ s₁₀ v₁q₁₀ v₂q₁₀ v₃q₁₀ e₁₀c e₁₀b e₁₀a
-  obtain ⟨w₁₂, e₁₂⟩ := subMulWin_val (q := q₁₁) (o := (2 * L)) (len := L) (by rw [s₁₁]; lia) L L 1
-      (by rw [s₁₁]; lia) (by lia) (by lia) (by decide)
-      (V := c₁ + 5 * c₂ + 19 * c₃ + 65 * c₄ + 211 * c₅ + 665 * c₆ + 2059 * c₇ + 6305 * c₈ + 19171 * c₉) v₃q₁₁ v₂q₁₁ (by lia)
+  obtain ⟨w₁₂, e₁₂⟩ := subMulWin_val (q := q₁₁) (o := (2 * L)) (len := L) (by rw [s₁₁]; lia -filterFacts +splitMatch) L L 1
+      (by rw [s₁₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁ + 5 * c₂ + 19 * c₃ + 65 * c₄ + 211 * c₅ + 665 * c₆ + 2059 * c₇ + 6305 * c₈ + 19171 * c₉) v₃q₁₁ v₂q₁₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₂ = R.subMulWin q₁₁ (2 * L) L L L 1 from rfl)] at w₁₂ e₁₂
   clear_value q₁₂
   have s₁₂ := w₁₂.1.trans s₁₁
-  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₁
-  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₁
-  have v₄q₁₂ := (w₁₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₁c
-  have v₅q₁₂ := (w₁₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₁b
-  have v₆q₁₂ := (w₁₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₁₁a
-  have v₇q₁₂ := (w₁₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₁
-  have v₈q₁₂ := (w₁₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₁
-  have v₉q₁₂ := (w₁₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₁
+  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₁
+  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₁
+  have v₄q₁₂ := (w₁₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁c
+  have v₅q₁₂ := (w₁₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁b
+  have v₆q₁₂ := (w₁₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁a
+  have v₇q₁₂ := (w₁₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₁
+  have v₈q₁₂ := (w₁₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₁
+  have v₉q₁₂ := (w₁₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₁
   clear w₁₂ v₃q₁₁ s₁₁ v₁q₁₁ v₂q₁₁ e₁₁c e₁₁b e₁₁a v₇q₁₁ v₈q₁₁ v₉q₁₁
-  obtain ⟨w₁₃, e₁₃⟩ := subMulWin_val (q := q₁₂) (o := L) (len := L) (by rw [s₁₂]; lia) 0 L 1
-      (by rw [s₁₂]; lia) (by lia) (by lia) (by decide)
-      (V := c₁ + 3 * c₂ + 7 * c₃ + 15 * c₄ + 31 * c₅ + 63 * c₆ + 127 * c₇ + 255 * c₈ + 511 * c₉) v₂q₁₂ v₁q₁₂ (by lia)
+  obtain ⟨w₁₃, e₁₃⟩ := subMulWin_val (q := q₁₂) (o := L) (len := L) (by rw [s₁₂]; lia -filterFacts +splitMatch) 0 L 1
+      (by rw [s₁₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁ + 3 * c₂ + 7 * c₃ + 15 * c₄ + 31 * c₅ + 63 * c₆ + 127 * c₇ + 255 * c₈ + 511 * c₉) v₂q₁₂ v₁q₁₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₃ = R.subMulWin q₁₂ L L 0 L 1 from rfl)] at w₁₃ e₁₃
   clear_value q₁₃
   have s₁₃ := w₁₃.1.trans s₁₂
-  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₂
-  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₂
-  have v₄q₁₃ := (w₁₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₂
-  have v₅q₁₃ := (w₁₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₂
-  have v₆q₁₃ := (w₁₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₂
-  have v₇q₁₃ := (w₁₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₂
-  have v₈q₁₃ := (w₁₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₂
-  have v₉q₁₃ := (w₁₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₂
+  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₂
+  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₂
+  have v₄q₁₃ := (w₁₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₂
+  have v₅q₁₃ := (w₁₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₂
+  have v₆q₁₃ := (w₁₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₂
+  have v₇q₁₃ := (w₁₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₂
+  have v₈q₁₃ := (w₁₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₂
+  have v₉q₁₃ := (w₁₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₂
   clear w₁₃ v₂q₁₂ s₁₂ v₁q₁₂ e₁₂ v₄q₁₂ v₅q₁₂ v₆q₁₂ v₇q₁₂ v₈q₁₂ v₉q₁₂
-  obtain ⟨w₁₄, e₁₄⟩ := subW_val (q := q₁₃) (o := 0) (len := L) (by rw [s₁₃]; lia) d o (k + k)
-      (V := c₁ + c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉) v₁q₁₃ hc₀ (by lia)
+  obtain ⟨w₁₄, e₁₄⟩ := subW_val (q := q₁₃) (o := 0) (len := L) (by rw [s₁₃]; lia -filterFacts +splitMatch) d o (k + k)
+      (V := c₁ + c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉) v₁q₁₃ hc₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₄ = R.subInto q₁₃ 0 L d o (k + k) from rfl)] at w₁₄ e₁₄
   clear_value q₁₄
   have s₁₄ := w₁₄.1.trans s₁₃
-  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia)).trans e₁₃
-  have v₃q₁₄ := (w₁₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₃
-  have v₄q₁₄ := (w₁₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₃
-  have v₅q₁₄ := (w₁₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₃
-  have v₆q₁₄ := (w₁₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₃
-  have v₇q₁₄ := (w₁₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₃
-  have v₈q₁₄ := (w₁₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₃
-  have v₉q₁₄ := (w₁₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₃
+  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₃
+  have v₃q₁₄ := (w₁₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₃
+  have v₄q₁₄ := (w₁₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₃
+  have v₅q₁₄ := (w₁₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₃
+  have v₆q₁₄ := (w₁₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₃
+  have v₇q₁₄ := (w₁₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₃
+  have v₈q₁₄ := (w₁₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₃
+  have v₉q₁₄ := (w₁₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₃
   clear w₁₄ v₁q₁₃ s₁₃ e₁₃ v₃q₁₃ v₄q₁₃ v₅q₁₃ v₆q₁₃ v₇q₁₃ v₈q₁₃ v₉q₁₃
   obtain ⟨w₁₅, e₁₅a, e₁₅b, e₁₅c⟩ := sub3ChainW_val (q := q₁₄) (o₁ := (8 * L)) (o₂ := (7 * L))
-      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₁₄]; lia) (by lia) (by lia) 1
+      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₁₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 2 * c₂ + 48 * c₃ + 770 * c₄ + 10320 * c₅ + 124802 * c₆ + 1412208 * c₇ + 15257090 * c₈ + 159338640 * c₉) (V₂ := 2 * c₂ + 42 * c₃ + 590 * c₄ + 6930 * c₅ + 73502 * c₆ + 730002 * c₇ + 6927230 * c₈ + 63588210 * c₉) (V₃ := 2 * c₂ + 36 * c₃ + 434 * c₄ + 4380 * c₅ + 39962 * c₆ + 341796 * c₇ + 2796194 * c₈ + 22151340 * c₉)
-      v₉q₁₄ v₈q₁₄ v₇q₁₄ v₆q₁₄ (by lia) (by lia) (by lia)
+      v₉q₁₄ v₈q₁₄ v₇q₁₄ v₆q₁₄ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₅ = R.sub3Chain q₁₄ (8 * L) (7 * L) (6 * L) (5 * L) L 1 from rfl)] at w₁₅ e₁₅a e₁₅b e₁₅c
   clear_value q₁₅
   have s₁₅ := w₁₅.1.trans s₁₄
-  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia)).trans e₁₄
-  have v₂q₁₅ := (w₁₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₄
-  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₄
-  have v₄q₁₅ := (w₁₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₄
-  have v₅q₁₅ := (w₁₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₄
-  have v₆q₁₅ := (w₁₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₄
+  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₄
+  have v₂q₁₅ := (w₁₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₄
+  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₄
+  have v₄q₁₅ := (w₁₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₄
+  have v₅q₁₅ := (w₁₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₄
+  have v₆q₁₅ := (w₁₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₄
   clear w₁₅ v₉q₁₄ v₈q₁₄ v₇q₁₄ s₁₄ e₁₄ v₂q₁₄ v₃q₁₄ v₄q₁₄ v₅q₁₄ v₆q₁₄
   obtain ⟨w₁₆, e₁₆a, e₁₆b, e₁₆c⟩ := sub3ChainW_val (q := q₁₅) (o₁ := (5 * L)) (o₂ := (4 * L))
-      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₅]; lia) (by lia) (by lia) 1
+      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 2 * c₂ + 30 * c₃ + 302 * c₄ + 2550 * c₅ + 19502 * c₆ + 140070 * c₇ + 963902 * c₈ + 6433590 * c₉) (V₂ := 2 * c₂ + 24 * c₃ + 194 * c₄ + 1320 * c₅ + 8162 * c₆ + 47544 * c₇ + 266114 * c₈ + 1448520 * c₉) (V₃ := 2 * c₂ + 18 * c₃ + 110 * c₄ + 570 * c₅ + 2702 * c₆ + 12138 * c₇ + 52670 * c₈ + 223290 * c₉)
-      v₆q₁₅ v₅q₁₅ v₄q₁₅ v₃q₁₅ (by lia) (by lia) (by lia)
+      v₆q₁₅ v₅q₁₅ v₄q₁₅ v₃q₁₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₆ = R.sub3Chain q₁₅ (5 * L) (4 * L) (3 * L) (2 * L) L 1 from rfl)] at w₁₆ e₁₆a e₁₆b e₁₆c
   clear_value q₁₆
   have s₁₆ := w₁₆.1.trans s₁₅
-  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₅
-  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₅
-  have v₃q₁₆ := (w₁₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₅
-  have v₇q₁₆ := (w₁₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₁₅c
-  have v₈q₁₆ := (w₁₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₁₅b
-  have v₉q₁₆ := (w₁₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₁₅a
+  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₅
+  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₅
+  have v₃q₁₆ := (w₁₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₅
+  have v₇q₁₆ := (w₁₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅c
+  have v₈q₁₆ := (w₁₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅b
+  have v₉q₁₆ := (w₁₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅a
   clear w₁₆ v₆q₁₅ v₅q₁₅ v₄q₁₅ s₁₅ v₁q₁₅ v₂q₁₅ v₃q₁₅ e₁₅c e₁₅b e₁₅a
-  obtain ⟨w₁₇, e₁₇⟩ := subMulWin_val (q := q₁₆) (o := (2 * L)) (len := L) (by rw [s₁₆]; lia) L L 1
-      (by rw [s₁₆]; lia) (by lia) (by lia) (by decide)
-      (V := 2 * c₂ + 12 * c₃ + 50 * c₄ + 180 * c₅ + 602 * c₆ + 1932 * c₇ + 6050 * c₈ + 18660 * c₉) v₃q₁₆ v₂q₁₆ (by lia)
+  obtain ⟨w₁₇, e₁₇⟩ := subMulWin_val (q := q₁₆) (o := (2 * L)) (len := L) (by rw [s₁₆]; lia -filterFacts +splitMatch) L L 1
+      (by rw [s₁₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 2 * c₂ + 12 * c₃ + 50 * c₄ + 180 * c₅ + 602 * c₆ + 1932 * c₇ + 6050 * c₈ + 18660 * c₉) v₃q₁₆ v₂q₁₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₇ = R.subMulWin q₁₆ (2 * L) L L L 1 from rfl)] at w₁₇ e₁₇
   clear_value q₁₇
   have s₁₇ := w₁₇.1.trans s₁₆
-  have v₁q₁₇ := (w₁₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₆
-  have v₂q₁₇ := (w₁₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₆
-  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₆c
-  have v₅q₁₇ := (w₁₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₆b
-  have v₆q₁₇ := (w₁₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₁₆a
-  have v₇q₁₇ := (w₁₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₆
-  have v₈q₁₇ := (w₁₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₆
-  have v₉q₁₇ := (w₁₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₆
+  have v₁q₁₇ := (w₁₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₆
+  have v₂q₁₇ := (w₁₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₆
+  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₆c
+  have v₅q₁₇ := (w₁₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₆b
+  have v₆q₁₇ := (w₁₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₆a
+  have v₇q₁₇ := (w₁₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₆
+  have v₈q₁₇ := (w₁₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₆
+  have v₉q₁₇ := (w₁₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₆
   clear w₁₇ v₃q₁₆ s₁₆ v₁q₁₆ v₂q₁₆ e₁₆c e₁₆b e₁₆a v₇q₁₆ v₈q₁₆ v₉q₁₆
-  obtain ⟨w₁₈, e₁₈⟩ := subMulWin_val (q := q₁₇) (o := L) (len := L) (by rw [s₁₇]; lia) 0 L 1
-      (by rw [s₁₇]; lia) (by lia) (by lia) (by decide)
-      (V := 2 * c₂ + 6 * c₃ + 14 * c₄ + 30 * c₅ + 62 * c₆ + 126 * c₇ + 254 * c₈ + 510 * c₉) v₂q₁₇ v₁q₁₇ (by lia)
+  obtain ⟨w₁₈, e₁₈⟩ := subMulWin_val (q := q₁₇) (o := L) (len := L) (by rw [s₁₇]; lia -filterFacts +splitMatch) 0 L 1
+      (by rw [s₁₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 2 * c₂ + 6 * c₃ + 14 * c₄ + 30 * c₅ + 62 * c₆ + 126 * c₇ + 254 * c₈ + 510 * c₉) v₂q₁₇ v₁q₁₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₈ = R.subMulWin q₁₇ L L 0 L 1 from rfl)] at w₁₈ e₁₈
   clear_value q₁₈
   have s₁₈ := w₁₈.1.trans s₁₇
-  have v₁q₁₈ := (w₁₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₇
-  have v₃q₁₈ := (w₁₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₇
-  have v₄q₁₈ := (w₁₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₇
-  have v₅q₁₈ := (w₁₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₇
-  have v₆q₁₈ := (w₁₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₇
-  have v₇q₁₈ := (w₁₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₇
-  have v₈q₁₈ := (w₁₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₇
-  have v₉q₁₈ := (w₁₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₇
+  have v₁q₁₈ := (w₁₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₇
+  have v₃q₁₈ := (w₁₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₇
+  have v₄q₁₈ := (w₁₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₇
+  have v₅q₁₈ := (w₁₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₇
+  have v₆q₁₈ := (w₁₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₇
+  have v₇q₁₈ := (w₁₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₇
+  have v₈q₁₈ := (w₁₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₇
+  have v₉q₁₈ := (w₁₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₇
   clear w₁₈ v₂q₁₇ s₁₇ v₁q₁₇ e₁₇ v₄q₁₇ v₅q₁₇ v₆q₁₇ v₇q₁₇ v₈q₁₇ v₉q₁₇
   obtain ⟨w₁₉, e₁₉a, e₁₉b, e₁₉c⟩ := sub3ChainW_val (q := q₁₈) (o₁ := (8 * L)) (o₂ := (7 * L))
-      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₁₈]; lia) (by lia) (by lia) 1
+      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₁₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 6 * c₃ + 180 * c₄ + 3390 * c₅ + 51300 * c₆ + 682206 * c₇ + 8329860 * c₈ + 95750430 * c₉) (V₂ := 6 * c₃ + 156 * c₄ + 2550 * c₅ + 33540 * c₆ + 388206 * c₇ + 4131036 * c₈ + 41436870 * c₉) (V₃ := 6 * c₃ + 132 * c₄ + 1830 * c₅ + 20460 * c₆ + 201726 * c₇ + 1832292 * c₈ + 15717750 * c₉)
-      v₉q₁₈ v₈q₁₈ v₇q₁₈ v₆q₁₈ (by lia) (by lia) (by lia)
+      v₉q₁₈ v₈q₁₈ v₇q₁₈ v₆q₁₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₉ = R.sub3Chain q₁₈ (8 * L) (7 * L) (6 * L) (5 * L) L 1 from rfl)] at w₁₉ e₁₉a e₁₉b e₁₉c
   clear_value q₁₉
   have s₁₉ := w₁₉.1.trans s₁₈
-  have v₁q₁₉ := (w₁₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₈
-  have v₂q₁₉ := (w₁₉.valAt_eq (lo := L) (n := L) (by lia)).trans e₁₈
-  have v₃q₁₉ := (w₁₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₈
-  have v₄q₁₉ := (w₁₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₈
-  have v₅q₁₉ := (w₁₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₈
-  have v₆q₁₉ := (w₁₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₈
+  have v₁q₁₉ := (w₁₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₈
+  have v₂q₁₉ := (w₁₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₈
+  have v₃q₁₉ := (w₁₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₈
+  have v₄q₁₉ := (w₁₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₈
+  have v₅q₁₉ := (w₁₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₈
+  have v₆q₁₉ := (w₁₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₈
   clear w₁₉ v₉q₁₈ v₈q₁₈ v₇q₁₈ s₁₈ v₁q₁₈ e₁₈ v₃q₁₈ v₄q₁₈ v₅q₁₈ v₆q₁₈
   obtain ⟨w₂₀, e₂₀a, e₂₀b, e₂₀c⟩ := sub3ChainW_val (q := q₁₉) (o₁ := (5 * L)) (o₂ := (4 * L))
-      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₉]; lia) (by lia) (by lia) 1
+      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 6 * c₃ + 108 * c₄ + 1230 * c₅ + 11340 * c₆ + 92526 * c₇ + 697788 * c₈ + 4985070 * c₉) (V₂ := 6 * c₃ + 84 * c₄ + 750 * c₅ + 5460 * c₆ + 35406 * c₇ + 213444 * c₈ + 1225230 * c₉) (V₃ := 6 * c₃ + 60 * c₄ + 390 * c₅ + 2100 * c₆ + 10206 * c₇ + 46620 * c₈ + 204630 * c₉)
-      v₆q₁₉ v₅q₁₉ v₄q₁₉ v₃q₁₉ (by lia) (by lia) (by lia)
+      v₆q₁₉ v₅q₁₉ v₄q₁₉ v₃q₁₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₀ = R.sub3Chain q₁₉ (5 * L) (4 * L) (3 * L) (2 * L) L 1 from rfl)] at w₂₀ e₂₀a e₂₀b e₂₀c
   clear_value q₂₀
   have s₂₀ := w₂₀.1.trans s₁₉
-  have v₁q₂₀ := (w₂₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₉
-  have v₂q₂₀ := (w₂₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₉
-  have v₃q₂₀ := (w₂₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₉
-  have v₇q₂₀ := (w₂₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₁₉c
-  have v₈q₂₀ := (w₂₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₁₉b
-  have v₉q₂₀ := (w₂₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₁₉a
+  have v₁q₂₀ := (w₂₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₉
+  have v₂q₂₀ := (w₂₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₉
+  have v₃q₂₀ := (w₂₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₉
+  have v₇q₂₀ := (w₂₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₉c
+  have v₈q₂₀ := (w₂₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₉b
+  have v₉q₂₀ := (w₂₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₉a
   clear w₂₀ v₆q₁₉ v₅q₁₉ v₄q₁₉ s₁₉ v₁q₁₉ v₂q₁₉ v₃q₁₉ e₁₉c e₁₉b e₁₉a
-  obtain ⟨w₂₁, e₂₁⟩ := subMulWin_val (q := q₂₀) (o := (2 * L)) (len := L) (by rw [s₂₀]; lia) L L 1
-      (by rw [s₂₀]; lia) (by lia) (by lia) (by decide)
-      (V := 6 * c₃ + 36 * c₄ + 150 * c₅ + 540 * c₆ + 1806 * c₇ + 5796 * c₈ + 18150 * c₉) v₃q₂₀ v₂q₂₀ (by lia)
+  obtain ⟨w₂₁, e₂₁⟩ := subMulWin_val (q := q₂₀) (o := (2 * L)) (len := L) (by rw [s₂₀]; lia -filterFacts +splitMatch) L L 1
+      (by rw [s₂₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 6 * c₃ + 36 * c₄ + 150 * c₅ + 540 * c₆ + 1806 * c₇ + 5796 * c₈ + 18150 * c₉) v₃q₂₀ v₂q₂₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₁ = R.subMulWin q₂₀ (2 * L) L L L 1 from rfl)] at w₂₁ e₂₁
   clear_value q₂₁
   have s₂₁ := w₂₁.1.trans s₂₀
-  have v₁q₂₁ := (w₂₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₀
-  have v₂q₂₁ := (w₂₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₀
-  have v₄q₂₁ := (w₂₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₂₀c
-  have v₅q₂₁ := (w₂₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₂₀b
-  have v₆q₂₁ := (w₂₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₂₀a
-  have v₇q₂₁ := (w₂₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₂₀
-  have v₈q₂₁ := (w₂₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₂₀
-  have v₉q₂₁ := (w₂₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₂₀
+  have v₁q₂₁ := (w₂₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₀
+  have v₂q₂₁ := (w₂₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₀
+  have v₄q₂₁ := (w₂₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₀c
+  have v₅q₂₁ := (w₂₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₀b
+  have v₆q₂₁ := (w₂₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₀a
+  have v₇q₂₁ := (w₂₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₂₀
+  have v₈q₂₁ := (w₂₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₂₀
+  have v₉q₂₁ := (w₂₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₂₀
   clear w₂₁ v₃q₂₀ s₂₀ v₁q₂₀ v₂q₂₀ e₂₀c e₂₀b e₂₀a v₇q₂₀ v₈q₂₀ v₉q₂₀
   obtain ⟨w₂₂, e₂₂a, e₂₂b, e₂₂c⟩ := sub3ChainW_val (q := q₂₁) (o₁ := (8 * L)) (o₂ := (7 * L))
-      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₁]; lia) (by lia) (by lia) 1
+      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 24 * c₄ + 840 * c₅ + 17760 * c₆ + 294000 * c₇ + 4198824 * c₈ + 54313560 * c₉) (V₂ := 24 * c₄ + 720 * c₅ + 13080 * c₆ + 186480 * c₇ + 2298744 * c₈ + 25719120 * c₉) (V₃ := 24 * c₄ + 600 * c₅ + 9120 * c₆ + 109200 * c₇ + 1134504 * c₈ + 10732680 * c₉)
-      v₉q₂₁ v₈q₂₁ v₇q₂₁ v₆q₂₁ (by lia) (by lia) (by lia)
+      v₉q₂₁ v₈q₂₁ v₇q₂₁ v₆q₂₁ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₂ = R.sub3Chain q₂₁ (8 * L) (7 * L) (6 * L) (5 * L) L 1 from rfl)] at w₂₂ e₂₂a e₂₂b e₂₂c
   clear_value q₂₂
   have s₂₂ := w₂₂.1.trans s₂₁
-  have v₁q₂₂ := (w₂₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₁
-  have v₂q₂₂ := (w₂₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₁
-  have v₃q₂₂ := (w₂₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₂₁
-  have v₄q₂₂ := (w₂₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₁
-  have v₅q₂₂ := (w₂₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₁
-  have v₆q₂₂ := (w₂₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₁
+  have v₁q₂₂ := (w₂₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₁
+  have v₂q₂₂ := (w₂₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₁
+  have v₃q₂₂ := (w₂₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₁
+  have v₄q₂₂ := (w₂₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₁
+  have v₅q₂₂ := (w₂₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₁
+  have v₆q₂₂ := (w₂₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₁
   clear w₂₂ v₉q₂₁ v₈q₂₁ v₇q₂₁ s₂₁ v₁q₂₁ v₂q₂₁ e₂₁ v₄q₂₁ v₅q₂₁ v₆q₂₁
   obtain ⟨w₂₃, e₂₃a, e₂₃b, e₂₃c⟩ := sub3ChainW_val (q := q₂₂) (o₁ := (5 * L)) (o₂ := (4 * L))
-      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₂₂]; lia) (by lia) (by lia) 1
+      (o₃ := (3 * L)) (o₄ := (2 * L)) (len := L) (3 * L) (3 * L) (by rw [s₂₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 24 * c₄ + 480 * c₅ + 5880 * c₆ + 57120 * c₇ + 484344 * c₈ + 3759840 * c₉) (V₂ := 24 * c₄ + 360 * c₅ + 3360 * c₆ + 25200 * c₇ + 166824 * c₈ + 1020600 * c₉) (V₃ := 24 * c₄ + 240 * c₅ + 1560 * c₆ + 8400 * c₇ + 40824 * c₈ + 186480 * c₉)
-      v₆q₂₂ v₅q₂₂ v₄q₂₂ v₃q₂₂ (by lia) (by lia) (by lia)
+      v₆q₂₂ v₅q₂₂ v₄q₂₂ v₃q₂₂ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₃ = R.sub3Chain q₂₂ (5 * L) (4 * L) (3 * L) (2 * L) L 1 from rfl)] at w₂₃ e₂₃a e₂₃b e₂₃c
   clear_value q₂₃
   have s₂₃ := w₂₃.1.trans s₂₂
-  have v₁q₂₃ := (w₂₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₂
-  have v₂q₂₃ := (w₂₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₂
-  have v₃q₂₃ := (w₂₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₂
-  have v₇q₂₃ := (w₂₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₂₂c
-  have v₈q₂₃ := (w₂₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂₂b
-  have v₉q₂₃ := (w₂₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₂₂a
+  have v₁q₂₃ := (w₂₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₂
+  have v₂q₂₃ := (w₂₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₂
+  have v₃q₂₃ := (w₂₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₂
+  have v₇q₂₃ := (w₂₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₂c
+  have v₈q₂₃ := (w₂₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₂b
+  have v₉q₂₃ := (w₂₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₂a
   clear w₂₃ v₆q₂₂ v₅q₂₂ v₄q₂₂ s₂₂ v₁q₂₂ v₂q₂₂ v₃q₂₂ e₂₂c e₂₂b e₂₂a
   obtain ⟨w₂₄, e₂₄a, e₂₄b, e₂₄c⟩ := sub3ChainW_val (q := q₂₃) (o₁ := (8 * L)) (o₂ := (7 * L))
-      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₃]; lia) (by lia) (by lia) 1
+      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 120 * c₅ + 4680 * c₆ + 107520 * c₇ + 1900080 * c₈ + 28594440 * c₉) (V₂ := 120 * c₅ + 3960 * c₆ + 77280 * c₇ + 1164240 * c₈ + 14986440 * c₉) (V₃ := 120 * c₅ + 3240 * c₆ + 52080 * c₇ + 650160 * c₈ + 6972840 * c₉)
-      v₉q₂₃ v₈q₂₃ v₇q₂₃ e₂₃a (by lia) (by lia) (by lia)
+      v₉q₂₃ v₈q₂₃ v₇q₂₃ e₂₃a (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₄ = R.sub3Chain q₂₃ (8 * L) (7 * L) (6 * L) (5 * L) L 1 from rfl)] at w₂₄ e₂₄a e₂₄b e₂₄c
   clear_value q₂₄
   have s₂₄ := w₂₄.1.trans s₂₃
-  have v₁q₂₄ := (w₂₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₃
-  have v₂q₂₄ := (w₂₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₃
-  have v₃q₂₄ := (w₂₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₃
-  have v₄q₂₄ := (w₂₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₂₃c
-  have v₅q₂₄ := (w₂₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₂₃b
-  have v₆q₂₄ := (w₂₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₂₃a
+  have v₁q₂₄ := (w₂₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₃
+  have v₂q₂₄ := (w₂₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₃
+  have v₃q₂₄ := (w₂₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₃
+  have v₄q₂₄ := (w₂₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₃c
+  have v₅q₂₄ := (w₂₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₃b
+  have v₆q₂₄ := (w₂₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₃a
   clear w₂₄ v₉q₂₃ v₈q₂₃ v₇q₂₃ s₂₃ v₁q₂₃ v₂q₂₃ v₃q₂₃ e₂₃c e₂₃b e₂₃a
-  obtain ⟨w₂₅, e₂₅⟩ := subMulWin_val (q := q₂₄) (o := (5 * L)) (len := L) (by rw [s₂₄]; lia) (4 * L) L 1
-      (by rw [s₂₄]; lia) (by lia) (by lia) (by decide)
-      (V := 120 * c₅ + 2520 * c₆ + 31920 * c₇ + 317520 * c₈ + 2739240 * c₉) v₆q₂₄ v₅q₂₄ (by lia)
+  obtain ⟨w₂₅, e₂₅⟩ := subMulWin_val (q := q₂₄) (o := (5 * L)) (len := L) (by rw [s₂₄]; lia -filterFacts +splitMatch) (4 * L) L 1
+      (by rw [s₂₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 120 * c₅ + 2520 * c₆ + 31920 * c₇ + 317520 * c₈ + 2739240 * c₉) v₆q₂₄ v₅q₂₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₅ = R.subMulWin q₂₄ (5 * L) L (4 * L) L 1 from rfl)] at w₂₅ e₂₅
   clear_value q₂₅
   have s₂₅ := w₂₅.1.trans s₂₄
-  have v₁q₂₅ := (w₂₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₄
-  have v₂q₂₅ := (w₂₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₄
-  have v₃q₂₅ := (w₂₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₄
-  have v₄q₂₅ := (w₂₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₄
-  have v₅q₂₅ := (w₂₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₄
-  have v₇q₂₅ := (w₂₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₂₄c
-  have v₈q₂₅ := (w₂₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂₄b
-  have v₉q₂₅ := (w₂₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₂₄a
+  have v₁q₂₅ := (w₂₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₄
+  have v₂q₂₅ := (w₂₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₄
+  have v₃q₂₅ := (w₂₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₄
+  have v₄q₂₅ := (w₂₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₄
+  have v₅q₂₅ := (w₂₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₄
+  have v₇q₂₅ := (w₂₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₄c
+  have v₈q₂₅ := (w₂₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₄b
+  have v₉q₂₅ := (w₂₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₄a
   clear w₂₅ v₆q₂₄ s₂₄ v₁q₂₄ v₂q₂₄ v₃q₂₄ v₄q₂₄ v₅q₂₄ e₂₄c e₂₄b e₂₄a
-  obtain ⟨w₂₆, e₂₆⟩ := subMulWin_val (q := q₂₅) (o := (4 * L)) (len := L) (by rw [s₂₅]; lia) (3 * L) L 1
-      (by rw [s₂₅]; lia) (by lia) (by lia) (by decide)
-      (V := 120 * c₅ + 1800 * c₆ + 16800 * c₇ + 126000 * c₈ + 834120 * c₉) v₅q₂₅ v₄q₂₅ (by lia)
+  obtain ⟨w₂₆, e₂₆⟩ := subMulWin_val (q := q₂₅) (o := (4 * L)) (len := L) (by rw [s₂₅]; lia -filterFacts +splitMatch) (3 * L) L 1
+      (by rw [s₂₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 120 * c₅ + 1800 * c₆ + 16800 * c₇ + 126000 * c₈ + 834120 * c₉) v₅q₂₅ v₄q₂₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₆ = R.subMulWin q₂₅ (4 * L) L (3 * L) L 1 from rfl)] at w₂₆ e₂₆
   clear_value q₂₆
   have s₂₆ := w₂₆.1.trans s₂₅
-  have v₁q₂₆ := (w₂₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₅
-  have v₂q₂₆ := (w₂₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₅
-  have v₃q₂₆ := (w₂₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₅
-  have v₄q₂₆ := (w₂₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₅
-  have v₆q₂₆ := (w₂₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₂₅
-  have v₇q₂₆ := (w₂₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₂₅
-  have v₈q₂₆ := (w₂₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₂₅
-  have v₉q₂₆ := (w₂₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₂₅
+  have v₁q₂₆ := (w₂₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₅
+  have v₂q₂₆ := (w₂₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₅
+  have v₃q₂₆ := (w₂₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₅
+  have v₄q₂₆ := (w₂₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₅
+  have v₆q₂₆ := (w₂₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₅
+  have v₇q₂₆ := (w₂₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₂₅
+  have v₈q₂₆ := (w₂₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₂₅
+  have v₉q₂₆ := (w₂₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₂₅
   clear w₂₆ v₅q₂₅ s₂₅ v₁q₂₅ v₂q₂₅ v₃q₂₅ v₄q₂₅ e₂₅ v₇q₂₅ v₈q₂₅ v₉q₂₅
   obtain ⟨w₂₇, e₂₇a, e₂₇b, e₂₇c⟩ := sub3ChainW_val (q := q₂₆) (o₁ := (8 * L)) (o₂ := (7 * L))
-      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₆]; lia) (by lia) (by lia) 1
+      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 720 * c₆ + 30240 * c₇ + 735840 * c₈ + 13608000 * c₉) (V₂ := 720 * c₆ + 25200 * c₇ + 514080 * c₈ + 8013600 * c₉) (V₃ := 720 * c₆ + 20160 * c₇ + 332640 * c₈ + 4233600 * c₉)
-      v₉q₂₆ v₈q₂₆ v₇q₂₆ v₆q₂₆ (by lia) (by lia) (by lia)
+      v₉q₂₆ v₈q₂₆ v₇q₂₆ v₆q₂₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₇ = R.sub3Chain q₂₆ (8 * L) (7 * L) (6 * L) (5 * L) L 1 from rfl)] at w₂₇ e₂₇a e₂₇b e₂₇c
   clear_value q₂₇
   have s₂₇ := w₂₇.1.trans s₂₆
-  have v₁q₂₇ := (w₂₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₆
-  have v₂q₂₇ := (w₂₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₆
-  have v₃q₂₇ := (w₂₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₆
-  have v₄q₂₇ := (w₂₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₆
-  have v₅q₂₇ := (w₂₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₂₆
-  have v₆q₂₇ := (w₂₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₆
+  have v₁q₂₇ := (w₂₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₆
+  have v₂q₂₇ := (w₂₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₆
+  have v₃q₂₇ := (w₂₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₆
+  have v₄q₂₇ := (w₂₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₆
+  have v₅q₂₇ := (w₂₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₆
+  have v₆q₂₇ := (w₂₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₆
   clear w₂₇ v₉q₂₆ v₈q₂₆ v₇q₂₆ s₂₆ v₁q₂₆ v₂q₂₆ v₃q₂₆ v₄q₂₆ e₂₆ v₆q₂₆
-  obtain ⟨w₂₈, e₂₈⟩ := subMulWin_val (q := q₂₇) (o := (5 * L)) (len := L) (by rw [s₂₇]; lia) (4 * L) L 1
-      (by rw [s₂₇]; lia) (by lia) (by lia) (by decide)
-      (V := 720 * c₆ + 15120 * c₇ + 191520 * c₈ + 1905120 * c₉) v₆q₂₇ v₅q₂₇ (by lia)
+  obtain ⟨w₂₈, e₂₈⟩ := subMulWin_val (q := q₂₇) (o := (5 * L)) (len := L) (by rw [s₂₇]; lia -filterFacts +splitMatch) (4 * L) L 1
+      (by rw [s₂₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 720 * c₆ + 15120 * c₇ + 191520 * c₈ + 1905120 * c₉) v₆q₂₇ v₅q₂₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₈ = R.subMulWin q₂₇ (5 * L) L (4 * L) L 1 from rfl)] at w₂₈ e₂₈
   clear_value q₂₈
   have s₂₈ := w₂₈.1.trans s₂₇
-  have v₁q₂₈ := (w₂₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₇
-  have v₂q₂₈ := (w₂₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₇
-  have v₃q₂₈ := (w₂₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₇
-  have v₄q₂₈ := (w₂₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₇
-  have v₅q₂₈ := (w₂₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₇
-  have v₇q₂₈ := (w₂₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₂₇c
-  have v₈q₂₈ := (w₂₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂₇b
-  have v₉q₂₈ := (w₂₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₂₇a
+  have v₁q₂₈ := (w₂₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₇
+  have v₂q₂₈ := (w₂₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₇
+  have v₃q₂₈ := (w₂₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₇
+  have v₄q₂₈ := (w₂₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₇
+  have v₅q₂₈ := (w₂₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₇
+  have v₇q₂₈ := (w₂₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₇c
+  have v₈q₂₈ := (w₂₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₇b
+  have v₉q₂₈ := (w₂₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₇a
   clear w₂₈ v₆q₂₇ s₂₇ v₁q₂₇ v₂q₂₇ v₃q₂₇ v₄q₂₇ v₅q₂₇ e₂₇c e₂₇b e₂₇a
   obtain ⟨w₂₉, e₂₉a, e₂₉b, e₂₉c⟩ := sub3ChainW_val (q := q₂₈) (o₁ := (8 * L)) (o₂ := (7 * L))
-      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₈]; lia) (by lia) (by lia) 1
+      (o₃ := (6 * L)) (o₄ := (5 * L)) (len := L) (6 * L) (3 * L) (by rw [s₂₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 5040 * c₇ + 221760 * c₈ + 5594400 * c₉) (V₂ := 5040 * c₇ + 181440 * c₈ + 3780000 * c₉) (V₃ := 5040 * c₇ + 141120 * c₈ + 2328480 * c₉)
-      v₉q₂₈ v₈q₂₈ v₇q₂₈ e₂₈ (by lia) (by lia) (by lia)
+      v₉q₂₈ v₈q₂₈ v₇q₂₈ e₂₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₉ = R.sub3Chain q₂₈ (8 * L) (7 * L) (6 * L) (5 * L) L 1 from rfl)] at w₂₉ e₂₉a e₂₉b e₂₉c
   clear_value q₂₉
   have s₂₉ := w₂₉.1.trans s₂₈
-  have v₁q₂₉ := (w₂₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₈
-  have v₂q₂₉ := (w₂₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₈
-  have v₃q₂₉ := (w₂₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₈
-  have v₄q₂₉ := (w₂₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₈
-  have v₅q₂₉ := (w₂₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₈
-  have v₆q₂₉ := (w₂₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₂₈
+  have v₁q₂₉ := (w₂₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₈
+  have v₂q₂₉ := (w₂₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₈
+  have v₃q₂₉ := (w₂₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₈
+  have v₄q₂₉ := (w₂₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₈
+  have v₅q₂₉ := (w₂₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₈
+  have v₆q₂₉ := (w₂₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₈
   clear w₂₉ v₉q₂₈ v₈q₂₈ v₇q₂₈ s₂₈ v₁q₂₈ v₂q₂₈ v₃q₂₈ v₄q₂₈ v₅q₂₈ e₂₈
-  obtain ⟨w₃₀, e₃₀⟩ := subMulWin_val (q := q₂₉) (o := (8 * L)) (len := L) (by rw [s₂₉]; lia) (7 * L) L 1
-      (by rw [s₂₉]; lia) (by lia) (by lia) (by decide)
-      (V := 40320 * c₈ + 1814400 * c₉) e₂₉a e₂₉b (by lia)
+  obtain ⟨w₃₀, e₃₀⟩ := subMulWin_val (q := q₂₉) (o := (8 * L)) (len := L) (by rw [s₂₉]; lia -filterFacts +splitMatch) (7 * L) L 1
+      (by rw [s₂₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 40320 * c₈ + 1814400 * c₉) e₂₉a e₂₉b (by lia -filterFacts +splitMatch)
   rw [← (show q₃₀ = R.subMulWin q₂₉ (8 * L) L (7 * L) L 1 from rfl)] at w₃₀ e₃₀
   clear_value q₃₀
   have s₃₀ := w₃₀.1.trans s₂₉
-  have v₁q₃₀ := (w₃₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₉
-  have v₂q₃₀ := (w₃₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₉
-  have v₃q₃₀ := (w₃₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₉
-  have v₄q₃₀ := (w₃₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₉
-  have v₅q₃₀ := (w₃₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₉
-  have v₆q₃₀ := (w₃₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₉
-  have v₇q₃₀ := (w₃₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₂₉c
-  have v₈q₃₀ := (w₃₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂₉b
+  have v₁q₃₀ := (w₃₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₉
+  have v₂q₃₀ := (w₃₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₉
+  have v₃q₃₀ := (w₃₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₉
+  have v₄q₃₀ := (w₃₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₉
+  have v₅q₃₀ := (w₃₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₉
+  have v₆q₃₀ := (w₃₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₉
+  have v₇q₃₀ := (w₃₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₉c
+  have v₈q₃₀ := (w₃₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₉b
   clear w₃₀ e₂₉a s₂₉ v₁q₂₉ v₂q₂₉ v₃q₂₉ v₄q₂₉ v₅q₂₉ v₆q₂₉ e₂₉c e₂₉b
-  obtain ⟨w₃₁, e₃₁⟩ := subMulWin_val (q := q₃₀) (o := (7 * L)) (len := L) (by rw [s₃₀]; lia) (6 * L) L 1
-      (by rw [s₃₀]; lia) (by lia) (by lia) (by decide)
-      (V := 40320 * c₈ + 1451520 * c₉) v₈q₃₀ v₇q₃₀ (by lia)
+  obtain ⟨w₃₁, e₃₁⟩ := subMulWin_val (q := q₃₀) (o := (7 * L)) (len := L) (by rw [s₃₀]; lia -filterFacts +splitMatch) (6 * L) L 1
+      (by rw [s₃₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 40320 * c₈ + 1451520 * c₉) v₈q₃₀ v₇q₃₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₁ = R.subMulWin q₃₀ (7 * L) L (6 * L) L 1 from rfl)] at w₃₁ e₃₁
   clear_value q₃₁
   have s₃₁ := w₃₁.1.trans s₃₀
-  have v₁q₃₁ := (w₃₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₀
-  have v₂q₃₁ := (w₃₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₀
-  have v₃q₃₁ := (w₃₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₀
-  have v₄q₃₁ := (w₃₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₀
-  have v₅q₃₁ := (w₃₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₀
-  have v₆q₃₁ := (w₃₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₀
-  have v₇q₃₁ := (w₃₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₀
-  have v₉q₃₁ := (w₃₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₃₀
+  have v₁q₃₁ := (w₃₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₀
+  have v₂q₃₁ := (w₃₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₀
+  have v₃q₃₁ := (w₃₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₀
+  have v₄q₃₁ := (w₃₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₀
+  have v₅q₃₁ := (w₃₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₀
+  have v₆q₃₁ := (w₃₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₀
+  have v₇q₃₁ := (w₃₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₀
+  have v₉q₃₁ := (w₃₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₀
   clear w₃₁ v₈q₃₀ s₃₀ v₁q₃₀ v₂q₃₀ v₃q₃₀ v₄q₃₀ v₅q₃₀ v₆q₃₀ v₇q₃₀ e₃₀
-  obtain ⟨w₃₂, e₃₂⟩ := subMulWin_val (q := q₃₁) (o := (8 * L)) (len := L) (by rw [s₃₁]; lia) (7 * L) L 1
-      (by rw [s₃₁]; lia) (by lia) (by lia) (by decide)
-      (V := 362880 * c₉) v₉q₃₁ e₃₁ (by lia)
+  obtain ⟨w₃₂, e₃₂⟩ := subMulWin_val (q := q₃₁) (o := (8 * L)) (len := L) (by rw [s₃₁]; lia -filterFacts +splitMatch) (7 * L) L 1
+      (by rw [s₃₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 362880 * c₉) v₉q₃₁ e₃₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₂ = R.subMulWin q₃₁ (8 * L) L (7 * L) L 1 from rfl)] at w₃₂ e₃₂
   clear_value q₃₂
   have s₃₂ := w₃₂.1.trans s₃₁
-  have v₁q₃₂ := (w₃₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₁
-  have v₂q₃₂ := (w₃₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₁
-  have v₃q₃₂ := (w₃₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₁
-  have v₄q₃₂ := (w₃₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₁
-  have v₅q₃₂ := (w₃₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₁
-  have v₆q₃₂ := (w₃₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₁
-  have v₇q₃₂ := (w₃₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₁
-  have v₈q₃₂ := (w₃₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₃₁
+  have v₁q₃₂ := (w₃₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₁
+  have v₂q₃₂ := (w₃₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₁
+  have v₃q₃₂ := (w₃₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₁
+  have v₄q₃₂ := (w₃₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₁
+  have v₅q₃₂ := (w₃₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₁
+  have v₆q₃₂ := (w₃₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₁
+  have v₇q₃₂ := (w₃₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₁
+  have v₈q₃₂ := (w₃₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₁
   clear w₃₂ v₉q₃₁ s₃₁ v₁q₃₁ v₂q₃₁ v₃q₃₁ v₄q₃₁ v₅q₃₁ v₆q₃₁ v₇q₃₁ e₃₁
-  obtain ⟨w₃₃, e₃₃⟩ := shrW_val (q := q₃₂) (o := L) (len := L) (by rw [s₃₂]; lia) 1 (by decide) (by decide)
-      (V := c₂ + 3 * c₃ + 7 * c₄ + 15 * c₅ + 31 * c₆ + 63 * c₇ + 127 * c₈ + 255 * c₉) v₂q₃₂ (by lia)
+  obtain ⟨w₃₃, e₃₃⟩ := shrW_val (q := q₃₂) (o := L) (len := L) (by rw [s₃₂]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₂ + 3 * c₃ + 7 * c₄ + 15 * c₅ + 31 * c₆ + 63 * c₇ + 127 * c₈ + 255 * c₉) v₂q₃₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₃ = R.shr q₃₂ L L 1 from rfl)] at w₃₃ e₃₃
   clear_value q₃₃
   have s₃₃ := w₃₃.1.trans s₃₂
-  have v₁q₃₃ := (w₃₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₂
-  have v₃q₃₃ := (w₃₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₂
-  have v₄q₃₃ := (w₃₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₂
-  have v₅q₃₃ := (w₃₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₂
-  have v₆q₃₃ := (w₃₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₂
-  have v₇q₃₃ := (w₃₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₂
-  have v₈q₃₃ := (w₃₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₂
-  have v₉q₃₃ := (w₃₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₃₂
+  have v₁q₃₃ := (w₃₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₂
+  have v₃q₃₃ := (w₃₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₂
+  have v₄q₃₃ := (w₃₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₂
+  have v₅q₃₃ := (w₃₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₂
+  have v₆q₃₃ := (w₃₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₂
+  have v₇q₃₃ := (w₃₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₂
+  have v₈q₃₃ := (w₃₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₂
+  have v₉q₃₃ := (w₃₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₂
   clear w₃₃ v₂q₃₂ s₃₂ v₁q₃₂ v₃q₃₂ v₄q₃₂ v₅q₃₂ v₆q₃₂ v₇q₃₂ v₈q₃₂ e₃₂
-  obtain ⟨w₃₄, e₃₄⟩ := divW_val (q := q₃₃) (o := (2 * L)) (len := L) (by rw [s₃₃]; lia) 3 (by decide) (by decide)
-      (V := 2 * c₃ + 12 * c₄ + 50 * c₅ + 180 * c₆ + 602 * c₇ + 1932 * c₈ + 6050 * c₉) v₃q₃₃ (by lia)
+  obtain ⟨w₃₄, e₃₄⟩ := divW_val (q := q₃₃) (o := (2 * L)) (len := L) (by rw [s₃₃]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := 2 * c₃ + 12 * c₄ + 50 * c₅ + 180 * c₆ + 602 * c₇ + 1932 * c₈ + 6050 * c₉) v₃q₃₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₄ = R.divExact q₃₃ (2 * L) L 3 from rfl)] at w₃₄ e₃₄
   clear_value q₃₄
   have s₃₄ := w₃₄.1.trans s₃₃
-  have v₁q₃₄ := (w₃₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₃
-  have v₂q₃₄ := (w₃₄.valAt_eq (lo := L) (n := L) (by lia)).trans e₃₃
-  have v₄q₃₄ := (w₃₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₃
-  have v₅q₃₄ := (w₃₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₃
-  have v₆q₃₄ := (w₃₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₃
-  have v₇q₃₄ := (w₃₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₃
-  have v₈q₃₄ := (w₃₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₃
-  have v₉q₃₄ := (w₃₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₃
+  have v₁q₃₄ := (w₃₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₃
+  have v₂q₃₄ := (w₃₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₃
+  have v₄q₃₄ := (w₃₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₃
+  have v₅q₃₄ := (w₃₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₃
+  have v₆q₃₄ := (w₃₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₃
+  have v₇q₃₄ := (w₃₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₃
+  have v₈q₃₄ := (w₃₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₃
+  have v₉q₃₄ := (w₃₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₃
   clear w₃₄ v₃q₃₃ s₃₃ v₁q₃₃ e₃₃ v₄q₃₃ v₅q₃₃ v₆q₃₃ v₇q₃₃ v₈q₃₃ v₉q₃₃
-  obtain ⟨w₃₅, e₃₅⟩ := shrW_val (q := q₃₄) (o := (2 * L)) (len := L) (by rw [s₃₄]; lia) 1 (by decide) (by decide)
-      (V := c₃ + 6 * c₄ + 25 * c₅ + 90 * c₆ + 301 * c₇ + 966 * c₈ + 3025 * c₉) e₃₄ (by lia)
+  obtain ⟨w₃₅, e₃₅⟩ := shrW_val (q := q₃₄) (o := (2 * L)) (len := L) (by rw [s₃₄]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₃ + 6 * c₄ + 25 * c₅ + 90 * c₆ + 301 * c₇ + 966 * c₈ + 3025 * c₉) e₃₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₅ = R.shr q₃₄ (2 * L) L 1 from rfl)] at w₃₅ e₃₅
   clear_value q₃₅
   have s₃₅ := w₃₅.1.trans s₃₄
-  have v₁q₃₅ := (w₃₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₄
-  have v₂q₃₅ := (w₃₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₄
-  have v₄q₃₅ := (w₃₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₄
-  have v₅q₃₅ := (w₃₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₄
-  have v₆q₃₅ := (w₃₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₄
-  have v₇q₃₅ := (w₃₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₄
-  have v₈q₃₅ := (w₃₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₄
-  have v₉q₃₅ := (w₃₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₄
+  have v₁q₃₅ := (w₃₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₄
+  have v₂q₃₅ := (w₃₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₄
+  have v₄q₃₅ := (w₃₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₄
+  have v₅q₃₅ := (w₃₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₄
+  have v₆q₃₅ := (w₃₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₄
+  have v₇q₃₅ := (w₃₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₄
+  have v₈q₃₅ := (w₃₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₄
+  have v₉q₃₅ := (w₃₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₄
   clear w₃₅ e₃₄ s₃₄ v₁q₃₄ v₂q₃₄ v₄q₃₄ v₅q₃₄ v₆q₃₄ v₇q₃₄ v₈q₃₄ v₉q₃₄
-  obtain ⟨w₃₆, e₃₆⟩ := divW_val (q := q₃₅) (o := (3 * L)) (len := L) (by rw [s₃₅]; lia) 3 (by decide) (by decide)
-      (V := 8 * c₄ + 80 * c₅ + 520 * c₆ + 2800 * c₇ + 13608 * c₈ + 62160 * c₉) v₄q₃₅ (by lia)
+  obtain ⟨w₃₆, e₃₆⟩ := divW_val (q := q₃₅) (o := (3 * L)) (len := L) (by rw [s₃₅]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := 8 * c₄ + 80 * c₅ + 520 * c₆ + 2800 * c₇ + 13608 * c₈ + 62160 * c₉) v₄q₃₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₆ = R.divExact q₃₅ (3 * L) L 3 from rfl)] at w₃₆ e₃₆
   clear_value q₃₆
   have s₃₆ := w₃₆.1.trans s₃₅
-  have v₁q₃₆ := (w₃₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₅
-  have v₂q₃₆ := (w₃₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₅
-  have v₃q₃₆ := (w₃₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₃₅
-  have v₅q₃₆ := (w₃₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₅
-  have v₆q₃₆ := (w₃₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₅
-  have v₇q₃₆ := (w₃₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₅
-  have v₈q₃₆ := (w₃₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₅
-  have v₉q₃₆ := (w₃₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₅
+  have v₁q₃₆ := (w₃₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₅
+  have v₂q₃₆ := (w₃₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₅
+  have v₃q₃₆ := (w₃₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₅
+  have v₅q₃₆ := (w₃₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₅
+  have v₆q₃₆ := (w₃₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₅
+  have v₇q₃₆ := (w₃₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₅
+  have v₈q₃₆ := (w₃₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₅
+  have v₉q₃₆ := (w₃₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₅
   clear w₃₆ v₄q₃₅ s₃₅ v₁q₃₅ v₂q₃₅ e₃₅ v₅q₃₅ v₆q₃₅ v₇q₃₅ v₈q₃₅ v₉q₃₅
-  obtain ⟨w₃₇, e₃₇⟩ := shrW_val (q := q₃₆) (o := (3 * L)) (len := L) (by rw [s₃₆]; lia) 3 (by decide) (by decide)
-      (V := c₄ + 10 * c₅ + 65 * c₆ + 350 * c₇ + 1701 * c₈ + 7770 * c₉) e₃₆ (by lia)
+  obtain ⟨w₃₇, e₃₇⟩ := shrW_val (q := q₃₆) (o := (3 * L)) (len := L) (by rw [s₃₆]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₄ + 10 * c₅ + 65 * c₆ + 350 * c₇ + 1701 * c₈ + 7770 * c₉) e₃₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₇ = R.shr q₃₆ (3 * L) L 3 from rfl)] at w₃₇ e₃₇
   clear_value q₃₇
   have s₃₇ := w₃₇.1.trans s₃₆
-  have v₁q₃₇ := (w₃₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₆
-  have v₂q₃₇ := (w₃₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₆
-  have v₃q₃₇ := (w₃₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₆
-  have v₅q₃₇ := (w₃₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₆
-  have v₆q₃₇ := (w₃₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₆
-  have v₇q₃₇ := (w₃₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₆
-  have v₈q₃₇ := (w₃₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₆
-  have v₉q₃₇ := (w₃₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₆
+  have v₁q₃₇ := (w₃₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₆
+  have v₂q₃₇ := (w₃₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₆
+  have v₃q₃₇ := (w₃₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₆
+  have v₅q₃₇ := (w₃₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₆
+  have v₆q₃₇ := (w₃₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₆
+  have v₇q₃₇ := (w₃₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₆
+  have v₈q₃₇ := (w₃₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₆
+  have v₉q₃₇ := (w₃₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₆
   clear w₃₇ e₃₆ s₃₆ v₁q₃₆ v₂q₃₆ v₃q₃₆ v₅q₃₆ v₆q₃₆ v₇q₃₆ v₈q₃₆ v₉q₃₆
-  obtain ⟨w₃₈, e₃₈⟩ := divW_val (q := q₃₇) (o := (4 * L)) (len := L) (by rw [s₃₇]; lia) 15 (by decide) (by decide)
-      (V := 8 * c₅ + 120 * c₆ + 1120 * c₇ + 8400 * c₈ + 55608 * c₉) v₅q₃₇ (by lia)
+  obtain ⟨w₃₈, e₃₈⟩ := divW_val (q := q₃₇) (o := (4 * L)) (len := L) (by rw [s₃₇]; lia -filterFacts +splitMatch) 15 (by decide) (by decide)
+      (V := 8 * c₅ + 120 * c₆ + 1120 * c₇ + 8400 * c₈ + 55608 * c₉) v₅q₃₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₈ = R.divExact q₃₇ (4 * L) L 15 from rfl)] at w₃₈ e₃₈
   clear_value q₃₈
   have s₃₈ := w₃₈.1.trans s₃₇
-  have v₁q₃₈ := (w₃₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₇
-  have v₂q₃₈ := (w₃₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₇
-  have v₃q₃₈ := (w₃₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₇
-  have v₄q₃₈ := (w₃₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₃₇
-  have v₆q₃₈ := (w₃₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₇
-  have v₇q₃₈ := (w₃₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₇
-  have v₈q₃₈ := (w₃₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₇
-  have v₉q₃₈ := (w₃₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₇
+  have v₁q₃₈ := (w₃₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₇
+  have v₂q₃₈ := (w₃₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₇
+  have v₃q₃₈ := (w₃₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₇
+  have v₄q₃₈ := (w₃₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₇
+  have v₆q₃₈ := (w₃₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₇
+  have v₇q₃₈ := (w₃₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₇
+  have v₈q₃₈ := (w₃₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₇
+  have v₉q₃₈ := (w₃₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₇
   clear w₃₈ v₅q₃₇ s₃₇ v₁q₃₇ v₂q₃₇ v₃q₃₇ e₃₇ v₆q₃₇ v₇q₃₇ v₈q₃₇ v₉q₃₇
-  obtain ⟨w₃₉, e₃₉⟩ := shrW_val (q := q₃₈) (o := (4 * L)) (len := L) (by rw [s₃₈]; lia) 3 (by decide) (by decide)
-      (V := c₅ + 15 * c₆ + 140 * c₇ + 1050 * c₈ + 6951 * c₉) e₃₈ (by lia)
+  obtain ⟨w₃₉, e₃₉⟩ := shrW_val (q := q₃₈) (o := (4 * L)) (len := L) (by rw [s₃₈]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₅ + 15 * c₆ + 140 * c₇ + 1050 * c₈ + 6951 * c₉) e₃₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₉ = R.shr q₃₈ (4 * L) L 3 from rfl)] at w₃₉ e₃₉
   clear_value q₃₉
   have s₃₉ := w₃₉.1.trans s₃₈
-  have v₁q₃₉ := (w₃₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₈
-  have v₂q₃₉ := (w₃₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₈
-  have v₃q₃₉ := (w₃₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₈
-  have v₄q₃₉ := (w₃₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₈
-  have v₆q₃₉ := (w₃₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₈
-  have v₇q₃₉ := (w₃₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₈
-  have v₈q₃₉ := (w₃₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₈
-  have v₉q₃₉ := (w₃₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₈
+  have v₁q₃₉ := (w₃₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₈
+  have v₂q₃₉ := (w₃₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₈
+  have v₃q₃₉ := (w₃₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₈
+  have v₄q₃₉ := (w₃₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₈
+  have v₆q₃₉ := (w₃₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₈
+  have v₇q₃₉ := (w₃₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₈
+  have v₈q₃₉ := (w₃₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₈
+  have v₉q₃₉ := (w₃₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₈
   clear w₃₉ e₃₈ s₃₈ v₁q₃₈ v₂q₃₈ v₃q₃₈ v₄q₃₈ v₆q₃₈ v₇q₃₈ v₈q₃₈ v₉q₃₈
-  obtain ⟨w₄₀, e₄₀⟩ := divW_val (q := q₃₉) (o := (5 * L)) (len := L) (by rw [s₃₉]; lia) 45 (by decide) (by decide)
-      (V := 16 * c₆ + 336 * c₇ + 4256 * c₈ + 42336 * c₉) v₆q₃₉ (by lia)
+  obtain ⟨w₄₀, e₄₀⟩ := divW_val (q := q₃₉) (o := (5 * L)) (len := L) (by rw [s₃₉]; lia -filterFacts +splitMatch) 45 (by decide) (by decide)
+      (V := 16 * c₆ + 336 * c₇ + 4256 * c₈ + 42336 * c₉) v₆q₃₉ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₀ = R.divExact q₃₉ (5 * L) L 45 from rfl)] at w₄₀ e₄₀
   clear_value q₄₀
   have s₄₀ := w₄₀.1.trans s₃₉
-  have v₁q₄₀ := (w₄₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₉
-  have v₂q₄₀ := (w₄₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₉
-  have v₃q₄₀ := (w₄₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₉
-  have v₄q₄₀ := (w₄₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₉
-  have v₅q₄₀ := (w₄₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₃₉
-  have v₇q₄₀ := (w₄₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₉
-  have v₈q₄₀ := (w₄₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₉
-  have v₉q₄₀ := (w₄₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₉
+  have v₁q₄₀ := (w₄₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₉
+  have v₂q₄₀ := (w₄₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₉
+  have v₃q₄₀ := (w₄₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₉
+  have v₄q₄₀ := (w₄₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₉
+  have v₅q₄₀ := (w₄₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₉
+  have v₇q₄₀ := (w₄₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₉
+  have v₈q₄₀ := (w₄₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₉
+  have v₉q₄₀ := (w₄₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₉
   clear w₄₀ v₆q₃₉ s₃₉ v₁q₃₉ v₂q₃₉ v₃q₃₉ v₄q₃₉ e₃₉ v₇q₃₉ v₈q₃₉ v₉q₃₉
-  obtain ⟨w₄₁, e₄₁⟩ := shrW_val (q := q₄₀) (o := (5 * L)) (len := L) (by rw [s₄₀]; lia) 4 (by decide) (by decide)
-      (V := c₆ + 21 * c₇ + 266 * c₈ + 2646 * c₉) e₄₀ (by lia)
+  obtain ⟨w₄₁, e₄₁⟩ := shrW_val (q := q₄₀) (o := (5 * L)) (len := L) (by rw [s₄₀]; lia -filterFacts +splitMatch) 4 (by decide) (by decide)
+      (V := c₆ + 21 * c₇ + 266 * c₈ + 2646 * c₉) e₄₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₁ = R.shr q₄₀ (5 * L) L 4 from rfl)] at w₄₁ e₄₁
   clear_value q₄₁
   have s₄₁ := w₄₁.1.trans s₄₀
-  have v₁q₄₁ := (w₄₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₀
-  have v₂q₄₁ := (w₄₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₀
-  have v₃q₄₁ := (w₄₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₀
-  have v₄q₄₁ := (w₄₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₀
-  have v₅q₄₁ := (w₄₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₀
-  have v₇q₄₁ := (w₄₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₀
-  have v₈q₄₁ := (w₄₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₀
-  have v₉q₄₁ := (w₄₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₀
+  have v₁q₄₁ := (w₄₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₀
+  have v₂q₄₁ := (w₄₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₀
+  have v₃q₄₁ := (w₄₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₀
+  have v₄q₄₁ := (w₄₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₀
+  have v₅q₄₁ := (w₄₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₀
+  have v₇q₄₁ := (w₄₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₀
+  have v₈q₄₁ := (w₄₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₀
+  have v₉q₄₁ := (w₄₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₀
   clear w₄₁ e₄₀ s₄₀ v₁q₄₀ v₂q₄₀ v₃q₄₀ v₄q₄₀ v₅q₄₀ v₇q₄₀ v₈q₄₀ v₉q₄₀
-  obtain ⟨w₄₂, e₄₂⟩ := divW_val (q := q₄₁) (o := (6 * L)) (len := L) (by rw [s₄₁]; lia) 315 (by decide) (by decide)
-      (V := 16 * c₇ + 448 * c₈ + 7392 * c₉) v₇q₄₁ (by lia)
+  obtain ⟨w₄₂, e₄₂⟩ := divW_val (q := q₄₁) (o := (6 * L)) (len := L) (by rw [s₄₁]; lia -filterFacts +splitMatch) 315 (by decide) (by decide)
+      (V := 16 * c₇ + 448 * c₈ + 7392 * c₉) v₇q₄₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₂ = R.divExact q₄₁ (6 * L) L 315 from rfl)] at w₄₂ e₄₂
   clear_value q₄₂
   have s₄₂ := w₄₂.1.trans s₄₁
-  have v₁q₄₂ := (w₄₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₁
-  have v₂q₄₂ := (w₄₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₁
-  have v₃q₄₂ := (w₄₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₁
-  have v₄q₄₂ := (w₄₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₁
-  have v₅q₄₂ := (w₄₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₁
-  have v₆q₄₂ := (w₄₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₄₁
-  have v₈q₄₂ := (w₄₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₁
-  have v₉q₄₂ := (w₄₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₁
+  have v₁q₄₂ := (w₄₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₁
+  have v₂q₄₂ := (w₄₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₁
+  have v₃q₄₂ := (w₄₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₁
+  have v₄q₄₂ := (w₄₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₁
+  have v₅q₄₂ := (w₄₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₁
+  have v₆q₄₂ := (w₄₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₁
+  have v₈q₄₂ := (w₄₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₁
+  have v₉q₄₂ := (w₄₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₁
   clear w₄₂ v₇q₄₁ s₄₁ v₁q₄₁ v₂q₄₁ v₃q₄₁ v₄q₄₁ v₅q₄₁ e₄₁ v₈q₄₁ v₉q₄₁
-  obtain ⟨w₄₃, e₄₃⟩ := shrW_val (q := q₄₂) (o := (6 * L)) (len := L) (by rw [s₄₂]; lia) 4 (by decide) (by decide)
-      (V := c₇ + 28 * c₈ + 462 * c₉) e₄₂ (by lia)
+  obtain ⟨w₄₃, e₄₃⟩ := shrW_val (q := q₄₂) (o := (6 * L)) (len := L) (by rw [s₄₂]; lia -filterFacts +splitMatch) 4 (by decide) (by decide)
+      (V := c₇ + 28 * c₈ + 462 * c₉) e₄₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₃ = R.shr q₄₂ (6 * L) L 4 from rfl)] at w₄₃ e₄₃
   clear_value q₄₃
   have s₄₃ := w₄₃.1.trans s₄₂
-  have v₁q₄₃ := (w₄₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₂
-  have v₂q₄₃ := (w₄₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₂
-  have v₃q₄₃ := (w₄₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₂
-  have v₄q₄₃ := (w₄₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₂
-  have v₅q₄₃ := (w₄₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₂
-  have v₆q₄₃ := (w₄₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₂
-  have v₈q₄₃ := (w₄₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₂
-  have v₉q₄₃ := (w₄₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₂
+  have v₁q₄₃ := (w₄₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₂
+  have v₂q₄₃ := (w₄₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₂
+  have v₃q₄₃ := (w₄₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₂
+  have v₄q₄₃ := (w₄₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₂
+  have v₅q₄₃ := (w₄₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₂
+  have v₆q₄₃ := (w₄₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₂
+  have v₈q₄₃ := (w₄₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₂
+  have v₉q₄₃ := (w₄₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₂
   clear w₄₃ e₄₂ s₄₂ v₁q₄₂ v₂q₄₂ v₃q₄₂ v₄q₄₂ v₅q₄₂ v₆q₄₂ v₈q₄₂ v₉q₄₂
-  obtain ⟨w₄₄, e₄₄⟩ := divW_val (q := q₄₃) (o := (7 * L)) (len := L) (by rw [s₄₃]; lia) 315 (by decide) (by decide)
-      (V := 128 * c₈ + 4608 * c₉) v₈q₄₃ (by lia)
+  obtain ⟨w₄₄, e₄₄⟩ := divW_val (q := q₄₃) (o := (7 * L)) (len := L) (by rw [s₄₃]; lia -filterFacts +splitMatch) 315 (by decide) (by decide)
+      (V := 128 * c₈ + 4608 * c₉) v₈q₄₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₄ = R.divExact q₄₃ (7 * L) L 315 from rfl)] at w₄₄ e₄₄
   clear_value q₄₄
   have s₄₄ := w₄₄.1.trans s₄₃
-  have v₁q₄₄ := (w₄₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₃
-  have v₂q₄₄ := (w₄₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₃
-  have v₃q₄₄ := (w₄₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₃
-  have v₄q₄₄ := (w₄₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₃
-  have v₅q₄₄ := (w₄₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₃
-  have v₆q₄₄ := (w₄₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₃
-  have v₇q₄₄ := (w₄₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₄₃
-  have v₉q₄₄ := (w₄₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₃
+  have v₁q₄₄ := (w₄₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₃
+  have v₂q₄₄ := (w₄₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₃
+  have v₃q₄₄ := (w₄₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₃
+  have v₄q₄₄ := (w₄₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₃
+  have v₅q₄₄ := (w₄₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₃
+  have v₆q₄₄ := (w₄₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₃
+  have v₇q₄₄ := (w₄₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₃
+  have v₉q₄₄ := (w₄₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₃
   clear w₄₄ v₈q₄₃ s₄₃ v₁q₄₃ v₂q₄₃ v₃q₄₃ v₄q₄₃ v₅q₄₃ v₆q₄₃ e₄₃ v₉q₄₃
-  obtain ⟨w₄₅, e₄₅⟩ := shrW_val (q := q₄₄) (o := (7 * L)) (len := L) (by rw [s₄₄]; lia) 7 (by decide) (by decide)
-      (V := c₈ + 36 * c₉) e₄₄ (by lia)
+  obtain ⟨w₄₅, e₄₅⟩ := shrW_val (q := q₄₄) (o := (7 * L)) (len := L) (by rw [s₄₄]; lia -filterFacts +splitMatch) 7 (by decide) (by decide)
+      (V := c₈ + 36 * c₉) e₄₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₅ = R.shr q₄₄ (7 * L) L 7 from rfl)] at w₄₅ e₄₅
   clear_value q₄₅
   have s₄₅ := w₄₅.1.trans s₄₄
-  have v₁q₄₅ := (w₄₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₄
-  have v₂q₄₅ := (w₄₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₄
-  have v₃q₄₅ := (w₄₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₄
-  have v₄q₄₅ := (w₄₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₄
-  have v₅q₄₅ := (w₄₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₄
-  have v₆q₄₅ := (w₄₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₄
-  have v₇q₄₅ := (w₄₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₄
-  have v₉q₄₅ := (w₄₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₄
+  have v₁q₄₅ := (w₄₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₄
+  have v₂q₄₅ := (w₄₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₄
+  have v₃q₄₅ := (w₄₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₄
+  have v₄q₄₅ := (w₄₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₄
+  have v₅q₄₅ := (w₄₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₄
+  have v₆q₄₅ := (w₄₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₄
+  have v₇q₄₅ := (w₄₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₄
+  have v₉q₄₅ := (w₄₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₄
   clear w₄₅ e₄₄ s₄₄ v₁q₄₄ v₂q₄₄ v₃q₄₄ v₄q₄₄ v₅q₄₄ v₆q₄₄ v₇q₄₄ v₉q₄₄
-  obtain ⟨w₄₆, e₄₆⟩ := divW_val (q := q₄₅) (o := (8 * L)) (len := L) (by rw [s₄₅]; lia) 2835 (by decide) (by decide)
-      (V := 128 * c₉) v₉q₄₅ (by lia)
+  obtain ⟨w₄₆, e₄₆⟩ := divW_val (q := q₄₅) (o := (8 * L)) (len := L) (by rw [s₄₅]; lia -filterFacts +splitMatch) 2835 (by decide) (by decide)
+      (V := 128 * c₉) v₉q₄₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₆ = R.divExact q₄₅ (8 * L) L 2835 from rfl)] at w₄₆ e₄₆
   clear_value q₄₆
   have s₄₆ := w₄₆.1.trans s₄₅
-  have v₁q₄₆ := (w₄₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₅
-  have v₂q₄₆ := (w₄₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₅
-  have v₃q₄₆ := (w₄₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₅
-  have v₄q₄₆ := (w₄₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₅
-  have v₅q₄₆ := (w₄₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₅
-  have v₆q₄₆ := (w₄₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₅
-  have v₇q₄₆ := (w₄₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₅
-  have v₈q₄₆ := (w₄₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₄₅
+  have v₁q₄₆ := (w₄₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₅
+  have v₂q₄₆ := (w₄₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₅
+  have v₃q₄₆ := (w₄₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₅
+  have v₄q₄₆ := (w₄₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₅
+  have v₅q₄₆ := (w₄₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₅
+  have v₆q₄₆ := (w₄₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₅
+  have v₇q₄₆ := (w₄₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₅
+  have v₈q₄₆ := (w₄₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₅
   clear w₄₆ v₉q₄₅ s₄₅ v₁q₄₅ v₂q₄₅ v₃q₄₅ v₄q₄₅ v₅q₄₅ v₆q₄₅ v₇q₄₅ e₄₅
-  obtain ⟨w₄₇, e₄₇⟩ := shrW_val (q := q₄₆) (o := (8 * L)) (len := L) (by rw [s₄₆]; lia) 7 (by decide) (by decide)
-      (V := c₉) e₄₆ (by lia)
+  obtain ⟨w₄₇, e₄₇⟩ := shrW_val (q := q₄₆) (o := (8 * L)) (len := L) (by rw [s₄₆]; lia -filterFacts +splitMatch) 7 (by decide) (by decide)
+      (V := c₉) e₄₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₇ = R.shr q₄₆ (8 * L) L 7 from rfl)] at w₄₇ e₄₇
   clear_value q₄₇
   have s₄₇ := w₄₇.1.trans s₄₆
-  have v₁q₄₇ := (w₄₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₆
-  have v₂q₄₇ := (w₄₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₆
-  have v₃q₄₇ := (w₄₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₆
-  have v₄q₄₇ := (w₄₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₆
-  have v₅q₄₇ := (w₄₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₆
-  have v₆q₄₇ := (w₄₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₆
-  have v₇q₄₇ := (w₄₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₆
-  have v₈q₄₇ := (w₄₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₆
+  have v₁q₄₇ := (w₄₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₆
+  have v₂q₄₇ := (w₄₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₆
+  have v₃q₄₇ := (w₄₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₆
+  have v₄q₄₇ := (w₄₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₆
+  have v₅q₄₇ := (w₄₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₆
+  have v₆q₄₇ := (w₄₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₆
+  have v₇q₄₇ := (w₄₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₆
+  have v₈q₄₇ := (w₄₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₆
   clear w₄₇ e₄₆ s₄₆ v₁q₄₆ v₂q₄₆ v₃q₄₆ v₄q₄₆ v₅q₄₆ v₆q₄₆ v₇q₄₆ v₈q₄₆
-  obtain ⟨w₄₈, e₄₈⟩ := subMulWin_val (q := q₄₇) (o := (7 * L)) (len := L) (by rw [s₄₇]; lia) (8 * L) L 8
-      (by rw [s₄₇]; lia) (by lia) (by lia) (by decide)
-      (V := c₈ + 28 * c₉) v₈q₄₇ e₄₇ (by lia)
+  obtain ⟨w₄₈, e₄₈⟩ := subMulWin_val (q := q₄₇) (o := (7 * L)) (len := L) (by rw [s₄₇]; lia -filterFacts +splitMatch) (8 * L) L 8
+      (by rw [s₄₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₈ + 28 * c₉) v₈q₄₇ e₄₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₈ = R.subMulWin q₄₇ (7 * L) L (8 * L) L 8 from rfl)] at w₄₈ e₄₈
   clear_value q₄₈
   have s₄₈ := w₄₈.1.trans s₄₇
-  have v₁q₄₈ := (w₄₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₇
-  have v₂q₄₈ := (w₄₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₇
-  have v₃q₄₈ := (w₄₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₇
-  have v₄q₄₈ := (w₄₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₇
-  have v₅q₄₈ := (w₄₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₇
-  have v₆q₄₈ := (w₄₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₇
-  have v₇q₄₈ := (w₄₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₇
-  have v₉q₄₈ := (w₄₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₄₇
+  have v₁q₄₈ := (w₄₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₇
+  have v₂q₄₈ := (w₄₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₇
+  have v₃q₄₈ := (w₄₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₇
+  have v₄q₄₈ := (w₄₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₇
+  have v₅q₄₈ := (w₄₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₇
+  have v₆q₄₈ := (w₄₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₇
+  have v₇q₄₈ := (w₄₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₇
+  have v₉q₄₈ := (w₄₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₇
   clear w₄₈ v₈q₄₇ s₄₇ v₁q₄₇ v₂q₄₇ v₃q₄₇ v₄q₄₇ v₅q₄₇ v₆q₄₇ v₇q₄₇ e₄₇
-  obtain ⟨w₄₉, e₄₉⟩ := subMulWin_val (q := q₄₈) (o := (6 * L)) (len := L) (by rw [s₄₈]; lia) (7 * L) L 7
-      (by rw [s₄₈]; lia) (by lia) (by lia) (by decide)
-      (V := c₇ + 21 * c₈ + 266 * c₉) v₇q₄₈ e₄₈ (by lia)
+  obtain ⟨w₄₉, e₄₉⟩ := subMulWin_val (q := q₄₈) (o := (6 * L)) (len := L) (by rw [s₄₈]; lia -filterFacts +splitMatch) (7 * L) L 7
+      (by rw [s₄₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₇ + 21 * c₈ + 266 * c₉) v₇q₄₈ e₄₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₉ = R.subMulWin q₄₈ (6 * L) L (7 * L) L 7 from rfl)] at w₄₉ e₄₉
   clear_value q₄₉
   have s₄₉ := w₄₉.1.trans s₄₈
-  have v₁q₄₉ := (w₄₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₈
-  have v₂q₄₉ := (w₄₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₈
-  have v₃q₄₉ := (w₄₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₈
-  have v₄q₄₉ := (w₄₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₈
-  have v₅q₄₉ := (w₄₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₈
-  have v₆q₄₉ := (w₄₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₈
-  have v₈q₄₉ := (w₄₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₄₈
-  have v₉q₄₉ := (w₄₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₈
+  have v₁q₄₉ := (w₄₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₈
+  have v₂q₄₉ := (w₄₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₈
+  have v₃q₄₉ := (w₄₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₈
+  have v₄q₄₉ := (w₄₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₈
+  have v₅q₄₉ := (w₄₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₈
+  have v₆q₄₉ := (w₄₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₈
+  have v₈q₄₉ := (w₄₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₈
+  have v₉q₄₉ := (w₄₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₈
   clear w₄₉ v₇q₄₈ s₄₈ v₁q₄₈ v₂q₄₈ v₃q₄₈ v₄q₄₈ v₅q₄₈ v₆q₄₈ e₄₈ v₉q₄₈
-  obtain ⟨w₅₀, e₅₀⟩ := subMulWin_val (q := q₄₉) (o := (7 * L)) (len := L) (by rw [s₄₉]; lia) (8 * L) L 7
-      (by rw [s₄₉]; lia) (by lia) (by lia) (by decide)
-      (V := c₈ + 21 * c₉) v₈q₄₉ v₉q₄₉ (by lia)
+  obtain ⟨w₅₀, e₅₀⟩ := subMulWin_val (q := q₄₉) (o := (7 * L)) (len := L) (by rw [s₄₉]; lia -filterFacts +splitMatch) (8 * L) L 7
+      (by rw [s₄₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₈ + 21 * c₉) v₈q₄₉ v₉q₄₉ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₀ = R.subMulWin q₄₉ (7 * L) L (8 * L) L 7 from rfl)] at w₅₀ e₅₀
   clear_value q₅₀
   have s₅₀ := w₅₀.1.trans s₄₉
-  have v₁q₅₀ := (w₅₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₉
-  have v₂q₅₀ := (w₅₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₉
-  have v₃q₅₀ := (w₅₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₉
-  have v₄q₅₀ := (w₅₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₉
-  have v₅q₅₀ := (w₅₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₉
-  have v₆q₅₀ := (w₅₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₉
-  have v₇q₅₀ := (w₅₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₄₉
-  have v₉q₅₀ := (w₅₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₉
+  have v₁q₅₀ := (w₅₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₉
+  have v₂q₅₀ := (w₅₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₉
+  have v₃q₅₀ := (w₅₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₉
+  have v₄q₅₀ := (w₅₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₉
+  have v₅q₅₀ := (w₅₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₉
+  have v₆q₅₀ := (w₅₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₉
+  have v₇q₅₀ := (w₅₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₉
+  have v₉q₅₀ := (w₅₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₉
   clear w₅₀ v₈q₄₉ s₄₉ v₁q₄₉ v₂q₄₉ v₃q₄₉ v₄q₄₉ v₅q₄₉ v₆q₄₉ e₄₉ v₉q₄₉
   obtain ⟨w₅₁, e₅₁a, e₅₁b, e₅₁c⟩ := sub3ChainW_val (q := q₅₀) (o₁ := (5 * L)) (o₂ := (6 * L))
-      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₅₀]; lia) (by lia) (by lia) 6
+      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₅₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 6
       (V₁ := c₆ + 15 * c₇ + 140 * c₈ + 1050 * c₉) (V₂ := c₇ + 15 * c₈ + 140 * c₉) (V₃ := c₈ + 15 * c₉)
-      v₆q₅₀ v₇q₅₀ e₅₀ v₉q₅₀ (by lia) (by lia) (by lia)
+      v₆q₅₀ v₇q₅₀ e₅₀ v₉q₅₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₅₁ = R.sub3Chain q₅₀ (5 * L) (6 * L) (7 * L) (8 * L) L 6 from rfl)] at w₅₁ e₅₁a e₅₁b e₅₁c
   clear_value q₅₁
   have s₅₁ := w₅₁.1.trans s₅₀
-  have v₁q₅₁ := (w₅₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₀
-  have v₂q₅₁ := (w₅₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₀
-  have v₃q₅₁ := (w₅₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₀
-  have v₄q₅₁ := (w₅₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₀
-  have v₅q₅₁ := (w₅₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₀
-  have v₉q₅₁ := (w₅₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₀
+  have v₁q₅₁ := (w₅₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₀
+  have v₂q₅₁ := (w₅₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₀
+  have v₃q₅₁ := (w₅₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₀
+  have v₄q₅₁ := (w₅₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₀
+  have v₅q₅₁ := (w₅₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₀
+  have v₉q₅₁ := (w₅₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₀
   clear w₅₁ v₆q₅₀ v₇q₅₀ e₅₀ s₅₀ v₁q₅₀ v₂q₅₀ v₃q₅₀ v₄q₅₀ v₅q₅₀ v₉q₅₀
   obtain ⟨w₅₂, e₅₂a, e₅₂b, e₅₂c⟩ := sub3ChainW_val (q := q₅₁) (o₁ := (4 * L)) (o₂ := (5 * L))
-      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₅₁]; lia) (by lia) (by lia) 5
+      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₅₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 5
       (V₁ := c₅ + 10 * c₆ + 65 * c₇ + 350 * c₈ + 1701 * c₉) (V₂ := c₆ + 10 * c₇ + 65 * c₈ + 350 * c₉) (V₃ := c₇ + 10 * c₈ + 65 * c₉)
-      v₅q₅₁ e₅₁a e₅₁b e₅₁c (by lia) (by lia) (by lia)
+      v₅q₅₁ e₅₁a e₅₁b e₅₁c (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₅₂ = R.sub3Chain q₅₁ (4 * L) (5 * L) (6 * L) (7 * L) L 5 from rfl)] at w₅₂ e₅₂a e₅₂b e₅₂c
   clear_value q₅₂
   have s₅₂ := w₅₂.1.trans s₅₁
-  have v₁q₅₂ := (w₅₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₁
-  have v₂q₅₂ := (w₅₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₁
-  have v₃q₅₂ := (w₅₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₁
-  have v₄q₅₂ := (w₅₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₁
-  have v₈q₅₂ := (w₅₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₅₁c
-  have v₉q₅₂ := (w₅₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₁
+  have v₁q₅₂ := (w₅₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₁
+  have v₂q₅₂ := (w₅₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₁
+  have v₃q₅₂ := (w₅₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₁
+  have v₄q₅₂ := (w₅₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₁
+  have v₈q₅₂ := (w₅₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₁c
+  have v₉q₅₂ := (w₅₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₁
   clear w₅₂ v₅q₅₁ e₅₁a e₅₁b s₅₁ v₁q₅₁ v₂q₅₁ v₃q₅₁ v₄q₅₁ e₅₁c v₉q₅₁
-  obtain ⟨w₅₃, e₅₃⟩ := subMulWin_val (q := q₅₂) (o := (7 * L)) (len := L) (by rw [s₅₂]; lia) (8 * L) L 5
-      (by rw [s₅₂]; lia) (by lia) (by lia) (by decide)
-      (V := c₈ + 10 * c₉) v₈q₅₂ v₉q₅₂ (by lia)
+  obtain ⟨w₅₃, e₅₃⟩ := subMulWin_val (q := q₅₂) (o := (7 * L)) (len := L) (by rw [s₅₂]; lia -filterFacts +splitMatch) (8 * L) L 5
+      (by rw [s₅₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₈ + 10 * c₉) v₈q₅₂ v₉q₅₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₃ = R.subMulWin q₅₂ (7 * L) L (8 * L) L 5 from rfl)] at w₅₃ e₅₃
   clear_value q₅₃
   have s₅₃ := w₅₃.1.trans s₅₂
-  have v₁q₅₃ := (w₅₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₂
-  have v₂q₅₃ := (w₅₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₂
-  have v₃q₅₃ := (w₅₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₂
-  have v₄q₅₃ := (w₅₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₂
-  have v₅q₅₃ := (w₅₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₅₂a
-  have v₆q₅₃ := (w₅₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₅₂b
-  have v₇q₅₃ := (w₅₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₅₂c
-  have v₉q₅₃ := (w₅₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₂
+  have v₁q₅₃ := (w₅₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₂
+  have v₂q₅₃ := (w₅₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₂
+  have v₃q₅₃ := (w₅₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₂
+  have v₄q₅₃ := (w₅₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₂
+  have v₅q₅₃ := (w₅₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₂a
+  have v₆q₅₃ := (w₅₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₂b
+  have v₇q₅₃ := (w₅₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₂c
+  have v₉q₅₃ := (w₅₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₂
   clear w₅₃ v₈q₅₂ s₅₂ v₁q₅₂ v₂q₅₂ v₃q₅₂ v₄q₅₂ e₅₂a e₅₂b e₅₂c v₉q₅₂
   obtain ⟨w₅₄, e₅₄a, e₅₄b, e₅₄c⟩ := sub3ChainW_val (q := q₅₃) (o₁ := (3 * L)) (o₂ := (4 * L))
-      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₅₃]; lia) (by lia) (by lia) 4
+      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₅₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 4
       (V₁ := c₄ + 6 * c₅ + 25 * c₆ + 90 * c₇ + 301 * c₈ + 966 * c₉) (V₂ := c₅ + 6 * c₆ + 25 * c₇ + 90 * c₈ + 301 * c₉) (V₃ := c₆ + 6 * c₇ + 25 * c₈ + 90 * c₉)
-      v₄q₅₃ v₅q₅₃ v₆q₅₃ v₇q₅₃ (by lia) (by lia) (by lia)
+      v₄q₅₃ v₅q₅₃ v₆q₅₃ v₇q₅₃ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₅₄ = R.sub3Chain q₅₃ (3 * L) (4 * L) (5 * L) (6 * L) L 4 from rfl)] at w₅₄ e₅₄a e₅₄b e₅₄c
   clear_value q₅₄
   have s₅₄ := w₅₄.1.trans s₅₃
-  have v₁q₅₄ := (w₅₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₃
-  have v₂q₅₄ := (w₅₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₃
-  have v₃q₅₄ := (w₅₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₃
-  have v₇q₅₄ := (w₅₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₃
-  have v₈q₅₄ := (w₅₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₅₃
-  have v₉q₅₄ := (w₅₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₃
+  have v₁q₅₄ := (w₅₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₃
+  have v₂q₅₄ := (w₅₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₃
+  have v₃q₅₄ := (w₅₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₃
+  have v₇q₅₄ := (w₅₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₃
+  have v₈q₅₄ := (w₅₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₃
+  have v₉q₅₄ := (w₅₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₃
   clear w₅₄ v₄q₅₃ v₅q₅₃ v₆q₅₃ s₅₃ v₁q₅₃ v₂q₅₃ v₃q₅₃ v₇q₅₃ e₅₃ v₉q₅₃
-  obtain ⟨w₅₅, e₅₅⟩ := subMulWin_val (q := q₅₄) (o := (6 * L)) (len := L) (by rw [s₅₄]; lia) (7 * L) L 4
-      (by rw [s₅₄]; lia) (by lia) (by lia) (by decide)
-      (V := c₇ + 6 * c₈ + 25 * c₉) v₇q₅₄ v₈q₅₄ (by lia)
+  obtain ⟨w₅₅, e₅₅⟩ := subMulWin_val (q := q₅₄) (o := (6 * L)) (len := L) (by rw [s₅₄]; lia -filterFacts +splitMatch) (7 * L) L 4
+      (by rw [s₅₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₇ + 6 * c₈ + 25 * c₉) v₇q₅₄ v₈q₅₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₅ = R.subMulWin q₅₄ (6 * L) L (7 * L) L 4 from rfl)] at w₅₅ e₅₅
   clear_value q₅₅
   have s₅₅ := w₅₅.1.trans s₅₄
-  have v₁q₅₅ := (w₅₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₄
-  have v₂q₅₅ := (w₅₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₄
-  have v₃q₅₅ := (w₅₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₄
-  have v₄q₅₅ := (w₅₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₅₄a
-  have v₅q₅₅ := (w₅₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₅₄b
-  have v₆q₅₅ := (w₅₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₅₄c
-  have v₈q₅₅ := (w₅₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₄
-  have v₉q₅₅ := (w₅₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₄
+  have v₁q₅₅ := (w₅₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₄
+  have v₂q₅₅ := (w₅₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₄
+  have v₃q₅₅ := (w₅₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₄
+  have v₄q₅₅ := (w₅₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₄a
+  have v₅q₅₅ := (w₅₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₄b
+  have v₆q₅₅ := (w₅₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₄c
+  have v₈q₅₅ := (w₅₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₄
+  have v₉q₅₅ := (w₅₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₄
   clear w₅₅ v₇q₅₄ s₅₄ v₁q₅₄ v₂q₅₄ v₃q₅₄ e₅₄a e₅₄b e₅₄c v₈q₅₄ v₉q₅₄
-  obtain ⟨w₅₆, e₅₆⟩ := subMulWin_val (q := q₅₅) (o := (7 * L)) (len := L) (by rw [s₅₅]; lia) (8 * L) L 4
-      (by rw [s₅₅]; lia) (by lia) (by lia) (by decide)
-      (V := c₈ + 6 * c₉) v₈q₅₅ v₉q₅₅ (by lia)
+  obtain ⟨w₅₆, e₅₆⟩ := subMulWin_val (q := q₅₅) (o := (7 * L)) (len := L) (by rw [s₅₅]; lia -filterFacts +splitMatch) (8 * L) L 4
+      (by rw [s₅₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₈ + 6 * c₉) v₈q₅₅ v₉q₅₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₆ = R.subMulWin q₅₅ (7 * L) L (8 * L) L 4 from rfl)] at w₅₆ e₅₆
   clear_value q₅₆
   have s₅₆ := w₅₆.1.trans s₅₅
-  have v₁q₅₆ := (w₅₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₅
-  have v₂q₅₆ := (w₅₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₅
-  have v₃q₅₆ := (w₅₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₅
-  have v₄q₅₆ := (w₅₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₅
-  have v₅q₅₆ := (w₅₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₅
-  have v₆q₅₆ := (w₅₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₅
-  have v₇q₅₆ := (w₅₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₅₅
-  have v₉q₅₆ := (w₅₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₅
+  have v₁q₅₆ := (w₅₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₅
+  have v₂q₅₆ := (w₅₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₅
+  have v₃q₅₆ := (w₅₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₅
+  have v₄q₅₆ := (w₅₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₅
+  have v₅q₅₆ := (w₅₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₅
+  have v₆q₅₆ := (w₅₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₅
+  have v₇q₅₆ := (w₅₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₅
+  have v₉q₅₆ := (w₅₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₅
   clear w₅₆ v₈q₅₅ s₅₅ v₁q₅₅ v₂q₅₅ v₃q₅₅ v₄q₅₅ v₅q₅₅ v₆q₅₅ e₅₅ v₉q₅₅
   obtain ⟨w₅₇, e₅₇a, e₅₇b, e₅₇c⟩ := sub3ChainW_val (q := q₅₆) (o₁ := (2 * L)) (o₂ := (3 * L))
-      (o₃ := (4 * L)) (o₄ := (5 * L)) (len := L) (2 * L) (3 * L) (by rw [s₅₆]; lia) (by lia) (by lia) 3
+      (o₃ := (4 * L)) (o₄ := (5 * L)) (len := L) (2 * L) (3 * L) (by rw [s₅₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 3
       (V₁ := c₃ + 3 * c₄ + 7 * c₅ + 15 * c₆ + 31 * c₇ + 63 * c₈ + 127 * c₉) (V₂ := c₄ + 3 * c₅ + 7 * c₆ + 15 * c₇ + 31 * c₈ + 63 * c₉) (V₃ := c₅ + 3 * c₆ + 7 * c₇ + 15 * c₈ + 31 * c₉)
-      v₃q₅₆ v₄q₅₆ v₅q₅₆ v₆q₅₆ (by lia) (by lia) (by lia)
+      v₃q₅₆ v₄q₅₆ v₅q₅₆ v₆q₅₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₅₇ = R.sub3Chain q₅₆ (2 * L) (3 * L) (4 * L) (5 * L) L 3 from rfl)] at w₅₇ e₅₇a e₅₇b e₅₇c
   clear_value q₅₇
   have s₅₇ := w₅₇.1.trans s₅₆
-  have v₁q₅₇ := (w₅₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₆
-  have v₂q₅₇ := (w₅₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₆
-  have v₆q₅₇ := (w₅₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₆
-  have v₇q₅₇ := (w₅₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₆
-  have v₈q₅₇ := (w₅₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₅₆
-  have v₉q₅₇ := (w₅₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₆
+  have v₁q₅₇ := (w₅₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₆
+  have v₂q₅₇ := (w₅₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₆
+  have v₆q₅₇ := (w₅₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₆
+  have v₇q₅₇ := (w₅₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₆
+  have v₈q₅₇ := (w₅₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₆
+  have v₉q₅₇ := (w₅₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₆
   clear w₅₇ v₃q₅₆ v₄q₅₆ v₅q₅₆ s₅₆ v₁q₅₆ v₂q₅₆ v₆q₅₆ v₇q₅₆ e₅₆ v₉q₅₆
   obtain ⟨w₅₈, e₅₈a, e₅₈b, e₅₈c⟩ := sub3ChainW_val (q := q₅₇) (o₁ := (5 * L)) (o₂ := (6 * L))
-      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₅₇]; lia) (by lia) (by lia) 3
+      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₅₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 3
       (V₁ := c₆ + 3 * c₇ + 7 * c₈ + 15 * c₉) (V₂ := c₇ + 3 * c₈ + 7 * c₉) (V₃ := c₈ + 3 * c₉)
-      v₆q₅₇ v₇q₅₇ v₈q₅₇ v₉q₅₇ (by lia) (by lia) (by lia)
+      v₆q₅₇ v₇q₅₇ v₈q₅₇ v₉q₅₇ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₅₈ = R.sub3Chain q₅₇ (5 * L) (6 * L) (7 * L) (8 * L) L 3 from rfl)] at w₅₈ e₅₈a e₅₈b e₅₈c
   clear_value q₅₈
   have s₅₈ := w₅₈.1.trans s₅₇
-  have v₁q₅₈ := (w₅₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₇
-  have v₂q₅₈ := (w₅₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₇
-  have v₃q₅₈ := (w₅₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₅₇a
-  have v₄q₅₈ := (w₅₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₅₇b
-  have v₅q₅₈ := (w₅₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₅₇c
-  have v₉q₅₈ := (w₅₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₇
+  have v₁q₅₈ := (w₅₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₇
+  have v₂q₅₈ := (w₅₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₇
+  have v₃q₅₈ := (w₅₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₇a
+  have v₄q₅₈ := (w₅₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₇b
+  have v₅q₅₈ := (w₅₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₇c
+  have v₉q₅₈ := (w₅₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₇
   clear w₅₈ v₆q₅₇ v₇q₅₇ v₈q₅₇ s₅₇ v₁q₅₇ v₂q₅₇ e₅₇a e₅₇b e₅₇c v₉q₅₇
   obtain ⟨w₅₉, e₅₉a, e₅₉b, e₅₉c⟩ := sub3ChainW_val (q := q₅₈) (o₁ := L) (o₂ := (2 * L))
-      (o₃ := (3 * L)) (o₄ := (4 * L)) (len := L) L (3 * L) (by rw [s₅₈]; lia) (by lia) (by lia) 2
+      (o₃ := (3 * L)) (o₄ := (4 * L)) (len := L) L (3 * L) (by rw [s₅₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 2
       (V₁ := c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉) (V₂ := c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉) (V₃ := c₄ + c₅ + c₆ + c₇ + c₈ + c₉)
-      v₂q₅₈ v₃q₅₈ v₄q₅₈ v₅q₅₈ (by lia) (by lia) (by lia)
+      v₂q₅₈ v₃q₅₈ v₄q₅₈ v₅q₅₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₅₉ = R.sub3Chain q₅₈ L (2 * L) (3 * L) (4 * L) L 2 from rfl)] at w₅₉ e₅₉a e₅₉b e₅₉c
   clear_value q₅₉
   have s₅₉ := w₅₉.1.trans s₅₈
-  have v₁q₅₉ := (w₅₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₈
-  have v₅q₅₉ := (w₅₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₈
-  have v₆q₅₉ := (w₅₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₅₈a
-  have v₇q₅₉ := (w₅₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₅₈b
-  have v₈q₅₉ := (w₅₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₅₈c
-  have v₉q₅₉ := (w₅₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₈
+  have v₁q₅₉ := (w₅₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₈
+  have v₅q₅₉ := (w₅₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₈
+  have v₆q₅₉ := (w₅₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₈a
+  have v₇q₅₉ := (w₅₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₈b
+  have v₈q₅₉ := (w₅₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₈c
+  have v₉q₅₉ := (w₅₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₈
   clear w₅₉ v₂q₅₈ v₃q₅₈ v₄q₅₈ s₅₈ v₁q₅₈ v₅q₅₈ e₅₈a e₅₈b e₅₈c v₉q₅₈
   obtain ⟨w₆₀, e₆₀a, e₆₀b, e₆₀c⟩ := sub3ChainW_val (q := q₅₉) (o₁ := (4 * L)) (o₂ := (5 * L))
-      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₅₉]; lia) (by lia) (by lia) 2
+      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₅₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 2
       (V₁ := c₅ + c₆ + c₇ + c₈ + c₉) (V₂ := c₆ + c₇ + c₈ + c₉) (V₃ := c₇ + c₈ + c₉)
-      v₅q₅₉ v₆q₅₉ v₇q₅₉ v₈q₅₉ (by lia) (by lia) (by lia)
+      v₅q₅₉ v₆q₅₉ v₇q₅₉ v₈q₅₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₆₀ = R.sub3Chain q₅₉ (4 * L) (5 * L) (6 * L) (7 * L) L 2 from rfl)] at w₆₀ e₆₀a e₆₀b e₆₀c
   clear_value q₆₀
   have s₆₀ := w₆₀.1.trans s₅₉
-  have v₁q₆₀ := (w₆₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₉
-  have v₂q₆₀ := (w₆₀.valAt_eq (lo := L) (n := L) (by lia)).trans e₅₉a
-  have v₃q₆₀ := (w₆₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₅₉b
-  have v₄q₆₀ := (w₆₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₅₉c
-  have v₈q₆₀ := (w₆₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₉
-  have v₉q₆₀ := (w₆₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₉
+  have v₁q₆₀ := (w₆₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₉
+  have v₂q₆₀ := (w₆₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₉a
+  have v₃q₆₀ := (w₆₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₉b
+  have v₄q₆₀ := (w₆₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₉c
+  have v₈q₆₀ := (w₆₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₉
+  have v₉q₆₀ := (w₆₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₉
   clear w₆₀ v₅q₅₉ v₆q₅₉ v₇q₅₉ s₅₉ v₁q₅₉ e₅₉a e₅₉b e₅₉c v₈q₅₉ v₉q₅₉
-  obtain ⟨w₆₁, e₆₁⟩ := subMulWin_val (q := q₆₀) (o := (7 * L)) (len := L) (by rw [s₆₀]; lia) (8 * L) L 2
-      (by rw [s₆₀]; lia) (by lia) (by lia) (by decide)
-      (V := c₈ + c₉) v₈q₆₀ v₉q₆₀ (by lia)
+  obtain ⟨w₆₁, e₆₁⟩ := subMulWin_val (q := q₆₀) (o := (7 * L)) (len := L) (by rw [s₆₀]; lia -filterFacts +splitMatch) (8 * L) L 2
+      (by rw [s₆₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₈ + c₉) v₈q₆₀ v₉q₆₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₁ = R.subMulWin q₆₀ (7 * L) L (8 * L) L 2 from rfl)] at w₆₁ e₆₁
   clear_value q₆₁
   have s₆₁ := w₆₁.1.trans s₆₀
-  have v₁q₆₁ := (w₆₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₀
-  have v₂q₆₁ := (w₆₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₀
-  have v₃q₆₁ := (w₆₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₀
-  have v₄q₆₁ := (w₆₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₀
-  have v₅q₆₁ := (w₆₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₆₀a
-  have v₆q₆₁ := (w₆₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₆₀b
-  have v₇q₆₁ := (w₆₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₆₀c
-  have v₉q₆₁ := (w₆₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₀
+  have v₁q₆₁ := (w₆₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₀
+  have v₂q₆₁ := (w₆₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₀
+  have v₃q₆₁ := (w₆₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₀
+  have v₄q₆₁ := (w₆₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₀
+  have v₅q₆₁ := (w₆₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₀a
+  have v₆q₆₁ := (w₆₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₀b
+  have v₇q₆₁ := (w₆₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₀c
+  have v₉q₆₁ := (w₆₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₀
   clear w₆₁ v₈q₆₀ s₆₀ v₁q₆₀ v₂q₆₀ v₃q₆₀ v₄q₆₀ e₆₀a e₆₀b e₆₀c v₉q₆₀
   obtain ⟨w₆₂, e₆₂a, e₆₂b, e₆₂c⟩ := sub3ChainW_val (q := q₆₁) (o₁ := 0) (o₂ := L)
-      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₆₁]; lia) (by lia) (by lia) 1
+      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₆₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁) (V₂ := c₂) (V₃ := c₃)
-      v₁q₆₁ v₂q₆₁ v₃q₆₁ v₄q₆₁ (by lia) (by lia) (by lia)
+      v₁q₆₁ v₂q₆₁ v₃q₆₁ v₄q₆₁ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₆₂ = R.sub3Chain q₆₁ 0 L (2 * L) (3 * L) L 1 from rfl)] at w₆₂ e₆₂a e₆₂b e₆₂c
   clear_value q₆₂
   have s₆₂ := w₆₂.1.trans s₆₁
-  have v₄q₆₂ := (w₆₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₁
-  have v₅q₆₂ := (w₆₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₁
-  have v₆q₆₂ := (w₆₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₁
-  have v₇q₆₂ := (w₆₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₁
-  have v₈q₆₂ := (w₆₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₆₁
-  have v₉q₆₂ := (w₆₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₁
+  have v₄q₆₂ := (w₆₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₁
+  have v₅q₆₂ := (w₆₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₁
+  have v₆q₆₂ := (w₆₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₁
+  have v₇q₆₂ := (w₆₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₁
+  have v₈q₆₂ := (w₆₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₁
+  have v₉q₆₂ := (w₆₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₁
   clear w₆₂ v₁q₆₁ v₂q₆₁ v₃q₆₁ s₆₁ v₄q₆₁ v₅q₆₁ v₆q₆₁ v₇q₆₁ e₆₁ v₉q₆₁
   obtain ⟨w₆₃, e₆₃a, e₆₃b, e₆₃c⟩ := sub3ChainW_val (q := q₆₂) (o₁ := (3 * L)) (o₂ := (4 * L))
-      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₆₂]; lia) (by lia) (by lia) 1
+      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₆₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₄) (V₂ := c₅) (V₃ := c₆)
-      v₄q₆₂ v₅q₆₂ v₆q₆₂ v₇q₆₂ (by lia) (by lia) (by lia)
+      v₄q₆₂ v₅q₆₂ v₆q₆₂ v₇q₆₂ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₆₃ = R.sub3Chain q₆₂ (3 * L) (4 * L) (5 * L) (6 * L) L 1 from rfl)] at w₆₃ e₆₃a e₆₃b e₆₃c
   clear_value q₆₃
   have s₆₃ := w₆₃.1.trans s₆₂
-  have v₁q₆₃ := (w₆₃.valAt_eq (lo := 0) (n := L) (by lia)).trans e₆₂a
-  have v₂q₆₃ := (w₆₃.valAt_eq (lo := L) (n := L) (by lia)).trans e₆₂b
-  have v₃q₆₃ := (w₆₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₆₂c
-  have v₇q₆₃ := (w₆₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₂
-  have v₈q₆₃ := (w₆₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₂
-  have v₉q₆₃ := (w₆₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₂
+  have v₁q₆₃ := (w₆₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₂a
+  have v₂q₆₃ := (w₆₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₂b
+  have v₃q₆₃ := (w₆₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₂c
+  have v₇q₆₃ := (w₆₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₂
+  have v₈q₆₃ := (w₆₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₂
+  have v₉q₆₃ := (w₆₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₂
   clear w₆₃ v₄q₆₂ v₅q₆₂ v₆q₆₂ s₆₂ e₆₂a e₆₂b e₆₂c v₇q₆₂ v₈q₆₂ v₉q₆₂
-  obtain ⟨w₆₄, e₆₄⟩ := subMulWin_val (q := q₆₃) (o := (6 * L)) (len := L) (by rw [s₆₃]; lia) (7 * L) L 1
-      (by rw [s₆₃]; lia) (by lia) (by lia) (by decide)
-      (V := c₇) v₇q₆₃ v₈q₆₃ (by lia)
+  obtain ⟨w₆₄, e₆₄⟩ := subMulWin_val (q := q₆₃) (o := (6 * L)) (len := L) (by rw [s₆₃]; lia -filterFacts +splitMatch) (7 * L) L 1
+      (by rw [s₆₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₇) v₇q₆₃ v₈q₆₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₄ = R.subMulWin q₆₃ (6 * L) L (7 * L) L 1 from rfl)] at w₆₄ e₆₄
   clear_value q₆₄
   have s₆₄ := w₆₄.1.trans s₆₃
-  have v₁q₆₄ := (w₆₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₃
-  have v₂q₆₄ := (w₆₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₃
-  have v₃q₆₄ := (w₆₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₃
-  have v₄q₆₄ := (w₆₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₆₃a
-  have v₅q₆₄ := (w₆₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₆₃b
-  have v₆q₆₄ := (w₆₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₆₃c
-  have v₈q₆₄ := (w₆₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₃
-  have v₉q₆₄ := (w₆₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₃
+  have v₁q₆₄ := (w₆₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₃
+  have v₂q₆₄ := (w₆₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₃
+  have v₃q₆₄ := (w₆₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₃
+  have v₄q₆₄ := (w₆₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₃a
+  have v₅q₆₄ := (w₆₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₃b
+  have v₆q₆₄ := (w₆₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₃c
+  have v₈q₆₄ := (w₆₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₃
+  have v₉q₆₄ := (w₆₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₃
   clear w₆₄ v₇q₆₃ s₆₃ v₁q₆₃ v₂q₆₃ v₃q₆₃ e₆₃a e₆₃b e₆₃c v₈q₆₃ v₉q₆₃
-  obtain ⟨w₆₅, e₆₅⟩ := subMulWin_val (q := q₆₄) (o := (7 * L)) (len := L) (by rw [s₆₄]; lia) (8 * L) L 1
-      (by rw [s₆₄]; lia) (by lia) (by lia) (by decide)
-      (V := c₈) v₈q₆₄ v₉q₆₄ (by lia)
+  obtain ⟨w₆₅, e₆₅⟩ := subMulWin_val (q := q₆₄) (o := (7 * L)) (len := L) (by rw [s₆₄]; lia -filterFacts +splitMatch) (8 * L) L 1
+      (by rw [s₆₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₈) v₈q₆₄ v₉q₆₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₅ = R.subMulWin q₆₄ (7 * L) L (8 * L) L 1 from rfl)] at w₆₅ e₆₅
   clear_value q₆₅
   have s₆₅ := w₆₅.1.trans s₆₄
-  have v₁q₆₅ := (w₆₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₄
-  have v₂q₆₅ := (w₆₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₄
-  have v₃q₆₅ := (w₆₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₄
-  have v₄q₆₅ := (w₆₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₄
-  have v₅q₆₅ := (w₆₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₄
-  have v₆q₆₅ := (w₆₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₄
-  have v₇q₆₅ := (w₆₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₆₄
-  have v₉q₆₅ := (w₆₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₄
+  have v₁q₆₅ := (w₆₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₄
+  have v₂q₆₅ := (w₆₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₄
+  have v₃q₆₅ := (w₆₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₄
+  have v₄q₆₅ := (w₆₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₄
+  have v₅q₆₅ := (w₆₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₄
+  have v₆q₆₅ := (w₆₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₄
+  have v₇q₆₅ := (w₆₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₄
+  have v₉q₆₅ := (w₆₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₄
   clear w₆₅ v₈q₆₄ s₆₄ v₁q₆₄ v₂q₆₄ v₃q₆₄ v₄q₆₄ v₅q₆₄ v₆q₆₄ e₆₄ v₉q₆₄
   -- The recombination.
-  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (10 * k) hd (by lia) (by lia)
+  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (10 * k) hd (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [hc₀, hc₁₀] at z₂
   rw [← (show A₀ = R.zeroInto d (o + (k + k)) (10 * k - (k + k)) from rfl)] at z₁ z₂
-  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia) (by lia)
-  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia)
+  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ 0 L c₁ v₁q₆₅ (by
     rw [z₂]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -1998,11 +1998,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [z₂] at a₁v
   rw [← (show A₁ = R.addInto A₀ (o + k) (n - k) q₆₅ 0 (min (n - k) L) from rfl)] at a₁w a₁v
-  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans z₁
-  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia)
+  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans z₁
+  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ L L c₂ v₂q₆₅ (by
     rw [a₁v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2015,11 +2015,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁v] at a₂v
   rw [← (show A₂ = R.addInto A₁ (o + (2 * k)) (n - (2 * k)) q₆₅ L (min (n - (2 * k)) L) from rfl)] at a₂w a₂v
-  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₁w'
-  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia)
+  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₁w'
+  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ (2 * L) L c₃ v₃q₆₅ (by
     rw [a₂v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2032,11 +2032,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₂v] at a₃v
   rw [← (show A₃ = R.addInto A₂ (o + (3 * k)) (n - (3 * k)) q₆₅ (2 * L) (min (n - (3 * k)) L) from rfl)] at a₃w a₃v
-  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₂w'
-  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia)
+  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₂w'
+  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ (3 * L) L c₄ v₄q₆₅ (by
     rw [a₃v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2049,11 +2049,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₃v] at a₄v
   rw [← (show A₄ = R.addInto A₃ (o + (4 * k)) (n - (4 * k)) q₆₅ (3 * L) (min (n - (4 * k)) L) from rfl)] at a₄w a₄v
-  have a₄w' := a₄w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₃w'
-  obtain ⟨a₅w, a₅v⟩ := add_coef A₄ o n (5 * k) (by rw [a₄w'.1]; exact hd) (by lia)
+  have a₄w' := a₄w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₃w'
+  obtain ⟨a₅w, a₅v⟩ := add_coef A₄ o n (5 * k) (by rw [a₄w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ (4 * L) L c₅ v₅q₆₅ (by
     rw [a₄v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2066,11 +2066,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₄v] at a₅v
   rw [← (show A₅ = R.addInto A₄ (o + (5 * k)) (n - (5 * k)) q₆₅ (4 * L) (min (n - (5 * k)) L) from rfl)] at a₅w a₅v
-  have a₅w' := a₅w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₄w'
-  obtain ⟨a₆w, a₆v⟩ := add_coef A₅ o n (6 * k) (by rw [a₅w'.1]; exact hd) (by lia)
+  have a₅w' := a₅w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₄w'
+  obtain ⟨a₆w, a₆v⟩ := add_coef A₅ o n (6 * k) (by rw [a₅w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ (5 * L) L c₆ v₆q₆₅ (by
     rw [a₅v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2083,11 +2083,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₅v] at a₆v
   rw [← (show A₆ = R.addInto A₅ (o + (6 * k)) (n - (6 * k)) q₆₅ (5 * L) (min (n - (6 * k)) L) from rfl)] at a₆w a₆v
-  have a₆w' := a₆w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₅w'
-  obtain ⟨a₇w, a₇v⟩ := add_coef A₆ o n (7 * k) (by rw [a₆w'.1]; exact hd) (by lia)
+  have a₆w' := a₆w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₅w'
+  obtain ⟨a₇w, a₇v⟩ := add_coef A₆ o n (7 * k) (by rw [a₆w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ (6 * L) L c₇ v₇q₆₅ (by
     rw [a₆v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2100,11 +2100,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₆v] at a₇v
   rw [← (show A₇ = R.addInto A₆ (o + (7 * k)) (n - (7 * k)) q₆₅ (6 * L) (min (n - (7 * k)) L) from rfl)] at a₇w a₇v
-  have a₇w' := a₇w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₆w'
-  obtain ⟨a₈w, a₈v⟩ := add_coef A₇ o n (8 * k) (by rw [a₇w'.1]; exact hd) (by lia)
+  have a₇w' := a₇w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₆w'
+  obtain ⟨a₈w, a₈v⟩ := add_coef A₇ o n (8 * k) (by rw [a₇w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ (7 * L) L c₈ e₆₅ (by
     rw [a₇v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2117,11 +2117,11 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₇v] at a₈v
   rw [← (show A₈ = R.addInto A₇ (o + (8 * k)) (n - (8 * k)) q₆₅ (7 * L) (min (n - (8 * k)) L) from rfl)] at a₈w a₈v
-  have a₈w' := a₈w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₇w'
-  obtain ⟨a₉w, a₉v⟩ := add_coef A₈ o n (9 * k) (by rw [a₈w'.1]; exact hd) (by lia)
+  have a₈w' := a₈w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₇w'
+  obtain ⟨a₉w, a₉v⟩ := add_coef A₈ o n (9 * k) (by rw [a₈w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₆₅ (8 * L) L c₉ v₉q₆₅ (by
     rw [a₈v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -2134,9 +2134,9 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
     generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
     generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₈v] at a₉v
-  refine ⟨(a₉w.mono (o' := o) (len' := n) (by lia) (by lia)).trans a₈w', ?_⟩
+  refine ⟨(a₉w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans a₈w', ?_⟩
   rw [a₉v]
   generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
   generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
@@ -2148,7 +2148,7 @@ public theorem interp10W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
   generalize 2 ^ (LA.w * (8 * k)) * c₈ = T₈ at htot ⊢
   generalize 2 ^ (LA.w * (9 * k)) * c₉ = T₉ at htot ⊢
   generalize 2 ^ (LA.w * (10 * k)) * c₁₀ = T₁₀ at htot ⊢
-  lia
+  lia -filterFacts +splitMatch
 
 /--
 `interp14` on one array: the values at `1, …, 13` in the windows of `L` limbs of `W`
@@ -2342,1997 +2342,1997 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
      q₉₆ q₉₇ q₉₈ q₉₉ q₁₀₀ q₁₀₁ q₁₀₂ q₁₀₃ q₁₀₄ q₁₀₅ q₁₀₆ q₁₀₇ q₁₀₈ q₁₀₉ A₀ A₁ A₂ A₃ A₄ A₅ A₆ A₇ A₈ A₉
      A₁₀ A₁₁ A₁₂
   obtain ⟨w₁, e₁a, e₁b, e₁c⟩ := sub3ChainW_val (q := W) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [hW]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [hW]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁ + 25 * c₂ + 469 * c₃ + 7825 * c₄ + 122461 * c₅ + 1840825 * c₆ + 26916709 * c₇ + 385749025 * c₈ + 5444719021 * c₉ + 75941127625 * c₁₀ + 1049152023349 * c₁₁ + 14381984674225 * c₁₂ + 195881901213181 * c₁₃ + 2653457921150425 * c₁₄) (V₂ := c₁ + 23 * c₂ + 397 * c₃ + 6095 * c₄ + 87781 * c₅ + 1214423 * c₆ + 16344637 * c₇ + 215622815 * c₈ + 2801832661 * c₉ + 35979939623 * c₁₀ + 457696700077 * c₁₁ + 5777672071535 * c₁₂ + 72470493235141 * c₁₃ + 904168630965623 * c₁₄) (V₃ := c₁ + 21 * c₂ + 331 * c₃ + 4641 * c₄ + 61051 * c₅ + 771561 * c₆ + 9487171 * c₇ + 114358881 * c₈ + 1357947691 * c₉ + 15937424601 * c₁₀ + 185311670611 * c₁₁ + 2138428376721 * c₁₂ + 24522712143931 * c₁₃ + 279749833583241 * c₁₄)
-      hv₁₃ hv₁₂ hv₁₁ hv₁₀ (by lia) (by lia) (by lia)
+      hv₁₃ hv₁₂ hv₁₁ hv₁₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁ = R.sub3Chain W (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₁ e₁a e₁b e₁c
   clear_value q₁
   have s₁ := w₁.1.trans hW
-  have v₁q₁ := (w₁.valAt_eq (lo := 0) (n := L) (by lia)).trans hv₁
-  have v₂q₁ := (w₁.valAt_eq (lo := L) (n := L) (by lia)).trans hv₂
-  have v₃q₁ := (w₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans hv₃
-  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans hv₄
-  have v₅q₁ := (w₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans hv₅
-  have v₆q₁ := (w₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans hv₆
-  have v₇q₁ := (w₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans hv₇
-  have v₈q₁ := (w₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans hv₈
-  have v₉q₁ := (w₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans hv₉
-  have v₁₀q₁ := (w₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans hv₁₀
+  have v₁q₁ := (w₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans hv₁
+  have v₂q₁ := (w₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans hv₂
+  have v₃q₁ := (w₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₃
+  have v₄q₁ := (w₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₄
+  have v₅q₁ := (w₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₅
+  have v₆q₁ := (w₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₆
+  have v₇q₁ := (w₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₇
+  have v₈q₁ := (w₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₈
+  have v₉q₁ := (w₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₉
+  have v₁₀q₁ := (w₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans hv₁₀
   clear w₁ hv₁₃ hv₁₂ hv₁₁ hv₁ hv₂ hv₃ hv₄ hv₅ hv₆ hv₇ hv₈ hv₉ hv₁₀
   obtain ⟨w₂, e₂a, e₂b, e₂c⟩ := sub3ChainW_val (q := q₁) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁ + 19 * c₂ + 271 * c₃ + 3439 * c₄ + 40951 * c₅ + 468559 * c₆ + 5217031 * c₇ + 56953279 * c₈ + 612579511 * c₉ + 6513215599 * c₁₀ + 68618940391 * c₁₁ + 717570463519 * c₁₂ + 7458134171671 * c₁₃ + 77123207545039 * c₁₄) (V₂ := c₁ + 17 * c₂ + 217 * c₃ + 2465 * c₄ + 26281 * c₅ + 269297 * c₆ + 2685817 * c₇ + 26269505 * c₈ + 253202761 * c₉ + 2413042577 * c₁₀ + 22791125017 * c₁₁ + 213710059745 * c₁₂ + 1992110014441 * c₁₃ + 18478745943857 * c₁₄) (V₃ := c₁ + 15 * c₂ + 169 * c₃ + 1695 * c₄ + 15961 * c₅ + 144495 * c₆ + 1273609 * c₇ + 11012415 * c₈ + 93864121 * c₉ + 791266575 * c₁₀ + 6612607849 * c₁₁ + 54878189535 * c₁₂ + 452866803481 * c₁₃ + 3719823438255 * c₁₄)
-      v₁₀q₁ v₉q₁ v₈q₁ v₇q₁ (by lia) (by lia) (by lia)
+      v₁₀q₁ v₉q₁ v₈q₁ v₇q₁ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂ = R.sub3Chain q₁ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₂ e₂a e₂b e₂c
   clear_value q₂
   have s₂ := w₂.1.trans s₁
-  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁
-  have v₂q₂ := (w₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁
-  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁
-  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁
-  have v₅q₂ := (w₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁
-  have v₆q₂ := (w₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁
-  have v₇q₂ := (w₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁
-  have v₁₁q₂ := (w₂.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₁c
-  have v₁₂q₂ := (w₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₁b
-  have v₁₃q₂ := (w₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₁a
+  have v₁q₂ := (w₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁
+  have v₂q₂ := (w₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁
+  have v₃q₂ := (w₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁
+  have v₄q₂ := (w₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁
+  have v₅q₂ := (w₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁
+  have v₆q₂ := (w₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁
+  have v₇q₂ := (w₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁
+  have v₁₁q₂ := (w₂.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁c
+  have v₁₂q₂ := (w₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁b
+  have v₁₃q₂ := (w₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁a
   clear w₂ v₁₀q₁ v₉q₁ v₈q₁ s₁ v₁q₁ v₂q₁ v₃q₁ v₄q₁ v₅q₁ v₆q₁ v₇q₁ e₁c e₁b e₁a
   obtain ⟨w₃, e₃a, e₃b, e₃c⟩ := sub3ChainW_val (q := q₂) (o₁ := (6 * L)) (o₂ := (5 * L))
-      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₂]; lia) (by lia) (by lia) 1
+      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁ + 13 * c₂ + 127 * c₃ + 1105 * c₄ + 9031 * c₅ + 70993 * c₆ + 543607 * c₇ + 4085185 * c₈ + 30275911 * c₉ + 222009073 * c₁₀ + 1614529687 * c₁₁ + 11664504865 * c₁₂ + 83828316391 * c₁₃ + 599858908753 * c₁₄) (V₂ := c₁ + 11 * c₂ + 91 * c₃ + 671 * c₄ + 4651 * c₅ + 31031 * c₆ + 201811 * c₇ + 1288991 * c₈ + 8124571 * c₉ + 50700551 * c₁₀ + 313968931 * c₁₁ + 1932641711 * c₁₂ + 11839990891 * c₁₃ + 72260648471 * c₁₄) (V₃ := c₁ + 9 * c₂ + 61 * c₃ + 369 * c₄ + 2101 * c₅ + 11529 * c₆ + 61741 * c₇ + 325089 * c₈ + 1690981 * c₉ + 8717049 * c₁₀ + 44633821 * c₁₁ + 227363409 * c₁₂ + 1153594261 * c₁₃ + 5835080169 * c₁₄)
-      v₇q₂ v₆q₂ v₅q₂ v₄q₂ (by lia) (by lia) (by lia)
+      v₇q₂ v₆q₂ v₅q₂ v₄q₂ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₃ = R.sub3Chain q₂ (6 * L) (5 * L) (4 * L) (3 * L) L 1 from rfl)] at w₃ e₃a e₃b e₃c
   clear_value q₃
   have s₃ := w₃.1.trans s₂
-  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂
-  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂
-  have v₃q₃ := (w₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂
-  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂
-  have v₈q₃ := (w₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂c
-  have v₉q₃ := (w₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₂b
-  have v₁₀q₃ := (w₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₂a
-  have v₁₁q₃ := (w₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₂
-  have v₁₂q₃ := (w₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₂
-  have v₁₃q₃ := (w₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₂
+  have v₁q₃ := (w₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂
+  have v₂q₃ := (w₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂
+  have v₃q₃ := (w₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂
+  have v₄q₃ := (w₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂
+  have v₈q₃ := (w₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂c
+  have v₉q₃ := (w₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂b
+  have v₁₀q₃ := (w₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂a
+  have v₁₁q₃ := (w₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₂
+  have v₁₂q₃ := (w₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₂
+  have v₁₃q₃ := (w₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₂
   clear w₃ v₇q₂ v₆q₂ v₅q₂ s₂ v₁q₂ v₂q₂ v₃q₂ v₄q₂ e₂c e₂b e₂a v₁₁q₂ v₁₂q₂ v₁₃q₂
   obtain ⟨w₄, e₄a, e₄b, e₄c⟩ := sub3ChainW_val (q := q₃) (o₁ := (3 * L)) (o₂ := (2 * L))
-      (o₃ := L) (o₄ := 0) (len := L) L (3 * L) (by rw [s₃]; lia) (by lia) (by lia) 1
+      (o₃ := L) (o₄ := 0) (len := L) L (3 * L) (by rw [s₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁ + 7 * c₂ + 37 * c₃ + 175 * c₄ + 781 * c₅ + 3367 * c₆ + 14197 * c₇ + 58975 * c₈ + 242461 * c₉ + 989527 * c₁₀ + 4017157 * c₁₁ + 16245775 * c₁₂ + 65514541 * c₁₃ + 263652487 * c₁₄) (V₂ := c₁ + 5 * c₂ + 19 * c₃ + 65 * c₄ + 211 * c₅ + 665 * c₆ + 2059 * c₇ + 6305 * c₈ + 19171 * c₉ + 58025 * c₁₀ + 175099 * c₁₁ + 527345 * c₁₂ + 1586131 * c₁₃ + 4766585 * c₁₄) (V₃ := c₁ + 3 * c₂ + 7 * c₃ + 15 * c₄ + 31 * c₅ + 63 * c₆ + 127 * c₇ + 255 * c₈ + 511 * c₉ + 1023 * c₁₀ + 2047 * c₁₁ + 4095 * c₁₂ + 8191 * c₁₃ + 16383 * c₁₄)
-      v₄q₃ v₃q₃ v₂q₃ v₁q₃ (by lia) (by lia) (by lia)
+      v₄q₃ v₃q₃ v₂q₃ v₁q₃ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₄ = R.sub3Chain q₃ (3 * L) (2 * L) L 0 L 1 from rfl)] at w₄ e₄a e₄b e₄c
   clear_value q₄
   have s₄ := w₄.1.trans s₃
-  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃
-  have v₅q₄ := (w₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₃c
-  have v₆q₄ := (w₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₃b
-  have v₇q₄ := (w₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₃a
-  have v₈q₄ := (w₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃
-  have v₉q₄ := (w₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃
-  have v₁₀q₄ := (w₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₃
-  have v₁₁q₄ := (w₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₃
-  have v₁₂q₄ := (w₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₃
-  have v₁₃q₄ := (w₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₃
+  have v₁q₄ := (w₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃
+  have v₅q₄ := (w₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃c
+  have v₆q₄ := (w₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃b
+  have v₇q₄ := (w₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃a
+  have v₈q₄ := (w₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃
+  have v₉q₄ := (w₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃
+  have v₁₀q₄ := (w₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₃
+  have v₁₁q₄ := (w₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₃
+  have v₁₂q₄ := (w₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₃
+  have v₁₃q₄ := (w₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₃
   clear w₄ v₄q₃ v₃q₃ v₂q₃ s₃ v₁q₃ e₃c e₃b e₃a v₈q₃ v₉q₃ v₁₀q₃ v₁₁q₃ v₁₂q₃ v₁₃q₃
-  obtain ⟨w₅, e₅⟩ := subW_val (q := q₄) (o := 0) (len := L) (by rw [s₄]; lia) d o (k + k)
-      (V := c₁ + c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) v₁q₄ hc₀ (by lia)
+  obtain ⟨w₅, e₅⟩ := subW_val (q := q₄) (o := 0) (len := L) (by rw [s₄]; lia -filterFacts +splitMatch) d o (k + k)
+      (V := c₁ + c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) v₁q₄ hc₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₅ = R.subInto q₄ 0 L d o (k + k) from rfl)] at w₅ e₅
   clear_value q₅
   have s₅ := w₅.1.trans s₄
-  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia)).trans e₄c
-  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₄b
-  have v₄q₅ := (w₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₄a
-  have v₅q₅ := (w₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄
-  have v₆q₅ := (w₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄
-  have v₇q₅ := (w₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄
-  have v₈q₅ := (w₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄
-  have v₉q₅ := (w₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄
-  have v₁₀q₅ := (w₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄
-  have v₁₁q₅ := (w₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄
-  have v₁₂q₅ := (w₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄
-  have v₁₃q₅ := (w₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄
+  have v₂q₅ := (w₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₄c
+  have v₃q₅ := (w₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄b
+  have v₄q₅ := (w₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄a
+  have v₅q₅ := (w₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄
+  have v₆q₅ := (w₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄
+  have v₇q₅ := (w₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄
+  have v₈q₅ := (w₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄
+  have v₉q₅ := (w₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄
+  have v₁₀q₅ := (w₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄
+  have v₁₁q₅ := (w₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄
+  have v₁₂q₅ := (w₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄
+  have v₁₃q₅ := (w₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄
   clear w₅ v₁q₄ s₄ e₄c e₄b e₄a v₅q₄ v₆q₄ v₇q₄ v₈q₄ v₉q₄ v₁₀q₄ v₁₁q₄ v₁₂q₄ v₁₃q₄
   obtain ⟨w₆, e₆a, e₆b, e₆c⟩ := sub3ChainW_val (q := q₅) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₅]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 2 * c₂ + 72 * c₃ + 1730 * c₄ + 34680 * c₅ + 626402 * c₆ + 10572072 * c₇ + 170126210 * c₈ + 2642886360 * c₉ + 39961188002 * c₁₀ + 591455323272 * c₁₁ + 8604312602690 * c₁₂ + 123411407978040 * c₁₃ + 1749289290184802 * c₁₄) (V₂ := 2 * c₂ + 66 * c₃ + 1454 * c₄ + 26730 * c₅ + 442862 * c₆ + 6857466 * c₇ + 101263934 * c₈ + 1443884970 * c₉ + 20042515022 * c₁₀ + 272385029466 * c₁₁ + 3639243694814 * c₁₂ + 47947781091210 * c₁₃ + 624418797382382 * c₁₄) (V₃ := 2 * c₂ + 60 * c₃ + 1202 * c₄ + 20100 * c₅ + 303002 * c₆ + 4270140 * c₇ + 57405602 * c₈ + 745368180 * c₉ + 9424209002 * c₁₀ + 116692730220 * c₁₁ + 1420857913202 * c₁₂ + 17064577972260 * c₁₃ + 202626626038202 * c₁₄)
-      v₁₃q₅ v₁₂q₅ v₁₁q₅ v₁₀q₅ (by lia) (by lia) (by lia)
+      v₁₃q₅ v₁₂q₅ v₁₁q₅ v₁₀q₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₆ = R.sub3Chain q₅ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₆ e₆a e₆b e₆c
   clear_value q₆
   have s₆ := w₆.1.trans s₅
-  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia)).trans e₅
-  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅
-  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅
-  have v₄q₆ := (w₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅
-  have v₅q₆ := (w₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅
-  have v₆q₆ := (w₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅
-  have v₇q₆ := (w₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅
-  have v₈q₆ := (w₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅
-  have v₉q₆ := (w₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅
-  have v₁₀q₆ := (w₆.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅
+  have v₁q₆ := (w₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₅
+  have v₂q₆ := (w₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅
+  have v₃q₆ := (w₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅
+  have v₄q₆ := (w₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅
+  have v₅q₆ := (w₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅
+  have v₆q₆ := (w₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅
+  have v₇q₆ := (w₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅
+  have v₈q₆ := (w₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅
+  have v₉q₆ := (w₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅
+  have v₁₀q₆ := (w₆.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅
   clear w₆ v₁₃q₅ v₁₂q₅ v₁₁q₅ s₅ e₅ v₂q₅ v₃q₅ v₄q₅ v₅q₅ v₆q₅ v₇q₅ v₈q₅ v₉q₅ v₁₀q₅
   obtain ⟨w₇, e₇a, e₇b, e₇c⟩ := sub3ChainW_val (q := q₆) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₆]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 2 * c₂ + 54 * c₃ + 974 * c₄ + 14670 * c₅ + 199262 * c₆ + 2531214 * c₇ + 30683774 * c₈ + 359376750 * c₉ + 4100173022 * c₁₀ + 45827815374 * c₁₁ + 503860403774 * c₁₂ + 5466024157230 * c₁₃ + 58644461601182 * c₁₄) (V₂ := 2 * c₂ + 48 * c₃ + 770 * c₄ + 10320 * c₅ + 124802 * c₆ + 1412208 * c₇ + 15257090 * c₈ + 159338640 * c₉ + 1621776002 * c₁₀ + 16178517168 * c₁₁ + 158831870210 * c₁₂ + 1539243210960 * c₁₃ + 14758922505602 * c₁₄) (V₃ := 2 * c₂ + 42 * c₃ + 590 * c₄ + 6930 * c₅ + 73502 * c₆ + 730002 * c₇ + 6927230 * c₈ + 63588210 * c₉ + 569257502 * c₁₀ + 4998078162 * c₁₁ + 43213684670 * c₁₂ + 369038487090 * c₁₃ + 3119964529502 * c₁₄)
-      v₁₀q₆ v₉q₆ v₈q₆ v₇q₆ (by lia) (by lia) (by lia)
+      v₁₀q₆ v₉q₆ v₈q₆ v₇q₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₇ = R.sub3Chain q₆ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₇ e₇a e₇b e₇c
   clear_value q₇
   have s₇ := w₇.1.trans s₆
-  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆
-  have v₂q₇ := (w₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆
-  have v₃q₇ := (w₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆
-  have v₄q₇ := (w₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆
-  have v₅q₇ := (w₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆
-  have v₆q₇ := (w₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆
-  have v₇q₇ := (w₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆
-  have v₁₁q₇ := (w₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₆c
-  have v₁₂q₇ := (w₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₆b
-  have v₁₃q₇ := (w₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₆a
+  have v₁q₇ := (w₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆
+  have v₂q₇ := (w₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆
+  have v₃q₇ := (w₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆
+  have v₄q₇ := (w₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆
+  have v₅q₇ := (w₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆
+  have v₆q₇ := (w₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆
+  have v₇q₇ := (w₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆
+  have v₁₁q₇ := (w₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆c
+  have v₁₂q₇ := (w₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆b
+  have v₁₃q₇ := (w₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆a
   clear w₇ v₁₀q₆ v₉q₆ v₈q₆ s₆ v₁q₆ v₂q₆ v₃q₆ v₄q₆ v₅q₆ v₆q₆ v₇q₆ e₆c e₆b e₆a
   obtain ⟨w₈, e₈a, e₈b, e₈c⟩ := sub3ChainW_val (q := q₇) (o₁ := (6 * L)) (o₂ := (5 * L))
-      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₇]; lia) (by lia) (by lia) 1
+      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 2 * c₂ + 36 * c₃ + 434 * c₄ + 4380 * c₅ + 39962 * c₆ + 341796 * c₇ + 2796194 * c₈ + 22151340 * c₉ + 171308522 * c₁₀ + 1300560756 * c₁₁ + 9731863154 * c₁₂ + 71988325500 * c₁₃ + 527598260282 * c₁₄) (V₂ := 2 * c₂ + 30 * c₃ + 302 * c₄ + 2550 * c₅ + 19502 * c₆ + 140070 * c₇ + 963902 * c₈ + 6433590 * c₉ + 41983502 * c₁₀ + 269335110 * c₁₁ + 1705278302 * c₁₂ + 10686396630 * c₁₃ + 66425568302 * c₁₄) (V₃ := 2 * c₂ + 24 * c₃ + 194 * c₄ + 1320 * c₅ + 8162 * c₆ + 47544 * c₇ + 266114 * c₈ + 1448520 * c₉ + 7727522 * c₁₀ + 40616664 * c₁₁ + 211117634 * c₁₂ + 1088079720 * c₁₃ + 5571427682 * c₁₄)
-      v₇q₇ v₆q₇ v₅q₇ v₄q₇ (by lia) (by lia) (by lia)
+      v₇q₇ v₆q₇ v₅q₇ v₄q₇ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₈ = R.sub3Chain q₇ (6 * L) (5 * L) (4 * L) (3 * L) L 1 from rfl)] at w₈ e₈a e₈b e₈c
   clear_value q₈
   have s₈ := w₈.1.trans s₇
-  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇
-  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇
-  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇
-  have v₄q₈ := (w₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇
-  have v₈q₈ := (w₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₇c
-  have v₉q₈ := (w₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₇b
-  have v₁₀q₈ := (w₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₇a
-  have v₁₁q₈ := (w₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₇
-  have v₁₂q₈ := (w₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₇
-  have v₁₃q₈ := (w₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₇
+  have v₁q₈ := (w₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇
+  have v₂q₈ := (w₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇
+  have v₃q₈ := (w₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇
+  have v₄q₈ := (w₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇
+  have v₈q₈ := (w₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇c
+  have v₉q₈ := (w₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇b
+  have v₁₀q₈ := (w₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇a
+  have v₁₁q₈ := (w₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₇
+  have v₁₂q₈ := (w₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₇
+  have v₁₃q₈ := (w₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₇
   clear w₈ v₇q₇ v₆q₇ v₅q₇ s₇ v₁q₇ v₂q₇ v₃q₇ v₄q₇ e₇c e₇b e₇a v₁₁q₇ v₁₂q₇ v₁₃q₇
   obtain ⟨w₉, e₉a, e₉b, e₉c⟩ := sub3ChainW_val (q := q₈) (o₁ := (3 * L)) (o₂ := (2 * L))
-      (o₃ := L) (o₄ := 0) (len := L) L (3 * L) (by rw [s₈]; lia) (by lia) (by lia) 1
+      (o₃ := L) (o₄ := 0) (len := L) L (3 * L) (by rw [s₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 2 * c₂ + 18 * c₃ + 110 * c₄ + 570 * c₅ + 2702 * c₆ + 12138 * c₇ + 52670 * c₈ + 223290 * c₉ + 931502 * c₁₀ + 3842058 * c₁₁ + 15718430 * c₁₂ + 63928410 * c₁₃ + 258885902 * c₁₄) (V₂ := 2 * c₂ + 12 * c₃ + 50 * c₄ + 180 * c₅ + 602 * c₆ + 1932 * c₇ + 6050 * c₈ + 18660 * c₉ + 57002 * c₁₀ + 173052 * c₁₁ + 523250 * c₁₂ + 1577940 * c₁₃ + 4750202 * c₁₄) (V₃ := 2 * c₂ + 6 * c₃ + 14 * c₄ + 30 * c₅ + 62 * c₆ + 126 * c₇ + 254 * c₈ + 510 * c₉ + 1022 * c₁₀ + 2046 * c₁₁ + 4094 * c₁₂ + 8190 * c₁₃ + 16382 * c₁₄)
-      v₄q₈ v₃q₈ v₂q₈ v₁q₈ (by lia) (by lia) (by lia)
+      v₄q₈ v₃q₈ v₂q₈ v₁q₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉ = R.sub3Chain q₈ (3 * L) (2 * L) L 0 L 1 from rfl)] at w₉ e₉a e₉b e₉c
   clear_value q₉
   have s₉ := w₉.1.trans s₈
-  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈
-  have v₅q₉ := (w₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₈c
-  have v₆q₉ := (w₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₈b
-  have v₇q₉ := (w₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₈a
-  have v₈q₉ := (w₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₈
-  have v₉q₉ := (w₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₈
-  have v₁₀q₉ := (w₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₈
-  have v₁₁q₉ := (w₉.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₈
-  have v₁₂q₉ := (w₉.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₈
-  have v₁₃q₉ := (w₉.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₈
+  have v₁q₉ := (w₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈
+  have v₅q₉ := (w₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈c
+  have v₆q₉ := (w₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈b
+  have v₇q₉ := (w₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈a
+  have v₈q₉ := (w₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₈
+  have v₉q₉ := (w₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₈
+  have v₁₀q₉ := (w₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₈
+  have v₁₁q₉ := (w₉.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₈
+  have v₁₂q₉ := (w₉.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₈
+  have v₁₃q₉ := (w₉.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₈
   clear w₉ v₄q₈ v₃q₈ v₂q₈ s₈ v₁q₈ e₈c e₈b e₈a v₈q₈ v₉q₈ v₁₀q₈ v₁₁q₈ v₁₂q₈ v₁₃q₈
   obtain ⟨w₁₀, e₁₀a, e₁₀b, e₁₀c⟩ := sub3ChainW_val (q := q₉) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₉]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 6 * c₃ + 276 * c₄ + 7950 * c₅ + 183540 * c₆ + 3714606 * c₇ + 68862276 * c₈ + 1199001390 * c₉ + 19918672980 * c₁₀ + 319070293806 * c₁₁ + 4965068907876 * c₁₂ + 75463626886830 * c₁₃ + 1124870492802420 * c₁₄) (V₂ := 6 * c₃ + 252 * c₄ + 6630 * c₅ + 139860 * c₆ + 2587326 * c₇ + 43858332 * c₈ + 698516790 * c₉ + 10618306020 * c₁₀ + 155692299246 * c₁₁ + 2218385781612 * c₁₂ + 30883203118950 * c₁₃ + 421792171344180 * c₁₄) (V₃ := 6 * c₃ + 228 * c₄ + 5430 * c₅ + 103740 * c₆ + 1738926 * c₇ + 26721828 * c₈ + 385991430 * c₉ + 5324035980 * c₁₀ + 70864914846 * c₁₁ + 916997509428 * c₁₂ + 11598553815030 * c₁₃ + 143982164437020 * c₁₄)
-      v₁₃q₉ v₁₂q₉ v₁₁q₉ v₁₀q₉ (by lia) (by lia) (by lia)
+      v₁₃q₉ v₁₂q₉ v₁₁q₉ v₁₀q₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀ = R.sub3Chain q₉ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₁₀ e₁₀a e₁₀b e₁₀c
   clear_value q₁₀
   have s₁₀ := w₁₀.1.trans s₉
-  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉
-  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia)).trans e₉c
-  have v₃q₁₀ := (w₁₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₉b
-  have v₄q₁₀ := (w₁₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₉a
-  have v₅q₁₀ := (w₁₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉
-  have v₆q₁₀ := (w₁₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉
-  have v₇q₁₀ := (w₁₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₉
-  have v₈q₁₀ := (w₁₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₉
-  have v₉q₁₀ := (w₁₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₉
-  have v₁₀q₁₀ := (w₁₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₉
+  have v₁q₁₀ := (w₁₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉
+  have v₂q₁₀ := (w₁₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₉c
+  have v₃q₁₀ := (w₁₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉b
+  have v₄q₁₀ := (w₁₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉a
+  have v₅q₁₀ := (w₁₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉
+  have v₆q₁₀ := (w₁₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉
+  have v₇q₁₀ := (w₁₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₉
+  have v₈q₁₀ := (w₁₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₉
+  have v₉q₁₀ := (w₁₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₉
+  have v₁₀q₁₀ := (w₁₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₉
   clear w₁₀ v₁₃q₉ v₁₂q₉ v₁₁q₉ s₉ v₁q₉ e₉c e₉b e₉a v₅q₉ v₆q₉ v₇q₉ v₈q₉ v₉q₉ v₁₀q₉
   obtain ⟨w₁₁, e₁₁a, e₁₁b, e₁₁c⟩ := sub3ChainW_val (q := q₁₀) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₀]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 6 * c₃ + 204 * c₄ + 4350 * c₅ + 74460 * c₆ + 1119006 * c₇ + 15426684 * c₈ + 200038110 * c₉ + 2478397020 * c₁₀ + 29649298206 * c₁₁ + 345028533564 * c₁₂ + 3926780946270 * c₁₃ + 43885539095580 * c₁₄) (V₂ := 6 * c₃ + 180 * c₄ + 3390 * c₅ + 51300 * c₆ + 682206 * c₇ + 8329860 * c₈ + 95750430 * c₉ + 1052518500 * c₁₀ + 11180439006 * c₁₁ + 115618185540 * c₁₂ + 1170204723870 * c₁₃ + 11638957976100 * c₁₄) (V₃ := 6 * c₃ + 156 * c₄ + 2550 * c₅ + 33540 * c₆ + 388206 * c₇ + 4131036 * c₈ + 41436870 * c₉ + 397948980 * c₁₀ + 3697517406 * c₁₁ + 33481821516 * c₁₂ + 297050161590 * c₁₃ + 2592366269220 * c₁₄)
-      v₁₀q₁₀ v₉q₁₀ v₈q₁₀ v₇q₁₀ (by lia) (by lia) (by lia)
+      v₁₀q₁₀ v₉q₁₀ v₈q₁₀ v₇q₁₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₁ = R.sub3Chain q₁₀ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₁₁ e₁₁a e₁₁b e₁₁c
   clear_value q₁₁
   have s₁₁ := w₁₁.1.trans s₁₀
-  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀
-  have v₂q₁₁ := (w₁₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀
-  have v₃q₁₁ := (w₁₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀
-  have v₄q₁₁ := (w₁₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀
-  have v₅q₁₁ := (w₁₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₀
-  have v₆q₁₁ := (w₁₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₀
-  have v₇q₁₁ := (w₁₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₀
-  have v₁₁q₁₁ := (w₁₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₁₀c
-  have v₁₂q₁₁ := (w₁₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₁₀b
-  have v₁₃q₁₁ := (w₁₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₁₀a
+  have v₁q₁₁ := (w₁₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀
+  have v₂q₁₁ := (w₁₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀
+  have v₃q₁₁ := (w₁₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀
+  have v₄q₁₁ := (w₁₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀
+  have v₅q₁₁ := (w₁₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₀
+  have v₆q₁₁ := (w₁₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₀
+  have v₇q₁₁ := (w₁₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₀
+  have v₁₁q₁₁ := (w₁₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀c
+  have v₁₂q₁₁ := (w₁₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀b
+  have v₁₃q₁₁ := (w₁₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀a
   clear w₁₁ v₁₀q₁₀ v₉q₁₀ v₈q₁₀ s₁₀ v₁q₁₀ v₂q₁₀ v₃q₁₀ v₄q₁₀ v₅q₁₀ v₆q₁₀ v₇q₁₀ e₁₀c e₁₀b e₁₀a
   obtain ⟨w₁₂, e₁₂a, e₁₂b, e₁₂c⟩ := sub3ChainW_val (q := q₁₁) (o₁ := (6 * L)) (o₂ := (5 * L))
-      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₁₁]; lia) (by lia) (by lia) 1
+      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₁₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 6 * c₃ + 132 * c₄ + 1830 * c₅ + 20460 * c₆ + 201726 * c₇ + 1832292 * c₈ + 15717750 * c₉ + 129325020 * c₁₀ + 1031225646 * c₁₁ + 8026584852 * c₁₂ + 61301928870 * c₁₃ + 461172691980 * c₁₄) (V₂ := 6 * c₃ + 108 * c₄ + 1230 * c₅ + 11340 * c₆ + 92526 * c₇ + 697788 * c₈ + 4985070 * c₉ + 34255980 * c₁₀ + 228718446 * c₁₁ + 1494160668 * c₁₂ + 9598316910 * c₁₃ + 60854140620 * c₁₄) (V₃ := 6 * c₃ + 84 * c₄ + 750 * c₅ + 5460 * c₆ + 35406 * c₇ + 213444 * c₈ + 1225230 * c₉ + 6796020 * c₁₀ + 36774606 * c₁₁ + 195399204 * c₁₂ + 1024151310 * c₁₃ + 5312541780 * c₁₄)
-      v₇q₁₁ v₆q₁₁ v₅q₁₁ v₄q₁₁ (by lia) (by lia) (by lia)
+      v₇q₁₁ v₆q₁₁ v₅q₁₁ v₄q₁₁ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₂ = R.sub3Chain q₁₁ (6 * L) (5 * L) (4 * L) (3 * L) L 1 from rfl)] at w₁₂ e₁₂a e₁₂b e₁₂c
   clear_value q₁₂
   have s₁₂ := w₁₂.1.trans s₁₁
-  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₁
-  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₁
-  have v₃q₁₂ := (w₁₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₁
-  have v₄q₁₂ := (w₁₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₁
-  have v₈q₁₂ := (w₁₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₁₁c
-  have v₉q₁₂ := (w₁₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₁₁b
-  have v₁₀q₁₂ := (w₁₂.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₁₁a
-  have v₁₁q₁₂ := (w₁₂.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₁
-  have v₁₂q₁₂ := (w₁₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₁
-  have v₁₃q₁₂ := (w₁₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₁
+  have v₁q₁₂ := (w₁₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₁
+  have v₂q₁₂ := (w₁₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₁
+  have v₃q₁₂ := (w₁₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₁
+  have v₄q₁₂ := (w₁₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₁
+  have v₈q₁₂ := (w₁₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁c
+  have v₉q₁₂ := (w₁₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁b
+  have v₁₀q₁₂ := (w₁₂.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₁a
+  have v₁₁q₁₂ := (w₁₂.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₁
+  have v₁₂q₁₂ := (w₁₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₁
+  have v₁₃q₁₂ := (w₁₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₁
   clear w₁₂ v₇q₁₁ v₆q₁₁ v₅q₁₁ s₁₁ v₁q₁₁ v₂q₁₁ v₃q₁₁ v₄q₁₁ e₁₁c e₁₁b e₁₁a v₁₁q₁₁ v₁₂q₁₁ v₁₃q₁₁
-  obtain ⟨w₁₃, e₁₃⟩ := subMulWin_val (q := q₁₂) (o := (3 * L)) (len := L) (by rw [s₁₂]; lia) (2 * L) L 1
-      (by rw [s₁₂]; lia) (by lia) (by lia) (by decide)
-      (V := 6 * c₃ + 60 * c₄ + 390 * c₅ + 2100 * c₆ + 10206 * c₇ + 46620 * c₈ + 204630 * c₉ + 874500 * c₁₀ + 3669006 * c₁₁ + 15195180 * c₁₂ + 62350470 * c₁₃ + 254135700 * c₁₄) v₄q₁₂ v₃q₁₂ (by lia)
+  obtain ⟨w₁₃, e₁₃⟩ := subMulWin_val (q := q₁₂) (o := (3 * L)) (len := L) (by rw [s₁₂]; lia -filterFacts +splitMatch) (2 * L) L 1
+      (by rw [s₁₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 6 * c₃ + 60 * c₄ + 390 * c₅ + 2100 * c₆ + 10206 * c₇ + 46620 * c₈ + 204630 * c₉ + 874500 * c₁₀ + 3669006 * c₁₁ + 15195180 * c₁₂ + 62350470 * c₁₃ + 254135700 * c₁₄) v₄q₁₂ v₃q₁₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₃ = R.subMulWin q₁₂ (3 * L) L (2 * L) L 1 from rfl)] at w₁₃ e₁₃
   clear_value q₁₃
   have s₁₃ := w₁₃.1.trans s₁₂
-  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₂
-  have v₂q₁₃ := (w₁₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₂
-  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₂
-  have v₅q₁₃ := (w₁₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₂c
-  have v₆q₁₃ := (w₁₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₁₂b
-  have v₇q₁₃ := (w₁₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₁₂a
-  have v₈q₁₃ := (w₁₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₂
-  have v₉q₁₃ := (w₁₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₂
-  have v₁₀q₁₃ := (w₁₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₂
-  have v₁₁q₁₃ := (w₁₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₂
-  have v₁₂q₁₃ := (w₁₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₂
-  have v₁₃q₁₃ := (w₁₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₂
+  have v₁q₁₃ := (w₁₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₂
+  have v₂q₁₃ := (w₁₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₂
+  have v₃q₁₃ := (w₁₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₂
+  have v₅q₁₃ := (w₁₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₂c
+  have v₆q₁₃ := (w₁₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₂b
+  have v₇q₁₃ := (w₁₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₂a
+  have v₈q₁₃ := (w₁₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₂
+  have v₉q₁₃ := (w₁₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₂
+  have v₁₀q₁₃ := (w₁₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₂
+  have v₁₁q₁₃ := (w₁₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₂
+  have v₁₂q₁₃ := (w₁₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₂
+  have v₁₃q₁₃ := (w₁₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₂
   clear w₁₃ v₄q₁₂ s₁₂ v₁q₁₂ v₂q₁₂ v₃q₁₂ e₁₂c e₁₂b e₁₂a v₈q₁₂ v₉q₁₂ v₁₀q₁₂ v₁₁q₁₂ v₁₂q₁₂ v₁₃q₁₂
-  obtain ⟨w₁₄, e₁₄⟩ := subMulWin_val (q := q₁₃) (o := (2 * L)) (len := L) (by rw [s₁₃]; lia) L L 1
-      (by rw [s₁₃]; lia) (by lia) (by lia) (by decide)
-      (V := 6 * c₃ + 36 * c₄ + 150 * c₅ + 540 * c₆ + 1806 * c₇ + 5796 * c₈ + 18150 * c₉ + 55980 * c₁₀ + 171006 * c₁₁ + 519156 * c₁₂ + 1569750 * c₁₃ + 4733820 * c₁₄) v₃q₁₃ v₂q₁₃ (by lia)
+  obtain ⟨w₁₄, e₁₄⟩ := subMulWin_val (q := q₁₃) (o := (2 * L)) (len := L) (by rw [s₁₃]; lia -filterFacts +splitMatch) L L 1
+      (by rw [s₁₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 6 * c₃ + 36 * c₄ + 150 * c₅ + 540 * c₆ + 1806 * c₇ + 5796 * c₈ + 18150 * c₉ + 55980 * c₁₀ + 171006 * c₁₁ + 519156 * c₁₂ + 1569750 * c₁₃ + 4733820 * c₁₄) v₃q₁₃ v₂q₁₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₄ = R.subMulWin q₁₃ (2 * L) L L L 1 from rfl)] at w₁₄ e₁₄
   clear_value q₁₄
   have s₁₄ := w₁₄.1.trans s₁₃
-  have v₁q₁₄ := (w₁₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₃
-  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₃
-  have v₄q₁₄ := (w₁₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₃
-  have v₅q₁₄ := (w₁₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₃
-  have v₆q₁₄ := (w₁₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₃
-  have v₇q₁₄ := (w₁₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₃
-  have v₈q₁₄ := (w₁₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₃
-  have v₉q₁₄ := (w₁₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₃
-  have v₁₀q₁₄ := (w₁₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₃
-  have v₁₁q₁₄ := (w₁₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₃
-  have v₁₂q₁₄ := (w₁₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₃
-  have v₁₃q₁₄ := (w₁₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₃
+  have v₁q₁₄ := (w₁₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₃
+  have v₂q₁₄ := (w₁₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₃
+  have v₄q₁₄ := (w₁₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₃
+  have v₅q₁₄ := (w₁₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₃
+  have v₆q₁₄ := (w₁₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₃
+  have v₇q₁₄ := (w₁₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₃
+  have v₈q₁₄ := (w₁₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₃
+  have v₉q₁₄ := (w₁₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₃
+  have v₁₀q₁₄ := (w₁₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₃
+  have v₁₁q₁₄ := (w₁₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₃
+  have v₁₂q₁₄ := (w₁₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₃
+  have v₁₃q₁₄ := (w₁₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₃
   clear w₁₄ v₃q₁₃ s₁₃ v₁q₁₃ v₂q₁₃ e₁₃ v₅q₁₃ v₆q₁₃ v₇q₁₃ v₈q₁₃ v₉q₁₃ v₁₀q₁₃ v₁₁q₁₃ v₁₂q₁₃ v₁₃q₁₃
   obtain ⟨w₁₅, e₁₅a, e₁₅b, e₁₅c⟩ := sub3ChainW_val (q := q₁₄) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₁₄]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₁₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 24 * c₄ + 1320 * c₅ + 43680 * c₆ + 1127280 * c₇ + 25003944 * c₈ + 500484600 * c₉ + 9300366960 * c₁₀ + 163377994560 * c₁₁ + 2746683126264 * c₁₂ + 44580423767880 * c₁₃ + 703078321458240 * c₁₄) (V₂ := 24 * c₄ + 1200 * c₅ + 36120 * c₆ + 848400 * c₇ + 17136504 * c₈ + 312525360 * c₉ + 5294270040 * c₁₀ + 84827384400 * c₁₁ + 1301388272184 * c₁₂ + 19284649303920 * c₁₃ + 277810006907160 * c₁₄) (V₃ := 24 * c₄ + 1080 * c₅ + 29280 * c₆ + 619920 * c₇ + 11295144 * c₈ + 185953320 * c₉ + 2845638960 * c₁₀ + 41215616640 * c₁₁ + 571968975864 * c₁₂ + 7671772868760 * c₁₃ + 100096625341440 * c₁₄)
-      v₁₃q₁₄ v₁₂q₁₄ v₁₁q₁₄ v₁₀q₁₄ (by lia) (by lia) (by lia)
+      v₁₃q₁₄ v₁₂q₁₄ v₁₁q₁₄ v₁₀q₁₄ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₅ = R.sub3Chain q₁₄ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₁₅ e₁₅a e₁₅b e₁₅c
   clear_value q₁₅
   have s₁₅ := w₁₅.1.trans s₁₄
-  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₄
-  have v₂q₁₅ := (w₁₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₄
-  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₄
-  have v₄q₁₅ := (w₁₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₄
-  have v₅q₁₅ := (w₁₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₄
-  have v₆q₁₅ := (w₁₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₄
-  have v₇q₁₅ := (w₁₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₄
-  have v₈q₁₅ := (w₁₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₄
-  have v₉q₁₅ := (w₁₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₄
-  have v₁₀q₁₅ := (w₁₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₄
+  have v₁q₁₅ := (w₁₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₄
+  have v₂q₁₅ := (w₁₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₄
+  have v₃q₁₅ := (w₁₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₄
+  have v₄q₁₅ := (w₁₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₄
+  have v₅q₁₅ := (w₁₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₄
+  have v₆q₁₅ := (w₁₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₄
+  have v₇q₁₅ := (w₁₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₄
+  have v₈q₁₅ := (w₁₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₄
+  have v₉q₁₅ := (w₁₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₄
+  have v₁₀q₁₅ := (w₁₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₄
   clear w₁₅ v₁₃q₁₄ v₁₂q₁₄ v₁₁q₁₄ s₁₄ v₁q₁₄ v₂q₁₄ e₁₄ v₄q₁₄ v₅q₁₄ v₆q₁₄ v₇q₁₄ v₈q₁₄ v₉q₁₄ v₁₀q₁₄
   obtain ⟨w₁₆, e₁₆a, e₁₆b, e₁₆c⟩ := sub3ChainW_val (q := q₁₅) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₅]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 24 * c₄ + 960 * c₅ + 23160 * c₆ + 436800 * c₇ + 7096824 * c₈ + 104287680 * c₉ + 1425878520 * c₁₀ + 18468859200 * c₁₁ + 229410348024 * c₁₂ + 2756576222400 * c₁₃ + 32246581119480 * c₁₄) (V₂ := 24 * c₄ + 840 * c₅ + 17760 * c₆ + 294000 * c₇ + 4198824 * c₈ + 54313560 * c₉ + 654569520 * c₁₀ + 7482921600 * c₁₁ + 82136364024 * c₁₂ + 873154562280 * c₁₃ + 9046591706880 * c₁₄) (V₃ := 24 * c₄ + 720 * c₅ + 13080 * c₆ + 186480 * c₇ + 2298744 * c₈ + 25719120 * c₉ + 268623960 * c₁₀ + 2666291760 * c₁₁ + 25455236664 * c₁₂ + 235748232720 * c₁₃ + 2131193577240 * c₁₄)
-      v₁₀q₁₅ v₉q₁₅ v₈q₁₅ v₇q₁₅ (by lia) (by lia) (by lia)
+      v₁₀q₁₅ v₉q₁₅ v₈q₁₅ v₇q₁₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₆ = R.sub3Chain q₁₅ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₁₆ e₁₆a e₁₆b e₁₆c
   clear_value q₁₆
   have s₁₆ := w₁₆.1.trans s₁₅
-  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₅
-  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₅
-  have v₃q₁₆ := (w₁₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₅
-  have v₄q₁₆ := (w₁₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₅
-  have v₅q₁₆ := (w₁₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₅
-  have v₆q₁₆ := (w₁₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₅
-  have v₇q₁₆ := (w₁₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₅
-  have v₁₁q₁₆ := (w₁₆.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₁₅c
-  have v₁₂q₁₆ := (w₁₆.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₁₅b
-  have v₁₃q₁₆ := (w₁₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₁₅a
+  have v₁q₁₆ := (w₁₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₅
+  have v₂q₁₆ := (w₁₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₅
+  have v₃q₁₆ := (w₁₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₅
+  have v₄q₁₆ := (w₁₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₅
+  have v₅q₁₆ := (w₁₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₅
+  have v₆q₁₆ := (w₁₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₅
+  have v₇q₁₆ := (w₁₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₅
+  have v₁₁q₁₆ := (w₁₆.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅c
+  have v₁₂q₁₆ := (w₁₆.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅b
+  have v₁₃q₁₆ := (w₁₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₅a
   clear w₁₆ v₁₀q₁₅ v₉q₁₅ v₈q₁₅ s₁₅ v₁q₁₅ v₂q₁₅ v₃q₁₅ v₄q₁₅ v₅q₁₅ v₆q₁₅ v₇q₁₅ e₁₅c e₁₅b e₁₅a
   obtain ⟨w₁₇, e₁₇a, e₁₇b, e₁₇c⟩ := sub3ChainW_val (q := q₁₆) (o₁ := (6 * L)) (o₂ := (5 * L))
-      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₁₆]; lia) (by lia) (by lia) 1
+      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₁₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 24 * c₄ + 600 * c₅ + 9120 * c₆ + 109200 * c₇ + 1134504 * c₈ + 10732680 * c₉ + 95069040 * c₁₀ + 802507200 * c₁₁ + 6532424184 * c₁₂ + 51703611960 * c₁₃ + 400318551360 * c₁₄) (V₂ := 24 * c₄ + 480 * c₅ + 5880 * c₆ + 57120 * c₇ + 484344 * c₈ + 3759840 * c₉ + 27459960 * c₁₀ + 191943840 * c₁₁ + 1298761464 * c₁₂ + 8574165600 * c₁₃ + 55541598840 * c₁₄) (V₃ := 24 * c₄ + 360 * c₅ + 3360 * c₆ + 25200 * c₇ + 166824 * c₈ + 1020600 * c₉ + 5921520 * c₁₀ + 33105600 * c₁₁ + 180204024 * c₁₂ + 961800840 * c₁₃ + 5058406080 * c₁₄)
-      v₇q₁₆ v₆q₁₆ v₅q₁₆ v₄q₁₆ (by lia) (by lia) (by lia)
+      v₇q₁₆ v₆q₁₆ v₅q₁₆ v₄q₁₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₇ = R.sub3Chain q₁₆ (6 * L) (5 * L) (4 * L) (3 * L) L 1 from rfl)] at w₁₇ e₁₇a e₁₇b e₁₇c
   clear_value q₁₇
   have s₁₇ := w₁₇.1.trans s₁₆
-  have v₁q₁₇ := (w₁₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₆
-  have v₂q₁₇ := (w₁₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₆
-  have v₃q₁₇ := (w₁₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₆
-  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₆
-  have v₈q₁₇ := (w₁₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₁₆c
-  have v₉q₁₇ := (w₁₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₁₆b
-  have v₁₀q₁₇ := (w₁₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₁₆a
-  have v₁₁q₁₇ := (w₁₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₆
-  have v₁₂q₁₇ := (w₁₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₆
-  have v₁₃q₁₇ := (w₁₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₆
+  have v₁q₁₇ := (w₁₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₆
+  have v₂q₁₇ := (w₁₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₆
+  have v₃q₁₇ := (w₁₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₆
+  have v₄q₁₇ := (w₁₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₆
+  have v₈q₁₇ := (w₁₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₆c
+  have v₉q₁₇ := (w₁₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₆b
+  have v₁₀q₁₇ := (w₁₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₆a
+  have v₁₁q₁₇ := (w₁₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₆
+  have v₁₂q₁₇ := (w₁₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₆
+  have v₁₃q₁₇ := (w₁₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₆
   clear w₁₇ v₇q₁₆ v₆q₁₆ v₅q₁₆ s₁₆ v₁q₁₆ v₂q₁₆ v₃q₁₆ v₄q₁₆ e₁₆c e₁₆b e₁₆a v₁₁q₁₆ v₁₂q₁₆ v₁₃q₁₆
-  obtain ⟨w₁₈, e₁₈⟩ := subMulWin_val (q := q₁₇) (o := (3 * L)) (len := L) (by rw [s₁₇]; lia) (2 * L) L 1
-      (by rw [s₁₇]; lia) (by lia) (by lia) (by decide)
-      (V := 24 * c₄ + 240 * c₅ + 1560 * c₆ + 8400 * c₇ + 40824 * c₈ + 186480 * c₉ + 818520 * c₁₀ + 3498000 * c₁₁ + 14676024 * c₁₂ + 60780720 * c₁₃ + 249401880 * c₁₄) v₄q₁₇ v₃q₁₇ (by lia)
+  obtain ⟨w₁₈, e₁₈⟩ := subMulWin_val (q := q₁₇) (o := (3 * L)) (len := L) (by rw [s₁₇]; lia -filterFacts +splitMatch) (2 * L) L 1
+      (by rw [s₁₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 24 * c₄ + 240 * c₅ + 1560 * c₆ + 8400 * c₇ + 40824 * c₈ + 186480 * c₉ + 818520 * c₁₀ + 3498000 * c₁₁ + 14676024 * c₁₂ + 60780720 * c₁₃ + 249401880 * c₁₄) v₄q₁₇ v₃q₁₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₈ = R.subMulWin q₁₇ (3 * L) L (2 * L) L 1 from rfl)] at w₁₈ e₁₈
   clear_value q₁₈
   have s₁₈ := w₁₈.1.trans s₁₇
-  have v₁q₁₈ := (w₁₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₇
-  have v₂q₁₈ := (w₁₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₇
-  have v₃q₁₈ := (w₁₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₇
-  have v₅q₁₈ := (w₁₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₇c
-  have v₆q₁₈ := (w₁₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₁₇b
-  have v₇q₁₈ := (w₁₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₁₇a
-  have v₈q₁₈ := (w₁₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₇
-  have v₉q₁₈ := (w₁₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₇
-  have v₁₀q₁₈ := (w₁₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₇
-  have v₁₁q₁₈ := (w₁₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₇
-  have v₁₂q₁₈ := (w₁₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₇
-  have v₁₃q₁₈ := (w₁₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₇
+  have v₁q₁₈ := (w₁₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₇
+  have v₂q₁₈ := (w₁₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₇
+  have v₃q₁₈ := (w₁₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₇
+  have v₅q₁₈ := (w₁₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₇c
+  have v₆q₁₈ := (w₁₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₇b
+  have v₇q₁₈ := (w₁₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₇a
+  have v₈q₁₈ := (w₁₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₇
+  have v₉q₁₈ := (w₁₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₇
+  have v₁₀q₁₈ := (w₁₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₇
+  have v₁₁q₁₈ := (w₁₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₇
+  have v₁₂q₁₈ := (w₁₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₇
+  have v₁₃q₁₈ := (w₁₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₇
   clear w₁₈ v₄q₁₇ s₁₇ v₁q₁₇ v₂q₁₇ v₃q₁₇ e₁₇c e₁₇b e₁₇a v₈q₁₇ v₉q₁₇ v₁₀q₁₇ v₁₁q₁₇ v₁₂q₁₇ v₁₃q₁₇
   obtain ⟨w₁₉, e₁₉a, e₁₉b, e₁₉c⟩ := sub3ChainW_val (q := q₁₈) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₁₈]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₁₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 120 * c₅ + 7560 * c₆ + 278880 * c₇ + 7867440 * c₈ + 187959240 * c₉ + 4006096920 * c₁₀ + 78550610160 * c₁₁ + 1445294854080 * c₁₂ + 25295774463960 * c₁₃ + 425268314551080 * c₁₄) (V₂ := 120 * c₅ + 6840 * c₆ + 228480 * c₇ + 5841360 * c₈ + 126572040 * c₉ + 2448631080 * c₁₀ + 43611767760 * c₁₁ + 729419296320 * c₁₂ + 11612876435160 * c₁₃ + 177713381565720 * c₁₄) (V₃ := 120 * c₅ + 6120 * c₆ + 183120 * c₇ + 4198320 * c₈ + 81665640 * c₉ + 1419760440 * c₁₀ + 22746757440 * c₁₁ + 342558627840 * c₁₂ + 4915196646360 * c₁₃ + 67850044221960 * c₁₄)
-      v₁₃q₁₈ v₁₂q₁₈ v₁₁q₁₈ v₁₀q₁₈ (by lia) (by lia) (by lia)
+      v₁₃q₁₈ v₁₂q₁₈ v₁₁q₁₈ v₁₀q₁₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₉ = R.sub3Chain q₁₈ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₁₉ e₁₉a e₁₉b e₁₉c
   clear_value q₁₉
   have s₁₉ := w₁₉.1.trans s₁₈
-  have v₁q₁₉ := (w₁₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₈
-  have v₂q₁₉ := (w₁₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₈
-  have v₃q₁₉ := (w₁₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₈
-  have v₄q₁₉ := (w₁₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₈
-  have v₅q₁₉ := (w₁₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₈
-  have v₆q₁₉ := (w₁₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₈
-  have v₇q₁₉ := (w₁₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₈
-  have v₈q₁₉ := (w₁₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₈
-  have v₉q₁₉ := (w₁₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₈
-  have v₁₀q₁₉ := (w₁₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₈
+  have v₁q₁₉ := (w₁₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₈
+  have v₂q₁₉ := (w₁₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₈
+  have v₃q₁₉ := (w₁₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₈
+  have v₄q₁₉ := (w₁₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₈
+  have v₅q₁₉ := (w₁₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₈
+  have v₆q₁₉ := (w₁₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₈
+  have v₇q₁₉ := (w₁₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₈
+  have v₈q₁₉ := (w₁₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₈
+  have v₉q₁₉ := (w₁₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₈
+  have v₁₀q₁₉ := (w₁₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₈
   clear w₁₉ v₁₃q₁₈ v₁₂q₁₈ v₁₁q₁₈ s₁₈ v₁q₁₈ v₂q₁₈ v₃q₁₈ e₁₈ v₅q₁₈ v₆q₁₈ v₇q₁₈ v₈q₁₈ v₉q₁₈ v₁₀q₁₈
   obtain ⟨w₂₀, e₂₀a, e₂₀b, e₂₀c⟩ := sub3ChainW_val (q := q₁₉) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₉]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 120 * c₅ + 5400 * c₆ + 142800 * c₇ + 2898000 * c₈ + 49974120 * c₉ + 771309000 * c₁₀ + 10985937600 * c₁₁ + 147273984000 * c₁₂ + 1883421660120 * c₁₃ + 23199989412600 * c₁₄) (V₂ := 120 * c₅ + 4680 * c₆ + 107520 * c₇ + 1900080 * c₈ + 28594440 * c₉ + 385945560 * c₁₀ + 4816629840 * c₁₁ + 56681127360 * c₁₂ + 637406329560 * c₁₃ + 6915398129640 * c₁₄) (V₃ := 120 * c₅ + 3960 * c₆ + 77280 * c₇ + 1164240 * c₈ + 14986440 * c₉ + 173554920 * c₁₀ + 1863784560 * c₁₁ + 18922812480 * c₁₂ + 184044620760 * c₁₃ + 1730875025880 * c₁₄)
-      v₁₀q₁₉ v₉q₁₉ v₈q₁₉ v₇q₁₉ (by lia) (by lia) (by lia)
+      v₁₀q₁₉ v₉q₁₉ v₈q₁₉ v₇q₁₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₀ = R.sub3Chain q₁₉ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₂₀ e₂₀a e₂₀b e₂₀c
   clear_value q₂₀
   have s₂₀ := w₂₀.1.trans s₁₉
-  have v₁q₂₀ := (w₂₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₉
-  have v₂q₂₀ := (w₂₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₉
-  have v₃q₂₀ := (w₂₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₉
-  have v₄q₂₀ := (w₂₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₉
-  have v₅q₂₀ := (w₂₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₉
-  have v₆q₂₀ := (w₂₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₉
-  have v₇q₂₀ := (w₂₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₉
-  have v₁₁q₂₀ := (w₂₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₁₉c
-  have v₁₂q₂₀ := (w₂₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₁₉b
-  have v₁₃q₂₀ := (w₂₀.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₁₉a
+  have v₁q₂₀ := (w₂₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₉
+  have v₂q₂₀ := (w₂₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₉
+  have v₃q₂₀ := (w₂₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₉
+  have v₄q₂₀ := (w₂₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₉
+  have v₅q₂₀ := (w₂₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₉
+  have v₆q₂₀ := (w₂₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₉
+  have v₇q₂₀ := (w₂₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₉
+  have v₁₁q₂₀ := (w₂₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₉c
+  have v₁₂q₂₀ := (w₂₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₉b
+  have v₁₃q₂₀ := (w₂₀.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₉a
   clear w₂₀ v₁₀q₁₉ v₉q₁₉ v₈q₁₉ s₁₉ v₁q₁₉ v₂q₁₉ v₃q₁₉ v₄q₁₉ v₅q₁₉ v₆q₁₉ v₇q₁₉ e₁₉c e₁₉b e₁₉a
   obtain ⟨w₂₁, e₂₁a, e₂₁b, e₂₁c⟩ := sub3ChainW_val (q := q₂₀) (o₁ := (6 * L)) (o₂ := (5 * L))
-      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₂₀]; lia) (by lia) (by lia) 1
+      (o₃ := (4 * L)) (o₄ := (3 * L)) (len := L) (4 * L) (3 * L) (by rw [s₂₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 120 * c₅ + 3240 * c₆ + 52080 * c₇ + 650160 * c₈ + 6972840 * c₉ + 67609080 * c₁₀ + 610563360 * c₁₁ + 5233662720 * c₁₂ + 43129446360 * c₁₃ + 344776952520 * c₁₄) (V₂ := 120 * c₅ + 2520 * c₆ + 31920 * c₇ + 317520 * c₈ + 2739240 * c₉ + 21538440 * c₁₀ + 158838240 * c₁₁ + 1118557440 * c₁₂ + 7612364760 * c₁₃ + 50483192760 * c₁₄) (V₃ := 120 * c₅ + 1800 * c₆ + 16800 * c₇ + 126000 * c₈ + 834120 * c₉ + 5103000 * c₁₀ + 29607600 * c₁₁ + 165528000 * c₁₂ + 901020120 * c₁₃ + 4809004200 * c₁₄)
-      v₇q₂₀ v₆q₂₀ v₅q₂₀ v₄q₂₀ (by lia) (by lia) (by lia)
+      v₇q₂₀ v₆q₂₀ v₅q₂₀ v₄q₂₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₁ = R.sub3Chain q₂₀ (6 * L) (5 * L) (4 * L) (3 * L) L 1 from rfl)] at w₂₁ e₂₁a e₂₁b e₂₁c
   clear_value q₂₁
   have s₂₁ := w₂₁.1.trans s₂₀
-  have v₁q₂₁ := (w₂₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₀
-  have v₂q₂₁ := (w₂₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₀
-  have v₃q₂₁ := (w₂₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₀
-  have v₄q₂₁ := (w₂₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₀
-  have v₈q₂₁ := (w₂₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂₀c
-  have v₉q₂₁ := (w₂₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₂₀b
-  have v₁₀q₂₁ := (w₂₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₂₀a
-  have v₁₁q₂₁ := (w₂₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₂₀
-  have v₁₂q₂₁ := (w₂₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₂₀
-  have v₁₃q₂₁ := (w₂₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₂₀
+  have v₁q₂₁ := (w₂₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₀
+  have v₂q₂₁ := (w₂₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₀
+  have v₃q₂₁ := (w₂₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₀
+  have v₄q₂₁ := (w₂₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₀
+  have v₈q₂₁ := (w₂₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₀c
+  have v₉q₂₁ := (w₂₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₀b
+  have v₁₀q₂₁ := (w₂₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₀a
+  have v₁₁q₂₁ := (w₂₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₂₀
+  have v₁₂q₂₁ := (w₂₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₂₀
+  have v₁₃q₂₁ := (w₂₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₂₀
   clear w₂₁ v₇q₂₀ v₆q₂₀ v₅q₂₀ s₂₀ v₁q₂₀ v₂q₂₀ v₃q₂₀ v₄q₂₀ e₂₀c e₂₀b e₂₀a v₁₁q₂₀ v₁₂q₂₀ v₁₃q₂₀
   obtain ⟨w₂₂, e₂₂a, e₂₂b, e₂₂c⟩ := sub3ChainW_val (q := q₂₁) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₂₁]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₂₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 720 * c₆ + 50400 * c₇ + 2026080 * c₈ + 61387200 * c₉ + 1557465840 * c₁₀ + 34938842400 * c₁₁ + 715875557760 * c₁₂ + 13682898028800 * c₁₃ + 247554932985360 * c₁₄) (V₂ := 720 * c₆ + 45360 * c₇ + 1643040 * c₈ + 44906400 * c₉ + 1028870640 * c₁₀ + 20865010320 * c₁₁ + 386860668480 * c₁₂ + 6697679788800 * c₁₃ + 109863337343760 * c₁₄) (V₃ := 720 * c₆ + 40320 * c₇ + 1300320 * c₈ + 31691520 * c₉ + 648451440 * c₁₀ + 11760819840 * c₁₁ + 195284643840 * c₁₂ + 3031774986240 * c₁₃ + 44650054809360 * c₁₄)
-      v₁₃q₂₁ v₁₂q₂₁ v₁₁q₂₁ v₁₀q₂₁ (by lia) (by lia) (by lia)
+      v₁₃q₂₁ v₁₂q₂₁ v₁₁q₂₁ v₁₀q₂₁ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₂ = R.sub3Chain q₂₁ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₂₂ e₂₂a e₂₂b e₂₂c
   clear_value q₂₂
   have s₂₂ := w₂₂.1.trans s₂₁
-  have v₁q₂₂ := (w₂₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₁
-  have v₂q₂₂ := (w₂₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₁
-  have v₃q₂₂ := (w₂₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₁
-  have v₄q₂₂ := (w₂₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₁
-  have v₅q₂₂ := (w₂₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₂₁c
-  have v₆q₂₂ := (w₂₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₂₁b
-  have v₇q₂₂ := (w₂₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₂₁a
-  have v₈q₂₂ := (w₂₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₂₁
-  have v₉q₂₂ := (w₂₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₂₁
-  have v₁₀q₂₂ := (w₂₂.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₂₁
+  have v₁q₂₂ := (w₂₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₁
+  have v₂q₂₂ := (w₂₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₁
+  have v₃q₂₂ := (w₂₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₁
+  have v₄q₂₂ := (w₂₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₁
+  have v₅q₂₂ := (w₂₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₁c
+  have v₆q₂₂ := (w₂₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₁b
+  have v₇q₂₂ := (w₂₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₁a
+  have v₈q₂₂ := (w₂₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₂₁
+  have v₉q₂₂ := (w₂₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₂₁
+  have v₁₀q₂₂ := (w₂₂.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₂₁
   clear w₂₂ v₁₃q₂₁ v₁₂q₂₁ v₁₁q₂₁ s₂₁ v₁q₂₁ v₂q₂₁ v₃q₂₁ v₄q₂₁ e₂₁c e₂₁b e₂₁a v₈q₂₁ v₉q₂₁ v₁₀q₂₁
   obtain ⟨w₂₃, e₂₃a, e₂₃b, e₂₃c⟩ := sub3ChainW_val (q := q₂₂) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₂₂]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₂₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 720 * c₆ + 35280 * c₇ + 997920 * c₈ + 21379680 * c₉ + 385363440 * c₁₀ + 6169307760 * c₁₁ + 90592856640 * c₁₂ + 1246015330560 * c₁₃ + 16284591282960 * c₁₄) (V₂ := 720 * c₆ + 30240 * c₇ + 735840 * c₈ + 13608000 * c₉ + 212390640 * c₁₀ + 2952845280 * c₁₁ + 37758314880 * c₁₂ + 453361708800 * c₁₃ + 5184523103760 * c₁₄) (V₃ := 720 * c₆ + 25200 * c₇ + 514080 * c₈ + 8013600 * c₉ + 105945840 * c₁₀ + 1253221200 * c₁₁ + 13689149760 * c₁₂ + 140915174400 * c₁₃ + 1386098073360 * c₁₄)
-      v₁₀q₂₂ v₉q₂₂ v₈q₂₂ v₇q₂₂ (by lia) (by lia) (by lia)
+      v₁₀q₂₂ v₉q₂₂ v₈q₂₂ v₇q₂₂ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₃ = R.sub3Chain q₂₂ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₂₃ e₂₃a e₂₃b e₂₃c
   clear_value q₂₃
   have s₂₃ := w₂₃.1.trans s₂₂
-  have v₁q₂₃ := (w₂₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₂
-  have v₂q₂₃ := (w₂₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₂
-  have v₃q₂₃ := (w₂₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₂
-  have v₄q₂₃ := (w₂₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₂
-  have v₅q₂₃ := (w₂₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₂
-  have v₆q₂₃ := (w₂₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₂
-  have v₇q₂₃ := (w₂₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₂₂
-  have v₁₁q₂₃ := (w₂₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₂₂c
-  have v₁₂q₂₃ := (w₂₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₂₂b
-  have v₁₃q₂₃ := (w₂₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₂₂a
+  have v₁q₂₃ := (w₂₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₂
+  have v₂q₂₃ := (w₂₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₂
+  have v₃q₂₃ := (w₂₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₂
+  have v₄q₂₃ := (w₂₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₂
+  have v₅q₂₃ := (w₂₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₂
+  have v₆q₂₃ := (w₂₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₂
+  have v₇q₂₃ := (w₂₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₂₂
+  have v₁₁q₂₃ := (w₂₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₂c
+  have v₁₂q₂₃ := (w₂₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₂b
+  have v₁₃q₂₃ := (w₂₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₂a
   clear w₂₃ v₁₀q₂₂ v₉q₂₂ v₈q₂₂ s₂₂ v₁q₂₂ v₂q₂₂ v₃q₂₂ v₄q₂₂ v₅q₂₂ v₆q₂₂ v₇q₂₂ e₂₂c e₂₂b e₂₂a
-  obtain ⟨w₂₄, e₂₄⟩ := subMulWin_val (q := q₂₃) (o := (6 * L)) (len := L) (by rw [s₂₃]; lia) (5 * L) L 1
-      (by rw [s₂₃]; lia) (by lia) (by lia) (by decide)
-      (V := 720 * c₆ + 20160 * c₇ + 332640 * c₈ + 4233600 * c₉ + 46070640 * c₁₀ + 451725120 * c₁₁ + 4115105280 * c₁₂ + 35517081600 * c₁₃ + 294293759760 * c₁₄) v₇q₂₃ v₆q₂₃ (by lia)
+  obtain ⟨w₂₄, e₂₄⟩ := subMulWin_val (q := q₂₃) (o := (6 * L)) (len := L) (by rw [s₂₃]; lia -filterFacts +splitMatch) (5 * L) L 1
+      (by rw [s₂₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 720 * c₆ + 20160 * c₇ + 332640 * c₈ + 4233600 * c₉ + 46070640 * c₁₀ + 451725120 * c₁₁ + 4115105280 * c₁₂ + 35517081600 * c₁₃ + 294293759760 * c₁₄) v₇q₂₃ v₆q₂₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₄ = R.subMulWin q₂₃ (6 * L) L (5 * L) L 1 from rfl)] at w₂₄ e₂₄
   clear_value q₂₄
   have s₂₄ := w₂₄.1.trans s₂₃
-  have v₁q₂₄ := (w₂₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₃
-  have v₂q₂₄ := (w₂₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₃
-  have v₃q₂₄ := (w₂₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₃
-  have v₄q₂₄ := (w₂₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₃
-  have v₅q₂₄ := (w₂₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₃
-  have v₆q₂₄ := (w₂₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₃
-  have v₈q₂₄ := (w₂₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂₃c
-  have v₉q₂₄ := (w₂₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₂₃b
-  have v₁₀q₂₄ := (w₂₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₂₃a
-  have v₁₁q₂₄ := (w₂₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₂₃
-  have v₁₂q₂₄ := (w₂₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₂₃
-  have v₁₃q₂₄ := (w₂₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₂₃
+  have v₁q₂₄ := (w₂₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₃
+  have v₂q₂₄ := (w₂₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₃
+  have v₃q₂₄ := (w₂₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₃
+  have v₄q₂₄ := (w₂₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₃
+  have v₅q₂₄ := (w₂₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₃
+  have v₆q₂₄ := (w₂₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₃
+  have v₈q₂₄ := (w₂₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₃c
+  have v₉q₂₄ := (w₂₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₃b
+  have v₁₀q₂₄ := (w₂₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₃a
+  have v₁₁q₂₄ := (w₂₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₂₃
+  have v₁₂q₂₄ := (w₂₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₂₃
+  have v₁₃q₂₄ := (w₂₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₂₃
   clear w₂₄ v₇q₂₃ s₂₃ v₁q₂₃ v₂q₂₃ v₃q₂₃ v₄q₂₃ v₅q₂₃ v₆q₂₃ e₂₃c e₂₃b e₂₃a v₁₁q₂₃ v₁₂q₂₃ v₁₃q₂₃
-  obtain ⟨w₂₅, e₂₅⟩ := subMulWin_val (q := q₂₄) (o := (5 * L)) (len := L) (by rw [s₂₄]; lia) (4 * L) L 1
-      (by rw [s₂₄]; lia) (by lia) (by lia) (by decide)
-      (V := 720 * c₆ + 15120 * c₇ + 191520 * c₈ + 1905120 * c₉ + 16435440 * c₁₀ + 129230640 * c₁₁ + 953029440 * c₁₂ + 6711344640 * c₁₃ + 45674188560 * c₁₄) v₆q₂₄ v₅q₂₄ (by lia)
+  obtain ⟨w₂₅, e₂₅⟩ := subMulWin_val (q := q₂₄) (o := (5 * L)) (len := L) (by rw [s₂₄]; lia -filterFacts +splitMatch) (4 * L) L 1
+      (by rw [s₂₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 720 * c₆ + 15120 * c₇ + 191520 * c₈ + 1905120 * c₉ + 16435440 * c₁₀ + 129230640 * c₁₁ + 953029440 * c₁₂ + 6711344640 * c₁₃ + 45674188560 * c₁₄) v₆q₂₄ v₅q₂₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₅ = R.subMulWin q₂₄ (5 * L) L (4 * L) L 1 from rfl)] at w₂₅ e₂₅
   clear_value q₂₅
   have s₂₅ := w₂₅.1.trans s₂₄
-  have v₁q₂₅ := (w₂₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₄
-  have v₂q₂₅ := (w₂₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₄
-  have v₃q₂₅ := (w₂₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₄
-  have v₄q₂₅ := (w₂₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₄
-  have v₅q₂₅ := (w₂₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₄
-  have v₇q₂₅ := (w₂₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₂₄
-  have v₈q₂₅ := (w₂₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₂₄
-  have v₉q₂₅ := (w₂₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₂₄
-  have v₁₀q₂₅ := (w₂₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₂₄
-  have v₁₁q₂₅ := (w₂₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₂₄
-  have v₁₂q₂₅ := (w₂₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₂₄
-  have v₁₃q₂₅ := (w₂₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₂₄
+  have v₁q₂₅ := (w₂₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₄
+  have v₂q₂₅ := (w₂₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₄
+  have v₃q₂₅ := (w₂₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₄
+  have v₄q₂₅ := (w₂₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₄
+  have v₅q₂₅ := (w₂₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₄
+  have v₇q₂₅ := (w₂₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₄
+  have v₈q₂₅ := (w₂₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₂₄
+  have v₉q₂₅ := (w₂₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₂₄
+  have v₁₀q₂₅ := (w₂₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₂₄
+  have v₁₁q₂₅ := (w₂₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₂₄
+  have v₁₂q₂₅ := (w₂₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₂₄
+  have v₁₃q₂₅ := (w₂₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₂₄
   clear w₂₅ v₆q₂₄ s₂₄ v₁q₂₄ v₂q₂₄ v₃q₂₄ v₄q₂₄ v₅q₂₄ e₂₄ v₈q₂₄ v₉q₂₄ v₁₀q₂₄ v₁₁q₂₄ v₁₂q₂₄ v₁₃q₂₄
   obtain ⟨w₂₆, e₂₆a, e₂₆b, e₂₆c⟩ := sub3ChainW_val (q := q₂₅) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₂₅]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₂₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 5040 * c₇ + 383040 * c₈ + 16480800 * c₉ + 528595200 * c₁₀ + 14073832080 * c₁₁ + 329014889280 * c₁₂ + 6985218240000 * c₁₃ + 137691595641600 * c₁₄) (V₂ := 5040 * c₇ + 342720 * c₈ + 13214880 * c₉ + 380419200 * c₁₀ + 9104190480 * c₁₁ + 191576024640 * c₁₂ + 3665904802560 * c₁₃ + 65213282534400 * c₁₄) (V₃ := 5040 * c₇ + 302400 * c₈ + 10311840 * c₉ + 263088000 * c₁₀ + 5591512080 * c₁₁ + 104691787200 * c₁₂ + 1785759655680 * c₁₃ + 28365463526400 * c₁₄)
-      v₁₃q₂₅ v₁₂q₂₅ v₁₁q₂₅ v₁₀q₂₅ (by lia) (by lia) (by lia)
+      v₁₃q₂₅ v₁₂q₂₅ v₁₁q₂₅ v₁₀q₂₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₆ = R.sub3Chain q₂₅ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₂₆ e₂₆a e₂₆b e₂₆c
   clear_value q₂₆
   have s₂₆ := w₂₆.1.trans s₂₅
-  have v₁q₂₆ := (w₂₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₅
-  have v₂q₂₆ := (w₂₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₅
-  have v₃q₂₆ := (w₂₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₅
-  have v₄q₂₆ := (w₂₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₅
-  have v₅q₂₆ := (w₂₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₅
-  have v₆q₂₆ := (w₂₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₂₅
-  have v₇q₂₆ := (w₂₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₂₅
-  have v₈q₂₆ := (w₂₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₂₅
-  have v₉q₂₆ := (w₂₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₂₅
-  have v₁₀q₂₆ := (w₂₆.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₂₅
+  have v₁q₂₆ := (w₂₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₅
+  have v₂q₂₆ := (w₂₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₅
+  have v₃q₂₆ := (w₂₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₅
+  have v₄q₂₆ := (w₂₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₅
+  have v₅q₂₆ := (w₂₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₅
+  have v₆q₂₆ := (w₂₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₅
+  have v₇q₂₆ := (w₂₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₂₅
+  have v₈q₂₆ := (w₂₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₂₅
+  have v₉q₂₆ := (w₂₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₂₅
+  have v₁₀q₂₆ := (w₂₆.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₂₅
   clear w₂₆ v₁₃q₂₅ v₁₂q₂₅ v₁₁q₂₅ s₂₅ v₁q₂₅ v₂q₂₅ v₃q₂₅ v₄q₂₅ v₅q₂₅ e₂₅ v₇q₂₅ v₈q₂₅ v₉q₂₅ v₁₀q₂₅
   obtain ⟨w₂₇, e₂₇a, e₂₇b, e₂₇c⟩ := sub3ChainW_val (q := q₂₆) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₂₆]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₂₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 5040 * c₇ + 262080 * c₈ + 7771680 * c₉ + 172972800 * c₁₀ + 3216462480 * c₁₁ + 52834541760 * c₁₂ + 792653621760 * c₁₃ + 11100068179200 * c₁₄) (V₂ := 5040 * c₇ + 221760 * c₈ + 5594400 * c₉ + 106444800 * c₁₀ + 1699624080 * c₁₁ + 24069165120 * c₁₂ + 312446534400 * c₁₃ + 3798425030400 * c₁₄) (V₃ := 5040 * c₇ + 181440 * c₈ + 3780000 * c₉ + 59875200 * c₁₀ + 801496080 * c₁₁ + 9574044480 * c₁₂ + 105398092800 * c₁₃ + 1091804313600 * c₁₄)
-      v₁₀q₂₆ v₉q₂₆ v₈q₂₆ v₇q₂₆ (by lia) (by lia) (by lia)
+      v₁₀q₂₆ v₉q₂₆ v₈q₂₆ v₇q₂₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₇ = R.sub3Chain q₂₆ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₂₇ e₂₇a e₂₇b e₂₇c
   clear_value q₂₇
   have s₂₇ := w₂₇.1.trans s₂₆
-  have v₁q₂₇ := (w₂₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₆
-  have v₂q₂₇ := (w₂₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₆
-  have v₃q₂₇ := (w₂₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₆
-  have v₄q₂₇ := (w₂₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₆
-  have v₅q₂₇ := (w₂₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₆
-  have v₆q₂₇ := (w₂₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₆
-  have v₇q₂₇ := (w₂₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₂₆
-  have v₁₁q₂₇ := (w₂₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₂₆c
-  have v₁₂q₂₇ := (w₂₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₂₆b
-  have v₁₃q₂₇ := (w₂₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₂₆a
+  have v₁q₂₇ := (w₂₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₆
+  have v₂q₂₇ := (w₂₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₆
+  have v₃q₂₇ := (w₂₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₆
+  have v₄q₂₇ := (w₂₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₆
+  have v₅q₂₇ := (w₂₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₆
+  have v₆q₂₇ := (w₂₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₆
+  have v₇q₂₇ := (w₂₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₂₆
+  have v₁₁q₂₇ := (w₂₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₆c
+  have v₁₂q₂₇ := (w₂₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₆b
+  have v₁₃q₂₇ := (w₂₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₆a
   clear w₂₇ v₁₀q₂₆ v₉q₂₆ v₈q₂₆ s₂₆ v₁q₂₆ v₂q₂₆ v₃q₂₆ v₄q₂₆ v₅q₂₆ v₆q₂₆ v₇q₂₆ e₂₆c e₂₆b e₂₆a
-  obtain ⟨w₂₈, e₂₈⟩ := subMulWin_val (q := q₂₇) (o := (6 * L)) (len := L) (by rw [s₂₇]; lia) (5 * L) L 1
-      (by rw [s₂₇]; lia) (by lia) (by lia) (by decide)
-      (V := 5040 * c₇ + 141120 * c₈ + 2328480 * c₉ + 29635200 * c₁₀ + 322494480 * c₁₁ + 3162075840 * c₁₂ + 28805736960 * c₁₃ + 248619571200 * c₁₄) v₇q₂₇ v₆q₂₇ (by lia)
+  obtain ⟨w₂₈, e₂₈⟩ := subMulWin_val (q := q₂₇) (o := (6 * L)) (len := L) (by rw [s₂₇]; lia -filterFacts +splitMatch) (5 * L) L 1
+      (by rw [s₂₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 5040 * c₇ + 141120 * c₈ + 2328480 * c₉ + 29635200 * c₁₀ + 322494480 * c₁₁ + 3162075840 * c₁₂ + 28805736960 * c₁₃ + 248619571200 * c₁₄) v₇q₂₇ v₆q₂₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₂₈ = R.subMulWin q₂₇ (6 * L) L (5 * L) L 1 from rfl)] at w₂₈ e₂₈
   clear_value q₂₈
   have s₂₈ := w₂₈.1.trans s₂₇
-  have v₁q₂₈ := (w₂₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₇
-  have v₂q₂₈ := (w₂₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₇
-  have v₃q₂₈ := (w₂₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₇
-  have v₄q₂₈ := (w₂₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₇
-  have v₅q₂₈ := (w₂₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₇
-  have v₆q₂₈ := (w₂₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₇
-  have v₈q₂₈ := (w₂₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₂₇c
-  have v₉q₂₈ := (w₂₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₂₇b
-  have v₁₀q₂₈ := (w₂₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₂₇a
-  have v₁₁q₂₈ := (w₂₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₂₇
-  have v₁₂q₂₈ := (w₂₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₂₇
-  have v₁₃q₂₈ := (w₂₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₂₇
+  have v₁q₂₈ := (w₂₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₇
+  have v₂q₂₈ := (w₂₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₇
+  have v₃q₂₈ := (w₂₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₇
+  have v₄q₂₈ := (w₂₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₇
+  have v₅q₂₈ := (w₂₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₇
+  have v₆q₂₈ := (w₂₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₇
+  have v₈q₂₈ := (w₂₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₇c
+  have v₉q₂₈ := (w₂₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₇b
+  have v₁₀q₂₈ := (w₂₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₇a
+  have v₁₁q₂₈ := (w₂₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₂₇
+  have v₁₂q₂₈ := (w₂₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₂₇
+  have v₁₃q₂₈ := (w₂₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₂₇
   clear w₂₈ v₇q₂₇ s₂₇ v₁q₂₇ v₂q₂₇ v₃q₂₇ v₄q₂₇ v₅q₂₇ v₆q₂₇ e₂₇c e₂₇b e₂₇a v₁₁q₂₇ v₁₂q₂₇ v₁₃q₂₇
   obtain ⟨w₂₉, e₂₉a, e₂₉b, e₂₉c⟩ := sub3ChainW_val (q := q₂₈) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₂₈]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₂₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 40320 * c₈ + 3265920 * c₉ + 148176000 * c₁₀ + 4969641600 * c₁₁ + 137438864640 * c₁₂ + 3319313437440 * c₁₃ + 72478313107200 * c₁₄) (V₂ := 40320 * c₈ + 2903040 * c₉ + 117331200 * c₁₀ + 3512678400 * c₁₁ + 86884237440 * c₁₂ + 1880145146880 * c₁₃ + 36847819008000 * c₁₄) (V₃ := 40320 * c₈ + 2540160 * c₉ + 90115200 * c₁₀ + 2375049600 * c₁₁ + 51857245440 * c₁₂ + 993106033920 * c₁₃ + 17265395347200 * c₁₄)
-      v₁₃q₂₈ v₁₂q₂₈ v₁₁q₂₈ v₁₀q₂₈ (by lia) (by lia) (by lia)
+      v₁₃q₂₈ v₁₂q₂₈ v₁₁q₂₈ v₁₀q₂₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₂₉ = R.sub3Chain q₂₈ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₂₉ e₂₉a e₂₉b e₂₉c
   clear_value q₂₉
   have s₂₉ := w₂₉.1.trans s₂₈
-  have v₁q₂₉ := (w₂₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₈
-  have v₂q₂₉ := (w₂₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₈
-  have v₃q₂₉ := (w₂₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₈
-  have v₄q₂₉ := (w₂₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₈
-  have v₅q₂₉ := (w₂₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₈
-  have v₆q₂₉ := (w₂₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₈
-  have v₇q₂₉ := (w₂₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₂₈
-  have v₈q₂₉ := (w₂₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₂₈
-  have v₉q₂₉ := (w₂₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₂₈
-  have v₁₀q₂₉ := (w₂₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₂₈
+  have v₁q₂₉ := (w₂₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₈
+  have v₂q₂₉ := (w₂₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₈
+  have v₃q₂₉ := (w₂₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₈
+  have v₄q₂₉ := (w₂₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₈
+  have v₅q₂₉ := (w₂₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₈
+  have v₆q₂₉ := (w₂₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₈
+  have v₇q₂₉ := (w₂₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₈
+  have v₈q₂₉ := (w₂₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₂₈
+  have v₉q₂₉ := (w₂₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₂₈
+  have v₁₀q₂₉ := (w₂₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₂₈
   clear w₂₉ v₁₃q₂₈ v₁₂q₂₈ v₁₁q₂₈ s₂₈ v₁q₂₈ v₂q₂₈ v₃q₂₈ v₄q₂₈ v₅q₂₈ v₆q₂₈ e₂₈ v₈q₂₈ v₉q₂₈ v₁₀q₂₈
   obtain ⟨w₃₀, e₃₀a, e₃₀b, e₃₀c⟩ := sub3ChainW_val (q := q₂₉) (o₁ := (9 * L)) (o₂ := (8 * L))
-      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₂₉]; lia) (by lia) (by lia) 1
+      (o₃ := (7 * L)) (o₄ := (6 * L)) (len := L) (7 * L) (3 * L) (by rw [s₂₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 40320 * c₈ + 2177280 * c₉ + 66528000 * c₁₀ + 1516838400 * c₁₁ + 28765376640 * c₁₂ + 480207087360 * c₁₃ + 7301643148800 * c₁₄) (V₂ := 40320 * c₈ + 1814400 * c₉ + 46569600 * c₁₀ + 898128000 * c₁₁ + 14495120640 * c₁₂ + 207048441600 * c₁₃ + 2706620716800 * c₁₄) (V₃ := 40320 * c₈ + 1451520 * c₉ + 30240000 * c₁₀ + 479001600 * c₁₁ + 6411968640 * c₁₂ + 76592355840 * c₁₃ + 843184742400 * c₁₄)
-      v₁₀q₂₉ v₉q₂₉ v₈q₂₉ v₇q₂₉ (by lia) (by lia) (by lia)
+      v₁₀q₂₉ v₉q₂₉ v₈q₂₉ v₇q₂₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₃₀ = R.sub3Chain q₂₉ (9 * L) (8 * L) (7 * L) (6 * L) L 1 from rfl)] at w₃₀ e₃₀a e₃₀b e₃₀c
   clear_value q₃₀
   have s₃₀ := w₃₀.1.trans s₂₉
-  have v₁q₃₀ := (w₃₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₂₉
-  have v₂q₃₀ := (w₃₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₂₉
-  have v₃q₃₀ := (w₃₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₂₉
-  have v₄q₃₀ := (w₃₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₂₉
-  have v₅q₃₀ := (w₃₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₂₉
-  have v₆q₃₀ := (w₃₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₂₉
-  have v₇q₃₀ := (w₃₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₂₉
-  have v₁₁q₃₀ := (w₃₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₂₉c
-  have v₁₂q₃₀ := (w₃₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₂₉b
-  have v₁₃q₃₀ := (w₃₀.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₂₉a
+  have v₁q₃₀ := (w₃₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₂₉
+  have v₂q₃₀ := (w₃₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₂₉
+  have v₃q₃₀ := (w₃₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₂₉
+  have v₄q₃₀ := (w₃₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₂₉
+  have v₅q₃₀ := (w₃₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₂₉
+  have v₆q₃₀ := (w₃₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₂₉
+  have v₇q₃₀ := (w₃₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₂₉
+  have v₁₁q₃₀ := (w₃₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₉c
+  have v₁₂q₃₀ := (w₃₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₉b
+  have v₁₃q₃₀ := (w₃₀.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₂₉a
   clear w₃₀ v₁₀q₂₉ v₉q₂₉ v₈q₂₉ s₂₉ v₁q₂₉ v₂q₂₉ v₃q₂₉ v₄q₂₉ v₅q₂₉ v₆q₂₉ v₇q₂₉ e₂₉c e₂₉b e₂₉a
   obtain ⟨w₃₁, e₃₁a, e₃₁b, e₃₁c⟩ := sub3ChainW_val (q := q₃₀) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₃₀]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₃₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 362880 * c₉ + 30844800 * c₁₀ + 1456963200 * c₁₁ + 50554627200 * c₁₂ + 1439168290560 * c₁₃ + 35630494099200 * c₁₄) (V₂ := 362880 * c₉ + 27216000 * c₁₀ + 1137628800 * c₁₁ + 35026992000 * c₁₂ + 887039112960 * c₁₃ + 19582423660800 * c₁₄) (V₃ := 362880 * c₉ + 23587200 * c₁₀ + 858211200 * c₁₁ + 23091868800 * c₁₂ + 512898946560 * c₁₃ + 9963752198400 * c₁₄)
-      v₁₃q₃₀ v₁₂q₃₀ v₁₁q₃₀ e₃₀a (by lia) (by lia) (by lia)
+      v₁₃q₃₀ v₁₂q₃₀ v₁₁q₃₀ e₃₀a (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₃₁ = R.sub3Chain q₃₀ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₃₁ e₃₁a e₃₁b e₃₁c
   clear_value q₃₁
   have s₃₁ := w₃₁.1.trans s₃₀
-  have v₁q₃₁ := (w₃₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₀
-  have v₂q₃₁ := (w₃₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₀
-  have v₃q₃₁ := (w₃₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₀
-  have v₄q₃₁ := (w₃₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₀
-  have v₅q₃₁ := (w₃₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₀
-  have v₆q₃₁ := (w₃₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₀
-  have v₇q₃₁ := (w₃₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₀
-  have v₈q₃₁ := (w₃₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₃₀c
-  have v₉q₃₁ := (w₃₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₃₀b
-  have v₁₀q₃₁ := (w₃₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₃₀a
+  have v₁q₃₁ := (w₃₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₀
+  have v₂q₃₁ := (w₃₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₀
+  have v₃q₃₁ := (w₃₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₀
+  have v₄q₃₁ := (w₃₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₀
+  have v₅q₃₁ := (w₃₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₀
+  have v₆q₃₁ := (w₃₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₀
+  have v₇q₃₁ := (w₃₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₀
+  have v₈q₃₁ := (w₃₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₀c
+  have v₉q₃₁ := (w₃₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₀b
+  have v₁₀q₃₁ := (w₃₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₀a
   clear w₃₁ v₁₃q₃₀ v₁₂q₃₀ v₁₁q₃₀ s₃₀ v₁q₃₀ v₂q₃₀ v₃q₃₀ v₄q₃₀ v₅q₃₀ v₆q₃₀ v₇q₃₀ e₃₀c e₃₀b e₃₀a
-  obtain ⟨w₃₂, e₃₂⟩ := subMulWin_val (q := q₃₁) (o := (9 * L)) (len := L) (by rw [s₃₁]; lia) (8 * L) L 1
-      (by rw [s₃₁]; lia) (by lia) (by lia) (by decide)
-      (V := 362880 * c₉ + 19958400 * c₁₀ + 618710400 * c₁₁ + 14270256000 * c₁₂ + 273158645760 * c₁₃ + 4595022432000 * c₁₄) v₁₀q₃₁ v₉q₃₁ (by lia)
+  obtain ⟨w₃₂, e₃₂⟩ := subMulWin_val (q := q₃₁) (o := (9 * L)) (len := L) (by rw [s₃₁]; lia -filterFacts +splitMatch) (8 * L) L 1
+      (by rw [s₃₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 362880 * c₉ + 19958400 * c₁₀ + 618710400 * c₁₁ + 14270256000 * c₁₂ + 273158645760 * c₁₃ + 4595022432000 * c₁₄) v₁₀q₃₁ v₉q₃₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₂ = R.subMulWin q₃₁ (9 * L) L (8 * L) L 1 from rfl)] at w₃₂ e₃₂
   clear_value q₃₂
   have s₃₂ := w₃₂.1.trans s₃₁
-  have v₁q₃₂ := (w₃₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₁
-  have v₂q₃₂ := (w₃₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₁
-  have v₃q₃₂ := (w₃₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₁
-  have v₄q₃₂ := (w₃₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₁
-  have v₅q₃₂ := (w₃₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₁
-  have v₆q₃₂ := (w₃₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₁
-  have v₇q₃₂ := (w₃₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₁
-  have v₈q₃₂ := (w₃₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₁
-  have v₉q₃₂ := (w₃₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₁
-  have v₁₁q₃₂ := (w₃₂.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₃₁c
-  have v₁₂q₃₂ := (w₃₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₃₁b
-  have v₁₃q₃₂ := (w₃₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₃₁a
+  have v₁q₃₂ := (w₃₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₁
+  have v₂q₃₂ := (w₃₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₁
+  have v₃q₃₂ := (w₃₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₁
+  have v₄q₃₂ := (w₃₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₁
+  have v₅q₃₂ := (w₃₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₁
+  have v₆q₃₂ := (w₃₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₁
+  have v₇q₃₂ := (w₃₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₁
+  have v₈q₃₂ := (w₃₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₁
+  have v₉q₃₂ := (w₃₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₁
+  have v₁₁q₃₂ := (w₃₂.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₁c
+  have v₁₂q₃₂ := (w₃₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₁b
+  have v₁₃q₃₂ := (w₃₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₁a
   clear w₃₂ v₁₀q₃₁ s₃₁ v₁q₃₁ v₂q₃₁ v₃q₃₁ v₄q₃₁ v₅q₃₁ v₆q₃₁ v₇q₃₁ v₈q₃₁ v₉q₃₁ e₃₁c e₃₁b e₃₁a
-  obtain ⟨w₃₃, e₃₃⟩ := subMulWin_val (q := q₃₂) (o := (8 * L)) (len := L) (by rw [s₃₂]; lia) (7 * L) L 1
-      (by rw [s₃₂]; lia) (by lia) (by lia) (by decide)
-      (V := 362880 * c₉ + 16329600 * c₁₀ + 419126400 * c₁₁ + 8083152000 * c₁₂ + 130456085760 * c₁₃ + 1863435974400 * c₁₄) v₉q₃₂ v₈q₃₂ (by lia)
+  obtain ⟨w₃₃, e₃₃⟩ := subMulWin_val (q := q₃₂) (o := (8 * L)) (len := L) (by rw [s₃₂]; lia -filterFacts +splitMatch) (7 * L) L 1
+      (by rw [s₃₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 362880 * c₉ + 16329600 * c₁₀ + 419126400 * c₁₁ + 8083152000 * c₁₂ + 130456085760 * c₁₃ + 1863435974400 * c₁₄) v₉q₃₂ v₈q₃₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₃ = R.subMulWin q₃₂ (8 * L) L (7 * L) L 1 from rfl)] at w₃₃ e₃₃
   clear_value q₃₃
   have s₃₃ := w₃₃.1.trans s₃₂
-  have v₁q₃₃ := (w₃₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₂
-  have v₂q₃₃ := (w₃₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₂
-  have v₃q₃₃ := (w₃₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₂
-  have v₄q₃₃ := (w₃₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₂
-  have v₅q₃₃ := (w₃₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₂
-  have v₆q₃₃ := (w₃₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₂
-  have v₇q₃₃ := (w₃₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₂
-  have v₈q₃₃ := (w₃₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₂
-  have v₁₀q₃₃ := (w₃₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₃₂
-  have v₁₁q₃₃ := (w₃₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₃₂
-  have v₁₂q₃₃ := (w₃₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₃₂
-  have v₁₃q₃₃ := (w₃₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₃₂
+  have v₁q₃₃ := (w₃₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₂
+  have v₂q₃₃ := (w₃₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₂
+  have v₃q₃₃ := (w₃₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₂
+  have v₄q₃₃ := (w₃₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₂
+  have v₅q₃₃ := (w₃₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₂
+  have v₆q₃₃ := (w₃₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₂
+  have v₇q₃₃ := (w₃₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₂
+  have v₈q₃₃ := (w₃₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₂
+  have v₁₀q₃₃ := (w₃₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₂
+  have v₁₁q₃₃ := (w₃₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₃₂
+  have v₁₂q₃₃ := (w₃₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₃₂
+  have v₁₃q₃₃ := (w₃₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₃₂
   clear w₃₃ v₉q₃₂ s₃₂ v₁q₃₂ v₂q₃₂ v₃q₃₂ v₄q₃₂ v₅q₃₂ v₆q₃₂ v₇q₃₂ v₈q₃₂ e₃₂ v₁₁q₃₂ v₁₂q₃₂ v₁₃q₃₂
   obtain ⟨w₃₄, e₃₄a, e₃₄b, e₃₄c⟩ := sub3ChainW_val (q := q₃₃) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₃₃]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₃₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 3628800 * c₁₀ + 319334400 * c₁₁ + 15527635200 * c₁₂ + 552129177600 * c₁₃ + 16048070438400 * c₁₄) (V₂ := 3628800 * c₁₀ + 279417600 * c₁₁ + 11935123200 * c₁₂ + 374140166400 * c₁₃ + 9618671462400 * c₁₄) (V₃ := 3628800 * c₁₀ + 239500800 * c₁₁ + 8821612800 * c₁₂ + 239740300800 * c₁₃ + 5368729766400 * c₁₄)
-      v₁₃q₃₃ v₁₂q₃₃ v₁₁q₃₃ v₁₀q₃₃ (by lia) (by lia) (by lia)
+      v₁₃q₃₃ v₁₂q₃₃ v₁₁q₃₃ v₁₀q₃₃ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₃₄ = R.sub3Chain q₃₃ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₃₄ e₃₄a e₃₄b e₃₄c
   clear_value q₃₄
   have s₃₄ := w₃₄.1.trans s₃₃
-  have v₁q₃₄ := (w₃₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₃
-  have v₂q₃₄ := (w₃₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₃
-  have v₃q₃₄ := (w₃₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₃
-  have v₄q₃₄ := (w₃₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₃
-  have v₅q₃₄ := (w₃₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₃
-  have v₆q₃₄ := (w₃₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₃
-  have v₇q₃₄ := (w₃₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₃
-  have v₈q₃₄ := (w₃₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₃
-  have v₉q₃₄ := (w₃₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₃₃
-  have v₁₀q₃₄ := (w₃₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₃₃
+  have v₁q₃₄ := (w₃₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₃
+  have v₂q₃₄ := (w₃₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₃
+  have v₃q₃₄ := (w₃₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₃
+  have v₄q₃₄ := (w₃₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₃
+  have v₅q₃₄ := (w₃₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₃
+  have v₆q₃₄ := (w₃₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₃
+  have v₇q₃₄ := (w₃₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₃
+  have v₈q₃₄ := (w₃₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₃
+  have v₉q₃₄ := (w₃₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₃
+  have v₁₀q₃₄ := (w₃₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₃₃
   clear w₃₄ v₁₃q₃₃ v₁₂q₃₃ v₁₁q₃₃ s₃₃ v₁q₃₃ v₂q₃₃ v₃q₃₃ v₄q₃₃ v₅q₃₃ v₆q₃₃ v₇q₃₃ v₈q₃₃ e₃₃ v₁₀q₃₃
-  obtain ⟨w₃₅, e₃₅⟩ := subMulWin_val (q := q₃₄) (o := (9 * L)) (len := L) (by rw [s₃₄]; lia) (8 * L) L 1
-      (by rw [s₃₄]; lia) (by lia) (by lia) (by decide)
-      (V := 3628800 * c₁₀ + 199584000 * c₁₁ + 6187104000 * c₁₂ + 142702560000 * c₁₃ + 2731586457600 * c₁₄) v₁₀q₃₄ v₉q₃₄ (by lia)
+  obtain ⟨w₃₅, e₃₅⟩ := subMulWin_val (q := q₃₄) (o := (9 * L)) (len := L) (by rw [s₃₄]; lia -filterFacts +splitMatch) (8 * L) L 1
+      (by rw [s₃₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 3628800 * c₁₀ + 199584000 * c₁₁ + 6187104000 * c₁₂ + 142702560000 * c₁₃ + 2731586457600 * c₁₄) v₁₀q₃₄ v₉q₃₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₅ = R.subMulWin q₃₄ (9 * L) L (8 * L) L 1 from rfl)] at w₃₅ e₃₅
   clear_value q₃₅
   have s₃₅ := w₃₅.1.trans s₃₄
-  have v₁q₃₅ := (w₃₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₄
-  have v₂q₃₅ := (w₃₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₄
-  have v₃q₃₅ := (w₃₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₄
-  have v₄q₃₅ := (w₃₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₄
-  have v₅q₃₅ := (w₃₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₄
-  have v₆q₃₅ := (w₃₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₄
-  have v₇q₃₅ := (w₃₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₄
-  have v₈q₃₅ := (w₃₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₄
-  have v₉q₃₅ := (w₃₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₄
-  have v₁₁q₃₅ := (w₃₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₃₄c
-  have v₁₂q₃₅ := (w₃₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₃₄b
-  have v₁₃q₃₅ := (w₃₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₃₄a
+  have v₁q₃₅ := (w₃₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₄
+  have v₂q₃₅ := (w₃₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₄
+  have v₃q₃₅ := (w₃₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₄
+  have v₄q₃₅ := (w₃₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₄
+  have v₅q₃₅ := (w₃₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₄
+  have v₆q₃₅ := (w₃₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₄
+  have v₇q₃₅ := (w₃₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₄
+  have v₈q₃₅ := (w₃₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₄
+  have v₉q₃₅ := (w₃₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₄
+  have v₁₁q₃₅ := (w₃₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₄c
+  have v₁₂q₃₅ := (w₃₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₄b
+  have v₁₃q₃₅ := (w₃₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₄a
   clear w₃₅ v₁₀q₃₄ s₃₄ v₁q₃₄ v₂q₃₄ v₃q₃₄ v₄q₃₄ v₅q₃₄ v₆q₃₄ v₇q₃₄ v₈q₃₄ v₉q₃₄ e₃₄c e₃₄b e₃₄a
   obtain ⟨w₃₆, e₃₆a, e₃₆b, e₃₆c⟩ := sub3ChainW_val (q := q₃₅) (o₁ := (12 * L)) (o₂ := (11 * L))
-      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₃₅]; lia) (by lia) (by lia) 1
+      (o₃ := (10 * L)) (o₄ := (9 * L)) (len := L) (10 * L) (3 * L) (by rw [s₃₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := 39916800 * c₁₁ + 3592512000 * c₁₂ + 177989011200 * c₁₃ + 6429398976000 * c₁₄) (V₂ := 39916800 * c₁₁ + 3113510400 * c₁₂ + 134399865600 * c₁₃ + 4249941696000 * c₁₄) (V₃ := 39916800 * c₁₁ + 2634508800 * c₁₂ + 97037740800 * c₁₃ + 2637143308800 * c₁₄)
-      v₁₃q₃₅ v₁₂q₃₅ v₁₁q₃₅ e₃₅ (by lia) (by lia) (by lia)
+      v₁₃q₃₅ v₁₂q₃₅ v₁₁q₃₅ e₃₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₃₆ = R.sub3Chain q₃₅ (12 * L) (11 * L) (10 * L) (9 * L) L 1 from rfl)] at w₃₆ e₃₆a e₃₆b e₃₆c
   clear_value q₃₆
   have s₃₆ := w₃₆.1.trans s₃₅
-  have v₁q₃₆ := (w₃₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₅
-  have v₂q₃₆ := (w₃₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₅
-  have v₃q₃₆ := (w₃₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₅
-  have v₄q₃₆ := (w₃₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₅
-  have v₅q₃₆ := (w₃₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₅
-  have v₆q₃₆ := (w₃₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₅
-  have v₇q₃₆ := (w₃₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₅
-  have v₈q₃₆ := (w₃₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₅
-  have v₉q₃₆ := (w₃₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₅
-  have v₁₀q₃₆ := (w₃₆.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₃₅
+  have v₁q₃₆ := (w₃₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₅
+  have v₂q₃₆ := (w₃₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₅
+  have v₃q₃₆ := (w₃₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₅
+  have v₄q₃₆ := (w₃₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₅
+  have v₅q₃₆ := (w₃₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₅
+  have v₆q₃₆ := (w₃₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₅
+  have v₇q₃₆ := (w₃₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₅
+  have v₈q₃₆ := (w₃₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₅
+  have v₉q₃₆ := (w₃₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₅
+  have v₁₀q₃₆ := (w₃₆.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₅
   clear w₃₆ v₁₃q₃₅ v₁₂q₃₅ v₁₁q₃₅ s₃₅ v₁q₃₅ v₂q₃₅ v₃q₃₅ v₄q₃₅ v₅q₃₅ v₆q₃₅ v₇q₃₅ v₈q₃₅ v₉q₃₅ e₃₅
-  obtain ⟨w₃₇, e₃₇⟩ := subMulWin_val (q := q₃₆) (o := (12 * L)) (len := L) (by rw [s₃₆]; lia) (11 * L) L 1
-      (by rw [s₃₆]; lia) (by lia) (by lia) (by decide)
-      (V := 479001600 * c₁₂ + 43589145600 * c₁₃ + 2179457280000 * c₁₄) e₃₆a e₃₆b (by lia)
+  obtain ⟨w₃₇, e₃₇⟩ := subMulWin_val (q := q₃₆) (o := (12 * L)) (len := L) (by rw [s₃₆]; lia -filterFacts +splitMatch) (11 * L) L 1
+      (by rw [s₃₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 479001600 * c₁₂ + 43589145600 * c₁₃ + 2179457280000 * c₁₄) e₃₆a e₃₆b (by lia -filterFacts +splitMatch)
   rw [← (show q₃₇ = R.subMulWin q₃₆ (12 * L) L (11 * L) L 1 from rfl)] at w₃₇ e₃₇
   clear_value q₃₇
   have s₃₇ := w₃₇.1.trans s₃₆
-  have v₁q₃₇ := (w₃₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₆
-  have v₂q₃₇ := (w₃₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₆
-  have v₃q₃₇ := (w₃₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₆
-  have v₄q₃₇ := (w₃₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₆
-  have v₅q₃₇ := (w₃₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₆
-  have v₆q₃₇ := (w₃₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₆
-  have v₇q₃₇ := (w₃₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₆
-  have v₈q₃₇ := (w₃₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₆
-  have v₉q₃₇ := (w₃₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₆
-  have v₁₀q₃₇ := (w₃₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₃₆
-  have v₁₁q₃₇ := (w₃₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₃₆c
-  have v₁₂q₃₇ := (w₃₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₃₆b
+  have v₁q₃₇ := (w₃₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₆
+  have v₂q₃₇ := (w₃₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₆
+  have v₃q₃₇ := (w₃₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₆
+  have v₄q₃₇ := (w₃₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₆
+  have v₅q₃₇ := (w₃₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₆
+  have v₆q₃₇ := (w₃₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₆
+  have v₇q₃₇ := (w₃₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₆
+  have v₈q₃₇ := (w₃₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₆
+  have v₉q₃₇ := (w₃₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₆
+  have v₁₀q₃₇ := (w₃₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₃₆
+  have v₁₁q₃₇ := (w₃₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₆c
+  have v₁₂q₃₇ := (w₃₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₆b
   clear w₃₇ e₃₆a s₃₆ v₁q₃₆ v₂q₃₆ v₃q₃₆ v₄q₃₆ v₅q₃₆ v₆q₃₆ v₇q₃₆ v₈q₃₆ v₉q₃₆ v₁₀q₃₆ e₃₆c e₃₆b
-  obtain ⟨w₃₈, e₃₈⟩ := subMulWin_val (q := q₃₇) (o := (11 * L)) (len := L) (by rw [s₃₇]; lia) (10 * L) L 1
-      (by rw [s₃₇]; lia) (by lia) (by lia) (by decide)
-      (V := 479001600 * c₁₂ + 37362124800 * c₁₃ + 1612798387200 * c₁₄) v₁₂q₃₇ v₁₁q₃₇ (by lia)
+  obtain ⟨w₃₈, e₃₈⟩ := subMulWin_val (q := q₃₇) (o := (11 * L)) (len := L) (by rw [s₃₇]; lia -filterFacts +splitMatch) (10 * L) L 1
+      (by rw [s₃₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 479001600 * c₁₂ + 37362124800 * c₁₃ + 1612798387200 * c₁₄) v₁₂q₃₇ v₁₁q₃₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₈ = R.subMulWin q₃₇ (11 * L) L (10 * L) L 1 from rfl)] at w₃₈ e₃₈
   clear_value q₃₈
   have s₃₈ := w₃₈.1.trans s₃₇
-  have v₁q₃₈ := (w₃₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₇
-  have v₂q₃₈ := (w₃₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₇
-  have v₃q₃₈ := (w₃₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₇
-  have v₄q₃₈ := (w₃₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₇
-  have v₅q₃₈ := (w₃₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₇
-  have v₆q₃₈ := (w₃₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₇
-  have v₇q₃₈ := (w₃₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₇
-  have v₈q₃₈ := (w₃₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₇
-  have v₉q₃₈ := (w₃₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₇
-  have v₁₀q₃₈ := (w₃₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₃₇
-  have v₁₁q₃₈ := (w₃₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₃₇
-  have v₁₃q₃₈ := (w₃₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₃₇
+  have v₁q₃₈ := (w₃₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₇
+  have v₂q₃₈ := (w₃₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₇
+  have v₃q₃₈ := (w₃₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₇
+  have v₄q₃₈ := (w₃₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₇
+  have v₅q₃₈ := (w₃₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₇
+  have v₆q₃₈ := (w₃₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₇
+  have v₇q₃₈ := (w₃₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₇
+  have v₈q₃₈ := (w₃₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₇
+  have v₉q₃₈ := (w₃₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₇
+  have v₁₀q₃₈ := (w₃₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₃₇
+  have v₁₁q₃₈ := (w₃₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₃₇
+  have v₁₃q₃₈ := (w₃₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₇
   clear w₃₈ v₁₂q₃₇ s₃₇ v₁q₃₇ v₂q₃₇ v₃q₃₇ v₄q₃₇ v₅q₃₇ v₆q₃₇ v₇q₃₇ v₈q₃₇ v₉q₃₇ v₁₀q₃₇ v₁₁q₃₇ e₃₇
-  obtain ⟨w₃₉, e₃₉⟩ := subMulWin_val (q := q₃₈) (o := (12 * L)) (len := L) (by rw [s₃₈]; lia) (11 * L) L 1
-      (by rw [s₃₈]; lia) (by lia) (by lia) (by decide)
-      (V := 6227020800 * c₁₃ + 566658892800 * c₁₄) v₁₃q₃₈ e₃₈ (by lia)
+  obtain ⟨w₃₉, e₃₉⟩ := subMulWin_val (q := q₃₈) (o := (12 * L)) (len := L) (by rw [s₃₈]; lia -filterFacts +splitMatch) (11 * L) L 1
+      (by rw [s₃₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := 6227020800 * c₁₃ + 566658892800 * c₁₄) v₁₃q₃₈ e₃₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₃₉ = R.subMulWin q₃₈ (12 * L) L (11 * L) L 1 from rfl)] at w₃₉ e₃₉
   clear_value q₃₉
   have s₃₉ := w₃₉.1.trans s₃₈
-  have v₁q₃₉ := (w₃₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₈
-  have v₂q₃₉ := (w₃₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₃₈
-  have v₃q₃₉ := (w₃₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₈
-  have v₄q₃₉ := (w₃₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₈
-  have v₅q₃₉ := (w₃₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₈
-  have v₆q₃₉ := (w₃₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₈
-  have v₇q₃₉ := (w₃₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₈
-  have v₈q₃₉ := (w₃₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₈
-  have v₉q₃₉ := (w₃₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₈
-  have v₁₀q₃₉ := (w₃₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₃₈
-  have v₁₁q₃₉ := (w₃₉.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₃₈
-  have v₁₂q₃₉ := (w₃₉.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₃₈
+  have v₁q₃₉ := (w₃₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₈
+  have v₂q₃₉ := (w₃₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₃₈
+  have v₃q₃₉ := (w₃₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₈
+  have v₄q₃₉ := (w₃₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₈
+  have v₅q₃₉ := (w₃₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₈
+  have v₆q₃₉ := (w₃₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₈
+  have v₇q₃₉ := (w₃₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₈
+  have v₈q₃₉ := (w₃₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₈
+  have v₉q₃₉ := (w₃₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₈
+  have v₁₀q₃₉ := (w₃₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₃₈
+  have v₁₁q₃₉ := (w₃₉.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₃₈
+  have v₁₂q₃₉ := (w₃₉.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₈
   clear w₃₉ v₁₃q₃₈ s₃₈ v₁q₃₈ v₂q₃₈ v₃q₃₈ v₄q₃₈ v₅q₃₈ v₆q₃₈ v₇q₃₈ v₈q₃₈ v₉q₃₈ v₁₀q₃₈ v₁₁q₃₈ e₃₈
-  obtain ⟨w₄₀, e₄₀⟩ := shrW_val (q := q₃₉) (o := L) (len := L) (by rw [s₃₉]; lia) 1 (by decide) (by decide)
-      (V := c₂ + 3 * c₃ + 7 * c₄ + 15 * c₅ + 31 * c₆ + 63 * c₇ + 127 * c₈ + 255 * c₉ + 511 * c₁₀ + 1023 * c₁₁ + 2047 * c₁₂ + 4095 * c₁₃ + 8191 * c₁₄) v₂q₃₉ (by lia)
+  obtain ⟨w₄₀, e₄₀⟩ := shrW_val (q := q₃₉) (o := L) (len := L) (by rw [s₃₉]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₂ + 3 * c₃ + 7 * c₄ + 15 * c₅ + 31 * c₆ + 63 * c₇ + 127 * c₈ + 255 * c₉ + 511 * c₁₀ + 1023 * c₁₁ + 2047 * c₁₂ + 4095 * c₁₃ + 8191 * c₁₄) v₂q₃₉ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₀ = R.shr q₃₉ L L 1 from rfl)] at w₄₀ e₄₀
   clear_value q₄₀
   have s₄₀ := w₄₀.1.trans s₃₉
-  have v₁q₄₀ := (w₄₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₃₉
-  have v₃q₄₀ := (w₄₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₃₉
-  have v₄q₄₀ := (w₄₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₃₉
-  have v₅q₄₀ := (w₄₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₃₉
-  have v₆q₄₀ := (w₄₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₃₉
-  have v₇q₄₀ := (w₄₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₃₉
-  have v₈q₄₀ := (w₄₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₃₉
-  have v₉q₄₀ := (w₄₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₃₉
-  have v₁₀q₄₀ := (w₄₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₃₉
-  have v₁₁q₄₀ := (w₄₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₃₉
-  have v₁₂q₄₀ := (w₄₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₃₉
-  have v₁₃q₄₀ := (w₄₀.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₃₉
+  have v₁q₄₀ := (w₄₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₃₉
+  have v₃q₄₀ := (w₄₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₃₉
+  have v₄q₄₀ := (w₄₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₃₉
+  have v₅q₄₀ := (w₄₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₃₉
+  have v₆q₄₀ := (w₄₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₃₉
+  have v₇q₄₀ := (w₄₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₃₉
+  have v₈q₄₀ := (w₄₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₃₉
+  have v₉q₄₀ := (w₄₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₃₉
+  have v₁₀q₄₀ := (w₄₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₃₉
+  have v₁₁q₄₀ := (w₄₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₃₉
+  have v₁₂q₄₀ := (w₄₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₃₉
+  have v₁₃q₄₀ := (w₄₀.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₃₉
   clear w₄₀ v₂q₃₉ s₃₉ v₁q₃₉ v₃q₃₉ v₄q₃₉ v₅q₃₉ v₆q₃₉ v₇q₃₉ v₈q₃₉ v₉q₃₉ v₁₀q₃₉ v₁₁q₃₉ v₁₂q₃₉ e₃₉
-  obtain ⟨w₄₁, e₄₁⟩ := divW_val (q := q₄₀) (o := (2 * L)) (len := L) (by rw [s₄₀]; lia) 3 (by decide) (by decide)
-      (V := 2 * c₃ + 12 * c₄ + 50 * c₅ + 180 * c₆ + 602 * c₇ + 1932 * c₈ + 6050 * c₉ + 18660 * c₁₀ + 57002 * c₁₁ + 173052 * c₁₂ + 523250 * c₁₃ + 1577940 * c₁₄) v₃q₄₀ (by lia)
+  obtain ⟨w₄₁, e₄₁⟩ := divW_val (q := q₄₀) (o := (2 * L)) (len := L) (by rw [s₄₀]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := 2 * c₃ + 12 * c₄ + 50 * c₅ + 180 * c₆ + 602 * c₇ + 1932 * c₈ + 6050 * c₉ + 18660 * c₁₀ + 57002 * c₁₁ + 173052 * c₁₂ + 523250 * c₁₃ + 1577940 * c₁₄) v₃q₄₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₁ = R.divExact q₄₀ (2 * L) L 3 from rfl)] at w₄₁ e₄₁
   clear_value q₄₁
   have s₄₁ := w₄₁.1.trans s₄₀
-  have v₁q₄₁ := (w₄₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₀
-  have v₂q₄₁ := (w₄₁.valAt_eq (lo := L) (n := L) (by lia)).trans e₄₀
-  have v₄q₄₁ := (w₄₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₀
-  have v₅q₄₁ := (w₄₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₀
-  have v₆q₄₁ := (w₄₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₀
-  have v₇q₄₁ := (w₄₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₀
-  have v₈q₄₁ := (w₄₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₀
-  have v₉q₄₁ := (w₄₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₀
-  have v₁₀q₄₁ := (w₄₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₀
-  have v₁₁q₄₁ := (w₄₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₀
-  have v₁₂q₄₁ := (w₄₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₀
-  have v₁₃q₄₁ := (w₄₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₀
+  have v₁q₄₁ := (w₄₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₀
+  have v₂q₄₁ := (w₄₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₀
+  have v₄q₄₁ := (w₄₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₀
+  have v₅q₄₁ := (w₄₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₀
+  have v₆q₄₁ := (w₄₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₀
+  have v₇q₄₁ := (w₄₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₀
+  have v₈q₄₁ := (w₄₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₀
+  have v₉q₄₁ := (w₄₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₀
+  have v₁₀q₄₁ := (w₄₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₀
+  have v₁₁q₄₁ := (w₄₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₀
+  have v₁₂q₄₁ := (w₄₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₀
+  have v₁₃q₄₁ := (w₄₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₀
   clear w₄₁ v₃q₄₀ s₄₀ v₁q₄₀ e₄₀ v₄q₄₀ v₅q₄₀ v₆q₄₀ v₇q₄₀ v₈q₄₀ v₉q₄₀ v₁₀q₄₀ v₁₁q₄₀ v₁₂q₄₀ v₁₃q₄₀
-  obtain ⟨w₄₂, e₄₂⟩ := shrW_val (q := q₄₁) (o := (2 * L)) (len := L) (by rw [s₄₁]; lia) 1 (by decide) (by decide)
-      (V := c₃ + 6 * c₄ + 25 * c₅ + 90 * c₆ + 301 * c₇ + 966 * c₈ + 3025 * c₉ + 9330 * c₁₀ + 28501 * c₁₁ + 86526 * c₁₂ + 261625 * c₁₃ + 788970 * c₁₄) e₄₁ (by lia)
+  obtain ⟨w₄₂, e₄₂⟩ := shrW_val (q := q₄₁) (o := (2 * L)) (len := L) (by rw [s₄₁]; lia -filterFacts +splitMatch) 1 (by decide) (by decide)
+      (V := c₃ + 6 * c₄ + 25 * c₅ + 90 * c₆ + 301 * c₇ + 966 * c₈ + 3025 * c₉ + 9330 * c₁₀ + 28501 * c₁₁ + 86526 * c₁₂ + 261625 * c₁₃ + 788970 * c₁₄) e₄₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₂ = R.shr q₄₁ (2 * L) L 1 from rfl)] at w₄₂ e₄₂
   clear_value q₄₂
   have s₄₂ := w₄₂.1.trans s₄₁
-  have v₁q₄₂ := (w₄₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₁
-  have v₂q₄₂ := (w₄₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₁
-  have v₄q₄₂ := (w₄₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₁
-  have v₅q₄₂ := (w₄₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₁
-  have v₆q₄₂ := (w₄₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₁
-  have v₇q₄₂ := (w₄₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₁
-  have v₈q₄₂ := (w₄₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₁
-  have v₉q₄₂ := (w₄₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₁
-  have v₁₀q₄₂ := (w₄₂.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₁
-  have v₁₁q₄₂ := (w₄₂.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₁
-  have v₁₂q₄₂ := (w₄₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₁
-  have v₁₃q₄₂ := (w₄₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₁
+  have v₁q₄₂ := (w₄₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₁
+  have v₂q₄₂ := (w₄₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₁
+  have v₄q₄₂ := (w₄₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₁
+  have v₅q₄₂ := (w₄₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₁
+  have v₆q₄₂ := (w₄₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₁
+  have v₇q₄₂ := (w₄₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₁
+  have v₈q₄₂ := (w₄₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₁
+  have v₉q₄₂ := (w₄₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₁
+  have v₁₀q₄₂ := (w₄₂.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₁
+  have v₁₁q₄₂ := (w₄₂.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₁
+  have v₁₂q₄₂ := (w₄₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₁
+  have v₁₃q₄₂ := (w₄₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₁
   clear w₄₂ e₄₁ s₄₁ v₁q₄₁ v₂q₄₁ v₄q₄₁ v₅q₄₁ v₆q₄₁ v₇q₄₁ v₈q₄₁ v₉q₄₁ v₁₀q₄₁ v₁₁q₄₁ v₁₂q₄₁ v₁₃q₄₁
-  obtain ⟨w₄₃, e₄₃⟩ := divW_val (q := q₄₂) (o := (3 * L)) (len := L) (by rw [s₄₂]; lia) 3 (by decide) (by decide)
-      (V := 8 * c₄ + 80 * c₅ + 520 * c₆ + 2800 * c₇ + 13608 * c₈ + 62160 * c₉ + 272840 * c₁₀ + 1166000 * c₁₁ + 4892008 * c₁₂ + 20260240 * c₁₃ + 83133960 * c₁₄) v₄q₄₂ (by lia)
+  obtain ⟨w₄₃, e₄₃⟩ := divW_val (q := q₄₂) (o := (3 * L)) (len := L) (by rw [s₄₂]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := 8 * c₄ + 80 * c₅ + 520 * c₆ + 2800 * c₇ + 13608 * c₈ + 62160 * c₉ + 272840 * c₁₀ + 1166000 * c₁₁ + 4892008 * c₁₂ + 20260240 * c₁₃ + 83133960 * c₁₄) v₄q₄₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₃ = R.divExact q₄₂ (3 * L) L 3 from rfl)] at w₄₃ e₄₃
   clear_value q₄₃
   have s₄₃ := w₄₃.1.trans s₄₂
-  have v₁q₄₃ := (w₄₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₂
-  have v₂q₄₃ := (w₄₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₂
-  have v₃q₄₃ := (w₄₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₄₂
-  have v₅q₄₃ := (w₄₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₂
-  have v₆q₄₃ := (w₄₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₂
-  have v₇q₄₃ := (w₄₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₂
-  have v₈q₄₃ := (w₄₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₂
-  have v₉q₄₃ := (w₄₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₂
-  have v₁₀q₄₃ := (w₄₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₂
-  have v₁₁q₄₃ := (w₄₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₂
-  have v₁₂q₄₃ := (w₄₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₂
-  have v₁₃q₄₃ := (w₄₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₂
+  have v₁q₄₃ := (w₄₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₂
+  have v₂q₄₃ := (w₄₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₂
+  have v₃q₄₃ := (w₄₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₂
+  have v₅q₄₃ := (w₄₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₂
+  have v₆q₄₃ := (w₄₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₂
+  have v₇q₄₃ := (w₄₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₂
+  have v₈q₄₃ := (w₄₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₂
+  have v₉q₄₃ := (w₄₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₂
+  have v₁₀q₄₃ := (w₄₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₂
+  have v₁₁q₄₃ := (w₄₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₂
+  have v₁₂q₄₃ := (w₄₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₂
+  have v₁₃q₄₃ := (w₄₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₂
   clear w₄₃ v₄q₄₂ s₄₂ v₁q₄₂ v₂q₄₂ e₄₂ v₅q₄₂ v₆q₄₂ v₇q₄₂ v₈q₄₂ v₉q₄₂ v₁₀q₄₂ v₁₁q₄₂ v₁₂q₄₂ v₁₃q₄₂
-  obtain ⟨w₄₄, e₄₄⟩ := shrW_val (q := q₄₃) (o := (3 * L)) (len := L) (by rw [s₄₃]; lia) 3 (by decide) (by decide)
-      (V := c₄ + 10 * c₅ + 65 * c₆ + 350 * c₇ + 1701 * c₈ + 7770 * c₉ + 34105 * c₁₀ + 145750 * c₁₁ + 611501 * c₁₂ + 2532530 * c₁₃ + 10391745 * c₁₄) e₄₃ (by lia)
+  obtain ⟨w₄₄, e₄₄⟩ := shrW_val (q := q₄₃) (o := (3 * L)) (len := L) (by rw [s₄₃]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₄ + 10 * c₅ + 65 * c₆ + 350 * c₇ + 1701 * c₈ + 7770 * c₉ + 34105 * c₁₀ + 145750 * c₁₁ + 611501 * c₁₂ + 2532530 * c₁₃ + 10391745 * c₁₄) e₄₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₄ = R.shr q₄₃ (3 * L) L 3 from rfl)] at w₄₄ e₄₄
   clear_value q₄₄
   have s₄₄ := w₄₄.1.trans s₄₃
-  have v₁q₄₄ := (w₄₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₃
-  have v₂q₄₄ := (w₄₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₃
-  have v₃q₄₄ := (w₄₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₃
-  have v₅q₄₄ := (w₄₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₃
-  have v₆q₄₄ := (w₄₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₃
-  have v₇q₄₄ := (w₄₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₃
-  have v₈q₄₄ := (w₄₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₃
-  have v₉q₄₄ := (w₄₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₃
-  have v₁₀q₄₄ := (w₄₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₃
-  have v₁₁q₄₄ := (w₄₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₃
-  have v₁₂q₄₄ := (w₄₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₃
-  have v₁₃q₄₄ := (w₄₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₃
+  have v₁q₄₄ := (w₄₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₃
+  have v₂q₄₄ := (w₄₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₃
+  have v₃q₄₄ := (w₄₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₃
+  have v₅q₄₄ := (w₄₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₃
+  have v₆q₄₄ := (w₄₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₃
+  have v₇q₄₄ := (w₄₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₃
+  have v₈q₄₄ := (w₄₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₃
+  have v₉q₄₄ := (w₄₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₃
+  have v₁₀q₄₄ := (w₄₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₃
+  have v₁₁q₄₄ := (w₄₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₃
+  have v₁₂q₄₄ := (w₄₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₃
+  have v₁₃q₄₄ := (w₄₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₃
   clear w₄₄ e₄₃ s₄₃ v₁q₄₃ v₂q₄₃ v₃q₄₃ v₅q₄₃ v₆q₄₃ v₇q₄₃ v₈q₄₃ v₉q₄₃ v₁₀q₄₃ v₁₁q₄₃ v₁₂q₄₃ v₁₃q₄₃
-  obtain ⟨w₄₅, e₄₅⟩ := divW_val (q := q₄₄) (o := (4 * L)) (len := L) (by rw [s₄₄]; lia) 15 (by decide) (by decide)
-      (V := 8 * c₅ + 120 * c₆ + 1120 * c₇ + 8400 * c₈ + 55608 * c₉ + 340200 * c₁₀ + 1973840 * c₁₁ + 11035200 * c₁₂ + 60068008 * c₁₃ + 320600280 * c₁₄) v₅q₄₄ (by lia)
+  obtain ⟨w₄₅, e₄₅⟩ := divW_val (q := q₄₄) (o := (4 * L)) (len := L) (by rw [s₄₄]; lia -filterFacts +splitMatch) 15 (by decide) (by decide)
+      (V := 8 * c₅ + 120 * c₆ + 1120 * c₇ + 8400 * c₈ + 55608 * c₉ + 340200 * c₁₀ + 1973840 * c₁₁ + 11035200 * c₁₂ + 60068008 * c₁₃ + 320600280 * c₁₄) v₅q₄₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₅ = R.divExact q₄₄ (4 * L) L 15 from rfl)] at w₄₅ e₄₅
   clear_value q₄₅
   have s₄₅ := w₄₅.1.trans s₄₄
-  have v₁q₄₅ := (w₄₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₄
-  have v₂q₄₅ := (w₄₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₄
-  have v₃q₄₅ := (w₄₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₄
-  have v₄q₄₅ := (w₄₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₄₄
-  have v₆q₄₅ := (w₄₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₄
-  have v₇q₄₅ := (w₄₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₄
-  have v₈q₄₅ := (w₄₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₄
-  have v₉q₄₅ := (w₄₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₄
-  have v₁₀q₄₅ := (w₄₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₄
-  have v₁₁q₄₅ := (w₄₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₄
-  have v₁₂q₄₅ := (w₄₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₄
-  have v₁₃q₄₅ := (w₄₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₄
+  have v₁q₄₅ := (w₄₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₄
+  have v₂q₄₅ := (w₄₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₄
+  have v₃q₄₅ := (w₄₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₄
+  have v₄q₄₅ := (w₄₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₄
+  have v₆q₄₅ := (w₄₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₄
+  have v₇q₄₅ := (w₄₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₄
+  have v₈q₄₅ := (w₄₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₄
+  have v₉q₄₅ := (w₄₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₄
+  have v₁₀q₄₅ := (w₄₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₄
+  have v₁₁q₄₅ := (w₄₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₄
+  have v₁₂q₄₅ := (w₄₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₄
+  have v₁₃q₄₅ := (w₄₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₄
   clear w₄₅ v₅q₄₄ s₄₄ v₁q₄₄ v₂q₄₄ v₃q₄₄ e₄₄ v₆q₄₄ v₇q₄₄ v₈q₄₄ v₉q₄₄ v₁₀q₄₄ v₁₁q₄₄ v₁₂q₄₄ v₁₃q₄₄
-  obtain ⟨w₄₆, e₄₆⟩ := shrW_val (q := q₄₅) (o := (4 * L)) (len := L) (by rw [s₄₅]; lia) 3 (by decide) (by decide)
-      (V := c₅ + 15 * c₆ + 140 * c₇ + 1050 * c₈ + 6951 * c₉ + 42525 * c₁₀ + 246730 * c₁₁ + 1379400 * c₁₂ + 7508501 * c₁₃ + 40075035 * c₁₄) e₄₅ (by lia)
+  obtain ⟨w₄₆, e₄₆⟩ := shrW_val (q := q₄₅) (o := (4 * L)) (len := L) (by rw [s₄₅]; lia -filterFacts +splitMatch) 3 (by decide) (by decide)
+      (V := c₅ + 15 * c₆ + 140 * c₇ + 1050 * c₈ + 6951 * c₉ + 42525 * c₁₀ + 246730 * c₁₁ + 1379400 * c₁₂ + 7508501 * c₁₃ + 40075035 * c₁₄) e₄₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₆ = R.shr q₄₅ (4 * L) L 3 from rfl)] at w₄₆ e₄₆
   clear_value q₄₆
   have s₄₆ := w₄₆.1.trans s₄₅
-  have v₁q₄₆ := (w₄₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₅
-  have v₂q₄₆ := (w₄₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₅
-  have v₃q₄₆ := (w₄₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₅
-  have v₄q₄₆ := (w₄₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₅
-  have v₆q₄₆ := (w₄₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₅
-  have v₇q₄₆ := (w₄₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₅
-  have v₈q₄₆ := (w₄₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₅
-  have v₉q₄₆ := (w₄₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₅
-  have v₁₀q₄₆ := (w₄₆.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₅
-  have v₁₁q₄₆ := (w₄₆.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₅
-  have v₁₂q₄₆ := (w₄₆.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₅
-  have v₁₃q₄₆ := (w₄₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₅
+  have v₁q₄₆ := (w₄₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₅
+  have v₂q₄₆ := (w₄₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₅
+  have v₃q₄₆ := (w₄₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₅
+  have v₄q₄₆ := (w₄₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₅
+  have v₆q₄₆ := (w₄₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₅
+  have v₇q₄₆ := (w₄₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₅
+  have v₈q₄₆ := (w₄₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₅
+  have v₉q₄₆ := (w₄₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₅
+  have v₁₀q₄₆ := (w₄₆.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₅
+  have v₁₁q₄₆ := (w₄₆.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₅
+  have v₁₂q₄₆ := (w₄₆.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₅
+  have v₁₃q₄₆ := (w₄₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₅
   clear w₄₆ e₄₅ s₄₅ v₁q₄₅ v₂q₄₅ v₃q₄₅ v₄q₄₅ v₆q₄₅ v₇q₄₅ v₈q₄₅ v₉q₄₅ v₁₀q₄₅ v₁₁q₄₅ v₁₂q₄₅ v₁₃q₄₅
-  obtain ⟨w₄₇, e₄₇⟩ := divW_val (q := q₄₆) (o := (5 * L)) (len := L) (by rw [s₄₆]; lia) 45 (by decide) (by decide)
-      (V := 16 * c₆ + 336 * c₇ + 4256 * c₈ + 42336 * c₉ + 365232 * c₁₀ + 2871792 * c₁₁ + 21178432 * c₁₂ + 149140992 * c₁₃ + 1014981968 * c₁₄) v₆q₄₆ (by lia)
+  obtain ⟨w₄₇, e₄₇⟩ := divW_val (q := q₄₆) (o := (5 * L)) (len := L) (by rw [s₄₆]; lia -filterFacts +splitMatch) 45 (by decide) (by decide)
+      (V := 16 * c₆ + 336 * c₇ + 4256 * c₈ + 42336 * c₉ + 365232 * c₁₀ + 2871792 * c₁₁ + 21178432 * c₁₂ + 149140992 * c₁₃ + 1014981968 * c₁₄) v₆q₄₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₇ = R.divExact q₄₆ (5 * L) L 45 from rfl)] at w₄₇ e₄₇
   clear_value q₄₇
   have s₄₇ := w₄₇.1.trans s₄₆
-  have v₁q₄₇ := (w₄₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₆
-  have v₂q₄₇ := (w₄₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₆
-  have v₃q₄₇ := (w₄₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₆
-  have v₄q₄₇ := (w₄₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₆
-  have v₅q₄₇ := (w₄₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₄₆
-  have v₇q₄₇ := (w₄₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₆
-  have v₈q₄₇ := (w₄₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₆
-  have v₉q₄₇ := (w₄₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₆
-  have v₁₀q₄₇ := (w₄₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₆
-  have v₁₁q₄₇ := (w₄₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₆
-  have v₁₂q₄₇ := (w₄₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₆
-  have v₁₃q₄₇ := (w₄₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₆
+  have v₁q₄₇ := (w₄₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₆
+  have v₂q₄₇ := (w₄₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₆
+  have v₃q₄₇ := (w₄₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₆
+  have v₄q₄₇ := (w₄₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₆
+  have v₅q₄₇ := (w₄₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₆
+  have v₇q₄₇ := (w₄₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₆
+  have v₈q₄₇ := (w₄₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₆
+  have v₉q₄₇ := (w₄₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₆
+  have v₁₀q₄₇ := (w₄₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₆
+  have v₁₁q₄₇ := (w₄₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₆
+  have v₁₂q₄₇ := (w₄₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₆
+  have v₁₃q₄₇ := (w₄₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₆
   clear w₄₇ v₆q₄₆ s₄₆ v₁q₄₆ v₂q₄₆ v₃q₄₆ v₄q₄₆ e₄₆ v₇q₄₆ v₈q₄₆ v₉q₄₆ v₁₀q₄₆ v₁₁q₄₆ v₁₂q₄₆ v₁₃q₄₆
-  obtain ⟨w₄₈, e₄₈⟩ := shrW_val (q := q₄₇) (o := (5 * L)) (len := L) (by rw [s₄₇]; lia) 4 (by decide) (by decide)
-      (V := c₆ + 21 * c₇ + 266 * c₈ + 2646 * c₉ + 22827 * c₁₀ + 179487 * c₁₁ + 1323652 * c₁₂ + 9321312 * c₁₃ + 63436373 * c₁₄) e₄₇ (by lia)
+  obtain ⟨w₄₈, e₄₈⟩ := shrW_val (q := q₄₇) (o := (5 * L)) (len := L) (by rw [s₄₇]; lia -filterFacts +splitMatch) 4 (by decide) (by decide)
+      (V := c₆ + 21 * c₇ + 266 * c₈ + 2646 * c₉ + 22827 * c₁₀ + 179487 * c₁₁ + 1323652 * c₁₂ + 9321312 * c₁₃ + 63436373 * c₁₄) e₄₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₈ = R.shr q₄₇ (5 * L) L 4 from rfl)] at w₄₈ e₄₈
   clear_value q₄₈
   have s₄₈ := w₄₈.1.trans s₄₇
-  have v₁q₄₈ := (w₄₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₇
-  have v₂q₄₈ := (w₄₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₇
-  have v₃q₄₈ := (w₄₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₇
-  have v₄q₄₈ := (w₄₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₇
-  have v₅q₄₈ := (w₄₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₇
-  have v₇q₄₈ := (w₄₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₄₇
-  have v₈q₄₈ := (w₄₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₇
-  have v₉q₄₈ := (w₄₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₇
-  have v₁₀q₄₈ := (w₄₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₇
-  have v₁₁q₄₈ := (w₄₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₇
-  have v₁₂q₄₈ := (w₄₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₇
-  have v₁₃q₄₈ := (w₄₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₇
+  have v₁q₄₈ := (w₄₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₇
+  have v₂q₄₈ := (w₄₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₇
+  have v₃q₄₈ := (w₄₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₇
+  have v₄q₄₈ := (w₄₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₇
+  have v₅q₄₈ := (w₄₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₇
+  have v₇q₄₈ := (w₄₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₄₇
+  have v₈q₄₈ := (w₄₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₇
+  have v₉q₄₈ := (w₄₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₇
+  have v₁₀q₄₈ := (w₄₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₇
+  have v₁₁q₄₈ := (w₄₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₇
+  have v₁₂q₄₈ := (w₄₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₇
+  have v₁₃q₄₈ := (w₄₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₇
   clear w₄₈ e₄₇ s₄₇ v₁q₄₇ v₂q₄₇ v₃q₄₇ v₄q₄₇ v₅q₄₇ v₇q₄₇ v₈q₄₇ v₉q₄₇ v₁₀q₄₇ v₁₁q₄₇ v₁₂q₄₇ v₁₃q₄₇
-  obtain ⟨w₄₉, e₄₉⟩ := divW_val (q := q₄₈) (o := (6 * L)) (len := L) (by rw [s₄₈]; lia) 315 (by decide) (by decide)
-      (V := 16 * c₇ + 448 * c₈ + 7392 * c₉ + 94080 * c₁₀ + 1023792 * c₁₁ + 10038336 * c₁₂ + 91446784 * c₁₃ + 789268480 * c₁₄) v₇q₄₈ (by lia)
+  obtain ⟨w₄₉, e₄₉⟩ := divW_val (q := q₄₈) (o := (6 * L)) (len := L) (by rw [s₄₈]; lia -filterFacts +splitMatch) 315 (by decide) (by decide)
+      (V := 16 * c₇ + 448 * c₈ + 7392 * c₉ + 94080 * c₁₀ + 1023792 * c₁₁ + 10038336 * c₁₂ + 91446784 * c₁₃ + 789268480 * c₁₄) v₇q₄₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₄₉ = R.divExact q₄₈ (6 * L) L 315 from rfl)] at w₄₉ e₄₉
   clear_value q₄₉
   have s₄₉ := w₄₉.1.trans s₄₈
-  have v₁q₄₉ := (w₄₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₈
-  have v₂q₄₉ := (w₄₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₈
-  have v₃q₄₉ := (w₄₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₈
-  have v₄q₄₉ := (w₄₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₈
-  have v₅q₄₉ := (w₄₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₈
-  have v₆q₄₉ := (w₄₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₄₈
-  have v₈q₄₉ := (w₄₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₈
-  have v₉q₄₉ := (w₄₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₈
-  have v₁₀q₄₉ := (w₄₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₈
-  have v₁₁q₄₉ := (w₄₉.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₈
-  have v₁₂q₄₉ := (w₄₉.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₈
-  have v₁₃q₄₉ := (w₄₉.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₈
+  have v₁q₄₉ := (w₄₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₈
+  have v₂q₄₉ := (w₄₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₈
+  have v₃q₄₉ := (w₄₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₈
+  have v₄q₄₉ := (w₄₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₈
+  have v₅q₄₉ := (w₄₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₈
+  have v₆q₄₉ := (w₄₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₄₈
+  have v₈q₄₉ := (w₄₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₈
+  have v₉q₄₉ := (w₄₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₈
+  have v₁₀q₄₉ := (w₄₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₈
+  have v₁₁q₄₉ := (w₄₉.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₈
+  have v₁₂q₄₉ := (w₄₉.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₈
+  have v₁₃q₄₉ := (w₄₉.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₈
   clear w₄₉ v₇q₄₈ s₄₈ v₁q₄₈ v₂q₄₈ v₃q₄₈ v₄q₄₈ v₅q₄₈ e₄₈ v₈q₄₈ v₉q₄₈ v₁₀q₄₈ v₁₁q₄₈ v₁₂q₄₈ v₁₃q₄₈
-  obtain ⟨w₅₀, e₅₀⟩ := shrW_val (q := q₄₉) (o := (6 * L)) (len := L) (by rw [s₄₉]; lia) 4 (by decide) (by decide)
-      (V := c₇ + 28 * c₈ + 462 * c₉ + 5880 * c₁₀ + 63987 * c₁₁ + 627396 * c₁₂ + 5715424 * c₁₃ + 49329280 * c₁₄) e₄₉ (by lia)
+  obtain ⟨w₅₀, e₅₀⟩ := shrW_val (q := q₄₉) (o := (6 * L)) (len := L) (by rw [s₄₉]; lia -filterFacts +splitMatch) 4 (by decide) (by decide)
+      (V := c₇ + 28 * c₈ + 462 * c₉ + 5880 * c₁₀ + 63987 * c₁₁ + 627396 * c₁₂ + 5715424 * c₁₃ + 49329280 * c₁₄) e₄₉ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₀ = R.shr q₄₉ (6 * L) L 4 from rfl)] at w₅₀ e₅₀
   clear_value q₅₀
   have s₅₀ := w₅₀.1.trans s₄₉
-  have v₁q₅₀ := (w₅₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₄₉
-  have v₂q₅₀ := (w₅₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₄₉
-  have v₃q₅₀ := (w₅₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₄₉
-  have v₄q₅₀ := (w₅₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₄₉
-  have v₅q₅₀ := (w₅₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₄₉
-  have v₆q₅₀ := (w₅₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₄₉
-  have v₈q₅₀ := (w₅₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₄₉
-  have v₉q₅₀ := (w₅₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₄₉
-  have v₁₀q₅₀ := (w₅₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₄₉
-  have v₁₁q₅₀ := (w₅₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₄₉
-  have v₁₂q₅₀ := (w₅₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₄₉
-  have v₁₃q₅₀ := (w₅₀.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₄₉
+  have v₁q₅₀ := (w₅₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₄₉
+  have v₂q₅₀ := (w₅₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₄₉
+  have v₃q₅₀ := (w₅₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₄₉
+  have v₄q₅₀ := (w₅₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₄₉
+  have v₅q₅₀ := (w₅₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₄₉
+  have v₆q₅₀ := (w₅₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₄₉
+  have v₈q₅₀ := (w₅₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₄₉
+  have v₉q₅₀ := (w₅₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₄₉
+  have v₁₀q₅₀ := (w₅₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₄₉
+  have v₁₁q₅₀ := (w₅₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₄₉
+  have v₁₂q₅₀ := (w₅₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₄₉
+  have v₁₃q₅₀ := (w₅₀.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₄₉
   clear w₅₀ e₄₉ s₄₉ v₁q₄₉ v₂q₄₉ v₃q₄₉ v₄q₄₉ v₅q₄₉ v₆q₄₉ v₈q₄₉ v₉q₄₉ v₁₀q₄₉ v₁₁q₄₉ v₁₂q₄₉ v₁₃q₄₉
-  obtain ⟨w₅₁, e₅₁⟩ := divW_val (q := q₅₀) (o := (7 * L)) (len := L) (by rw [s₅₀]; lia) 315 (by decide) (by decide)
-      (V := 128 * c₈ + 4608 * c₉ + 96000 * c₁₀ + 1520640 * c₁₁ + 20355456 * c₁₂ + 243150336 * c₁₃ + 2676776960 * c₁₄) v₈q₅₀ (by lia)
+  obtain ⟨w₅₁, e₅₁⟩ := divW_val (q := q₅₀) (o := (7 * L)) (len := L) (by rw [s₅₀]; lia -filterFacts +splitMatch) 315 (by decide) (by decide)
+      (V := 128 * c₈ + 4608 * c₉ + 96000 * c₁₀ + 1520640 * c₁₁ + 20355456 * c₁₂ + 243150336 * c₁₃ + 2676776960 * c₁₄) v₈q₅₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₁ = R.divExact q₅₀ (7 * L) L 315 from rfl)] at w₅₁ e₅₁
   clear_value q₅₁
   have s₅₁ := w₅₁.1.trans s₅₀
-  have v₁q₅₁ := (w₅₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₀
-  have v₂q₅₁ := (w₅₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₀
-  have v₃q₅₁ := (w₅₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₀
-  have v₄q₅₁ := (w₅₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₀
-  have v₅q₅₁ := (w₅₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₀
-  have v₆q₅₁ := (w₅₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₀
-  have v₇q₅₁ := (w₅₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₅₀
-  have v₉q₅₁ := (w₅₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₀
-  have v₁₀q₅₁ := (w₅₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅₀
-  have v₁₁q₅₁ := (w₅₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₅₀
-  have v₁₂q₅₁ := (w₅₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₀
-  have v₁₃q₅₁ := (w₅₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₀
+  have v₁q₅₁ := (w₅₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₀
+  have v₂q₅₁ := (w₅₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₀
+  have v₃q₅₁ := (w₅₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₀
+  have v₄q₅₁ := (w₅₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₀
+  have v₅q₅₁ := (w₅₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₀
+  have v₆q₅₁ := (w₅₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₀
+  have v₇q₅₁ := (w₅₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₀
+  have v₉q₅₁ := (w₅₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₀
+  have v₁₀q₅₁ := (w₅₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅₀
+  have v₁₁q₅₁ := (w₅₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₅₀
+  have v₁₂q₅₁ := (w₅₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₀
+  have v₁₃q₅₁ := (w₅₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₀
   clear w₅₁ v₈q₅₀ s₅₀ v₁q₅₀ v₂q₅₀ v₃q₅₀ v₄q₅₀ v₅q₅₀ v₆q₅₀ e₅₀ v₉q₅₀ v₁₀q₅₀ v₁₁q₅₀ v₁₂q₅₀ v₁₃q₅₀
-  obtain ⟨w₅₂, e₅₂⟩ := shrW_val (q := q₅₁) (o := (7 * L)) (len := L) (by rw [s₅₁]; lia) 7 (by decide) (by decide)
-      (V := c₈ + 36 * c₉ + 750 * c₁₀ + 11880 * c₁₁ + 159027 * c₁₂ + 1899612 * c₁₃ + 20912320 * c₁₄) e₅₁ (by lia)
+  obtain ⟨w₅₂, e₅₂⟩ := shrW_val (q := q₅₁) (o := (7 * L)) (len := L) (by rw [s₅₁]; lia -filterFacts +splitMatch) 7 (by decide) (by decide)
+      (V := c₈ + 36 * c₉ + 750 * c₁₀ + 11880 * c₁₁ + 159027 * c₁₂ + 1899612 * c₁₃ + 20912320 * c₁₄) e₅₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₂ = R.shr q₅₁ (7 * L) L 7 from rfl)] at w₅₂ e₅₂
   clear_value q₅₂
   have s₅₂ := w₅₂.1.trans s₅₁
-  have v₁q₅₂ := (w₅₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₁
-  have v₂q₅₂ := (w₅₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₁
-  have v₃q₅₂ := (w₅₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₁
-  have v₄q₅₂ := (w₅₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₁
-  have v₅q₅₂ := (w₅₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₁
-  have v₆q₅₂ := (w₅₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₁
-  have v₇q₅₂ := (w₅₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₁
-  have v₉q₅₂ := (w₅₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₁
-  have v₁₀q₅₂ := (w₅₂.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅₁
-  have v₁₁q₅₂ := (w₅₂.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₅₁
-  have v₁₂q₅₂ := (w₅₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₁
-  have v₁₃q₅₂ := (w₅₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₁
+  have v₁q₅₂ := (w₅₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₁
+  have v₂q₅₂ := (w₅₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₁
+  have v₃q₅₂ := (w₅₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₁
+  have v₄q₅₂ := (w₅₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₁
+  have v₅q₅₂ := (w₅₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₁
+  have v₆q₅₂ := (w₅₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₁
+  have v₇q₅₂ := (w₅₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₁
+  have v₉q₅₂ := (w₅₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₁
+  have v₁₀q₅₂ := (w₅₂.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅₁
+  have v₁₁q₅₂ := (w₅₂.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₅₁
+  have v₁₂q₅₂ := (w₅₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₁
+  have v₁₃q₅₂ := (w₅₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₁
   clear w₅₂ e₅₁ s₅₁ v₁q₅₁ v₂q₅₁ v₃q₅₁ v₄q₅₁ v₅q₅₁ v₆q₅₁ v₇q₅₁ v₉q₅₁ v₁₀q₅₁ v₁₁q₅₁ v₁₂q₅₁ v₁₃q₅₁
-  obtain ⟨w₅₃, e₅₃⟩ := divW_val (q := q₅₂) (o := (8 * L)) (len := L) (by rw [s₅₂]; lia) 2835 (by decide) (by decide)
-      (V := 128 * c₉ + 5760 * c₁₀ + 147840 * c₁₁ + 2851200 * c₁₂ + 46016256 * c₁₃ + 657296640 * c₁₄) v₉q₅₂ (by lia)
+  obtain ⟨w₅₃, e₅₃⟩ := divW_val (q := q₅₂) (o := (8 * L)) (len := L) (by rw [s₅₂]; lia -filterFacts +splitMatch) 2835 (by decide) (by decide)
+      (V := 128 * c₉ + 5760 * c₁₀ + 147840 * c₁₁ + 2851200 * c₁₂ + 46016256 * c₁₃ + 657296640 * c₁₄) v₉q₅₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₃ = R.divExact q₅₂ (8 * L) L 2835 from rfl)] at w₅₃ e₅₃
   clear_value q₅₃
   have s₅₃ := w₅₃.1.trans s₅₂
-  have v₁q₅₃ := (w₅₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₂
-  have v₂q₅₃ := (w₅₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₂
-  have v₃q₅₃ := (w₅₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₂
-  have v₄q₅₃ := (w₅₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₂
-  have v₅q₅₃ := (w₅₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₂
-  have v₆q₅₃ := (w₅₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₂
-  have v₇q₅₃ := (w₅₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₂
-  have v₈q₅₃ := (w₅₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₅₂
-  have v₁₀q₅₃ := (w₅₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅₂
-  have v₁₁q₅₃ := (w₅₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₅₂
-  have v₁₂q₅₃ := (w₅₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₂
-  have v₁₃q₅₃ := (w₅₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₂
+  have v₁q₅₃ := (w₅₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₂
+  have v₂q₅₃ := (w₅₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₂
+  have v₃q₅₃ := (w₅₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₂
+  have v₄q₅₃ := (w₅₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₂
+  have v₅q₅₃ := (w₅₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₂
+  have v₆q₅₃ := (w₅₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₂
+  have v₇q₅₃ := (w₅₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₂
+  have v₈q₅₃ := (w₅₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₂
+  have v₁₀q₅₃ := (w₅₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅₂
+  have v₁₁q₅₃ := (w₅₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₅₂
+  have v₁₂q₅₃ := (w₅₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₂
+  have v₁₃q₅₃ := (w₅₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₂
   clear w₅₃ v₉q₅₂ s₅₂ v₁q₅₂ v₂q₅₂ v₃q₅₂ v₄q₅₂ v₅q₅₂ v₆q₅₂ v₇q₅₂ e₅₂ v₁₀q₅₂ v₁₁q₅₂ v₁₂q₅₂ v₁₃q₅₂
-  obtain ⟨w₅₄, e₅₄⟩ := shrW_val (q := q₅₃) (o := (8 * L)) (len := L) (by rw [s₅₃]; lia) 7 (by decide) (by decide)
-      (V := c₉ + 45 * c₁₀ + 1155 * c₁₁ + 22275 * c₁₂ + 359502 * c₁₃ + 5135130 * c₁₄) e₅₃ (by lia)
+  obtain ⟨w₅₄, e₅₄⟩ := shrW_val (q := q₅₃) (o := (8 * L)) (len := L) (by rw [s₅₃]; lia -filterFacts +splitMatch) 7 (by decide) (by decide)
+      (V := c₉ + 45 * c₁₀ + 1155 * c₁₁ + 22275 * c₁₂ + 359502 * c₁₃ + 5135130 * c₁₄) e₅₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₄ = R.shr q₅₃ (8 * L) L 7 from rfl)] at w₅₄ e₅₄
   clear_value q₅₄
   have s₅₄ := w₅₄.1.trans s₅₃
-  have v₁q₅₄ := (w₅₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₃
-  have v₂q₅₄ := (w₅₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₃
-  have v₃q₅₄ := (w₅₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₃
-  have v₄q₅₄ := (w₅₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₃
-  have v₅q₅₄ := (w₅₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₃
-  have v₆q₅₄ := (w₅₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₃
-  have v₇q₅₄ := (w₅₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₃
-  have v₈q₅₄ := (w₅₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₃
-  have v₁₀q₅₄ := (w₅₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅₃
-  have v₁₁q₅₄ := (w₅₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₅₃
-  have v₁₂q₅₄ := (w₅₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₃
-  have v₁₃q₅₄ := (w₅₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₃
+  have v₁q₅₄ := (w₅₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₃
+  have v₂q₅₄ := (w₅₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₃
+  have v₃q₅₄ := (w₅₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₃
+  have v₄q₅₄ := (w₅₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₃
+  have v₅q₅₄ := (w₅₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₃
+  have v₆q₅₄ := (w₅₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₃
+  have v₇q₅₄ := (w₅₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₃
+  have v₈q₅₄ := (w₅₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₃
+  have v₁₀q₅₄ := (w₅₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅₃
+  have v₁₁q₅₄ := (w₅₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₅₃
+  have v₁₂q₅₄ := (w₅₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₃
+  have v₁₃q₅₄ := (w₅₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₃
   clear w₅₄ e₅₃ s₅₃ v₁q₅₃ v₂q₅₃ v₃q₅₃ v₄q₅₃ v₅q₅₃ v₆q₅₃ v₇q₅₃ v₈q₅₃ v₁₀q₅₃ v₁₁q₅₃ v₁₂q₅₃ v₁₃q₅₃
-  obtain ⟨w₅₅, e₅₅⟩ := divW_val (q := q₅₄) (o := (9 * L)) (len := L) (by rw [s₅₄]; lia) 14175 (by decide) (by decide)
-      (V := 256 * c₁₀ + 14080 * c₁₁ + 436480 * c₁₂ + 10067200 * c₁₃ + 192704512 * c₁₄) v₁₀q₅₄ (by lia)
+  obtain ⟨w₅₅, e₅₅⟩ := divW_val (q := q₅₄) (o := (9 * L)) (len := L) (by rw [s₅₄]; lia -filterFacts +splitMatch) 14175 (by decide) (by decide)
+      (V := 256 * c₁₀ + 14080 * c₁₁ + 436480 * c₁₂ + 10067200 * c₁₃ + 192704512 * c₁₄) v₁₀q₅₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₅ = R.divExact q₅₄ (9 * L) L 14175 from rfl)] at w₅₅ e₅₅
   clear_value q₅₅
   have s₅₅ := w₅₅.1.trans s₅₄
-  have v₁q₅₅ := (w₅₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₄
-  have v₂q₅₅ := (w₅₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₄
-  have v₃q₅₅ := (w₅₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₄
-  have v₄q₅₅ := (w₅₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₄
-  have v₅q₅₅ := (w₅₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₄
-  have v₆q₅₅ := (w₅₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₄
-  have v₇q₅₅ := (w₅₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₄
-  have v₈q₅₅ := (w₅₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₄
-  have v₉q₅₅ := (w₅₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₅₄
-  have v₁₁q₅₅ := (w₅₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₅₄
-  have v₁₂q₅₅ := (w₅₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₄
-  have v₁₃q₅₅ := (w₅₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₄
+  have v₁q₅₅ := (w₅₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₄
+  have v₂q₅₅ := (w₅₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₄
+  have v₃q₅₅ := (w₅₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₄
+  have v₄q₅₅ := (w₅₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₄
+  have v₅q₅₅ := (w₅₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₄
+  have v₆q₅₅ := (w₅₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₄
+  have v₇q₅₅ := (w₅₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₄
+  have v₈q₅₅ := (w₅₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₄
+  have v₉q₅₅ := (w₅₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₄
+  have v₁₁q₅₅ := (w₅₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₅₄
+  have v₁₂q₅₅ := (w₅₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₄
+  have v₁₃q₅₅ := (w₅₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₄
   clear w₅₅ v₁₀q₅₄ s₅₄ v₁q₅₄ v₂q₅₄ v₃q₅₄ v₄q₅₄ v₅q₅₄ v₆q₅₄ v₇q₅₄ v₈q₅₄ e₅₄ v₁₁q₅₄ v₁₂q₅₄ v₁₃q₅₄
-  obtain ⟨w₅₆, e₅₆⟩ := shrW_val (q := q₅₅) (o := (9 * L)) (len := L) (by rw [s₅₅]; lia) 8 (by decide) (by decide)
-      (V := c₁₀ + 55 * c₁₁ + 1705 * c₁₂ + 39325 * c₁₃ + 752752 * c₁₄) e₅₅ (by lia)
+  obtain ⟨w₅₆, e₅₆⟩ := shrW_val (q := q₅₅) (o := (9 * L)) (len := L) (by rw [s₅₅]; lia -filterFacts +splitMatch) 8 (by decide) (by decide)
+      (V := c₁₀ + 55 * c₁₁ + 1705 * c₁₂ + 39325 * c₁₃ + 752752 * c₁₄) e₅₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₆ = R.shr q₅₅ (9 * L) L 8 from rfl)] at w₅₆ e₅₆
   clear_value q₅₆
   have s₅₆ := w₅₆.1.trans s₅₅
-  have v₁q₅₆ := (w₅₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₅
-  have v₂q₅₆ := (w₅₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₅
-  have v₃q₅₆ := (w₅₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₅
-  have v₄q₅₆ := (w₅₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₅
-  have v₅q₅₆ := (w₅₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₅
-  have v₆q₅₆ := (w₅₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₅
-  have v₇q₅₆ := (w₅₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₅
-  have v₈q₅₆ := (w₅₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₅
-  have v₉q₅₆ := (w₅₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₅
-  have v₁₁q₅₆ := (w₅₆.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₅₅
-  have v₁₂q₅₆ := (w₅₆.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₅
-  have v₁₃q₅₆ := (w₅₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₅
+  have v₁q₅₆ := (w₅₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₅
+  have v₂q₅₆ := (w₅₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₅
+  have v₃q₅₆ := (w₅₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₅
+  have v₄q₅₆ := (w₅₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₅
+  have v₅q₅₆ := (w₅₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₅
+  have v₆q₅₆ := (w₅₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₅
+  have v₇q₅₆ := (w₅₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₅
+  have v₈q₅₆ := (w₅₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₅
+  have v₉q₅₆ := (w₅₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₅
+  have v₁₁q₅₆ := (w₅₆.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₅₅
+  have v₁₂q₅₆ := (w₅₆.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₅
+  have v₁₃q₅₆ := (w₅₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₅
   clear w₅₆ e₅₅ s₅₅ v₁q₅₅ v₂q₅₅ v₃q₅₅ v₄q₅₅ v₅q₅₅ v₆q₅₅ v₇q₅₅ v₈q₅₅ v₉q₅₅ v₁₁q₅₅ v₁₂q₅₅ v₁₃q₅₅
-  obtain ⟨w₅₇, e₅₇⟩ := divW_val (q := q₅₆) (o := (10 * L)) (len := L) (by rw [s₅₆]; lia) 155925 (by decide) (by decide)
-      (V := 256 * c₁₁ + 16896 * c₁₂ + 622336 * c₁₃ + 16912896 * c₁₄) v₁₁q₅₆ (by lia)
+  obtain ⟨w₅₇, e₅₇⟩ := divW_val (q := q₅₆) (o := (10 * L)) (len := L) (by rw [s₅₆]; lia -filterFacts +splitMatch) 155925 (by decide) (by decide)
+      (V := 256 * c₁₁ + 16896 * c₁₂ + 622336 * c₁₃ + 16912896 * c₁₄) v₁₁q₅₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₇ = R.divExact q₅₆ (10 * L) L 155925 from rfl)] at w₅₇ e₅₇
   clear_value q₅₇
   have s₅₇ := w₅₇.1.trans s₅₆
-  have v₁q₅₇ := (w₅₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₆
-  have v₂q₅₇ := (w₅₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₆
-  have v₃q₅₇ := (w₅₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₆
-  have v₄q₅₇ := (w₅₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₆
-  have v₅q₅₇ := (w₅₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₆
-  have v₆q₅₇ := (w₅₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₆
-  have v₇q₅₇ := (w₅₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₆
-  have v₈q₅₇ := (w₅₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₆
-  have v₉q₅₇ := (w₅₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₆
-  have v₁₀q₅₇ := (w₅₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₅₆
-  have v₁₂q₅₇ := (w₅₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₆
-  have v₁₃q₅₇ := (w₅₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₆
+  have v₁q₅₇ := (w₅₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₆
+  have v₂q₅₇ := (w₅₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₆
+  have v₃q₅₇ := (w₅₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₆
+  have v₄q₅₇ := (w₅₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₆
+  have v₅q₅₇ := (w₅₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₆
+  have v₆q₅₇ := (w₅₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₆
+  have v₇q₅₇ := (w₅₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₆
+  have v₈q₅₇ := (w₅₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₆
+  have v₉q₅₇ := (w₅₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₆
+  have v₁₀q₅₇ := (w₅₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₆
+  have v₁₂q₅₇ := (w₅₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₆
+  have v₁₃q₅₇ := (w₅₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₆
   clear w₅₇ v₁₁q₅₆ s₅₆ v₁q₅₆ v₂q₅₆ v₃q₅₆ v₄q₅₆ v₅q₅₆ v₆q₅₆ v₇q₅₆ v₈q₅₆ v₉q₅₆ e₅₆ v₁₂q₅₆ v₁₃q₅₆
-  obtain ⟨w₅₈, e₅₈⟩ := shrW_val (q := q₅₇) (o := (10 * L)) (len := L) (by rw [s₅₇]; lia) 8 (by decide) (by decide)
-      (V := c₁₁ + 66 * c₁₂ + 2431 * c₁₃ + 66066 * c₁₄) e₅₇ (by lia)
+  obtain ⟨w₅₈, e₅₈⟩ := shrW_val (q := q₅₇) (o := (10 * L)) (len := L) (by rw [s₅₇]; lia -filterFacts +splitMatch) 8 (by decide) (by decide)
+      (V := c₁₁ + 66 * c₁₂ + 2431 * c₁₃ + 66066 * c₁₄) e₅₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₈ = R.shr q₅₇ (10 * L) L 8 from rfl)] at w₅₈ e₅₈
   clear_value q₅₈
   have s₅₈ := w₅₈.1.trans s₅₇
-  have v₁q₅₈ := (w₅₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₇
-  have v₂q₅₈ := (w₅₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₇
-  have v₃q₅₈ := (w₅₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₇
-  have v₄q₅₈ := (w₅₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₇
-  have v₅q₅₈ := (w₅₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₇
-  have v₆q₅₈ := (w₅₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₇
-  have v₇q₅₈ := (w₅₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₇
-  have v₈q₅₈ := (w₅₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₇
-  have v₉q₅₈ := (w₅₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₇
-  have v₁₀q₅₈ := (w₅₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅₇
-  have v₁₂q₅₈ := (w₅₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₅₇
-  have v₁₃q₅₈ := (w₅₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₇
+  have v₁q₅₈ := (w₅₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₇
+  have v₂q₅₈ := (w₅₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₇
+  have v₃q₅₈ := (w₅₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₇
+  have v₄q₅₈ := (w₅₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₇
+  have v₅q₅₈ := (w₅₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₇
+  have v₆q₅₈ := (w₅₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₇
+  have v₇q₅₈ := (w₅₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₇
+  have v₈q₅₈ := (w₅₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₇
+  have v₉q₅₈ := (w₅₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₇
+  have v₁₀q₅₈ := (w₅₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅₇
+  have v₁₂q₅₈ := (w₅₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₅₇
+  have v₁₃q₅₈ := (w₅₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₇
   clear w₅₈ e₅₇ s₅₇ v₁q₅₇ v₂q₅₇ v₃q₅₇ v₄q₅₇ v₅q₅₇ v₆q₅₇ v₇q₅₇ v₈q₅₇ v₉q₅₇ v₁₀q₅₇ v₁₂q₅₇ v₁₃q₅₇
-  obtain ⟨w₅₉, e₅₉⟩ := divW_val (q := q₅₈) (o := (11 * L)) (len := L) (by rw [s₅₈]; lia) 467775 (by decide) (by decide)
-      (V := 1024 * c₁₂ + 79872 * c₁₃ + 3447808 * c₁₄) v₁₂q₅₈ (by lia)
+  obtain ⟨w₅₉, e₅₉⟩ := divW_val (q := q₅₈) (o := (11 * L)) (len := L) (by rw [s₅₈]; lia -filterFacts +splitMatch) 467775 (by decide) (by decide)
+      (V := 1024 * c₁₂ + 79872 * c₁₃ + 3447808 * c₁₄) v₁₂q₅₈ (by lia -filterFacts +splitMatch)
   rw [← (show q₅₉ = R.divExact q₅₈ (11 * L) L 467775 from rfl)] at w₅₉ e₅₉
   clear_value q₅₉
   have s₅₉ := w₅₉.1.trans s₅₈
-  have v₁q₅₉ := (w₅₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₈
-  have v₂q₅₉ := (w₅₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₈
-  have v₃q₅₉ := (w₅₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₈
-  have v₄q₅₉ := (w₅₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₈
-  have v₅q₅₉ := (w₅₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₈
-  have v₆q₅₉ := (w₅₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₈
-  have v₇q₅₉ := (w₅₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₈
-  have v₈q₅₉ := (w₅₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₈
-  have v₉q₅₉ := (w₅₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₈
-  have v₁₀q₅₉ := (w₅₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅₈
-  have v₁₁q₅₉ := (w₅₉.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₅₈
-  have v₁₃q₅₉ := (w₅₉.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₈
+  have v₁q₅₉ := (w₅₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₈
+  have v₂q₅₉ := (w₅₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₈
+  have v₃q₅₉ := (w₅₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₈
+  have v₄q₅₉ := (w₅₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₈
+  have v₅q₅₉ := (w₅₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₈
+  have v₆q₅₉ := (w₅₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₈
+  have v₇q₅₉ := (w₅₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₈
+  have v₈q₅₉ := (w₅₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₈
+  have v₉q₅₉ := (w₅₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₈
+  have v₁₀q₅₉ := (w₅₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅₈
+  have v₁₁q₅₉ := (w₅₉.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₅₈
+  have v₁₃q₅₉ := (w₅₉.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₈
   clear w₅₉ v₁₂q₅₈ s₅₈ v₁q₅₈ v₂q₅₈ v₃q₅₈ v₄q₅₈ v₅q₅₈ v₆q₅₈ v₇q₅₈ v₈q₅₈ v₉q₅₈ v₁₀q₅₈ e₅₈ v₁₃q₅₈
-  obtain ⟨w₆₀, e₆₀⟩ := shrW_val (q := q₅₉) (o := (11 * L)) (len := L) (by rw [s₅₉]; lia) 10 (by decide) (by decide)
-      (V := c₁₂ + 78 * c₁₃ + 3367 * c₁₄) e₅₉ (by lia)
+  obtain ⟨w₆₀, e₆₀⟩ := shrW_val (q := q₅₉) (o := (11 * L)) (len := L) (by rw [s₅₉]; lia -filterFacts +splitMatch) 10 (by decide) (by decide)
+      (V := c₁₂ + 78 * c₁₃ + 3367 * c₁₄) e₅₉ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₀ = R.shr q₅₉ (11 * L) L 10 from rfl)] at w₆₀ e₆₀
   clear_value q₆₀
   have s₆₀ := w₆₀.1.trans s₅₉
-  have v₁q₆₀ := (w₆₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₅₉
-  have v₂q₆₀ := (w₆₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₅₉
-  have v₃q₆₀ := (w₆₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₅₉
-  have v₄q₆₀ := (w₆₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₅₉
-  have v₅q₆₀ := (w₆₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₅₉
-  have v₆q₆₀ := (w₆₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₅₉
-  have v₇q₆₀ := (w₆₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₅₉
-  have v₈q₆₀ := (w₆₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₅₉
-  have v₉q₆₀ := (w₆₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₅₉
-  have v₁₀q₆₀ := (w₆₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₅₉
-  have v₁₁q₆₀ := (w₆₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₅₉
-  have v₁₃q₆₀ := (w₆₀.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₅₉
+  have v₁q₆₀ := (w₆₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₅₉
+  have v₂q₆₀ := (w₆₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₅₉
+  have v₃q₆₀ := (w₆₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₅₉
+  have v₄q₆₀ := (w₆₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₅₉
+  have v₅q₆₀ := (w₆₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₅₉
+  have v₆q₆₀ := (w₆₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₅₉
+  have v₇q₆₀ := (w₆₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₅₉
+  have v₈q₆₀ := (w₆₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₅₉
+  have v₉q₆₀ := (w₆₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₅₉
+  have v₁₀q₆₀ := (w₆₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₅₉
+  have v₁₁q₆₀ := (w₆₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₅₉
+  have v₁₃q₆₀ := (w₆₀.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₅₉
   clear w₆₀ e₅₉ s₅₉ v₁q₅₉ v₂q₅₉ v₃q₅₉ v₄q₅₉ v₅q₅₉ v₆q₅₉ v₇q₅₉ v₈q₅₉ v₉q₅₉ v₁₀q₅₉ v₁₁q₅₉ v₁₃q₅₉
-  obtain ⟨w₆₁, e₆₁⟩ := divW_val (q := q₆₀) (o := (12 * L)) (len := L) (by rw [s₆₀]; lia) 6081075 (by decide) (by decide)
-      (V := 1024 * c₁₃ + 93184 * c₁₄) v₁₃q₆₀ (by lia)
+  obtain ⟨w₆₁, e₆₁⟩ := divW_val (q := q₆₀) (o := (12 * L)) (len := L) (by rw [s₆₀]; lia -filterFacts +splitMatch) 6081075 (by decide) (by decide)
+      (V := 1024 * c₁₃ + 93184 * c₁₄) v₁₃q₆₀ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₁ = R.divExact q₆₀ (12 * L) L 6081075 from rfl)] at w₆₁ e₆₁
   clear_value q₆₁
   have s₆₁ := w₆₁.1.trans s₆₀
-  have v₁q₆₁ := (w₆₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₀
-  have v₂q₆₁ := (w₆₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₀
-  have v₃q₆₁ := (w₆₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₀
-  have v₄q₆₁ := (w₆₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₀
-  have v₅q₆₁ := (w₆₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₀
-  have v₆q₆₁ := (w₆₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₀
-  have v₇q₆₁ := (w₆₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₀
-  have v₈q₆₁ := (w₆₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₀
-  have v₉q₆₁ := (w₆₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₀
-  have v₁₀q₆₁ := (w₆₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₀
-  have v₁₁q₆₁ := (w₆₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₆₀
-  have v₁₂q₆₁ := (w₆₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₆₀
+  have v₁q₆₁ := (w₆₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₀
+  have v₂q₆₁ := (w₆₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₀
+  have v₃q₆₁ := (w₆₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₀
+  have v₄q₆₁ := (w₆₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₀
+  have v₅q₆₁ := (w₆₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₀
+  have v₆q₆₁ := (w₆₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₀
+  have v₇q₆₁ := (w₆₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₀
+  have v₈q₆₁ := (w₆₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₀
+  have v₉q₆₁ := (w₆₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₀
+  have v₁₀q₆₁ := (w₆₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₀
+  have v₁₁q₆₁ := (w₆₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₆₀
+  have v₁₂q₆₁ := (w₆₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₀
   clear w₆₁ v₁₃q₆₀ s₆₀ v₁q₆₀ v₂q₆₀ v₃q₆₀ v₄q₆₀ v₅q₆₀ v₆q₆₀ v₇q₆₀ v₈q₆₀ v₉q₆₀ v₁₀q₆₀ v₁₁q₆₀ e₆₀
-  obtain ⟨w₆₂, e₆₂⟩ := shrW_val (q := q₆₁) (o := (12 * L)) (len := L) (by rw [s₆₁]; lia) 10 (by decide) (by decide)
-      (V := c₁₃ + 91 * c₁₄) e₆₁ (by lia)
+  obtain ⟨w₆₂, e₆₂⟩ := shrW_val (q := q₆₁) (o := (12 * L)) (len := L) (by rw [s₆₁]; lia -filterFacts +splitMatch) 10 (by decide) (by decide)
+      (V := c₁₃ + 91 * c₁₄) e₆₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₂ = R.shr q₆₁ (12 * L) L 10 from rfl)] at w₆₂ e₆₂
   clear_value q₆₂
   have s₆₂ := w₆₂.1.trans s₆₁
-  have v₁q₆₂ := (w₆₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₁
-  have v₂q₆₂ := (w₆₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₁
-  have v₃q₆₂ := (w₆₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₁
-  have v₄q₆₂ := (w₆₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₁
-  have v₅q₆₂ := (w₆₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₁
-  have v₆q₆₂ := (w₆₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₁
-  have v₇q₆₂ := (w₆₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₁
-  have v₈q₆₂ := (w₆₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₁
-  have v₉q₆₂ := (w₆₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₁
-  have v₁₀q₆₂ := (w₆₂.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₁
-  have v₁₁q₆₂ := (w₆₂.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₆₁
-  have v₁₂q₆₂ := (w₆₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₆₁
+  have v₁q₆₂ := (w₆₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₁
+  have v₂q₆₂ := (w₆₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₁
+  have v₃q₆₂ := (w₆₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₁
+  have v₄q₆₂ := (w₆₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₁
+  have v₅q₆₂ := (w₆₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₁
+  have v₆q₆₂ := (w₆₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₁
+  have v₇q₆₂ := (w₆₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₁
+  have v₈q₆₂ := (w₆₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₁
+  have v₉q₆₂ := (w₆₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₁
+  have v₁₀q₆₂ := (w₆₂.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₁
+  have v₁₁q₆₂ := (w₆₂.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₆₁
+  have v₁₂q₆₂ := (w₆₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₆₁
   clear w₆₂ e₆₁ s₆₁ v₁q₆₁ v₂q₆₁ v₃q₆₁ v₄q₆₁ v₅q₆₁ v₆q₆₁ v₇q₆₁ v₈q₆₁ v₉q₆₁ v₁₀q₆₁ v₁₁q₆₁ v₁₂q₆₁
-  obtain ⟨w₆₃, e₆₃⟩ := subMulW_val (q := q₆₂) (o := (12 * L)) (len := L) (by rw [s₆₂]; lia) d (o + 14 * k) (n - 14 * k) 13 (by decide)
-      (V := c₁₃ + 78 * c₁₄) e₆₂ hc₁₄ (by lia)
+  obtain ⟨w₆₃, e₆₃⟩ := subMulW_val (q := q₆₂) (o := (12 * L)) (len := L) (by rw [s₆₂]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 13 (by decide)
+      (V := c₁₃ + 78 * c₁₄) e₆₂ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₃ = R.subMulInto q₆₂ (12 * L) L d (o + 14 * k) (n - 14 * k) 13 from rfl)] at w₆₃ e₆₃
   clear_value q₆₃
   have s₆₃ := w₆₃.1.trans s₆₂
-  have v₁q₆₃ := (w₆₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₂
-  have v₂q₆₃ := (w₆₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₂
-  have v₃q₆₃ := (w₆₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₂
-  have v₄q₆₃ := (w₆₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₂
-  have v₅q₆₃ := (w₆₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₂
-  have v₆q₆₃ := (w₆₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₂
-  have v₇q₆₃ := (w₆₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₂
-  have v₈q₆₃ := (w₆₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₂
-  have v₉q₆₃ := (w₆₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₂
-  have v₁₀q₆₃ := (w₆₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₂
-  have v₁₁q₆₃ := (w₆₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₆₂
-  have v₁₂q₆₃ := (w₆₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₆₂
+  have v₁q₆₃ := (w₆₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₂
+  have v₂q₆₃ := (w₆₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₂
+  have v₃q₆₃ := (w₆₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₂
+  have v₄q₆₃ := (w₆₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₂
+  have v₅q₆₃ := (w₆₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₂
+  have v₆q₆₃ := (w₆₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₂
+  have v₇q₆₃ := (w₆₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₂
+  have v₈q₆₃ := (w₆₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₂
+  have v₉q₆₃ := (w₆₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₂
+  have v₁₀q₆₃ := (w₆₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₂
+  have v₁₁q₆₃ := (w₆₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₆₂
+  have v₁₂q₆₃ := (w₆₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₆₂
   clear w₆₃ e₆₂ s₆₂ v₁q₆₂ v₂q₆₂ v₃q₆₂ v₄q₆₂ v₅q₆₂ v₆q₆₂ v₇q₆₂ v₈q₆₂ v₉q₆₂ v₁₀q₆₂ v₁₁q₆₂ v₁₂q₆₂
-  obtain ⟨w₆₄, e₆₄⟩ := subMulWin_val (q := q₆₃) (o := (11 * L)) (len := L) (by rw [s₆₃]; lia) (12 * L) L 12
-      (by rw [s₆₃]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + 66 * c₁₃ + 2431 * c₁₄) v₁₂q₆₃ e₆₃ (by lia)
+  obtain ⟨w₆₄, e₆₄⟩ := subMulWin_val (q := q₆₃) (o := (11 * L)) (len := L) (by rw [s₆₃]; lia -filterFacts +splitMatch) (12 * L) L 12
+      (by rw [s₆₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + 66 * c₁₃ + 2431 * c₁₄) v₁₂q₆₃ e₆₃ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₄ = R.subMulWin q₆₃ (11 * L) L (12 * L) L 12 from rfl)] at w₆₄ e₆₄
   clear_value q₆₄
   have s₆₄ := w₆₄.1.trans s₆₃
-  have v₁q₆₄ := (w₆₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₃
-  have v₂q₆₄ := (w₆₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₃
-  have v₃q₆₄ := (w₆₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₃
-  have v₄q₆₄ := (w₆₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₃
-  have v₅q₆₄ := (w₆₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₃
-  have v₆q₆₄ := (w₆₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₃
-  have v₇q₆₄ := (w₆₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₃
-  have v₈q₆₄ := (w₆₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₃
-  have v₉q₆₄ := (w₆₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₃
-  have v₁₀q₆₄ := (w₆₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₃
-  have v₁₁q₆₄ := (w₆₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₆₃
-  have v₁₃q₆₄ := (w₆₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₆₃
+  have v₁q₆₄ := (w₆₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₃
+  have v₂q₆₄ := (w₆₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₃
+  have v₃q₆₄ := (w₆₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₃
+  have v₄q₆₄ := (w₆₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₃
+  have v₅q₆₄ := (w₆₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₃
+  have v₆q₆₄ := (w₆₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₃
+  have v₇q₆₄ := (w₆₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₃
+  have v₈q₆₄ := (w₆₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₃
+  have v₉q₆₄ := (w₆₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₃
+  have v₁₀q₆₄ := (w₆₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₃
+  have v₁₁q₆₄ := (w₆₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₆₃
+  have v₁₃q₆₄ := (w₆₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₃
   clear w₆₄ v₁₂q₆₃ s₆₃ v₁q₆₃ v₂q₆₃ v₃q₆₃ v₄q₆₃ v₅q₆₃ v₆q₆₃ v₇q₆₃ v₈q₆₃ v₉q₆₃ v₁₀q₆₃ v₁₁q₆₃ e₆₃
-  obtain ⟨w₆₅, e₆₅⟩ := subMulW_val (q := q₆₄) (o := (12 * L)) (len := L) (by rw [s₆₄]; lia) d (o + 14 * k) (n - 14 * k) 12 (by decide)
-      (V := c₁₃ + 66 * c₁₄) v₁₃q₆₄ hc₁₄ (by lia)
+  obtain ⟨w₆₅, e₆₅⟩ := subMulW_val (q := q₆₄) (o := (12 * L)) (len := L) (by rw [s₆₄]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 12 (by decide)
+      (V := c₁₃ + 66 * c₁₄) v₁₃q₆₄ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₅ = R.subMulInto q₆₄ (12 * L) L d (o + 14 * k) (n - 14 * k) 12 from rfl)] at w₆₅ e₆₅
   clear_value q₆₅
   have s₆₅ := w₆₅.1.trans s₆₄
-  have v₁q₆₅ := (w₆₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₄
-  have v₂q₆₅ := (w₆₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₄
-  have v₃q₆₅ := (w₆₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₄
-  have v₄q₆₅ := (w₆₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₄
-  have v₅q₆₅ := (w₆₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₄
-  have v₆q₆₅ := (w₆₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₄
-  have v₇q₆₅ := (w₆₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₄
-  have v₈q₆₅ := (w₆₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₄
-  have v₉q₆₅ := (w₆₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₄
-  have v₁₀q₆₅ := (w₆₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₄
-  have v₁₁q₆₅ := (w₆₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₆₄
-  have v₁₂q₆₅ := (w₆₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₆₄
+  have v₁q₆₅ := (w₆₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₄
+  have v₂q₆₅ := (w₆₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₄
+  have v₃q₆₅ := (w₆₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₄
+  have v₄q₆₅ := (w₆₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₄
+  have v₅q₆₅ := (w₆₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₄
+  have v₆q₆₅ := (w₆₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₄
+  have v₇q₆₅ := (w₆₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₄
+  have v₈q₆₅ := (w₆₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₄
+  have v₉q₆₅ := (w₆₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₄
+  have v₁₀q₆₅ := (w₆₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₄
+  have v₁₁q₆₅ := (w₆₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₆₄
+  have v₁₂q₆₅ := (w₆₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₄
   clear w₆₅ v₁₃q₆₄ s₆₄ v₁q₆₄ v₂q₆₄ v₃q₆₄ v₄q₆₄ v₅q₆₄ v₆q₆₄ v₇q₆₄ v₈q₆₄ v₉q₆₄ v₁₀q₆₄ v₁₁q₆₄ e₆₄
-  obtain ⟨w₆₆, e₆₆⟩ := subMulWin_val (q := q₆₅) (o := (10 * L)) (len := L) (by rw [s₆₅]; lia) (11 * L) L 11
-      (by rw [s₆₅]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₁ + 55 * c₁₂ + 1705 * c₁₃ + 39325 * c₁₄) v₁₁q₆₅ v₁₂q₆₅ (by lia)
+  obtain ⟨w₆₆, e₆₆⟩ := subMulWin_val (q := q₆₅) (o := (10 * L)) (len := L) (by rw [s₆₅]; lia -filterFacts +splitMatch) (11 * L) L 11
+      (by rw [s₆₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₁ + 55 * c₁₂ + 1705 * c₁₃ + 39325 * c₁₄) v₁₁q₆₅ v₁₂q₆₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₆ = R.subMulWin q₆₅ (10 * L) L (11 * L) L 11 from rfl)] at w₆₆ e₆₆
   clear_value q₆₆
   have s₆₆ := w₆₆.1.trans s₆₅
-  have v₁q₆₆ := (w₆₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₅
-  have v₂q₆₆ := (w₆₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₅
-  have v₃q₆₆ := (w₆₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₅
-  have v₄q₆₆ := (w₆₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₅
-  have v₅q₆₆ := (w₆₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₅
-  have v₆q₆₆ := (w₆₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₅
-  have v₇q₆₆ := (w₆₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₅
-  have v₈q₆₆ := (w₆₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₅
-  have v₉q₆₆ := (w₆₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₅
-  have v₁₀q₆₆ := (w₆₆.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₅
-  have v₁₂q₆₆ := (w₆₆.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₆₅
-  have v₁₃q₆₆ := (w₆₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₆₅
+  have v₁q₆₆ := (w₆₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₅
+  have v₂q₆₆ := (w₆₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₅
+  have v₃q₆₆ := (w₆₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₅
+  have v₄q₆₆ := (w₆₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₅
+  have v₅q₆₆ := (w₆₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₅
+  have v₆q₆₆ := (w₆₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₅
+  have v₇q₆₆ := (w₆₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₅
+  have v₈q₆₆ := (w₆₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₅
+  have v₉q₆₆ := (w₆₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₅
+  have v₁₀q₆₆ := (w₆₆.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₅
+  have v₁₂q₆₆ := (w₆₆.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₆₅
+  have v₁₃q₆₆ := (w₆₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₅
   clear w₆₆ v₁₁q₆₅ s₆₅ v₁q₆₅ v₂q₆₅ v₃q₆₅ v₄q₆₅ v₅q₆₅ v₆q₆₅ v₇q₆₅ v₈q₆₅ v₉q₆₅ v₁₀q₆₅ v₁₂q₆₅ e₆₅
-  obtain ⟨w₆₇, e₆₇⟩ := subMulWin_val (q := q₆₆) (o := (11 * L)) (len := L) (by rw [s₆₆]; lia) (12 * L) L 11
-      (by rw [s₆₆]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + 55 * c₁₃ + 1705 * c₁₄) v₁₂q₆₆ v₁₃q₆₆ (by lia)
+  obtain ⟨w₆₇, e₆₇⟩ := subMulWin_val (q := q₆₆) (o := (11 * L)) (len := L) (by rw [s₆₆]; lia -filterFacts +splitMatch) (12 * L) L 11
+      (by rw [s₆₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + 55 * c₁₃ + 1705 * c₁₄) v₁₂q₆₆ v₁₃q₆₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₇ = R.subMulWin q₆₆ (11 * L) L (12 * L) L 11 from rfl)] at w₆₇ e₆₇
   clear_value q₆₇
   have s₆₇ := w₆₇.1.trans s₆₆
-  have v₁q₆₇ := (w₆₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₆
-  have v₂q₆₇ := (w₆₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₆
-  have v₃q₆₇ := (w₆₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₆
-  have v₄q₆₇ := (w₆₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₆
-  have v₅q₆₇ := (w₆₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₆
-  have v₆q₆₇ := (w₆₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₆
-  have v₇q₆₇ := (w₆₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₆
-  have v₈q₆₇ := (w₆₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₆
-  have v₉q₆₇ := (w₆₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₆
-  have v₁₀q₆₇ := (w₆₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₆
-  have v₁₁q₆₇ := (w₆₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₆₆
-  have v₁₃q₆₇ := (w₆₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₆₆
+  have v₁q₆₇ := (w₆₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₆
+  have v₂q₆₇ := (w₆₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₆
+  have v₃q₆₇ := (w₆₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₆
+  have v₄q₆₇ := (w₆₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₆
+  have v₅q₆₇ := (w₆₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₆
+  have v₆q₆₇ := (w₆₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₆
+  have v₇q₆₇ := (w₆₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₆
+  have v₈q₆₇ := (w₆₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₆
+  have v₉q₆₇ := (w₆₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₆
+  have v₁₀q₆₇ := (w₆₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₆
+  have v₁₁q₆₇ := (w₆₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₆
+  have v₁₃q₆₇ := (w₆₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₆₆
   clear w₆₇ v₁₂q₆₆ s₆₆ v₁q₆₆ v₂q₆₆ v₃q₆₆ v₄q₆₆ v₅q₆₆ v₆q₆₆ v₇q₆₆ v₈q₆₆ v₉q₆₆ v₁₀q₆₆ e₆₆ v₁₃q₆₆
-  obtain ⟨w₆₈, e₆₈⟩ := subMulW_val (q := q₆₇) (o := (12 * L)) (len := L) (by rw [s₆₇]; lia) d (o + 14 * k) (n - 14 * k) 11 (by decide)
-      (V := c₁₃ + 55 * c₁₄) v₁₃q₆₇ hc₁₄ (by lia)
+  obtain ⟨w₆₈, e₆₈⟩ := subMulW_val (q := q₆₇) (o := (12 * L)) (len := L) (by rw [s₆₇]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 11 (by decide)
+      (V := c₁₃ + 55 * c₁₄) v₁₃q₆₇ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₆₈ = R.subMulInto q₆₇ (12 * L) L d (o + 14 * k) (n - 14 * k) 11 from rfl)] at w₆₈ e₆₈
   clear_value q₆₈
   have s₆₈ := w₆₈.1.trans s₆₇
-  have v₁q₆₈ := (w₆₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₇
-  have v₂q₆₈ := (w₆₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₇
-  have v₃q₆₈ := (w₆₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₇
-  have v₄q₆₈ := (w₆₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₇
-  have v₅q₆₈ := (w₆₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₇
-  have v₆q₆₈ := (w₆₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₇
-  have v₇q₆₈ := (w₆₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₇
-  have v₈q₆₈ := (w₆₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₇
-  have v₉q₆₈ := (w₆₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₇
-  have v₁₀q₆₈ := (w₆₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₆₇
-  have v₁₁q₆₈ := (w₆₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₆₇
-  have v₁₂q₆₈ := (w₆₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₆₇
+  have v₁q₆₈ := (w₆₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₇
+  have v₂q₆₈ := (w₆₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₇
+  have v₃q₆₈ := (w₆₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₇
+  have v₄q₆₈ := (w₆₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₇
+  have v₅q₆₈ := (w₆₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₇
+  have v₆q₆₈ := (w₆₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₇
+  have v₇q₆₈ := (w₆₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₇
+  have v₈q₆₈ := (w₆₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₇
+  have v₉q₆₈ := (w₆₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₇
+  have v₁₀q₆₈ := (w₆₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₆₇
+  have v₁₁q₆₈ := (w₆₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₆₇
+  have v₁₂q₆₈ := (w₆₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₇
   clear w₆₈ v₁₃q₆₇ s₆₇ v₁q₆₇ v₂q₆₇ v₃q₆₇ v₄q₆₇ v₅q₆₇ v₆q₆₇ v₇q₆₇ v₈q₆₇ v₉q₆₇ v₁₀q₆₇ v₁₁q₆₇ e₆₇
   obtain ⟨w₆₉, e₆₉a, e₆₉b, e₆₉c⟩ := sub3ChainW_val (q := q₆₈) (o₁ := (9 * L)) (o₂ := (10 * L))
-      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₆₈]; lia) (by lia) (by lia) 10
+      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₆₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 10
       (V₁ := c₁₀ + 45 * c₁₁ + 1155 * c₁₂ + 22275 * c₁₃ + 359502 * c₁₄) (V₂ := c₁₁ + 45 * c₁₂ + 1155 * c₁₃ + 22275 * c₁₄) (V₃ := c₁₂ + 45 * c₁₃ + 1155 * c₁₄)
-      v₁₀q₆₈ v₁₁q₆₈ v₁₂q₆₈ e₆₈ (by lia) (by lia) (by lia)
+      v₁₀q₆₈ v₁₁q₆₈ v₁₂q₆₈ e₆₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₆₉ = R.sub3Chain q₆₈ (9 * L) (10 * L) (11 * L) (12 * L) L 10 from rfl)] at w₆₉ e₆₉a e₆₉b e₆₉c
   clear_value q₆₉
   have s₆₉ := w₆₉.1.trans s₆₈
-  have v₁q₆₉ := (w₆₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₈
-  have v₂q₆₉ := (w₆₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₈
-  have v₃q₆₉ := (w₆₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₈
-  have v₄q₆₉ := (w₆₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₈
-  have v₅q₆₉ := (w₆₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₈
-  have v₆q₆₉ := (w₆₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₈
-  have v₇q₆₉ := (w₆₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₈
-  have v₈q₆₉ := (w₆₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₈
-  have v₉q₆₉ := (w₆₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₈
-  have v₁₃q₆₉ := (w₆₉.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₆₈
+  have v₁q₆₉ := (w₆₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₈
+  have v₂q₆₉ := (w₆₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₈
+  have v₃q₆₉ := (w₆₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₈
+  have v₄q₆₉ := (w₆₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₈
+  have v₅q₆₉ := (w₆₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₈
+  have v₆q₆₉ := (w₆₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₈
+  have v₇q₆₉ := (w₆₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₈
+  have v₈q₆₉ := (w₆₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₈
+  have v₉q₆₉ := (w₆₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₈
+  have v₁₃q₆₉ := (w₆₉.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₈
   clear w₆₉ v₁₀q₆₈ v₁₁q₆₈ v₁₂q₆₈ s₆₈ v₁q₆₈ v₂q₆₈ v₃q₆₈ v₄q₆₈ v₅q₆₈ v₆q₆₈ v₇q₆₈ v₈q₆₈ v₉q₆₈ e₆₈
-  obtain ⟨w₇₀, e₇₀⟩ := subMulW_val (q := q₆₉) (o := (12 * L)) (len := L) (by rw [s₆₉]; lia) d (o + 14 * k) (n - 14 * k) 10 (by decide)
-      (V := c₁₃ + 45 * c₁₄) v₁₃q₆₉ hc₁₄ (by lia)
+  obtain ⟨w₇₀, e₇₀⟩ := subMulW_val (q := q₆₉) (o := (12 * L)) (len := L) (by rw [s₆₉]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 10 (by decide)
+      (V := c₁₃ + 45 * c₁₄) v₁₃q₆₉ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₇₀ = R.subMulInto q₆₉ (12 * L) L d (o + 14 * k) (n - 14 * k) 10 from rfl)] at w₇₀ e₇₀
   clear_value q₇₀
   have s₇₀ := w₇₀.1.trans s₆₉
-  have v₁q₇₀ := (w₇₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₆₉
-  have v₂q₇₀ := (w₇₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₆₉
-  have v₃q₇₀ := (w₇₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₆₉
-  have v₄q₇₀ := (w₇₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₆₉
-  have v₅q₇₀ := (w₇₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₆₉
-  have v₆q₇₀ := (w₇₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₆₉
-  have v₇q₇₀ := (w₇₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₆₉
-  have v₈q₇₀ := (w₇₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₆₉
-  have v₉q₇₀ := (w₇₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₆₉
-  have v₁₀q₇₀ := (w₇₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₆₉a
-  have v₁₁q₇₀ := (w₇₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₆₉b
-  have v₁₂q₇₀ := (w₇₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₆₉c
+  have v₁q₇₀ := (w₇₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₆₉
+  have v₂q₇₀ := (w₇₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₆₉
+  have v₃q₇₀ := (w₇₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₆₉
+  have v₄q₇₀ := (w₇₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₆₉
+  have v₅q₇₀ := (w₇₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₆₉
+  have v₆q₇₀ := (w₇₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₆₉
+  have v₇q₇₀ := (w₇₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₆₉
+  have v₈q₇₀ := (w₇₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₆₉
+  have v₉q₇₀ := (w₇₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₆₉
+  have v₁₀q₇₀ := (w₇₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₉a
+  have v₁₁q₇₀ := (w₇₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₉b
+  have v₁₂q₇₀ := (w₇₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₆₉c
   clear w₇₀ v₁₃q₆₉ s₆₉ v₁q₆₉ v₂q₆₉ v₃q₆₉ v₄q₆₉ v₅q₆₉ v₆q₆₉ v₇q₆₉ v₈q₆₉ v₉q₆₉ e₆₉a e₆₉b e₆₉c
   obtain ⟨w₇₁, e₇₁a, e₇₁b, e₇₁c⟩ := sub3ChainW_val (q := q₇₀) (o₁ := (8 * L)) (o₂ := (9 * L))
-      (o₃ := (10 * L)) (o₄ := (11 * L)) (len := L) (8 * L) (3 * L) (by rw [s₇₀]; lia) (by lia) (by lia) 9
+      (o₃ := (10 * L)) (o₄ := (11 * L)) (len := L) (8 * L) (3 * L) (by rw [s₇₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 9
       (V₁ := c₉ + 36 * c₁₀ + 750 * c₁₁ + 11880 * c₁₂ + 159027 * c₁₃ + 1899612 * c₁₄) (V₂ := c₁₀ + 36 * c₁₁ + 750 * c₁₂ + 11880 * c₁₃ + 159027 * c₁₄) (V₃ := c₁₁ + 36 * c₁₂ + 750 * c₁₃ + 11880 * c₁₄)
-      v₉q₇₀ v₁₀q₇₀ v₁₁q₇₀ v₁₂q₇₀ (by lia) (by lia) (by lia)
+      v₉q₇₀ v₁₀q₇₀ v₁₁q₇₀ v₁₂q₇₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₇₁ = R.sub3Chain q₇₀ (8 * L) (9 * L) (10 * L) (11 * L) L 9 from rfl)] at w₇₁ e₇₁a e₇₁b e₇₁c
   clear_value q₇₁
   have s₇₁ := w₇₁.1.trans s₇₀
-  have v₁q₇₁ := (w₇₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₀
-  have v₂q₇₁ := (w₇₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₀
-  have v₃q₇₁ := (w₇₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₀
-  have v₄q₇₁ := (w₇₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₀
-  have v₅q₇₁ := (w₇₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₀
-  have v₆q₇₁ := (w₇₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₀
-  have v₇q₇₁ := (w₇₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₀
-  have v₈q₇₁ := (w₇₁.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₇₀
-  have v₁₂q₇₁ := (w₇₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₇₀
-  have v₁₃q₇₁ := (w₇₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₇₀
+  have v₁q₇₁ := (w₇₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₀
+  have v₂q₇₁ := (w₇₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₀
+  have v₃q₇₁ := (w₇₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₀
+  have v₄q₇₁ := (w₇₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₀
+  have v₅q₇₁ := (w₇₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₀
+  have v₆q₇₁ := (w₇₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₀
+  have v₇q₇₁ := (w₇₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₀
+  have v₈q₇₁ := (w₇₁.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₇₀
+  have v₁₂q₇₁ := (w₇₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₇₀
+  have v₁₃q₇₁ := (w₇₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₀
   clear w₇₁ v₉q₇₀ v₁₀q₇₀ v₁₁q₇₀ s₇₀ v₁q₇₀ v₂q₇₀ v₃q₇₀ v₄q₇₀ v₅q₇₀ v₆q₇₀ v₇q₇₀ v₈q₇₀ v₁₂q₇₀ e₇₀
-  obtain ⟨w₇₂, e₇₂⟩ := subMulWin_val (q := q₇₁) (o := (11 * L)) (len := L) (by rw [s₇₁]; lia) (12 * L) L 9
-      (by rw [s₇₁]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + 36 * c₁₃ + 750 * c₁₄) v₁₂q₇₁ v₁₃q₇₁ (by lia)
+  obtain ⟨w₇₂, e₇₂⟩ := subMulWin_val (q := q₇₁) (o := (11 * L)) (len := L) (by rw [s₇₁]; lia -filterFacts +splitMatch) (12 * L) L 9
+      (by rw [s₇₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + 36 * c₁₃ + 750 * c₁₄) v₁₂q₇₁ v₁₃q₇₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₇₂ = R.subMulWin q₇₁ (11 * L) L (12 * L) L 9 from rfl)] at w₇₂ e₇₂
   clear_value q₇₂
   have s₇₂ := w₇₂.1.trans s₇₁
-  have v₁q₇₂ := (w₇₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₁
-  have v₂q₇₂ := (w₇₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₁
-  have v₃q₇₂ := (w₇₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₁
-  have v₄q₇₂ := (w₇₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₁
-  have v₅q₇₂ := (w₇₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₁
-  have v₆q₇₂ := (w₇₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₁
-  have v₇q₇₂ := (w₇₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₁
-  have v₈q₇₂ := (w₇₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₇₁
-  have v₉q₇₂ := (w₇₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₇₁a
-  have v₁₀q₇₂ := (w₇₂.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₇₁b
-  have v₁₁q₇₂ := (w₇₂.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₇₁c
-  have v₁₃q₇₂ := (w₇₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₇₁
+  have v₁q₇₂ := (w₇₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₁
+  have v₂q₇₂ := (w₇₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₁
+  have v₃q₇₂ := (w₇₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₁
+  have v₄q₇₂ := (w₇₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₁
+  have v₅q₇₂ := (w₇₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₁
+  have v₆q₇₂ := (w₇₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₁
+  have v₇q₇₂ := (w₇₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₁
+  have v₈q₇₂ := (w₇₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₇₁
+  have v₉q₇₂ := (w₇₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₁a
+  have v₁₀q₇₂ := (w₇₂.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₁b
+  have v₁₁q₇₂ := (w₇₂.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₁c
+  have v₁₃q₇₂ := (w₇₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₇₁
   clear w₇₂ v₁₂q₇₁ s₇₁ v₁q₇₁ v₂q₇₁ v₃q₇₁ v₄q₇₁ v₅q₇₁ v₆q₇₁ v₇q₇₁ v₈q₇₁ e₇₁a e₇₁b e₇₁c v₁₃q₇₁
-  obtain ⟨w₇₃, e₇₃⟩ := subMulW_val (q := q₇₂) (o := (12 * L)) (len := L) (by rw [s₇₂]; lia) d (o + 14 * k) (n - 14 * k) 9 (by decide)
-      (V := c₁₃ + 36 * c₁₄) v₁₃q₇₂ hc₁₄ (by lia)
+  obtain ⟨w₇₃, e₇₃⟩ := subMulW_val (q := q₇₂) (o := (12 * L)) (len := L) (by rw [s₇₂]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 9 (by decide)
+      (V := c₁₃ + 36 * c₁₄) v₁₃q₇₂ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₇₃ = R.subMulInto q₇₂ (12 * L) L d (o + 14 * k) (n - 14 * k) 9 from rfl)] at w₇₃ e₇₃
   clear_value q₇₃
   have s₇₃ := w₇₃.1.trans s₇₂
-  have v₁q₇₃ := (w₇₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₂
-  have v₂q₇₃ := (w₇₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₂
-  have v₃q₇₃ := (w₇₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₂
-  have v₄q₇₃ := (w₇₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₂
-  have v₅q₇₃ := (w₇₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₂
-  have v₆q₇₃ := (w₇₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₂
-  have v₇q₇₃ := (w₇₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₂
-  have v₈q₇₃ := (w₇₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₇₂
-  have v₉q₇₃ := (w₇₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₇₂
-  have v₁₀q₇₃ := (w₇₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₇₂
-  have v₁₁q₇₃ := (w₇₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₇₂
-  have v₁₂q₇₃ := (w₇₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₇₂
+  have v₁q₇₃ := (w₇₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₂
+  have v₂q₇₃ := (w₇₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₂
+  have v₃q₇₃ := (w₇₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₂
+  have v₄q₇₃ := (w₇₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₂
+  have v₅q₇₃ := (w₇₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₂
+  have v₆q₇₃ := (w₇₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₂
+  have v₇q₇₃ := (w₇₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₂
+  have v₈q₇₃ := (w₇₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₇₂
+  have v₉q₇₃ := (w₇₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₇₂
+  have v₁₀q₇₃ := (w₇₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₇₂
+  have v₁₁q₇₃ := (w₇₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₇₂
+  have v₁₂q₇₃ := (w₇₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₂
   clear w₇₃ v₁₃q₇₂ s₇₂ v₁q₇₂ v₂q₇₂ v₃q₇₂ v₄q₇₂ v₅q₇₂ v₆q₇₂ v₇q₇₂ v₈q₇₂ v₉q₇₂ v₁₀q₇₂ v₁₁q₇₂ e₇₂
   obtain ⟨w₇₄, e₇₄a, e₇₄b, e₇₄c⟩ := sub3ChainW_val (q := q₇₃) (o₁ := (7 * L)) (o₂ := (8 * L))
-      (o₃ := (9 * L)) (o₄ := (10 * L)) (len := L) (7 * L) (3 * L) (by rw [s₇₃]; lia) (by lia) (by lia) 8
+      (o₃ := (9 * L)) (o₄ := (10 * L)) (len := L) (7 * L) (3 * L) (by rw [s₇₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 8
       (V₁ := c₈ + 28 * c₉ + 462 * c₁₀ + 5880 * c₁₁ + 63987 * c₁₂ + 627396 * c₁₃ + 5715424 * c₁₄) (V₂ := c₉ + 28 * c₁₀ + 462 * c₁₁ + 5880 * c₁₂ + 63987 * c₁₃ + 627396 * c₁₄) (V₃ := c₁₀ + 28 * c₁₁ + 462 * c₁₂ + 5880 * c₁₃ + 63987 * c₁₄)
-      v₈q₇₃ v₉q₇₃ v₁₀q₇₃ v₁₁q₇₃ (by lia) (by lia) (by lia)
+      v₈q₇₃ v₉q₇₃ v₁₀q₇₃ v₁₁q₇₃ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₇₄ = R.sub3Chain q₇₃ (7 * L) (8 * L) (9 * L) (10 * L) L 8 from rfl)] at w₇₄ e₇₄a e₇₄b e₇₄c
   clear_value q₇₄
   have s₇₄ := w₇₄.1.trans s₇₃
-  have v₁q₇₄ := (w₇₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₃
-  have v₂q₇₄ := (w₇₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₃
-  have v₃q₇₄ := (w₇₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₃
-  have v₄q₇₄ := (w₇₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₃
-  have v₅q₇₄ := (w₇₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₃
-  have v₆q₇₄ := (w₇₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₃
-  have v₇q₇₄ := (w₇₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₃
-  have v₁₁q₇₄ := (w₇₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₇₃
-  have v₁₂q₇₄ := (w₇₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₇₃
-  have v₁₃q₇₄ := (w₇₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₇₃
+  have v₁q₇₄ := (w₇₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₃
+  have v₂q₇₄ := (w₇₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₃
+  have v₃q₇₄ := (w₇₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₃
+  have v₄q₇₄ := (w₇₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₃
+  have v₅q₇₄ := (w₇₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₃
+  have v₆q₇₄ := (w₇₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₃
+  have v₇q₇₄ := (w₇₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₃
+  have v₁₁q₇₄ := (w₇₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₇₃
+  have v₁₂q₇₄ := (w₇₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₇₃
+  have v₁₃q₇₄ := (w₇₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₃
   clear w₇₄ v₈q₇₃ v₉q₇₃ v₁₀q₇₃ s₇₃ v₁q₇₃ v₂q₇₃ v₃q₇₃ v₄q₇₃ v₅q₇₃ v₆q₇₃ v₇q₇₃ v₁₁q₇₃ v₁₂q₇₃ e₇₃
-  obtain ⟨w₇₅, e₇₅⟩ := subMulWin_val (q := q₇₄) (o := (10 * L)) (len := L) (by rw [s₇₄]; lia) (11 * L) L 8
-      (by rw [s₇₄]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₁ + 28 * c₁₂ + 462 * c₁₃ + 5880 * c₁₄) v₁₁q₇₄ v₁₂q₇₄ (by lia)
+  obtain ⟨w₇₅, e₇₅⟩ := subMulWin_val (q := q₇₄) (o := (10 * L)) (len := L) (by rw [s₇₄]; lia -filterFacts +splitMatch) (11 * L) L 8
+      (by rw [s₇₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₁ + 28 * c₁₂ + 462 * c₁₃ + 5880 * c₁₄) v₁₁q₇₄ v₁₂q₇₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₇₅ = R.subMulWin q₇₄ (10 * L) L (11 * L) L 8 from rfl)] at w₇₅ e₇₅
   clear_value q₇₅
   have s₇₅ := w₇₅.1.trans s₇₄
-  have v₁q₇₅ := (w₇₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₄
-  have v₂q₇₅ := (w₇₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₄
-  have v₃q₇₅ := (w₇₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₄
-  have v₄q₇₅ := (w₇₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₄
-  have v₅q₇₅ := (w₇₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₄
-  have v₆q₇₅ := (w₇₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₄
-  have v₇q₇₅ := (w₇₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₄
-  have v₈q₇₅ := (w₇₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₇₄a
-  have v₉q₇₅ := (w₇₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₇₄b
-  have v₁₀q₇₅ := (w₇₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₇₄c
-  have v₁₂q₇₅ := (w₇₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₇₄
-  have v₁₃q₇₅ := (w₇₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₇₄
+  have v₁q₇₅ := (w₇₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₄
+  have v₂q₇₅ := (w₇₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₄
+  have v₃q₇₅ := (w₇₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₄
+  have v₄q₇₅ := (w₇₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₄
+  have v₅q₇₅ := (w₇₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₄
+  have v₆q₇₅ := (w₇₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₄
+  have v₇q₇₅ := (w₇₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₄
+  have v₈q₇₅ := (w₇₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₄a
+  have v₉q₇₅ := (w₇₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₄b
+  have v₁₀q₇₅ := (w₇₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₄c
+  have v₁₂q₇₅ := (w₇₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₇₄
+  have v₁₃q₇₅ := (w₇₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₇₄
   clear w₇₅ v₁₁q₇₄ s₇₄ v₁q₇₄ v₂q₇₄ v₃q₇₄ v₄q₇₄ v₅q₇₄ v₆q₇₄ v₇q₇₄ e₇₄a e₇₄b e₇₄c v₁₂q₇₄ v₁₃q₇₄
-  obtain ⟨w₇₆, e₇₆⟩ := subMulWin_val (q := q₇₅) (o := (11 * L)) (len := L) (by rw [s₇₅]; lia) (12 * L) L 8
-      (by rw [s₇₅]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + 28 * c₁₃ + 462 * c₁₄) v₁₂q₇₅ v₁₃q₇₅ (by lia)
+  obtain ⟨w₇₆, e₇₆⟩ := subMulWin_val (q := q₇₅) (o := (11 * L)) (len := L) (by rw [s₇₅]; lia -filterFacts +splitMatch) (12 * L) L 8
+      (by rw [s₇₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + 28 * c₁₃ + 462 * c₁₄) v₁₂q₇₅ v₁₃q₇₅ (by lia -filterFacts +splitMatch)
   rw [← (show q₇₆ = R.subMulWin q₇₅ (11 * L) L (12 * L) L 8 from rfl)] at w₇₆ e₇₆
   clear_value q₇₆
   have s₇₆ := w₇₆.1.trans s₇₅
-  have v₁q₇₆ := (w₇₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₅
-  have v₂q₇₆ := (w₇₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₅
-  have v₃q₇₆ := (w₇₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₅
-  have v₄q₇₆ := (w₇₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₅
-  have v₅q₇₆ := (w₇₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₅
-  have v₆q₇₆ := (w₇₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₅
-  have v₇q₇₆ := (w₇₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₅
-  have v₈q₇₆ := (w₇₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₇₅
-  have v₉q₇₆ := (w₇₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₇₅
-  have v₁₀q₇₆ := (w₇₆.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₇₅
-  have v₁₁q₇₆ := (w₇₆.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₇₅
-  have v₁₃q₇₆ := (w₇₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₇₅
+  have v₁q₇₆ := (w₇₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₅
+  have v₂q₇₆ := (w₇₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₅
+  have v₃q₇₆ := (w₇₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₅
+  have v₄q₇₆ := (w₇₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₅
+  have v₅q₇₆ := (w₇₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₅
+  have v₆q₇₆ := (w₇₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₅
+  have v₇q₇₆ := (w₇₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₅
+  have v₈q₇₆ := (w₇₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₇₅
+  have v₉q₇₆ := (w₇₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₇₅
+  have v₁₀q₇₆ := (w₇₆.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₇₅
+  have v₁₁q₇₆ := (w₇₆.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₅
+  have v₁₃q₇₆ := (w₇₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₇₅
   clear w₇₆ v₁₂q₇₅ s₇₅ v₁q₇₅ v₂q₇₅ v₃q₇₅ v₄q₇₅ v₅q₇₅ v₆q₇₅ v₇q₇₅ v₈q₇₅ v₉q₇₅ v₁₀q₇₅ e₇₅ v₁₃q₇₅
-  obtain ⟨w₇₇, e₇₇⟩ := subMulW_val (q := q₇₆) (o := (12 * L)) (len := L) (by rw [s₇₆]; lia) d (o + 14 * k) (n - 14 * k) 8 (by decide)
-      (V := c₁₃ + 28 * c₁₄) v₁₃q₇₆ hc₁₄ (by lia)
+  obtain ⟨w₇₇, e₇₇⟩ := subMulW_val (q := q₇₆) (o := (12 * L)) (len := L) (by rw [s₇₆]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 8 (by decide)
+      (V := c₁₃ + 28 * c₁₄) v₁₃q₇₆ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₇₇ = R.subMulInto q₇₆ (12 * L) L d (o + 14 * k) (n - 14 * k) 8 from rfl)] at w₇₇ e₇₇
   clear_value q₇₇
   have s₇₇ := w₇₇.1.trans s₇₆
-  have v₁q₇₇ := (w₇₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₆
-  have v₂q₇₇ := (w₇₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₆
-  have v₃q₇₇ := (w₇₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₆
-  have v₄q₇₇ := (w₇₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₆
-  have v₅q₇₇ := (w₇₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₆
-  have v₆q₇₇ := (w₇₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₆
-  have v₇q₇₇ := (w₇₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₆
-  have v₈q₇₇ := (w₇₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₇₆
-  have v₉q₇₇ := (w₇₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₇₆
-  have v₁₀q₇₇ := (w₇₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₇₆
-  have v₁₁q₇₇ := (w₇₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₇₆
-  have v₁₂q₇₇ := (w₇₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₇₆
+  have v₁q₇₇ := (w₇₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₆
+  have v₂q₇₇ := (w₇₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₆
+  have v₃q₇₇ := (w₇₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₆
+  have v₄q₇₇ := (w₇₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₆
+  have v₅q₇₇ := (w₇₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₆
+  have v₆q₇₇ := (w₇₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₆
+  have v₇q₇₇ := (w₇₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₆
+  have v₈q₇₇ := (w₇₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₇₆
+  have v₉q₇₇ := (w₇₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₇₆
+  have v₁₀q₇₇ := (w₇₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₇₆
+  have v₁₁q₇₇ := (w₇₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₇₆
+  have v₁₂q₇₇ := (w₇₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₆
   clear w₇₇ v₁₃q₇₆ s₇₆ v₁q₇₆ v₂q₇₆ v₃q₇₆ v₄q₇₆ v₅q₇₆ v₆q₇₆ v₇q₇₆ v₈q₇₆ v₉q₇₆ v₁₀q₇₆ v₁₁q₇₆ e₇₆
   obtain ⟨w₇₈, e₇₈a, e₇₈b, e₇₈c⟩ := sub3ChainW_val (q := q₇₇) (o₁ := (6 * L)) (o₂ := (7 * L))
-      (o₃ := (8 * L)) (o₄ := (9 * L)) (len := L) (6 * L) (3 * L) (by rw [s₇₇]; lia) (by lia) (by lia) 7
+      (o₃ := (8 * L)) (o₄ := (9 * L)) (len := L) (6 * L) (3 * L) (by rw [s₇₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 7
       (V₁ := c₇ + 21 * c₈ + 266 * c₉ + 2646 * c₁₀ + 22827 * c₁₁ + 179487 * c₁₂ + 1323652 * c₁₃ + 9321312 * c₁₄) (V₂ := c₈ + 21 * c₉ + 266 * c₁₀ + 2646 * c₁₁ + 22827 * c₁₂ + 179487 * c₁₃ + 1323652 * c₁₄) (V₃ := c₉ + 21 * c₁₀ + 266 * c₁₁ + 2646 * c₁₂ + 22827 * c₁₃ + 179487 * c₁₄)
-      v₇q₇₇ v₈q₇₇ v₉q₇₇ v₁₀q₇₇ (by lia) (by lia) (by lia)
+      v₇q₇₇ v₈q₇₇ v₉q₇₇ v₁₀q₇₇ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₇₈ = R.sub3Chain q₇₇ (6 * L) (7 * L) (8 * L) (9 * L) L 7 from rfl)] at w₇₈ e₇₈a e₇₈b e₇₈c
   clear_value q₇₈
   have s₇₈ := w₇₈.1.trans s₇₇
-  have v₁q₇₈ := (w₇₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₇
-  have v₂q₇₈ := (w₇₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₇
-  have v₃q₇₈ := (w₇₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₇
-  have v₄q₇₈ := (w₇₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₇
-  have v₅q₇₈ := (w₇₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₇
-  have v₆q₇₈ := (w₇₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₇
-  have v₁₀q₇₈ := (w₇₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₇₇
-  have v₁₁q₇₈ := (w₇₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₇₇
-  have v₁₂q₇₈ := (w₇₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₇₇
-  have v₁₃q₇₈ := (w₇₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₇₇
+  have v₁q₇₈ := (w₇₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₇
+  have v₂q₇₈ := (w₇₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₇
+  have v₃q₇₈ := (w₇₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₇
+  have v₄q₇₈ := (w₇₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₇
+  have v₅q₇₈ := (w₇₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₇
+  have v₆q₇₈ := (w₇₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₇
+  have v₁₀q₇₈ := (w₇₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₇₇
+  have v₁₁q₇₈ := (w₇₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₇₇
+  have v₁₂q₇₈ := (w₇₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₇₇
+  have v₁₃q₇₈ := (w₇₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₇
   clear w₇₈ v₇q₇₇ v₈q₇₇ v₉q₇₇ s₇₇ v₁q₇₇ v₂q₇₇ v₃q₇₇ v₄q₇₇ v₅q₇₇ v₆q₇₇ v₁₀q₇₇ v₁₁q₇₇ v₁₂q₇₇ e₇₇
   obtain ⟨w₇₉, e₇₉a, e₇₉b, e₇₉c⟩ := sub3ChainW_val (q := q₇₈) (o₁ := (9 * L)) (o₂ := (10 * L))
-      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₇₈]; lia) (by lia) (by lia) 7
+      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₇₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 7
       (V₁ := c₁₀ + 21 * c₁₁ + 266 * c₁₂ + 2646 * c₁₃ + 22827 * c₁₄) (V₂ := c₁₁ + 21 * c₁₂ + 266 * c₁₃ + 2646 * c₁₄) (V₃ := c₁₂ + 21 * c₁₃ + 266 * c₁₄)
-      v₁₀q₇₈ v₁₁q₇₈ v₁₂q₇₈ v₁₃q₇₈ (by lia) (by lia) (by lia)
+      v₁₀q₇₈ v₁₁q₇₈ v₁₂q₇₈ v₁₃q₇₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₇₉ = R.sub3Chain q₇₈ (9 * L) (10 * L) (11 * L) (12 * L) L 7 from rfl)] at w₇₉ e₇₉a e₇₉b e₇₉c
   clear_value q₇₉
   have s₇₉ := w₇₉.1.trans s₇₈
-  have v₁q₇₉ := (w₇₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₈
-  have v₂q₇₉ := (w₇₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₈
-  have v₃q₇₉ := (w₇₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₈
-  have v₄q₇₉ := (w₇₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₈
-  have v₅q₇₉ := (w₇₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₈
-  have v₆q₇₉ := (w₇₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₈
-  have v₇q₇₉ := (w₇₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₇₈a
-  have v₈q₇₉ := (w₇₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₇₈b
-  have v₉q₇₉ := (w₇₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₇₈c
-  have v₁₃q₇₉ := (w₇₉.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₇₈
+  have v₁q₇₉ := (w₇₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₈
+  have v₂q₇₉ := (w₇₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₈
+  have v₃q₇₉ := (w₇₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₈
+  have v₄q₇₉ := (w₇₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₈
+  have v₅q₇₉ := (w₇₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₈
+  have v₆q₇₉ := (w₇₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₈
+  have v₇q₇₉ := (w₇₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₈a
+  have v₈q₇₉ := (w₇₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₈b
+  have v₉q₇₉ := (w₇₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₈c
+  have v₁₃q₇₉ := (w₇₉.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₇₈
   clear w₇₉ v₁₀q₇₈ v₁₁q₇₈ v₁₂q₇₈ s₇₈ v₁q₇₈ v₂q₇₈ v₃q₇₈ v₄q₇₈ v₅q₇₈ v₆q₇₈ e₇₈a e₇₈b e₇₈c v₁₃q₇₈
-  obtain ⟨w₈₀, e₈₀⟩ := subMulW_val (q := q₇₉) (o := (12 * L)) (len := L) (by rw [s₇₉]; lia) d (o + 14 * k) (n - 14 * k) 7 (by decide)
-      (V := c₁₃ + 21 * c₁₄) v₁₃q₇₉ hc₁₄ (by lia)
+  obtain ⟨w₈₀, e₈₀⟩ := subMulW_val (q := q₇₉) (o := (12 * L)) (len := L) (by rw [s₇₉]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 7 (by decide)
+      (V := c₁₃ + 21 * c₁₄) v₁₃q₇₉ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₈₀ = R.subMulInto q₇₉ (12 * L) L d (o + 14 * k) (n - 14 * k) 7 from rfl)] at w₈₀ e₈₀
   clear_value q₈₀
   have s₈₀ := w₈₀.1.trans s₇₉
-  have v₁q₈₀ := (w₈₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₇₉
-  have v₂q₈₀ := (w₈₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₇₉
-  have v₃q₈₀ := (w₈₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₇₉
-  have v₄q₈₀ := (w₈₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₇₉
-  have v₅q₈₀ := (w₈₀.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₇₉
-  have v₆q₈₀ := (w₈₀.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₇₉
-  have v₇q₈₀ := (w₈₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₇₉
-  have v₈q₈₀ := (w₈₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₇₉
-  have v₉q₈₀ := (w₈₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₇₉
-  have v₁₀q₈₀ := (w₈₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₇₉a
-  have v₁₁q₈₀ := (w₈₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₇₉b
-  have v₁₂q₈₀ := (w₈₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₇₉c
+  have v₁q₈₀ := (w₈₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₇₉
+  have v₂q₈₀ := (w₈₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₇₉
+  have v₃q₈₀ := (w₈₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₇₉
+  have v₄q₈₀ := (w₈₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₇₉
+  have v₅q₈₀ := (w₈₀.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₇₉
+  have v₆q₈₀ := (w₈₀.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₇₉
+  have v₇q₈₀ := (w₈₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₇₉
+  have v₈q₈₀ := (w₈₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₇₉
+  have v₉q₈₀ := (w₈₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₇₉
+  have v₁₀q₈₀ := (w₈₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₉a
+  have v₁₁q₈₀ := (w₈₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₉b
+  have v₁₂q₈₀ := (w₈₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₇₉c
   clear w₈₀ v₁₃q₇₉ s₇₉ v₁q₇₉ v₂q₇₉ v₃q₇₉ v₄q₇₉ v₅q₇₉ v₆q₇₉ v₇q₇₉ v₈q₇₉ v₉q₇₉ e₇₉a e₇₉b e₇₉c
   obtain ⟨w₈₁, e₈₁a, e₈₁b, e₈₁c⟩ := sub3ChainW_val (q := q₈₀) (o₁ := (5 * L)) (o₂ := (6 * L))
-      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₈₀]; lia) (by lia) (by lia) 6
+      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₈₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 6
       (V₁ := c₆ + 15 * c₇ + 140 * c₈ + 1050 * c₉ + 6951 * c₁₀ + 42525 * c₁₁ + 246730 * c₁₂ + 1379400 * c₁₃ + 7508501 * c₁₄) (V₂ := c₇ + 15 * c₈ + 140 * c₉ + 1050 * c₁₀ + 6951 * c₁₁ + 42525 * c₁₂ + 246730 * c₁₃ + 1379400 * c₁₄) (V₃ := c₈ + 15 * c₉ + 140 * c₁₀ + 1050 * c₁₁ + 6951 * c₁₂ + 42525 * c₁₃ + 246730 * c₁₄)
-      v₆q₈₀ v₇q₈₀ v₈q₈₀ v₉q₈₀ (by lia) (by lia) (by lia)
+      v₆q₈₀ v₇q₈₀ v₈q₈₀ v₉q₈₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₈₁ = R.sub3Chain q₈₀ (5 * L) (6 * L) (7 * L) (8 * L) L 6 from rfl)] at w₈₁ e₈₁a e₈₁b e₈₁c
   clear_value q₈₁
   have s₈₁ := w₈₁.1.trans s₈₀
-  have v₁q₈₁ := (w₈₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₀
-  have v₂q₈₁ := (w₈₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₀
-  have v₃q₈₁ := (w₈₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₀
-  have v₄q₈₁ := (w₈₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₀
-  have v₅q₈₁ := (w₈₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈₀
-  have v₉q₈₁ := (w₈₁.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₈₀
-  have v₁₀q₈₁ := (w₈₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₈₀
-  have v₁₁q₈₁ := (w₈₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₈₀
-  have v₁₂q₈₁ := (w₈₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₈₀
-  have v₁₃q₈₁ := (w₈₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₈₀
+  have v₁q₈₁ := (w₈₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₀
+  have v₂q₈₁ := (w₈₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₀
+  have v₃q₈₁ := (w₈₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₀
+  have v₄q₈₁ := (w₈₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₀
+  have v₅q₈₁ := (w₈₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈₀
+  have v₉q₈₁ := (w₈₁.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₈₀
+  have v₁₀q₈₁ := (w₈₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₈₀
+  have v₁₁q₈₁ := (w₈₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₈₀
+  have v₁₂q₈₁ := (w₈₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₈₀
+  have v₁₃q₈₁ := (w₈₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₀
   clear w₈₁ v₆q₈₀ v₇q₈₀ v₈q₈₀ s₈₀ v₁q₈₀ v₂q₈₀ v₃q₈₀ v₄q₈₀ v₅q₈₀ v₉q₈₀ v₁₀q₈₀ v₁₁q₈₀ v₁₂q₈₀ e₈₀
   obtain ⟨w₈₂, e₈₂a, e₈₂b, e₈₂c⟩ := sub3ChainW_val (q := q₈₁) (o₁ := (8 * L)) (o₂ := (9 * L))
-      (o₃ := (10 * L)) (o₄ := (11 * L)) (len := L) (8 * L) (3 * L) (by rw [s₈₁]; lia) (by lia) (by lia) 6
+      (o₃ := (10 * L)) (o₄ := (11 * L)) (len := L) (8 * L) (3 * L) (by rw [s₈₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 6
       (V₁ := c₉ + 15 * c₁₀ + 140 * c₁₁ + 1050 * c₁₂ + 6951 * c₁₃ + 42525 * c₁₄) (V₂ := c₁₀ + 15 * c₁₁ + 140 * c₁₂ + 1050 * c₁₃ + 6951 * c₁₄) (V₃ := c₁₁ + 15 * c₁₂ + 140 * c₁₃ + 1050 * c₁₄)
-      v₉q₈₁ v₁₀q₈₁ v₁₁q₈₁ v₁₂q₈₁ (by lia) (by lia) (by lia)
+      v₉q₈₁ v₁₀q₈₁ v₁₁q₈₁ v₁₂q₈₁ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₈₂ = R.sub3Chain q₈₁ (8 * L) (9 * L) (10 * L) (11 * L) L 6 from rfl)] at w₈₂ e₈₂a e₈₂b e₈₂c
   clear_value q₈₂
   have s₈₂ := w₈₂.1.trans s₈₁
-  have v₁q₈₂ := (w₈₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₁
-  have v₂q₈₂ := (w₈₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₁
-  have v₃q₈₂ := (w₈₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₁
-  have v₄q₈₂ := (w₈₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₁
-  have v₅q₈₂ := (w₈₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈₁
-  have v₆q₈₂ := (w₈₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₈₁a
-  have v₇q₈₂ := (w₈₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₈₁b
-  have v₈q₈₂ := (w₈₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₈₁c
-  have v₁₂q₈₂ := (w₈₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₈₁
-  have v₁₃q₈₂ := (w₈₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₈₁
+  have v₁q₈₂ := (w₈₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₁
+  have v₂q₈₂ := (w₈₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₁
+  have v₃q₈₂ := (w₈₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₁
+  have v₄q₈₂ := (w₈₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₁
+  have v₅q₈₂ := (w₈₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈₁
+  have v₆q₈₂ := (w₈₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₁a
+  have v₇q₈₂ := (w₈₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₁b
+  have v₈q₈₂ := (w₈₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₁c
+  have v₁₂q₈₂ := (w₈₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₈₁
+  have v₁₃q₈₂ := (w₈₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₈₁
   clear w₈₂ v₉q₈₁ v₁₀q₈₁ v₁₁q₈₁ s₈₁ v₁q₈₁ v₂q₈₁ v₃q₈₁ v₄q₈₁ v₅q₈₁ e₈₁a e₈₁b e₈₁c v₁₂q₈₁ v₁₃q₈₁
-  obtain ⟨w₈₃, e₈₃⟩ := subMulWin_val (q := q₈₂) (o := (11 * L)) (len := L) (by rw [s₈₂]; lia) (12 * L) L 6
-      (by rw [s₈₂]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + 15 * c₁₃ + 140 * c₁₄) v₁₂q₈₂ v₁₃q₈₂ (by lia)
+  obtain ⟨w₈₃, e₈₃⟩ := subMulWin_val (q := q₈₂) (o := (11 * L)) (len := L) (by rw [s₈₂]; lia -filterFacts +splitMatch) (12 * L) L 6
+      (by rw [s₈₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + 15 * c₁₃ + 140 * c₁₄) v₁₂q₈₂ v₁₃q₈₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₈₃ = R.subMulWin q₈₂ (11 * L) L (12 * L) L 6 from rfl)] at w₈₃ e₈₃
   clear_value q₈₃
   have s₈₃ := w₈₃.1.trans s₈₂
-  have v₁q₈₃ := (w₈₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₂
-  have v₂q₈₃ := (w₈₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₂
-  have v₃q₈₃ := (w₈₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₂
-  have v₄q₈₃ := (w₈₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₂
-  have v₅q₈₃ := (w₈₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈₂
-  have v₆q₈₃ := (w₈₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₈₂
-  have v₇q₈₃ := (w₈₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₈₂
-  have v₈q₈₃ := (w₈₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₈₂
-  have v₉q₈₃ := (w₈₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₈₂a
-  have v₁₀q₈₃ := (w₈₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₈₂b
-  have v₁₁q₈₃ := (w₈₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₈₂c
-  have v₁₃q₈₃ := (w₈₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₈₂
+  have v₁q₈₃ := (w₈₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₂
+  have v₂q₈₃ := (w₈₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₂
+  have v₃q₈₃ := (w₈₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₂
+  have v₄q₈₃ := (w₈₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₂
+  have v₅q₈₃ := (w₈₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈₂
+  have v₆q₈₃ := (w₈₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₈₂
+  have v₇q₈₃ := (w₈₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₈₂
+  have v₈q₈₃ := (w₈₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₈₂
+  have v₉q₈₃ := (w₈₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₂a
+  have v₁₀q₈₃ := (w₈₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₂b
+  have v₁₁q₈₃ := (w₈₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₂c
+  have v₁₃q₈₃ := (w₈₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₈₂
   clear w₈₃ v₁₂q₈₂ s₈₂ v₁q₈₂ v₂q₈₂ v₃q₈₂ v₄q₈₂ v₅q₈₂ v₆q₈₂ v₇q₈₂ v₈q₈₂ e₈₂a e₈₂b e₈₂c v₁₃q₈₂
-  obtain ⟨w₈₄, e₈₄⟩ := subMulW_val (q := q₈₃) (o := (12 * L)) (len := L) (by rw [s₈₃]; lia) d (o + 14 * k) (n - 14 * k) 6 (by decide)
-      (V := c₁₃ + 15 * c₁₄) v₁₃q₈₃ hc₁₄ (by lia)
+  obtain ⟨w₈₄, e₈₄⟩ := subMulW_val (q := q₈₃) (o := (12 * L)) (len := L) (by rw [s₈₃]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 6 (by decide)
+      (V := c₁₃ + 15 * c₁₄) v₁₃q₈₃ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₈₄ = R.subMulInto q₈₃ (12 * L) L d (o + 14 * k) (n - 14 * k) 6 from rfl)] at w₈₄ e₈₄
   clear_value q₈₄
   have s₈₄ := w₈₄.1.trans s₈₃
-  have v₁q₈₄ := (w₈₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₃
-  have v₂q₈₄ := (w₈₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₃
-  have v₃q₈₄ := (w₈₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₃
-  have v₄q₈₄ := (w₈₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₃
-  have v₅q₈₄ := (w₈₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈₃
-  have v₆q₈₄ := (w₈₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₈₃
-  have v₇q₈₄ := (w₈₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₈₃
-  have v₈q₈₄ := (w₈₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₈₃
-  have v₉q₈₄ := (w₈₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₈₃
-  have v₁₀q₈₄ := (w₈₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₈₃
-  have v₁₁q₈₄ := (w₈₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₈₃
-  have v₁₂q₈₄ := (w₈₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₈₃
+  have v₁q₈₄ := (w₈₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₃
+  have v₂q₈₄ := (w₈₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₃
+  have v₃q₈₄ := (w₈₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₃
+  have v₄q₈₄ := (w₈₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₃
+  have v₅q₈₄ := (w₈₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈₃
+  have v₆q₈₄ := (w₈₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₈₃
+  have v₇q₈₄ := (w₈₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₈₃
+  have v₈q₈₄ := (w₈₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₈₃
+  have v₉q₈₄ := (w₈₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₈₃
+  have v₁₀q₈₄ := (w₈₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₈₃
+  have v₁₁q₈₄ := (w₈₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₈₃
+  have v₁₂q₈₄ := (w₈₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₃
   clear w₈₄ v₁₃q₈₃ s₈₃ v₁q₈₃ v₂q₈₃ v₃q₈₃ v₄q₈₃ v₅q₈₃ v₆q₈₃ v₇q₈₃ v₈q₈₃ v₉q₈₃ v₁₀q₈₃ v₁₁q₈₃ e₈₃
   obtain ⟨w₈₅, e₈₅a, e₈₅b, e₈₅c⟩ := sub3ChainW_val (q := q₈₄) (o₁ := (4 * L)) (o₂ := (5 * L))
-      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₈₄]; lia) (by lia) (by lia) 5
+      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₈₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 5
       (V₁ := c₅ + 10 * c₆ + 65 * c₇ + 350 * c₈ + 1701 * c₉ + 7770 * c₁₀ + 34105 * c₁₁ + 145750 * c₁₂ + 611501 * c₁₃ + 2532530 * c₁₄) (V₂ := c₆ + 10 * c₇ + 65 * c₈ + 350 * c₉ + 1701 * c₁₀ + 7770 * c₁₁ + 34105 * c₁₂ + 145750 * c₁₃ + 611501 * c₁₄) (V₃ := c₇ + 10 * c₈ + 65 * c₉ + 350 * c₁₀ + 1701 * c₁₁ + 7770 * c₁₂ + 34105 * c₁₃ + 145750 * c₁₄)
-      v₅q₈₄ v₆q₈₄ v₇q₈₄ v₈q₈₄ (by lia) (by lia) (by lia)
+      v₅q₈₄ v₆q₈₄ v₇q₈₄ v₈q₈₄ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₈₅ = R.sub3Chain q₈₄ (4 * L) (5 * L) (6 * L) (7 * L) L 5 from rfl)] at w₈₅ e₈₅a e₈₅b e₈₅c
   clear_value q₈₅
   have s₈₅ := w₈₅.1.trans s₈₄
-  have v₁q₈₅ := (w₈₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₄
-  have v₂q₈₅ := (w₈₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₄
-  have v₃q₈₅ := (w₈₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₄
-  have v₄q₈₅ := (w₈₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₄
-  have v₈q₈₅ := (w₈₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₈₄
-  have v₉q₈₅ := (w₈₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₈₄
-  have v₁₀q₈₅ := (w₈₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₈₄
-  have v₁₁q₈₅ := (w₈₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₈₄
-  have v₁₂q₈₅ := (w₈₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₈₄
-  have v₁₃q₈₅ := (w₈₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₈₄
+  have v₁q₈₅ := (w₈₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₄
+  have v₂q₈₅ := (w₈₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₄
+  have v₃q₈₅ := (w₈₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₄
+  have v₄q₈₅ := (w₈₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₄
+  have v₈q₈₅ := (w₈₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₈₄
+  have v₉q₈₅ := (w₈₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₈₄
+  have v₁₀q₈₅ := (w₈₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₈₄
+  have v₁₁q₈₅ := (w₈₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₈₄
+  have v₁₂q₈₅ := (w₈₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₈₄
+  have v₁₃q₈₅ := (w₈₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₄
   clear w₈₅ v₅q₈₄ v₆q₈₄ v₇q₈₄ s₈₄ v₁q₈₄ v₂q₈₄ v₃q₈₄ v₄q₈₄ v₈q₈₄ v₉q₈₄ v₁₀q₈₄ v₁₁q₈₄ v₁₂q₈₄ e₈₄
   obtain ⟨w₈₆, e₈₆a, e₈₆b, e₈₆c⟩ := sub3ChainW_val (q := q₈₅) (o₁ := (7 * L)) (o₂ := (8 * L))
-      (o₃ := (9 * L)) (o₄ := (10 * L)) (len := L) (7 * L) (3 * L) (by rw [s₈₅]; lia) (by lia) (by lia) 5
+      (o₃ := (9 * L)) (o₄ := (10 * L)) (len := L) (7 * L) (3 * L) (by rw [s₈₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 5
       (V₁ := c₈ + 10 * c₉ + 65 * c₁₀ + 350 * c₁₁ + 1701 * c₁₂ + 7770 * c₁₃ + 34105 * c₁₄) (V₂ := c₉ + 10 * c₁₀ + 65 * c₁₁ + 350 * c₁₂ + 1701 * c₁₃ + 7770 * c₁₄) (V₃ := c₁₀ + 10 * c₁₁ + 65 * c₁₂ + 350 * c₁₃ + 1701 * c₁₄)
-      v₈q₈₅ v₉q₈₅ v₁₀q₈₅ v₁₁q₈₅ (by lia) (by lia) (by lia)
+      v₈q₈₅ v₉q₈₅ v₁₀q₈₅ v₁₁q₈₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₈₆ = R.sub3Chain q₈₅ (7 * L) (8 * L) (9 * L) (10 * L) L 5 from rfl)] at w₈₆ e₈₆a e₈₆b e₈₆c
   clear_value q₈₆
   have s₈₆ := w₈₆.1.trans s₈₅
-  have v₁q₈₆ := (w₈₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₅
-  have v₂q₈₆ := (w₈₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₅
-  have v₃q₈₆ := (w₈₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₅
-  have v₄q₈₆ := (w₈₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₅
-  have v₅q₈₆ := (w₈₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₈₅a
-  have v₆q₈₆ := (w₈₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₈₅b
-  have v₇q₈₆ := (w₈₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₈₅c
-  have v₁₁q₈₆ := (w₈₆.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₈₅
-  have v₁₂q₈₆ := (w₈₆.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₈₅
-  have v₁₃q₈₆ := (w₈₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₈₅
+  have v₁q₈₆ := (w₈₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₅
+  have v₂q₈₆ := (w₈₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₅
+  have v₃q₈₆ := (w₈₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₅
+  have v₄q₈₆ := (w₈₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₅
+  have v₅q₈₆ := (w₈₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₅a
+  have v₆q₈₆ := (w₈₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₅b
+  have v₇q₈₆ := (w₈₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₅c
+  have v₁₁q₈₆ := (w₈₆.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₈₅
+  have v₁₂q₈₆ := (w₈₆.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₈₅
+  have v₁₃q₈₆ := (w₈₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₈₅
   clear w₈₆ v₈q₈₅ v₉q₈₅ v₁₀q₈₅ s₈₅ v₁q₈₅ v₂q₈₅ v₃q₈₅ v₄q₈₅ e₈₅a e₈₅b e₈₅c v₁₁q₈₅ v₁₂q₈₅ v₁₃q₈₅
-  obtain ⟨w₈₇, e₈₇⟩ := subMulWin_val (q := q₈₆) (o := (10 * L)) (len := L) (by rw [s₈₆]; lia) (11 * L) L 5
-      (by rw [s₈₆]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₁ + 10 * c₁₂ + 65 * c₁₃ + 350 * c₁₄) v₁₁q₈₆ v₁₂q₈₆ (by lia)
+  obtain ⟨w₈₇, e₈₇⟩ := subMulWin_val (q := q₈₆) (o := (10 * L)) (len := L) (by rw [s₈₆]; lia -filterFacts +splitMatch) (11 * L) L 5
+      (by rw [s₈₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₁ + 10 * c₁₂ + 65 * c₁₃ + 350 * c₁₄) v₁₁q₈₆ v₁₂q₈₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₈₇ = R.subMulWin q₈₆ (10 * L) L (11 * L) L 5 from rfl)] at w₈₇ e₈₇
   clear_value q₈₇
   have s₈₇ := w₈₇.1.trans s₈₆
-  have v₁q₈₇ := (w₈₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₆
-  have v₂q₈₇ := (w₈₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₆
-  have v₃q₈₇ := (w₈₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₆
-  have v₄q₈₇ := (w₈₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₆
-  have v₅q₈₇ := (w₈₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈₆
-  have v₆q₈₇ := (w₈₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₈₆
-  have v₇q₈₇ := (w₈₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₈₆
-  have v₈q₈₇ := (w₈₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₈₆a
-  have v₉q₈₇ := (w₈₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₈₆b
-  have v₁₀q₈₇ := (w₈₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₈₆c
-  have v₁₂q₈₇ := (w₈₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₈₆
-  have v₁₃q₈₇ := (w₈₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₈₆
+  have v₁q₈₇ := (w₈₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₆
+  have v₂q₈₇ := (w₈₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₆
+  have v₃q₈₇ := (w₈₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₆
+  have v₄q₈₇ := (w₈₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₆
+  have v₅q₈₇ := (w₈₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈₆
+  have v₆q₈₇ := (w₈₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₈₆
+  have v₇q₈₇ := (w₈₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₈₆
+  have v₈q₈₇ := (w₈₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₆a
+  have v₉q₈₇ := (w₈₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₆b
+  have v₁₀q₈₇ := (w₈₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₆c
+  have v₁₂q₈₇ := (w₈₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₈₆
+  have v₁₃q₈₇ := (w₈₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₈₆
   clear w₈₇ v₁₁q₈₆ s₈₆ v₁q₈₆ v₂q₈₆ v₃q₈₆ v₄q₈₆ v₅q₈₆ v₆q₈₆ v₇q₈₆ e₈₆a e₈₆b e₈₆c v₁₂q₈₆ v₁₃q₈₆
-  obtain ⟨w₈₈, e₈₈⟩ := subMulWin_val (q := q₈₇) (o := (11 * L)) (len := L) (by rw [s₈₇]; lia) (12 * L) L 5
-      (by rw [s₈₇]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + 10 * c₁₃ + 65 * c₁₄) v₁₂q₈₇ v₁₃q₈₇ (by lia)
+  obtain ⟨w₈₈, e₈₈⟩ := subMulWin_val (q := q₈₇) (o := (11 * L)) (len := L) (by rw [s₈₇]; lia -filterFacts +splitMatch) (12 * L) L 5
+      (by rw [s₈₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + 10 * c₁₃ + 65 * c₁₄) v₁₂q₈₇ v₁₃q₈₇ (by lia -filterFacts +splitMatch)
   rw [← (show q₈₈ = R.subMulWin q₈₇ (11 * L) L (12 * L) L 5 from rfl)] at w₈₈ e₈₈
   clear_value q₈₈
   have s₈₈ := w₈₈.1.trans s₈₇
-  have v₁q₈₈ := (w₈₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₇
-  have v₂q₈₈ := (w₈₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₇
-  have v₃q₈₈ := (w₈₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₇
-  have v₄q₈₈ := (w₈₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₇
-  have v₅q₈₈ := (w₈₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈₇
-  have v₆q₈₈ := (w₈₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₈₇
-  have v₇q₈₈ := (w₈₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₈₇
-  have v₈q₈₈ := (w₈₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₈₇
-  have v₉q₈₈ := (w₈₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₈₇
-  have v₁₀q₈₈ := (w₈₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₈₇
-  have v₁₁q₈₈ := (w₈₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₈₇
-  have v₁₃q₈₈ := (w₈₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₈₇
+  have v₁q₈₈ := (w₈₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₇
+  have v₂q₈₈ := (w₈₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₇
+  have v₃q₈₈ := (w₈₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₇
+  have v₄q₈₈ := (w₈₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₇
+  have v₅q₈₈ := (w₈₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈₇
+  have v₆q₈₈ := (w₈₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₈₇
+  have v₇q₈₈ := (w₈₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₈₇
+  have v₈q₈₈ := (w₈₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₈₇
+  have v₉q₈₈ := (w₈₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₈₇
+  have v₁₀q₈₈ := (w₈₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₈₇
+  have v₁₁q₈₈ := (w₈₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₇
+  have v₁₃q₈₈ := (w₈₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₈₇
   clear w₈₈ v₁₂q₈₇ s₈₇ v₁q₈₇ v₂q₈₇ v₃q₈₇ v₄q₈₇ v₅q₈₇ v₆q₈₇ v₇q₈₇ v₈q₈₇ v₉q₈₇ v₁₀q₈₇ e₈₇ v₁₃q₈₇
-  obtain ⟨w₈₉, e₈₉⟩ := subMulW_val (q := q₈₈) (o := (12 * L)) (len := L) (by rw [s₈₈]; lia) d (o + 14 * k) (n - 14 * k) 5 (by decide)
-      (V := c₁₃ + 10 * c₁₄) v₁₃q₈₈ hc₁₄ (by lia)
+  obtain ⟨w₈₉, e₈₉⟩ := subMulW_val (q := q₈₈) (o := (12 * L)) (len := L) (by rw [s₈₈]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 5 (by decide)
+      (V := c₁₃ + 10 * c₁₄) v₁₃q₈₈ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₈₉ = R.subMulInto q₈₈ (12 * L) L d (o + 14 * k) (n - 14 * k) 5 from rfl)] at w₈₉ e₈₉
   clear_value q₈₉
   have s₈₉ := w₈₉.1.trans s₈₈
-  have v₁q₈₉ := (w₈₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₈
-  have v₂q₈₉ := (w₈₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₈
-  have v₃q₈₉ := (w₈₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₈
-  have v₄q₈₉ := (w₈₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₈₈
-  have v₅q₈₉ := (w₈₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₈₈
-  have v₆q₈₉ := (w₈₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₈₈
-  have v₇q₈₉ := (w₈₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₈₈
-  have v₈q₈₉ := (w₈₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₈₈
-  have v₉q₈₉ := (w₈₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₈₈
-  have v₁₀q₈₉ := (w₈₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₈₈
-  have v₁₁q₈₉ := (w₈₉.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₈₈
-  have v₁₂q₈₉ := (w₈₉.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₈₈
+  have v₁q₈₉ := (w₈₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₈
+  have v₂q₈₉ := (w₈₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₈
+  have v₃q₈₉ := (w₈₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₈
+  have v₄q₈₉ := (w₈₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₈₈
+  have v₅q₈₉ := (w₈₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₈₈
+  have v₆q₈₉ := (w₈₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₈₈
+  have v₇q₈₉ := (w₈₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₈₈
+  have v₈q₈₉ := (w₈₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₈₈
+  have v₉q₈₉ := (w₈₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₈₈
+  have v₁₀q₈₉ := (w₈₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₈₈
+  have v₁₁q₈₉ := (w₈₉.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₈₈
+  have v₁₂q₈₉ := (w₈₉.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₈
   clear w₈₉ v₁₃q₈₈ s₈₈ v₁q₈₈ v₂q₈₈ v₃q₈₈ v₄q₈₈ v₅q₈₈ v₆q₈₈ v₇q₈₈ v₈q₈₈ v₉q₈₈ v₁₀q₈₈ v₁₁q₈₈ e₈₈
   obtain ⟨w₉₀, e₉₀a, e₉₀b, e₉₀c⟩ := sub3ChainW_val (q := q₈₉) (o₁ := (3 * L)) (o₂ := (4 * L))
-      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₈₉]; lia) (by lia) (by lia) 4
+      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₈₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 4
       (V₁ := c₄ + 6 * c₅ + 25 * c₆ + 90 * c₇ + 301 * c₈ + 966 * c₉ + 3025 * c₁₀ + 9330 * c₁₁ + 28501 * c₁₂ + 86526 * c₁₃ + 261625 * c₁₄) (V₂ := c₅ + 6 * c₆ + 25 * c₇ + 90 * c₈ + 301 * c₉ + 966 * c₁₀ + 3025 * c₁₁ + 9330 * c₁₂ + 28501 * c₁₃ + 86526 * c₁₄) (V₃ := c₆ + 6 * c₇ + 25 * c₈ + 90 * c₉ + 301 * c₁₀ + 966 * c₁₁ + 3025 * c₁₂ + 9330 * c₁₃ + 28501 * c₁₄)
-      v₄q₈₉ v₅q₈₉ v₆q₈₉ v₇q₈₉ (by lia) (by lia) (by lia)
+      v₄q₈₉ v₅q₈₉ v₆q₈₉ v₇q₈₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉₀ = R.sub3Chain q₈₉ (3 * L) (4 * L) (5 * L) (6 * L) L 4 from rfl)] at w₉₀ e₉₀a e₉₀b e₉₀c
   clear_value q₉₀
   have s₉₀ := w₉₀.1.trans s₈₉
-  have v₁q₉₀ := (w₉₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₈₉
-  have v₂q₉₀ := (w₉₀.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₈₉
-  have v₃q₉₀ := (w₉₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₈₉
-  have v₇q₉₀ := (w₉₀.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₈₉
-  have v₈q₉₀ := (w₉₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₈₉
-  have v₉q₉₀ := (w₉₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₈₉
-  have v₁₀q₉₀ := (w₉₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₈₉
-  have v₁₁q₉₀ := (w₉₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₈₉
-  have v₁₂q₉₀ := (w₉₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₈₉
-  have v₁₃q₉₀ := (w₉₀.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₈₉
+  have v₁q₉₀ := (w₉₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₈₉
+  have v₂q₉₀ := (w₉₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₈₉
+  have v₃q₉₀ := (w₉₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₈₉
+  have v₇q₉₀ := (w₉₀.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₈₉
+  have v₈q₉₀ := (w₉₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₈₉
+  have v₉q₉₀ := (w₉₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₈₉
+  have v₁₀q₉₀ := (w₉₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₈₉
+  have v₁₁q₉₀ := (w₉₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₈₉
+  have v₁₂q₉₀ := (w₉₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₈₉
+  have v₁₃q₉₀ := (w₉₀.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₈₉
   clear w₉₀ v₄q₈₉ v₅q₈₉ v₆q₈₉ s₈₉ v₁q₈₉ v₂q₈₉ v₃q₈₉ v₇q₈₉ v₈q₈₉ v₉q₈₉ v₁₀q₈₉ v₁₁q₈₉ v₁₂q₈₉ e₈₉
   obtain ⟨w₉₁, e₉₁a, e₉₁b, e₉₁c⟩ := sub3ChainW_val (q := q₉₀) (o₁ := (6 * L)) (o₂ := (7 * L))
-      (o₃ := (8 * L)) (o₄ := (9 * L)) (len := L) (6 * L) (3 * L) (by rw [s₉₀]; lia) (by lia) (by lia) 4
+      (o₃ := (8 * L)) (o₄ := (9 * L)) (len := L) (6 * L) (3 * L) (by rw [s₉₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 4
       (V₁ := c₇ + 6 * c₈ + 25 * c₉ + 90 * c₁₀ + 301 * c₁₁ + 966 * c₁₂ + 3025 * c₁₃ + 9330 * c₁₄) (V₂ := c₈ + 6 * c₉ + 25 * c₁₀ + 90 * c₁₁ + 301 * c₁₂ + 966 * c₁₃ + 3025 * c₁₄) (V₃ := c₉ + 6 * c₁₀ + 25 * c₁₁ + 90 * c₁₂ + 301 * c₁₃ + 966 * c₁₄)
-      v₇q₉₀ v₈q₉₀ v₉q₉₀ v₁₀q₉₀ (by lia) (by lia) (by lia)
+      v₇q₉₀ v₈q₉₀ v₉q₉₀ v₁₀q₉₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉₁ = R.sub3Chain q₉₀ (6 * L) (7 * L) (8 * L) (9 * L) L 4 from rfl)] at w₉₁ e₉₁a e₉₁b e₉₁c
   clear_value q₉₁
   have s₉₁ := w₉₁.1.trans s₉₀
-  have v₁q₉₁ := (w₉₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₀
-  have v₂q₉₁ := (w₉₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₀
-  have v₃q₉₁ := (w₉₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₉₀
-  have v₄q₉₁ := (w₉₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₉₀a
-  have v₅q₉₁ := (w₉₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₉₀b
-  have v₆q₉₁ := (w₉₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₉₀c
-  have v₁₀q₉₁ := (w₉₁.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₉₀
-  have v₁₁q₉₁ := (w₉₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₉₀
-  have v₁₂q₉₁ := (w₉₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₉₀
-  have v₁₃q₉₁ := (w₉₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₉₀
+  have v₁q₉₁ := (w₉₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₀
+  have v₂q₉₁ := (w₉₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₀
+  have v₃q₉₁ := (w₉₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₉₀
+  have v₄q₉₁ := (w₉₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₀a
+  have v₅q₉₁ := (w₉₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₀b
+  have v₆q₉₁ := (w₉₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₀c
+  have v₁₀q₉₁ := (w₉₁.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₉₀
+  have v₁₁q₉₁ := (w₉₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₉₀
+  have v₁₂q₉₁ := (w₉₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₉₀
+  have v₁₃q₉₁ := (w₉₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₉₀
   clear w₉₁ v₇q₉₀ v₈q₉₀ v₉q₉₀ s₉₀ v₁q₉₀ v₂q₉₀ v₃q₉₀ e₉₀a e₉₀b e₉₀c v₁₀q₉₀ v₁₁q₉₀ v₁₂q₉₀ v₁₃q₉₀
   obtain ⟨w₉₂, e₉₂a, e₉₂b, e₉₂c⟩ := sub3ChainW_val (q := q₉₁) (o₁ := (9 * L)) (o₂ := (10 * L))
-      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₉₁]; lia) (by lia) (by lia) 4
+      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₉₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 4
       (V₁ := c₁₀ + 6 * c₁₁ + 25 * c₁₂ + 90 * c₁₃ + 301 * c₁₄) (V₂ := c₁₁ + 6 * c₁₂ + 25 * c₁₃ + 90 * c₁₄) (V₃ := c₁₂ + 6 * c₁₃ + 25 * c₁₄)
-      v₁₀q₉₁ v₁₁q₉₁ v₁₂q₉₁ v₁₃q₉₁ (by lia) (by lia) (by lia)
+      v₁₀q₉₁ v₁₁q₉₁ v₁₂q₉₁ v₁₃q₉₁ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉₂ = R.sub3Chain q₉₁ (9 * L) (10 * L) (11 * L) (12 * L) L 4 from rfl)] at w₉₂ e₉₂a e₉₂b e₉₂c
   clear_value q₉₂
   have s₉₂ := w₉₂.1.trans s₉₁
-  have v₁q₉₂ := (w₉₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₁
-  have v₂q₉₂ := (w₉₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₁
-  have v₃q₉₂ := (w₉₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₉₁
-  have v₄q₉₂ := (w₉₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₉₁
-  have v₅q₉₂ := (w₉₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉₁
-  have v₆q₉₂ := (w₉₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉₁
-  have v₇q₉₂ := (w₉₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₉₁a
-  have v₈q₉₂ := (w₉₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₉₁b
-  have v₉q₉₂ := (w₉₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₉₁c
-  have v₁₃q₉₂ := (w₉₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₉₁
+  have v₁q₉₂ := (w₉₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₁
+  have v₂q₉₂ := (w₉₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₁
+  have v₃q₉₂ := (w₉₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₉₁
+  have v₄q₉₂ := (w₉₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₉₁
+  have v₅q₉₂ := (w₉₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉₁
+  have v₆q₉₂ := (w₉₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉₁
+  have v₇q₉₂ := (w₉₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₁a
+  have v₈q₉₂ := (w₉₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₁b
+  have v₉q₉₂ := (w₉₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₁c
+  have v₁₃q₉₂ := (w₉₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₉₁
   clear w₉₂ v₁₀q₉₁ v₁₁q₉₁ v₁₂q₉₁ s₉₁ v₁q₉₁ v₂q₉₁ v₃q₉₁ v₄q₉₁ v₅q₉₁ v₆q₉₁ e₉₁a e₉₁b e₉₁c v₁₃q₉₁
-  obtain ⟨w₉₃, e₉₃⟩ := subMulW_val (q := q₉₂) (o := (12 * L)) (len := L) (by rw [s₉₂]; lia) d (o + 14 * k) (n - 14 * k) 4 (by decide)
-      (V := c₁₃ + 6 * c₁₄) v₁₃q₉₂ hc₁₄ (by lia)
+  obtain ⟨w₉₃, e₉₃⟩ := subMulW_val (q := q₉₂) (o := (12 * L)) (len := L) (by rw [s₉₂]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 4 (by decide)
+      (V := c₁₃ + 6 * c₁₄) v₁₃q₉₂ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₉₃ = R.subMulInto q₉₂ (12 * L) L d (o + 14 * k) (n - 14 * k) 4 from rfl)] at w₉₃ e₉₃
   clear_value q₉₃
   have s₉₃ := w₉₃.1.trans s₉₂
-  have v₁q₉₃ := (w₉₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₂
-  have v₂q₉₃ := (w₉₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₂
-  have v₃q₉₃ := (w₉₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₉₂
-  have v₄q₉₃ := (w₉₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₉₂
-  have v₅q₉₃ := (w₉₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉₂
-  have v₆q₉₃ := (w₉₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉₂
-  have v₇q₉₃ := (w₉₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₉₂
-  have v₈q₉₃ := (w₉₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₉₂
-  have v₉q₉₃ := (w₉₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₉₂
-  have v₁₀q₉₃ := (w₉₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₉₂a
-  have v₁₁q₉₃ := (w₉₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₉₂b
-  have v₁₂q₉₃ := (w₉₃.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₉₂c
+  have v₁q₉₃ := (w₉₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₂
+  have v₂q₉₃ := (w₉₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₂
+  have v₃q₉₃ := (w₉₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₉₂
+  have v₄q₉₃ := (w₉₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₉₂
+  have v₅q₉₃ := (w₉₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉₂
+  have v₆q₉₃ := (w₉₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉₂
+  have v₇q₉₃ := (w₉₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₉₂
+  have v₈q₉₃ := (w₉₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₉₂
+  have v₉q₉₃ := (w₉₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₉₂
+  have v₁₀q₉₃ := (w₉₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₂a
+  have v₁₁q₉₃ := (w₉₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₂b
+  have v₁₂q₉₃ := (w₉₃.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₂c
   clear w₉₃ v₁₃q₉₂ s₉₂ v₁q₉₂ v₂q₉₂ v₃q₉₂ v₄q₉₂ v₅q₉₂ v₆q₉₂ v₇q₉₂ v₈q₉₂ v₉q₉₂ e₉₂a e₉₂b e₉₂c
   obtain ⟨w₉₄, e₉₄a, e₉₄b, e₉₄c⟩ := sub3ChainW_val (q := q₉₃) (o₁ := (2 * L)) (o₂ := (3 * L))
-      (o₃ := (4 * L)) (o₄ := (5 * L)) (len := L) (2 * L) (3 * L) (by rw [s₉₃]; lia) (by lia) (by lia) 3
+      (o₃ := (4 * L)) (o₄ := (5 * L)) (len := L) (2 * L) (3 * L) (by rw [s₉₃]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 3
       (V₁ := c₃ + 3 * c₄ + 7 * c₅ + 15 * c₆ + 31 * c₇ + 63 * c₈ + 127 * c₉ + 255 * c₁₀ + 511 * c₁₁ + 1023 * c₁₂ + 2047 * c₁₃ + 4095 * c₁₄) (V₂ := c₄ + 3 * c₅ + 7 * c₆ + 15 * c₇ + 31 * c₈ + 63 * c₉ + 127 * c₁₀ + 255 * c₁₁ + 511 * c₁₂ + 1023 * c₁₃ + 2047 * c₁₄) (V₃ := c₅ + 3 * c₆ + 7 * c₇ + 15 * c₈ + 31 * c₉ + 63 * c₁₀ + 127 * c₁₁ + 255 * c₁₂ + 511 * c₁₃ + 1023 * c₁₄)
-      v₃q₉₃ v₄q₉₃ v₅q₉₃ v₆q₉₃ (by lia) (by lia) (by lia)
+      v₃q₉₃ v₄q₉₃ v₅q₉₃ v₆q₉₃ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉₄ = R.sub3Chain q₉₃ (2 * L) (3 * L) (4 * L) (5 * L) L 3 from rfl)] at w₉₄ e₉₄a e₉₄b e₉₄c
   clear_value q₉₄
   have s₉₄ := w₉₄.1.trans s₉₃
-  have v₁q₉₄ := (w₉₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₃
-  have v₂q₉₄ := (w₉₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₃
-  have v₆q₉₄ := (w₉₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉₃
-  have v₇q₉₄ := (w₉₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₉₃
-  have v₈q₉₄ := (w₉₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₉₃
-  have v₉q₉₄ := (w₉₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₉₃
-  have v₁₀q₉₄ := (w₉₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₉₃
-  have v₁₁q₉₄ := (w₉₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₉₃
-  have v₁₂q₉₄ := (w₉₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₉₃
-  have v₁₃q₉₄ := (w₉₄.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₉₃
+  have v₁q₉₄ := (w₉₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₃
+  have v₂q₉₄ := (w₉₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₃
+  have v₆q₉₄ := (w₉₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉₃
+  have v₇q₉₄ := (w₉₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₉₃
+  have v₈q₉₄ := (w₉₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₉₃
+  have v₉q₉₄ := (w₉₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₉₃
+  have v₁₀q₉₄ := (w₉₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₉₃
+  have v₁₁q₉₄ := (w₉₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₉₃
+  have v₁₂q₉₄ := (w₉₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₉₃
+  have v₁₃q₉₄ := (w₉₄.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₃
   clear w₉₄ v₃q₉₃ v₄q₉₃ v₅q₉₃ s₉₃ v₁q₉₃ v₂q₉₃ v₆q₉₃ v₇q₉₃ v₈q₉₃ v₉q₉₃ v₁₀q₉₃ v₁₁q₉₃ v₁₂q₉₃ e₉₃
   obtain ⟨w₉₅, e₉₅a, e₉₅b, e₉₅c⟩ := sub3ChainW_val (q := q₉₄) (o₁ := (5 * L)) (o₂ := (6 * L))
-      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₉₄]; lia) (by lia) (by lia) 3
+      (o₃ := (7 * L)) (o₄ := (8 * L)) (len := L) (5 * L) (3 * L) (by rw [s₉₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 3
       (V₁ := c₆ + 3 * c₇ + 7 * c₈ + 15 * c₉ + 31 * c₁₀ + 63 * c₁₁ + 127 * c₁₂ + 255 * c₁₃ + 511 * c₁₄) (V₂ := c₇ + 3 * c₈ + 7 * c₉ + 15 * c₁₀ + 31 * c₁₁ + 63 * c₁₂ + 127 * c₁₃ + 255 * c₁₄) (V₃ := c₈ + 3 * c₉ + 7 * c₁₀ + 15 * c₁₁ + 31 * c₁₂ + 63 * c₁₃ + 127 * c₁₄)
-      v₆q₉₄ v₇q₉₄ v₈q₉₄ v₉q₉₄ (by lia) (by lia) (by lia)
+      v₆q₉₄ v₇q₉₄ v₈q₉₄ v₉q₉₄ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉₅ = R.sub3Chain q₉₄ (5 * L) (6 * L) (7 * L) (8 * L) L 3 from rfl)] at w₉₅ e₉₅a e₉₅b e₉₅c
   clear_value q₉₅
   have s₉₅ := w₉₅.1.trans s₉₄
-  have v₁q₉₅ := (w₉₅.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₄
-  have v₂q₉₅ := (w₉₅.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₄
-  have v₃q₉₅ := (w₉₅.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₉₄a
-  have v₄q₉₅ := (w₉₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₉₄b
-  have v₅q₉₅ := (w₉₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₉₄c
-  have v₉q₉₅ := (w₉₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₉₄
-  have v₁₀q₉₅ := (w₉₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₉₄
-  have v₁₁q₉₅ := (w₉₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₉₄
-  have v₁₂q₉₅ := (w₉₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₉₄
-  have v₁₃q₉₅ := (w₉₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₉₄
+  have v₁q₉₅ := (w₉₅.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₄
+  have v₂q₉₅ := (w₉₅.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₄
+  have v₃q₉₅ := (w₉₅.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₄a
+  have v₄q₉₅ := (w₉₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₄b
+  have v₅q₉₅ := (w₉₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₄c
+  have v₉q₉₅ := (w₉₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₉₄
+  have v₁₀q₉₅ := (w₉₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₉₄
+  have v₁₁q₉₅ := (w₉₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₉₄
+  have v₁₂q₉₅ := (w₉₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₉₄
+  have v₁₃q₉₅ := (w₉₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₉₄
   clear w₉₅ v₆q₉₄ v₇q₉₄ v₈q₉₄ s₉₄ v₁q₉₄ v₂q₉₄ e₉₄a e₉₄b e₉₄c v₉q₉₄ v₁₀q₉₄ v₁₁q₉₄ v₁₂q₉₄ v₁₃q₉₄
   obtain ⟨w₉₆, e₉₆a, e₉₆b, e₉₆c⟩ := sub3ChainW_val (q := q₉₅) (o₁ := (8 * L)) (o₂ := (9 * L))
-      (o₃ := (10 * L)) (o₄ := (11 * L)) (len := L) (8 * L) (3 * L) (by rw [s₉₅]; lia) (by lia) (by lia) 3
+      (o₃ := (10 * L)) (o₄ := (11 * L)) (len := L) (8 * L) (3 * L) (by rw [s₉₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 3
       (V₁ := c₉ + 3 * c₁₀ + 7 * c₁₁ + 15 * c₁₂ + 31 * c₁₃ + 63 * c₁₄) (V₂ := c₁₀ + 3 * c₁₁ + 7 * c₁₂ + 15 * c₁₃ + 31 * c₁₄) (V₃ := c₁₁ + 3 * c₁₂ + 7 * c₁₃ + 15 * c₁₄)
-      v₉q₉₅ v₁₀q₉₅ v₁₁q₉₅ v₁₂q₉₅ (by lia) (by lia) (by lia)
+      v₉q₉₅ v₁₀q₉₅ v₁₁q₉₅ v₁₂q₉₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉₆ = R.sub3Chain q₉₅ (8 * L) (9 * L) (10 * L) (11 * L) L 3 from rfl)] at w₉₆ e₉₆a e₉₆b e₉₆c
   clear_value q₉₆
   have s₉₆ := w₉₆.1.trans s₉₅
-  have v₁q₉₆ := (w₉₆.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₅
-  have v₂q₉₆ := (w₉₆.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₅
-  have v₃q₉₆ := (w₉₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₉₅
-  have v₄q₉₆ := (w₉₆.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₉₅
-  have v₅q₉₆ := (w₉₆.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉₅
-  have v₆q₉₆ := (w₉₆.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₉₅a
-  have v₇q₉₆ := (w₉₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₉₅b
-  have v₈q₉₆ := (w₉₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₉₅c
-  have v₁₂q₉₆ := (w₉₆.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₉₅
-  have v₁₃q₉₆ := (w₉₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₉₅
+  have v₁q₉₆ := (w₉₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₅
+  have v₂q₉₆ := (w₉₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₅
+  have v₃q₉₆ := (w₉₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₉₅
+  have v₄q₉₆ := (w₉₆.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₉₅
+  have v₅q₉₆ := (w₉₆.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉₅
+  have v₆q₉₆ := (w₉₆.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₅a
+  have v₇q₉₆ := (w₉₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₅b
+  have v₈q₉₆ := (w₉₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₅c
+  have v₁₂q₉₆ := (w₉₆.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₉₅
+  have v₁₃q₉₆ := (w₉₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₉₅
   clear w₉₆ v₉q₉₅ v₁₀q₉₅ v₁₁q₉₅ s₉₅ v₁q₉₅ v₂q₉₅ v₃q₉₅ v₄q₉₅ v₅q₉₅ e₉₅a e₉₅b e₉₅c v₁₂q₉₅ v₁₃q₉₅
-  obtain ⟨w₉₇, e₉₇⟩ := subMulWin_val (q := q₉₆) (o := (11 * L)) (len := L) (by rw [s₉₆]; lia) (12 * L) L 3
-      (by rw [s₉₆]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + 3 * c₁₃ + 7 * c₁₄) v₁₂q₉₆ v₁₃q₉₆ (by lia)
+  obtain ⟨w₉₇, e₉₇⟩ := subMulWin_val (q := q₉₆) (o := (11 * L)) (len := L) (by rw [s₉₆]; lia -filterFacts +splitMatch) (12 * L) L 3
+      (by rw [s₉₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + 3 * c₁₃ + 7 * c₁₄) v₁₂q₉₆ v₁₃q₉₆ (by lia -filterFacts +splitMatch)
   rw [← (show q₉₇ = R.subMulWin q₉₆ (11 * L) L (12 * L) L 3 from rfl)] at w₉₇ e₉₇
   clear_value q₉₇
   have s₉₇ := w₉₇.1.trans s₉₆
-  have v₁q₉₇ := (w₉₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₆
-  have v₂q₉₇ := (w₉₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₆
-  have v₃q₉₇ := (w₉₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₉₆
-  have v₄q₉₇ := (w₉₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₉₆
-  have v₅q₉₇ := (w₉₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉₆
-  have v₆q₉₇ := (w₉₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉₆
-  have v₇q₉₇ := (w₉₇.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₉₆
-  have v₈q₉₇ := (w₉₇.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₉₆
-  have v₉q₉₇ := (w₉₇.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₉₆a
-  have v₁₀q₉₇ := (w₉₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₉₆b
-  have v₁₁q₉₇ := (w₉₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₉₆c
-  have v₁₃q₉₇ := (w₉₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₉₆
+  have v₁q₉₇ := (w₉₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₆
+  have v₂q₉₇ := (w₉₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₆
+  have v₃q₉₇ := (w₉₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₉₆
+  have v₄q₉₇ := (w₉₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₉₆
+  have v₅q₉₇ := (w₉₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉₆
+  have v₆q₉₇ := (w₉₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉₆
+  have v₇q₉₇ := (w₉₇.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₉₆
+  have v₈q₉₇ := (w₉₇.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₉₆
+  have v₉q₉₇ := (w₉₇.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₆a
+  have v₁₀q₉₇ := (w₉₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₆b
+  have v₁₁q₉₇ := (w₉₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₆c
+  have v₁₃q₉₇ := (w₉₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₉₆
   clear w₉₇ v₁₂q₉₆ s₉₆ v₁q₉₆ v₂q₉₆ v₃q₉₆ v₄q₉₆ v₅q₉₆ v₆q₉₆ v₇q₉₆ v₈q₉₆ e₉₆a e₉₆b e₉₆c v₁₃q₉₆
-  obtain ⟨w₉₈, e₉₈⟩ := subMulW_val (q := q₉₇) (o := (12 * L)) (len := L) (by rw [s₉₇]; lia) d (o + 14 * k) (n - 14 * k) 3 (by decide)
-      (V := c₁₃ + 3 * c₁₄) v₁₃q₉₇ hc₁₄ (by lia)
+  obtain ⟨w₉₈, e₉₈⟩ := subMulW_val (q := q₉₇) (o := (12 * L)) (len := L) (by rw [s₉₇]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 3 (by decide)
+      (V := c₁₃ + 3 * c₁₄) v₁₃q₉₇ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₉₈ = R.subMulInto q₉₇ (12 * L) L d (o + 14 * k) (n - 14 * k) 3 from rfl)] at w₉₈ e₉₈
   clear_value q₉₈
   have s₉₈ := w₉₈.1.trans s₉₇
-  have v₁q₉₈ := (w₉₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₇
-  have v₂q₉₈ := (w₉₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₉₇
-  have v₃q₉₈ := (w₉₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₉₇
-  have v₄q₉₈ := (w₉₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₉₇
-  have v₅q₉₈ := (w₉₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉₇
-  have v₆q₉₈ := (w₉₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉₇
-  have v₇q₉₈ := (w₉₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₉₇
-  have v₈q₉₈ := (w₉₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₉₇
-  have v₉q₉₈ := (w₉₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₉₇
-  have v₁₀q₉₈ := (w₉₈.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₉₇
-  have v₁₁q₉₈ := (w₉₈.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₉₇
-  have v₁₂q₉₈ := (w₉₈.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₉₇
+  have v₁q₉₈ := (w₉₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₇
+  have v₂q₉₈ := (w₉₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₉₇
+  have v₃q₉₈ := (w₉₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₉₇
+  have v₄q₉₈ := (w₉₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₉₇
+  have v₅q₉₈ := (w₉₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉₇
+  have v₆q₉₈ := (w₉₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉₇
+  have v₇q₉₈ := (w₉₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₉₇
+  have v₈q₉₈ := (w₉₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₉₇
+  have v₉q₉₈ := (w₉₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₉₇
+  have v₁₀q₉₈ := (w₉₈.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₉₇
+  have v₁₁q₉₈ := (w₉₈.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₉₇
+  have v₁₂q₉₈ := (w₉₈.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₇
   clear w₉₈ v₁₃q₉₇ s₉₇ v₁q₉₇ v₂q₉₇ v₃q₉₇ v₄q₉₇ v₅q₉₇ v₆q₉₇ v₇q₉₇ v₈q₉₇ v₉q₉₇ v₁₀q₉₇ v₁₁q₉₇ e₉₇
   obtain ⟨w₉₉, e₉₉a, e₉₉b, e₉₉c⟩ := sub3ChainW_val (q := q₉₈) (o₁ := L) (o₂ := (2 * L))
-      (o₃ := (3 * L)) (o₄ := (4 * L)) (len := L) L (3 * L) (by rw [s₉₈]; lia) (by lia) (by lia) 2
+      (o₃ := (3 * L)) (o₄ := (4 * L)) (len := L) L (3 * L) (by rw [s₉₈]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 2
       (V₁ := c₂ + c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) (V₂ := c₃ + c₄ + c₅ + c₆ + c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) (V₃ := c₄ + c₅ + c₆ + c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄)
-      v₂q₉₈ v₃q₉₈ v₄q₉₈ v₅q₉₈ (by lia) (by lia) (by lia)
+      v₂q₉₈ v₃q₉₈ v₄q₉₈ v₅q₉₈ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₉₉ = R.sub3Chain q₉₈ L (2 * L) (3 * L) (4 * L) L 2 from rfl)] at w₉₉ e₉₉a e₉₉b e₉₉c
   clear_value q₉₉
   have s₉₉ := w₉₉.1.trans s₉₈
-  have v₁q₉₉ := (w₉₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₈
-  have v₅q₉₉ := (w₉₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₉₈
-  have v₆q₉₉ := (w₉₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₉₈
-  have v₇q₉₉ := (w₉₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₉₈
-  have v₈q₉₉ := (w₉₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₉₈
-  have v₉q₉₉ := (w₉₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₉₈
-  have v₁₀q₉₉ := (w₉₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₉₈
-  have v₁₁q₉₉ := (w₉₉.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₉₈
-  have v₁₂q₉₉ := (w₉₉.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₉₈
-  have v₁₃q₉₉ := (w₉₉.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₉₈
+  have v₁q₉₉ := (w₉₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₈
+  have v₅q₉₉ := (w₉₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₉₈
+  have v₆q₉₉ := (w₉₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₉₈
+  have v₇q₉₉ := (w₉₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₉₈
+  have v₈q₉₉ := (w₉₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₉₈
+  have v₉q₉₉ := (w₉₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₉₈
+  have v₁₀q₉₉ := (w₉₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₉₈
+  have v₁₁q₉₉ := (w₉₉.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₉₈
+  have v₁₂q₉₉ := (w₉₉.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₉₈
+  have v₁₃q₉₉ := (w₉₉.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₈
   clear w₉₉ v₂q₉₈ v₃q₉₈ v₄q₉₈ s₉₈ v₁q₉₈ v₅q₉₈ v₆q₉₈ v₇q₉₈ v₈q₉₈ v₉q₉₈ v₁₀q₉₈ v₁₁q₉₈ v₁₂q₉₈ e₉₈
   obtain ⟨w₁₀₀, e₁₀₀a, e₁₀₀b, e₁₀₀c⟩ := sub3ChainW_val (q := q₉₉) (o₁ := (4 * L)) (o₂ := (5 * L))
-      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₉₉]; lia) (by lia) (by lia) 2
+      (o₃ := (6 * L)) (o₄ := (7 * L)) (len := L) (4 * L) (3 * L) (by rw [s₉₉]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 2
       (V₁ := c₅ + c₆ + c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) (V₂ := c₆ + c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) (V₃ := c₇ + c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄)
-      v₅q₉₉ v₆q₉₉ v₇q₉₉ v₈q₉₉ (by lia) (by lia) (by lia)
+      v₅q₉₉ v₆q₉₉ v₇q₉₉ v₈q₉₉ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₀ = R.sub3Chain q₉₉ (4 * L) (5 * L) (6 * L) (7 * L) L 2 from rfl)] at w₁₀₀ e₁₀₀a e₁₀₀b e₁₀₀c
   clear_value q₁₀₀
   have s₁₀₀ := w₁₀₀.1.trans s₉₉
-  have v₁q₁₀₀ := (w₁₀₀.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₉₉
-  have v₂q₁₀₀ := (w₁₀₀.valAt_eq (lo := L) (n := L) (by lia)).trans e₉₉a
-  have v₃q₁₀₀ := (w₁₀₀.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₉₉b
-  have v₄q₁₀₀ := (w₁₀₀.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₉₉c
-  have v₈q₁₀₀ := (w₁₀₀.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₉₉
-  have v₉q₁₀₀ := (w₁₀₀.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₉₉
-  have v₁₀q₁₀₀ := (w₁₀₀.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₉₉
-  have v₁₁q₁₀₀ := (w₁₀₀.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₉₉
-  have v₁₂q₁₀₀ := (w₁₀₀.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₉₉
-  have v₁₃q₁₀₀ := (w₁₀₀.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₉₉
+  have v₁q₁₀₀ := (w₁₀₀.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₉₉
+  have v₂q₁₀₀ := (w₁₀₀.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₉a
+  have v₃q₁₀₀ := (w₁₀₀.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₉b
+  have v₄q₁₀₀ := (w₁₀₀.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₉₉c
+  have v₈q₁₀₀ := (w₁₀₀.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₉₉
+  have v₉q₁₀₀ := (w₁₀₀.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₉₉
+  have v₁₀q₁₀₀ := (w₁₀₀.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₉₉
+  have v₁₁q₁₀₀ := (w₁₀₀.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₉₉
+  have v₁₂q₁₀₀ := (w₁₀₀.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₉₉
+  have v₁₃q₁₀₀ := (w₁₀₀.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₉₉
   clear w₁₀₀ v₅q₉₉ v₆q₉₉ v₇q₉₉ s₉₉ v₁q₉₉ e₉₉a e₉₉b e₉₉c v₈q₉₉ v₉q₉₉ v₁₀q₉₉ v₁₁q₉₉ v₁₂q₉₉ v₁₃q₉₉
   obtain ⟨w₁₀₁, e₁₀₁a, e₁₀₁b, e₁₀₁c⟩ := sub3ChainW_val (q := q₁₀₀) (o₁ := (7 * L)) (o₂ := (8 * L))
-      (o₃ := (9 * L)) (o₄ := (10 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₀₀]; lia) (by lia) (by lia) 2
+      (o₃ := (9 * L)) (o₄ := (10 * L)) (len := L) (7 * L) (3 * L) (by rw [s₁₀₀]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 2
       (V₁ := c₈ + c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) (V₂ := c₉ + c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄) (V₃ := c₁₀ + c₁₁ + c₁₂ + c₁₃ + c₁₄)
-      v₈q₁₀₀ v₉q₁₀₀ v₁₀q₁₀₀ v₁₁q₁₀₀ (by lia) (by lia) (by lia)
+      v₈q₁₀₀ v₉q₁₀₀ v₁₀q₁₀₀ v₁₁q₁₀₀ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₁ = R.sub3Chain q₁₀₀ (7 * L) (8 * L) (9 * L) (10 * L) L 2 from rfl)] at w₁₀₁ e₁₀₁a e₁₀₁b e₁₀₁c
   clear_value q₁₀₁
   have s₁₀₁ := w₁₀₁.1.trans s₁₀₀
-  have v₁q₁₀₁ := (w₁₀₁.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀₀
-  have v₂q₁₀₁ := (w₁₀₁.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀₀
-  have v₃q₁₀₁ := (w₁₀₁.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀₀
-  have v₄q₁₀₁ := (w₁₀₁.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀₀
-  have v₅q₁₀₁ := (w₁₀₁.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₀₀a
-  have v₆q₁₀₁ := (w₁₀₁.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₁₀₀b
-  have v₇q₁₀₁ := (w₁₀₁.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₁₀₀c
-  have v₁₁q₁₀₁ := (w₁₀₁.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₀₀
-  have v₁₂q₁₀₁ := (w₁₀₁.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₀₀
-  have v₁₃q₁₀₁ := (w₁₀₁.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₀₀
+  have v₁q₁₀₁ := (w₁₀₁.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀₀
+  have v₂q₁₀₁ := (w₁₀₁.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀₀
+  have v₃q₁₀₁ := (w₁₀₁.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀₀
+  have v₄q₁₀₁ := (w₁₀₁.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀₀
+  have v₅q₁₀₁ := (w₁₀₁.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₀a
+  have v₆q₁₀₁ := (w₁₀₁.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₀b
+  have v₇q₁₀₁ := (w₁₀₁.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₀c
+  have v₁₁q₁₀₁ := (w₁₀₁.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₀₀
+  have v₁₂q₁₀₁ := (w₁₀₁.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₀₀
+  have v₁₃q₁₀₁ := (w₁₀₁.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₀₀
   clear w₁₀₁ v₈q₁₀₀ v₉q₁₀₀ v₁₀q₁₀₀ s₁₀₀ v₁q₁₀₀ v₂q₁₀₀ v₃q₁₀₀ v₄q₁₀₀ e₁₀₀a e₁₀₀b e₁₀₀c v₁₁q₁₀₀ v₁₂q₁₀₀ v₁₃q₁₀₀
-  obtain ⟨w₁₀₂, e₁₀₂⟩ := subMulWin_val (q := q₁₀₁) (o := (10 * L)) (len := L) (by rw [s₁₀₁]; lia) (11 * L) L 2
-      (by rw [s₁₀₁]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₁ + c₁₂ + c₁₃ + c₁₄) v₁₁q₁₀₁ v₁₂q₁₀₁ (by lia)
+  obtain ⟨w₁₀₂, e₁₀₂⟩ := subMulWin_val (q := q₁₀₁) (o := (10 * L)) (len := L) (by rw [s₁₀₁]; lia -filterFacts +splitMatch) (11 * L) L 2
+      (by rw [s₁₀₁]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₁ + c₁₂ + c₁₃ + c₁₄) v₁₁q₁₀₁ v₁₂q₁₀₁ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₂ = R.subMulWin q₁₀₁ (10 * L) L (11 * L) L 2 from rfl)] at w₁₀₂ e₁₀₂
   clear_value q₁₀₂
   have s₁₀₂ := w₁₀₂.1.trans s₁₀₁
-  have v₁q₁₀₂ := (w₁₀₂.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀₁
-  have v₂q₁₀₂ := (w₁₀₂.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀₁
-  have v₃q₁₀₂ := (w₁₀₂.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀₁
-  have v₄q₁₀₂ := (w₁₀₂.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀₁
-  have v₅q₁₀₂ := (w₁₀₂.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₀₁
-  have v₆q₁₀₂ := (w₁₀₂.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₀₁
-  have v₇q₁₀₂ := (w₁₀₂.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₀₁
-  have v₈q₁₀₂ := (w₁₀₂.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₁₀₁a
-  have v₉q₁₀₂ := (w₁₀₂.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₁₀₁b
-  have v₁₀q₁₀₂ := (w₁₀₂.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₁₀₁c
-  have v₁₂q₁₀₂ := (w₁₀₂.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₀₁
-  have v₁₃q₁₀₂ := (w₁₀₂.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₀₁
+  have v₁q₁₀₂ := (w₁₀₂.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀₁
+  have v₂q₁₀₂ := (w₁₀₂.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀₁
+  have v₃q₁₀₂ := (w₁₀₂.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀₁
+  have v₄q₁₀₂ := (w₁₀₂.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀₁
+  have v₅q₁₀₂ := (w₁₀₂.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₀₁
+  have v₆q₁₀₂ := (w₁₀₂.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₀₁
+  have v₇q₁₀₂ := (w₁₀₂.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₀₁
+  have v₈q₁₀₂ := (w₁₀₂.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₁a
+  have v₉q₁₀₂ := (w₁₀₂.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₁b
+  have v₁₀q₁₀₂ := (w₁₀₂.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₁c
+  have v₁₂q₁₀₂ := (w₁₀₂.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₀₁
+  have v₁₃q₁₀₂ := (w₁₀₂.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₀₁
   clear w₁₀₂ v₁₁q₁₀₁ s₁₀₁ v₁q₁₀₁ v₂q₁₀₁ v₃q₁₀₁ v₄q₁₀₁ v₅q₁₀₁ v₆q₁₀₁ v₇q₁₀₁ e₁₀₁a e₁₀₁b e₁₀₁c v₁₂q₁₀₁ v₁₃q₁₀₁
-  obtain ⟨w₁₀₃, e₁₀₃⟩ := subMulWin_val (q := q₁₀₂) (o := (11 * L)) (len := L) (by rw [s₁₀₂]; lia) (12 * L) L 2
-      (by rw [s₁₀₂]; lia) (by lia) (by lia) (by decide)
-      (V := c₁₂ + c₁₃ + c₁₄) v₁₂q₁₀₂ v₁₃q₁₀₂ (by lia)
+  obtain ⟨w₁₀₃, e₁₀₃⟩ := subMulWin_val (q := q₁₀₂) (o := (11 * L)) (len := L) (by rw [s₁₀₂]; lia -filterFacts +splitMatch) (12 * L) L 2
+      (by rw [s₁₀₂]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by decide)
+      (V := c₁₂ + c₁₃ + c₁₄) v₁₂q₁₀₂ v₁₃q₁₀₂ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₃ = R.subMulWin q₁₀₂ (11 * L) L (12 * L) L 2 from rfl)] at w₁₀₃ e₁₀₃
   clear_value q₁₀₃
   have s₁₀₃ := w₁₀₃.1.trans s₁₀₂
-  have v₁q₁₀₃ := (w₁₀₃.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀₂
-  have v₂q₁₀₃ := (w₁₀₃.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀₂
-  have v₃q₁₀₃ := (w₁₀₃.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀₂
-  have v₄q₁₀₃ := (w₁₀₃.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀₂
-  have v₅q₁₀₃ := (w₁₀₃.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₀₂
-  have v₆q₁₀₃ := (w₁₀₃.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₀₂
-  have v₇q₁₀₃ := (w₁₀₃.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₀₂
-  have v₈q₁₀₃ := (w₁₀₃.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₀₂
-  have v₉q₁₀₃ := (w₁₀₃.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₀₂
-  have v₁₀q₁₀₃ := (w₁₀₃.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₀₂
-  have v₁₁q₁₀₃ := (w₁₀₃.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₁₀₂
-  have v₁₃q₁₀₃ := (w₁₀₃.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₀₂
+  have v₁q₁₀₃ := (w₁₀₃.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀₂
+  have v₂q₁₀₃ := (w₁₀₃.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀₂
+  have v₃q₁₀₃ := (w₁₀₃.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀₂
+  have v₄q₁₀₃ := (w₁₀₃.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀₂
+  have v₅q₁₀₃ := (w₁₀₃.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₀₂
+  have v₆q₁₀₃ := (w₁₀₃.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₀₂
+  have v₇q₁₀₃ := (w₁₀₃.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₀₂
+  have v₈q₁₀₃ := (w₁₀₃.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₀₂
+  have v₉q₁₀₃ := (w₁₀₃.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₀₂
+  have v₁₀q₁₀₃ := (w₁₀₃.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₀₂
+  have v₁₁q₁₀₃ := (w₁₀₃.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₂
+  have v₁₃q₁₀₃ := (w₁₀₃.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₀₂
   clear w₁₀₃ v₁₂q₁₀₂ s₁₀₂ v₁q₁₀₂ v₂q₁₀₂ v₃q₁₀₂ v₄q₁₀₂ v₅q₁₀₂ v₆q₁₀₂ v₇q₁₀₂ v₈q₁₀₂ v₉q₁₀₂ v₁₀q₁₀₂ e₁₀₂ v₁₃q₁₀₂
-  obtain ⟨w₁₀₄, e₁₀₄⟩ := subMulW_val (q := q₁₀₃) (o := (12 * L)) (len := L) (by rw [s₁₀₃]; lia) d (o + 14 * k) (n - 14 * k) 2 (by decide)
-      (V := c₁₃ + c₁₄) v₁₃q₁₀₃ hc₁₄ (by lia)
+  obtain ⟨w₁₀₄, e₁₀₄⟩ := subMulW_val (q := q₁₀₃) (o := (12 * L)) (len := L) (by rw [s₁₀₃]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k) 2 (by decide)
+      (V := c₁₃ + c₁₄) v₁₃q₁₀₃ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₄ = R.subMulInto q₁₀₃ (12 * L) L d (o + 14 * k) (n - 14 * k) 2 from rfl)] at w₁₀₄ e₁₀₄
   clear_value q₁₀₄
   have s₁₀₄ := w₁₀₄.1.trans s₁₀₃
-  have v₁q₁₀₄ := (w₁₀₄.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀₃
-  have v₂q₁₀₄ := (w₁₀₄.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀₃
-  have v₃q₁₀₄ := (w₁₀₄.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀₃
-  have v₄q₁₀₄ := (w₁₀₄.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀₃
-  have v₅q₁₀₄ := (w₁₀₄.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₀₃
-  have v₆q₁₀₄ := (w₁₀₄.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₀₃
-  have v₇q₁₀₄ := (w₁₀₄.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₀₃
-  have v₈q₁₀₄ := (w₁₀₄.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₀₃
-  have v₉q₁₀₄ := (w₁₀₄.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₀₃
-  have v₁₀q₁₀₄ := (w₁₀₄.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₀₃
-  have v₁₁q₁₀₄ := (w₁₀₄.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₀₃
-  have v₁₂q₁₀₄ := (w₁₀₄.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₁₀₃
+  have v₁q₁₀₄ := (w₁₀₄.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀₃
+  have v₂q₁₀₄ := (w₁₀₄.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀₃
+  have v₃q₁₀₄ := (w₁₀₄.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀₃
+  have v₄q₁₀₄ := (w₁₀₄.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀₃
+  have v₅q₁₀₄ := (w₁₀₄.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₀₃
+  have v₆q₁₀₄ := (w₁₀₄.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₀₃
+  have v₇q₁₀₄ := (w₁₀₄.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₀₃
+  have v₈q₁₀₄ := (w₁₀₄.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₀₃
+  have v₉q₁₀₄ := (w₁₀₄.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₀₃
+  have v₁₀q₁₀₄ := (w₁₀₄.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₀₃
+  have v₁₁q₁₀₄ := (w₁₀₄.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₀₃
+  have v₁₂q₁₀₄ := (w₁₀₄.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₃
   clear w₁₀₄ v₁₃q₁₀₃ s₁₀₃ v₁q₁₀₃ v₂q₁₀₃ v₃q₁₀₃ v₄q₁₀₃ v₅q₁₀₃ v₆q₁₀₃ v₇q₁₀₃ v₈q₁₀₃ v₉q₁₀₃ v₁₀q₁₀₃ v₁₁q₁₀₃ e₁₀₃
   obtain ⟨w₁₀₅, e₁₀₅a, e₁₀₅b, e₁₀₅c⟩ := sub3ChainW_val (q := q₁₀₄) (o₁ := 0) (o₂ := L)
-      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₁₀₄]; lia) (by lia) (by lia) 1
+      (o₃ := (2 * L)) (o₄ := (3 * L)) (len := L) 0 (3 * L) (by rw [s₁₀₄]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁) (V₂ := c₂) (V₃ := c₃)
-      v₁q₁₀₄ v₂q₁₀₄ v₃q₁₀₄ v₄q₁₀₄ (by lia) (by lia) (by lia)
+      v₁q₁₀₄ v₂q₁₀₄ v₃q₁₀₄ v₄q₁₀₄ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₅ = R.sub3Chain q₁₀₄ 0 L (2 * L) (3 * L) L 1 from rfl)] at w₁₀₅ e₁₀₅a e₁₀₅b e₁₀₅c
   clear_value q₁₀₅
   have s₁₀₅ := w₁₀₅.1.trans s₁₀₄
-  have v₄q₁₀₅ := (w₁₀₅.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀₄
-  have v₅q₁₀₅ := (w₁₀₅.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₀₄
-  have v₆q₁₀₅ := (w₁₀₅.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₀₄
-  have v₇q₁₀₅ := (w₁₀₅.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₀₄
-  have v₈q₁₀₅ := (w₁₀₅.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₀₄
-  have v₉q₁₀₅ := (w₁₀₅.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₀₄
-  have v₁₀q₁₀₅ := (w₁₀₅.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₀₄
-  have v₁₁q₁₀₅ := (w₁₀₅.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₀₄
-  have v₁₂q₁₀₅ := (w₁₀₅.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₀₄
-  have v₁₃q₁₀₅ := (w₁₀₅.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans e₁₀₄
+  have v₄q₁₀₅ := (w₁₀₅.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀₄
+  have v₅q₁₀₅ := (w₁₀₅.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₀₄
+  have v₆q₁₀₅ := (w₁₀₅.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₀₄
+  have v₇q₁₀₅ := (w₁₀₅.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₀₄
+  have v₈q₁₀₅ := (w₁₀₅.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₀₄
+  have v₉q₁₀₅ := (w₁₀₅.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₀₄
+  have v₁₀q₁₀₅ := (w₁₀₅.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₀₄
+  have v₁₁q₁₀₅ := (w₁₀₅.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₀₄
+  have v₁₂q₁₀₅ := (w₁₀₅.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₀₄
+  have v₁₃q₁₀₅ := (w₁₀₅.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₄
   clear w₁₀₅ v₁q₁₀₄ v₂q₁₀₄ v₃q₁₀₄ s₁₀₄ v₄q₁₀₄ v₅q₁₀₄ v₆q₁₀₄ v₇q₁₀₄ v₈q₁₀₄ v₉q₁₀₄ v₁₀q₁₀₄ v₁₁q₁₀₄ v₁₂q₁₀₄ e₁₀₄
   obtain ⟨w₁₀₆, e₁₀₆a, e₁₀₆b, e₁₀₆c⟩ := sub3ChainW_val (q := q₁₀₅) (o₁ := (3 * L)) (o₂ := (4 * L))
-      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₀₅]; lia) (by lia) (by lia) 1
+      (o₃ := (5 * L)) (o₄ := (6 * L)) (len := L) (3 * L) (3 * L) (by rw [s₁₀₅]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₄) (V₂ := c₅) (V₃ := c₆)
-      v₄q₁₀₅ v₅q₁₀₅ v₆q₁₀₅ v₇q₁₀₅ (by lia) (by lia) (by lia)
+      v₄q₁₀₅ v₅q₁₀₅ v₆q₁₀₅ v₇q₁₀₅ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₆ = R.sub3Chain q₁₀₅ (3 * L) (4 * L) (5 * L) (6 * L) L 1 from rfl)] at w₁₀₆ e₁₀₆a e₁₀₆b e₁₀₆c
   clear_value q₁₀₆
   have s₁₀₆ := w₁₀₆.1.trans s₁₀₅
-  have v₁q₁₀₆ := (w₁₀₆.valAt_eq (lo := 0) (n := L) (by lia)).trans e₁₀₅a
-  have v₂q₁₀₆ := (w₁₀₆.valAt_eq (lo := L) (n := L) (by lia)).trans e₁₀₅b
-  have v₃q₁₀₆ := (w₁₀₆.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans e₁₀₅c
-  have v₇q₁₀₆ := (w₁₀₆.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₀₅
-  have v₈q₁₀₆ := (w₁₀₆.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₀₅
-  have v₉q₁₀₆ := (w₁₀₆.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₀₅
-  have v₁₀q₁₀₆ := (w₁₀₆.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₀₅
-  have v₁₁q₁₀₆ := (w₁₀₆.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₀₅
-  have v₁₂q₁₀₆ := (w₁₀₆.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₀₅
-  have v₁₃q₁₀₆ := (w₁₀₆.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₀₅
+  have v₁q₁₀₆ := (w₁₀₆.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₅a
+  have v₂q₁₀₆ := (w₁₀₆.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₅b
+  have v₃q₁₀₆ := (w₁₀₆.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₅c
+  have v₇q₁₀₆ := (w₁₀₆.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₀₅
+  have v₈q₁₀₆ := (w₁₀₆.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₀₅
+  have v₉q₁₀₆ := (w₁₀₆.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₀₅
+  have v₁₀q₁₀₆ := (w₁₀₆.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₀₅
+  have v₁₁q₁₀₆ := (w₁₀₆.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₀₅
+  have v₁₂q₁₀₆ := (w₁₀₆.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₀₅
+  have v₁₃q₁₀₆ := (w₁₀₆.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₀₅
   clear w₁₀₆ v₄q₁₀₅ v₅q₁₀₅ v₆q₁₀₅ s₁₀₅ e₁₀₅a e₁₀₅b e₁₀₅c v₇q₁₀₅ v₈q₁₀₅ v₉q₁₀₅ v₁₀q₁₀₅ v₁₁q₁₀₅ v₁₂q₁₀₅ v₁₃q₁₀₅
   obtain ⟨w₁₀₇, e₁₀₇a, e₁₀₇b, e₁₀₇c⟩ := sub3ChainW_val (q := q₁₀₆) (o₁ := (6 * L)) (o₂ := (7 * L))
-      (o₃ := (8 * L)) (o₄ := (9 * L)) (len := L) (6 * L) (3 * L) (by rw [s₁₀₆]; lia) (by lia) (by lia) 1
+      (o₃ := (8 * L)) (o₄ := (9 * L)) (len := L) (6 * L) (3 * L) (by rw [s₁₀₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₇) (V₂ := c₈) (V₃ := c₉)
-      v₇q₁₀₆ v₈q₁₀₆ v₉q₁₀₆ v₁₀q₁₀₆ (by lia) (by lia) (by lia)
+      v₇q₁₀₆ v₈q₁₀₆ v₉q₁₀₆ v₁₀q₁₀₆ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₇ = R.sub3Chain q₁₀₆ (6 * L) (7 * L) (8 * L) (9 * L) L 1 from rfl)] at w₁₀₇ e₁₀₇a e₁₀₇b e₁₀₇c
   clear_value q₁₀₇
   have s₁₀₇ := w₁₀₇.1.trans s₁₀₆
-  have v₁q₁₀₇ := (w₁₀₇.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀₆
-  have v₂q₁₀₇ := (w₁₀₇.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀₆
-  have v₃q₁₀₇ := (w₁₀₇.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀₆
-  have v₄q₁₀₇ := (w₁₀₇.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans e₁₀₆a
-  have v₅q₁₀₇ := (w₁₀₇.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans e₁₀₆b
-  have v₆q₁₀₇ := (w₁₀₇.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans e₁₀₆c
-  have v₁₀q₁₀₇ := (w₁₀₇.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans v₁₀q₁₀₆
-  have v₁₁q₁₀₇ := (w₁₀₇.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans v₁₁q₁₀₆
-  have v₁₂q₁₀₇ := (w₁₀₇.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans v₁₂q₁₀₆
-  have v₁₃q₁₀₇ := (w₁₀₇.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₀₆
+  have v₁q₁₀₇ := (w₁₀₇.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀₆
+  have v₂q₁₀₇ := (w₁₀₇.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀₆
+  have v₃q₁₀₇ := (w₁₀₇.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀₆
+  have v₄q₁₀₇ := (w₁₀₇.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₆a
+  have v₅q₁₀₇ := (w₁₀₇.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₆b
+  have v₆q₁₀₇ := (w₁₀₇.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₆c
+  have v₁₀q₁₀₇ := (w₁₀₇.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₀q₁₀₆
+  have v₁₁q₁₀₇ := (w₁₀₇.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₁q₁₀₆
+  have v₁₂q₁₀₇ := (w₁₀₇.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₂q₁₀₆
+  have v₁₃q₁₀₇ := (w₁₀₇.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₀₆
   clear w₁₀₇ v₇q₁₀₆ v₈q₁₀₆ v₉q₁₀₆ s₁₀₆ v₁q₁₀₆ v₂q₁₀₆ v₃q₁₀₆ e₁₀₆a e₁₀₆b e₁₀₆c v₁₀q₁₀₆ v₁₁q₁₀₆ v₁₂q₁₀₆ v₁₃q₁₀₆
   obtain ⟨w₁₀₈, e₁₀₈a, e₁₀₈b, e₁₀₈c⟩ := sub3ChainW_val (q := q₁₀₇) (o₁ := (9 * L)) (o₂ := (10 * L))
-      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₁₀₇]; lia) (by lia) (by lia) 1
+      (o₃ := (11 * L)) (o₄ := (12 * L)) (len := L) (9 * L) (3 * L) (by rw [s₁₀₇]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) 1
       (V₁ := c₁₀) (V₂ := c₁₁) (V₃ := c₁₂)
-      v₁₀q₁₀₇ v₁₁q₁₀₇ v₁₂q₁₀₇ v₁₃q₁₀₇ (by lia) (by lia) (by lia)
+      v₁₀q₁₀₇ v₁₁q₁₀₇ v₁₂q₁₀₇ v₁₃q₁₀₇ (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₈ = R.sub3Chain q₁₀₇ (9 * L) (10 * L) (11 * L) (12 * L) L 1 from rfl)] at w₁₀₈ e₁₀₈a e₁₀₈b e₁₀₈c
   clear_value q₁₀₈
   have s₁₀₈ := w₁₀₈.1.trans s₁₀₇
-  have v₁q₁₀₈ := (w₁₀₈.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀₇
-  have v₂q₁₀₈ := (w₁₀₈.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀₇
-  have v₃q₁₀₈ := (w₁₀₈.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀₇
-  have v₄q₁₀₈ := (w₁₀₈.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀₇
-  have v₅q₁₀₈ := (w₁₀₈.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₀₇
-  have v₆q₁₀₈ := (w₁₀₈.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₀₇
-  have v₇q₁₀₈ := (w₁₀₈.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans e₁₀₇a
-  have v₈q₁₀₈ := (w₁₀₈.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans e₁₀₇b
-  have v₉q₁₀₈ := (w₁₀₈.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans e₁₀₇c
-  have v₁₃q₁₀₈ := (w₁₀₈.valAt_eq (lo := (12 * L)) (n := L) (by lia)).trans v₁₃q₁₀₇
+  have v₁q₁₀₈ := (w₁₀₈.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀₇
+  have v₂q₁₀₈ := (w₁₀₈.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀₇
+  have v₃q₁₀₈ := (w₁₀₈.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀₇
+  have v₄q₁₀₈ := (w₁₀₈.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀₇
+  have v₅q₁₀₈ := (w₁₀₈.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₀₇
+  have v₆q₁₀₈ := (w₁₀₈.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₀₇
+  have v₇q₁₀₈ := (w₁₀₈.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₇a
+  have v₈q₁₀₈ := (w₁₀₈.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₇b
+  have v₉q₁₀₈ := (w₁₀₈.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₇c
+  have v₁₃q₁₀₈ := (w₁₀₈.valAt_eq (lo := (12 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₁₃q₁₀₇
   clear w₁₀₈ v₁₀q₁₀₇ v₁₁q₁₀₇ v₁₂q₁₀₇ s₁₀₇ v₁q₁₀₇ v₂q₁₀₇ v₃q₁₀₇ v₄q₁₀₇ v₅q₁₀₇ v₆q₁₀₇ e₁₀₇a e₁₀₇b e₁₀₇c v₁₃q₁₀₇
-  obtain ⟨w₁₀₉, e₁₀₉⟩ := subW_val (q := q₁₀₈) (o := (12 * L)) (len := L) (by rw [s₁₀₈]; lia) d (o + 14 * k) (n - 14 * k)
-      (V := c₁₃) v₁₃q₁₀₈ hc₁₄ (by lia)
+  obtain ⟨w₁₀₉, e₁₀₉⟩ := subW_val (q := q₁₀₈) (o := (12 * L)) (len := L) (by rw [s₁₀₈]; lia -filterFacts +splitMatch) d (o + 14 * k) (n - 14 * k)
+      (V := c₁₃) v₁₃q₁₀₈ hc₁₄ (by lia -filterFacts +splitMatch)
   rw [← (show q₁₀₉ = R.subInto q₁₀₈ (12 * L) L d (o + 14 * k) (n - 14 * k) from rfl)] at w₁₀₉ e₁₀₉
   clear_value q₁₀₉
   have s₁₀₉ := w₁₀₉.1.trans s₁₀₈
-  have v₁q₁₀₉ := (w₁₀₉.valAt_eq (lo := 0) (n := L) (by lia)).trans v₁q₁₀₈
-  have v₂q₁₀₉ := (w₁₀₉.valAt_eq (lo := L) (n := L) (by lia)).trans v₂q₁₀₈
-  have v₃q₁₀₉ := (w₁₀₉.valAt_eq (lo := (2 * L)) (n := L) (by lia)).trans v₃q₁₀₈
-  have v₄q₁₀₉ := (w₁₀₉.valAt_eq (lo := (3 * L)) (n := L) (by lia)).trans v₄q₁₀₈
-  have v₅q₁₀₉ := (w₁₀₉.valAt_eq (lo := (4 * L)) (n := L) (by lia)).trans v₅q₁₀₈
-  have v₆q₁₀₉ := (w₁₀₉.valAt_eq (lo := (5 * L)) (n := L) (by lia)).trans v₆q₁₀₈
-  have v₇q₁₀₉ := (w₁₀₉.valAt_eq (lo := (6 * L)) (n := L) (by lia)).trans v₇q₁₀₈
-  have v₈q₁₀₉ := (w₁₀₉.valAt_eq (lo := (7 * L)) (n := L) (by lia)).trans v₈q₁₀₈
-  have v₉q₁₀₉ := (w₁₀₉.valAt_eq (lo := (8 * L)) (n := L) (by lia)).trans v₉q₁₀₈
-  have v₁₀q₁₀₉ := (w₁₀₉.valAt_eq (lo := (9 * L)) (n := L) (by lia)).trans e₁₀₈a
-  have v₁₁q₁₀₉ := (w₁₀₉.valAt_eq (lo := (10 * L)) (n := L) (by lia)).trans e₁₀₈b
-  have v₁₂q₁₀₉ := (w₁₀₉.valAt_eq (lo := (11 * L)) (n := L) (by lia)).trans e₁₀₈c
+  have v₁q₁₀₉ := (w₁₀₉.valAt_eq (lo := 0) (n := L) (by lia -filterFacts +splitMatch)).trans v₁q₁₀₈
+  have v₂q₁₀₉ := (w₁₀₉.valAt_eq (lo := L) (n := L) (by lia -filterFacts +splitMatch)).trans v₂q₁₀₈
+  have v₃q₁₀₉ := (w₁₀₉.valAt_eq (lo := (2 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₃q₁₀₈
+  have v₄q₁₀₉ := (w₁₀₉.valAt_eq (lo := (3 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₄q₁₀₈
+  have v₅q₁₀₉ := (w₁₀₉.valAt_eq (lo := (4 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₅q₁₀₈
+  have v₆q₁₀₉ := (w₁₀₉.valAt_eq (lo := (5 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₆q₁₀₈
+  have v₇q₁₀₉ := (w₁₀₉.valAt_eq (lo := (6 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₇q₁₀₈
+  have v₈q₁₀₉ := (w₁₀₉.valAt_eq (lo := (7 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₈q₁₀₈
+  have v₉q₁₀₉ := (w₁₀₉.valAt_eq (lo := (8 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans v₉q₁₀₈
+  have v₁₀q₁₀₉ := (w₁₀₉.valAt_eq (lo := (9 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₈a
+  have v₁₁q₁₀₉ := (w₁₀₉.valAt_eq (lo := (10 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₈b
+  have v₁₂q₁₀₉ := (w₁₀₉.valAt_eq (lo := (11 * L)) (n := L) (by lia -filterFacts +splitMatch)).trans e₁₀₈c
   clear w₁₀₉ v₁₃q₁₀₈ s₁₀₈ v₁q₁₀₈ v₂q₁₀₈ v₃q₁₀₈ v₄q₁₀₈ v₅q₁₀₈ v₆q₁₀₈ v₇q₁₀₈ v₈q₁₀₈ v₉q₁₀₈ e₁₀₈a e₁₀₈b e₁₀₈c
   -- The recombination.
-  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (14 * k) hd (by lia) (by lia)
+  obtain ⟨z₁, z₂⟩ := zero_mid d o n (k + k) (14 * k) hd (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [hc₀, hc₁₄] at z₂
   rw [← (show A₀ = R.zeroInto d (o + (k + k)) (14 * k - (k + k)) from rfl)] at z₁ z₂
-  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia) (by lia)
-  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia)
+  replace z₁ := z₁.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  obtain ⟨a₁w, a₁v⟩ := add_coef A₀ o n k (by rw [z₁.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ 0 L c₁ v₁q₁₀₉ (by
     rw [z₂]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4349,11 +4349,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [z₂] at a₁v
   rw [← (show A₁ = R.addInto A₀ (o + k) (n - k) q₁₀₉ 0 (min (n - k) L) from rfl)] at a₁w a₁v
-  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans z₁
-  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia)
+  have a₁w' := a₁w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans z₁
+  obtain ⟨a₂w, a₂v⟩ := add_coef A₁ o n (2 * k) (by rw [a₁w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ L L c₂ v₂q₁₀₉ (by
     rw [a₁v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4370,11 +4370,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁v] at a₂v
   rw [← (show A₂ = R.addInto A₁ (o + (2 * k)) (n - (2 * k)) q₁₀₉ L (min (n - (2 * k)) L) from rfl)] at a₂w a₂v
-  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₁w'
-  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia)
+  have a₂w' := a₂w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₁w'
+  obtain ⟨a₃w, a₃v⟩ := add_coef A₂ o n (3 * k) (by rw [a₂w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (2 * L) L c₃ v₃q₁₀₉ (by
     rw [a₂v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4391,11 +4391,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₂v] at a₃v
   rw [← (show A₃ = R.addInto A₂ (o + (3 * k)) (n - (3 * k)) q₁₀₉ (2 * L) (min (n - (3 * k)) L) from rfl)] at a₃w a₃v
-  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₂w'
-  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia)
+  have a₃w' := a₃w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₂w'
+  obtain ⟨a₄w, a₄v⟩ := add_coef A₃ o n (4 * k) (by rw [a₃w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (3 * L) L c₄ v₄q₁₀₉ (by
     rw [a₃v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4412,11 +4412,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₃v] at a₄v
   rw [← (show A₄ = R.addInto A₃ (o + (4 * k)) (n - (4 * k)) q₁₀₉ (3 * L) (min (n - (4 * k)) L) from rfl)] at a₄w a₄v
-  have a₄w' := a₄w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₃w'
-  obtain ⟨a₅w, a₅v⟩ := add_coef A₄ o n (5 * k) (by rw [a₄w'.1]; exact hd) (by lia)
+  have a₄w' := a₄w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₃w'
+  obtain ⟨a₅w, a₅v⟩ := add_coef A₄ o n (5 * k) (by rw [a₄w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (4 * L) L c₅ v₅q₁₀₉ (by
     rw [a₄v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4433,11 +4433,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₄v] at a₅v
   rw [← (show A₅ = R.addInto A₄ (o + (5 * k)) (n - (5 * k)) q₁₀₉ (4 * L) (min (n - (5 * k)) L) from rfl)] at a₅w a₅v
-  have a₅w' := a₅w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₄w'
-  obtain ⟨a₆w, a₆v⟩ := add_coef A₅ o n (6 * k) (by rw [a₅w'.1]; exact hd) (by lia)
+  have a₅w' := a₅w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₄w'
+  obtain ⟨a₆w, a₆v⟩ := add_coef A₅ o n (6 * k) (by rw [a₅w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (5 * L) L c₆ v₆q₁₀₉ (by
     rw [a₅v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4454,11 +4454,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₅v] at a₆v
   rw [← (show A₆ = R.addInto A₅ (o + (6 * k)) (n - (6 * k)) q₁₀₉ (5 * L) (min (n - (6 * k)) L) from rfl)] at a₆w a₆v
-  have a₆w' := a₆w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₅w'
-  obtain ⟨a₇w, a₇v⟩ := add_coef A₆ o n (7 * k) (by rw [a₆w'.1]; exact hd) (by lia)
+  have a₆w' := a₆w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₅w'
+  obtain ⟨a₇w, a₇v⟩ := add_coef A₆ o n (7 * k) (by rw [a₆w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (6 * L) L c₇ v₇q₁₀₉ (by
     rw [a₆v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4475,11 +4475,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₆v] at a₇v
   rw [← (show A₇ = R.addInto A₆ (o + (7 * k)) (n - (7 * k)) q₁₀₉ (6 * L) (min (n - (7 * k)) L) from rfl)] at a₇w a₇v
-  have a₇w' := a₇w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₆w'
-  obtain ⟨a₈w, a₈v⟩ := add_coef A₇ o n (8 * k) (by rw [a₇w'.1]; exact hd) (by lia)
+  have a₇w' := a₇w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₆w'
+  obtain ⟨a₈w, a₈v⟩ := add_coef A₇ o n (8 * k) (by rw [a₇w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (7 * L) L c₈ v₈q₁₀₉ (by
     rw [a₇v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4496,11 +4496,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₇v] at a₈v
   rw [← (show A₈ = R.addInto A₇ (o + (8 * k)) (n - (8 * k)) q₁₀₉ (7 * L) (min (n - (8 * k)) L) from rfl)] at a₈w a₈v
-  have a₈w' := a₈w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₇w'
-  obtain ⟨a₉w, a₉v⟩ := add_coef A₈ o n (9 * k) (by rw [a₈w'.1]; exact hd) (by lia)
+  have a₈w' := a₈w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₇w'
+  obtain ⟨a₉w, a₉v⟩ := add_coef A₈ o n (9 * k) (by rw [a₈w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (8 * L) L c₉ v₉q₁₀₉ (by
     rw [a₈v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4517,11 +4517,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₈v] at a₉v
   rw [← (show A₉ = R.addInto A₈ (o + (9 * k)) (n - (9 * k)) q₁₀₉ (8 * L) (min (n - (9 * k)) L) from rfl)] at a₉w a₉v
-  have a₉w' := a₉w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₈w'
-  obtain ⟨a₁₀w, a₁₀v⟩ := add_coef A₉ o n (10 * k) (by rw [a₉w'.1]; exact hd) (by lia)
+  have a₉w' := a₉w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₈w'
+  obtain ⟨a₁₀w, a₁₀v⟩ := add_coef A₉ o n (10 * k) (by rw [a₉w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (9 * L) L c₁₀ v₁₀q₁₀₉ (by
     rw [a₉v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4538,11 +4538,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₉v] at a₁₀v
   rw [← (show A₁₀ = R.addInto A₉ (o + (10 * k)) (n - (10 * k)) q₁₀₉ (9 * L) (min (n - (10 * k)) L) from rfl)] at a₁₀w a₁₀v
-  have a₁₀w' := a₁₀w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₉w'
-  obtain ⟨a₁₁w, a₁₁v⟩ := add_coef A₁₀ o n (11 * k) (by rw [a₁₀w'.1]; exact hd) (by lia)
+  have a₁₀w' := a₁₀w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₉w'
+  obtain ⟨a₁₁w, a₁₁v⟩ := add_coef A₁₀ o n (11 * k) (by rw [a₁₀w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (10 * L) L c₁₁ v₁₁q₁₀₉ (by
     rw [a₁₀v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4559,11 +4559,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁₀v] at a₁₁v
   rw [← (show A₁₁ = R.addInto A₁₀ (o + (11 * k)) (n - (11 * k)) q₁₀₉ (10 * L) (min (n - (11 * k)) L) from rfl)] at a₁₁w a₁₁v
-  have a₁₁w' := a₁₁w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₁₀w'
-  obtain ⟨a₁₂w, a₁₂v⟩ := add_coef A₁₁ o n (12 * k) (by rw [a₁₁w'.1]; exact hd) (by lia)
+  have a₁₁w' := a₁₁w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₁₀w'
+  obtain ⟨a₁₂w, a₁₂v⟩ := add_coef A₁₁ o n (12 * k) (by rw [a₁₁w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (11 * L) L c₁₂ v₁₂q₁₀₉ (by
     rw [a₁₁v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4580,11 +4580,11 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁₁v] at a₁₂v
   rw [← (show A₁₂ = R.addInto A₁₁ (o + (12 * k)) (n - (12 * k)) q₁₀₉ (11 * L) (min (n - (12 * k)) L) from rfl)] at a₁₂w a₁₂v
-  have a₁₂w' := a₁₂w.mono (o' := o) (len' := n) (by lia) (by lia) |>.trans a₁₁w'
-  obtain ⟨a₁₃w, a₁₃v⟩ := add_coef A₁₂ o n (13 * k) (by rw [a₁₂w'.1]; exact hd) (by lia)
+  have a₁₂w' := a₁₂w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) |>.trans a₁₁w'
+  obtain ⟨a₁₃w, a₁₃v⟩ := add_coef A₁₂ o n (13 * k) (by rw [a₁₂w'.1]; exact hd) (by lia -filterFacts +splitMatch)
       q₁₀₉ (12 * L) L c₁₃ e₁₀₉ (by
     rw [a₁₂v]
     generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
@@ -4601,9 +4601,9 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
     generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
     generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
     generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-    lia)
+    lia -filterFacts +splitMatch)
   rw [a₁₂v] at a₁₃v
-  refine ⟨(a₁₃w.mono (o' := o) (len' := n) (by lia) (by lia)).trans a₁₂w', ?_⟩
+  refine ⟨(a₁₃w.mono (o' := o) (len' := n) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)).trans a₁₂w', ?_⟩
   rw [a₁₃v]
   generalize 2 ^ (LA.w * k) * c₁ = T₁ at htot ⊢
   generalize 2 ^ (LA.w * (2 * k)) * c₂ = T₂ at htot ⊢
@@ -4619,6 +4619,6 @@ public theorem interp14W_spec (d : A) (o n k L : Nat) (W : A) (c₀ c₁ c₂ c�
   generalize 2 ^ (LA.w * (12 * k)) * c₁₂ = T₁₂ at htot ⊢
   generalize 2 ^ (LA.w * (13 * k)) * c₁₃ = T₁₃ at htot ⊢
   generalize 2 ^ (LA.w * (14 * k)) * c₁₄ = T₁₄ at htot ⊢
-  lia
+  lia -filterFacts +splitMatch
 
 end MPN.Toom

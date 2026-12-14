@@ -49,7 +49,7 @@ public theorem pow_le_toNat_of_isTrimmed {a : UInt32Array} (h : isTrimmed a = tr
     (hpos : 0 < a.size) : 2 ^ (32 * (a.size - 1)) ≤ toNat a := by
   refine Nat.le_of_not_lt fun hlt => ?_
   rw [toNat_array_eq_valAt] at hlt
-  exact getElem_top_ne_zero h hpos (UInt32Array.getElem_eq_zero_of_valAt_lt a (by lia) hlt)
+  exact getElem_top_ne_zero h hpos (UInt32Array.getElem_eq_zero_of_valAt_lt a (by lia -filterFacts +splitMatch) hlt)
 
 /-- The limbs of a word: none for `0`, one below `2³²`, two otherwise. -/
 public def limbsOfWord (n : UInt64) : UInt32Array :=
@@ -75,13 +75,13 @@ public theorem limbsOfWord_spec (n : UInt64) :
       have hx : n.toUInt32 ≠ 0 := fun h'' => by
         have := congrArg UInt32.toNat h''
         simp only [UInt64.toNat_toUInt32, UInt32.toNat_zero] at this
-        lia
+        lia -filterFacts +splitMatch
       rw [heq]
       refine ⟨?_, isTrimmed_push _ hx⟩
       rw [toNat_push, UInt32Array.emptyWithCapacity_eq_empty, toNat_empty]
       simp only [UInt32Array.size_empty, Nat.mul_zero, Nat.pow_zero, Nat.one_mul, Nat.zero_add,
         UInt64.toNat_toUInt32]
-      lia
+      lia -filterFacts +splitMatch
     · have heq : limbsOfWord n =
           ((UInt32Array.emptyWithCapacity 2).push n.toUInt32).push (n >>> 32).toUInt32 := by
         rw [limbsOfWord, ite_eq_right h, ite_eq_right h']
@@ -91,15 +91,15 @@ public theorem limbsOfWord_spec (n : UInt64) :
       have hx : (n >>> 32).toUInt32 ≠ 0 := fun h'' => by
         have := congrArg UInt32.toNat h''
         simp only [UInt64.toNat_toUInt32, UInt32.toNat_zero, hhi] at this
-        lia
+        lia -filterFacts +splitMatch
       rw [heq]
       refine ⟨?_, isTrimmed_push _ hx⟩
       rw [toNat_push, toNat_push, UInt32Array.emptyWithCapacity_eq_empty, toNat_empty]
       simp only [UInt32Array.size_empty, UInt32Array.size_push, Nat.mul_zero, Nat.pow_zero,
         Nat.one_mul, Nat.zero_add, UInt64.toNat_toUInt32, hhi]
-      have : n.toNat / 2 ^ 32 < 2 ^ 32 := by lia
+      have : n.toNat / 2 ^ 32 < 2 ^ 32 := by lia -filterFacts +splitMatch
       rw [Nat.mod_eq_of_lt this]
-      lia
+      lia -filterFacts +splitMatch
 
 /-- The word of an array of at most two limbs. -/
 public def wordOfLimbs (a : UInt32Array) : UInt64 :=
@@ -112,11 +112,11 @@ public theorem toNat_wordOfLimbs (a : UInt32Array) (h : a.size ≤ 2) :
   have hw : (wordOfLimbs a).toNat = (a.getD 0 0).toNat + (a.getD 1 0).toNat * 2 ^ 32 := by
     simp only [wordOfLimbs, UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt32.toNat_toUInt64,
       UInt64.reduceToNat, Nat.reduceMod, Nat.shiftLeft_eq]
-    rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+    rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   rw [hw, toNat_array_eq_valAt,
-    ← UInt32Array.valAt_extend a (lo := 0) (m := a.size) 2 (by lia) h]
+    ← UInt32Array.valAt_extend a (lo := 0) (m := a.size) 2 (by lia -filterFacts +splitMatch) h]
   simp only [UInt32Array.valAt_succ, UInt32Array.valAt_zero, UInt32Array.getD_zero_eq_getElem!]
-  lia
+  lia -filterFacts +splitMatch
 
 namespace Nat
 
@@ -148,13 +148,13 @@ public theorem limbs4_spec (lo hi : UInt64) (h : hi ≠ 0) :
     · intro e
       have := congrArg UInt32.toNat e
       simp only [UInt64.toNat_toUInt32, UInt32.toNat_zero] at this
-      lia
+      lia -filterFacts +splitMatch
     · rw [toNat_push, hsz, toNat_push, toNat_push, UInt32Array.emptyWithCapacity_eq_empty,
         toNat_empty]
       simp only [
         UInt32Array.size_empty, UInt32Array.size_push, UInt64.toNat_toUInt32,
         UInt64.toNat_shiftRight, UInt64.reduceToNat, Nat.reduceMod, Nat.shiftRight_eq_div_pow]
-      lia
+      lia -filterFacts +splitMatch
   · have e : limbs4 lo hi = ((((UInt32Array.emptyWithCapacity 4).push lo.toUInt32).push
         (lo >>> 32).toUInt32).push hi.toUInt32).push (hi >>> 32).toUInt32 := by
       simp only [limbs4, hs, ite_false]
@@ -167,13 +167,13 @@ public theorem limbs4_spec (lo hi : UInt64) (h : hi ≠ 0) :
       have := congrArg UInt32.toNat e
       simp only [UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, UInt64.reduceToNat,
         Nat.reduceMod, Nat.shiftRight_eq_div_pow, UInt32.toNat_zero] at this
-      lia
+      lia -filterFacts +splitMatch
     · rw [toNat_push, toNat_push, hsz, toNat_push, toNat_push,
         UInt32Array.emptyWithCapacity_eq_empty, toNat_empty]
       simp only [
         UInt32Array.size_empty, UInt32Array.size_push, UInt64.toNat_toUInt32,
         UInt64.toNat_shiftRight, UInt64.reduceToNat, Nat.reduceMod, Nat.shiftRight_eq_div_pow]
-      lia
+      lia -filterFacts +splitMatch
 
 /--
 `a` divided by a nonzero word `b`, as untrimmed quotient limbs and the remainder, a word: `divRem1`
@@ -198,18 +198,18 @@ public theorem divRemWord_spec (a : UInt32Array) (b : UInt64) (hb : b ≠ 0) :
   have key : ∀ q r : Nat, q * b.toNat + r = MPN.W32.toNat a → r < b.toNat →
       q = MPN.W32.toNat a / b.toNat ∧ r = MPN.W32.toNat a % b.toNat := fun q r h₁ h₂ => by
     have := (Nat.div_mod_unique (a := MPN.W32.toNat a) (b := b.toNat) (d := q) (c := r) hb').2
-      ⟨by rw [Nat.mul_comm b.toNat q]; lia, h₂⟩
+      ⟨by rw [Nat.mul_comm b.toNat q]; lia -filterFacts +splitMatch, h₂⟩
     exact ⟨this.1.symm, this.2.symm⟩
   unfold divRemWord
   by_cases hs : b < 4294967296
   · rw [ite_eq_left hs]
     rw [UInt64.lt_iff_toNat_lt] at hs
     simp only [UInt64.reduceToNat] at hs
-    have hd : b.toUInt32.toNat = b.toNat := by simp; lia
+    have hd : b.toUInt32.toNat = b.toNat := by simp; lia -filterFacts +splitMatch
     have hd0 : b.toUInt32 ≠ 0 := fun e => by
       have := congrArg UInt32.toNat e
       rw [hd, UInt32.toNat_zero] at this
-      lia
+      lia -filterFacts +splitMatch
     obtain ⟨h₁, h₂⟩ := divRem1_spec a b.toUInt32 hd0
     rw [hd] at h₁ h₂
     simp only [UInt32.toNat_toUInt64]
@@ -220,12 +220,12 @@ public theorem divRemWord_spec (a : UInt32Array) (b : UInt64) (hb : b ≠ 0) :
     have hd : ((b >>> 32).toUInt32).toNat * 2 ^ 32 + b.toUInt32.toNat = b.toNat := by
       simp only [UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, UInt64.reduceToNat,
         Nat.reduceMod, Nat.shiftRight_eq_div_pow]
-      lia
+      lia -filterFacts +splitMatch
     have hd0 : (b >>> 32).toUInt32 ≠ 0 := fun e => by
       have := congrArg UInt32.toNat e
       simp only [UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, UInt64.reduceToNat,
         Nat.reduceMod, Nat.shiftRight_eq_div_pow, UInt32.toNat_zero] at this
-      lia
+      lia -filterFacts +splitMatch
     obtain ⟨h₁, h₂⟩ := divRem2_spec a (b >>> 32).toUInt32 b.toUInt32 hd0
     rw [hd] at h₁ h₂
     exact key _ _ h₁ h₂
@@ -263,19 +263,19 @@ public theorem div_of_scaled {X Q b S r : Nat} (hS : 0 < S) (h : X * S = Q * (b 
     (hr : r < b * S) : X / b = Q ∧ X % b = r / S := by
   have hQ : Q * b ≤ X := by
     refine Nat.le_of_not_lt fun hlt => ?_
-    have := Nat.mul_le_mul_right S (show X + 1 ≤ Q * b by lia)
+    have := Nat.mul_le_mul_right S (show X + 1 ≤ Q * b by lia -filterFacts +splitMatch)
     rw [Nat.add_mul, Nat.one_mul, Nat.mul_assoc] at this
-    lia
+    lia -filterFacts +splitMatch
   have hr' : r = (X - Q * b) * S := by
     rw [Nat.sub_mul, Nat.mul_assoc Q b S]
-    lia
+    lia -filterFacts +splitMatch
   have hrS : r / S = X - Q * b := by rw [hr', Nat.mul_div_cancel _ hS]
   have hlt : X - Q * b < b := by
     rw [hr'] at hr
     exact Nat.lt_of_mul_lt_mul_right hr
-  have hb : 0 < b := by lia
+  have hb : 0 < b := by lia -filterFacts +splitMatch
   have := (Nat.div_mod_unique (a := X) (b := b) (d := Q) (c := X - Q * b) hb).2
-    ⟨by rw [Nat.mul_comm b Q]; lia, hlt⟩
+    ⟨by rw [Nat.mul_comm b Q]; lia -filterFacts +splitMatch, hlt⟩
   exact ⟨this.1, by rw [hrS]; exact this.2⟩
 
 /-- The value of at most four limbs. -/
@@ -283,9 +283,9 @@ public theorem toNat_four (a : UInt32Array) (ha : a.size ≤ 4) :
     MPN.W32.toNat a = (a.getD 0 0).toNat + 2 ^ 32 * (a.getD 1 0).toNat +
       2 ^ 64 * (a.getD 2 0).toNat + 2 ^ 96 * (a.getD 3 0).toNat := by
   rw [toNat_array_eq_valAt,
-    ← UInt32Array.valAt_extend a (lo := 0) (m := a.size) 4 (by lia) ha]
+    ← UInt32Array.valAt_extend a (lo := 0) (m := a.size) 4 (by lia -filterFacts +splitMatch) ha]
   simp only [UInt32Array.valAt_succ, UInt32Array.valAt_zero, UInt32Array.getD_zero_eq_getElem!]
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem divRem128L_spec (x₀ x₁ x₂ x₃ : UInt32) (b : UInt64)
     (hb : 4294967296 ≤ b) :
@@ -300,9 +300,9 @@ public theorem divRem128L_spec (x₀ x₁ x₂ x₃ : UInt32) (b : UInt64)
   have hd₁ : (b >>> 32).toUInt32.toNat = b.toNat / 2 ^ 32 := by
     simp only [UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, UInt64.reduceToNat, Nat.reduceMod,
       Nat.shiftRight_eq_div_pow]
-    lia
-  have hd₁0 : b.toNat / 2 ^ 32 ≠ 0 := by lia
-  have hl : (b.toNat / 2 ^ 32).log2 < 32 := (Nat.log2_lt hd₁0).2 (by lia)
+    lia -filterFacts +splitMatch
+  have hd₁0 : b.toNat / 2 ^ 32 ≠ 0 := by lia -filterFacts +splitMatch
+  have hl : (b.toNat / 2 ^ 32).log2 < 32 := (Nat.log2_lt hd₁0).2 (by lia -filterFacts +splitMatch)
   have hlt := Nat.lt_log2_self (n := b.toNat / 2 ^ 32)
   have hge := Nat.log2_self_le hd₁0
   simp only [divRem128L, hd₁]
@@ -310,38 +310,38 @@ public theorem divRem128L_spec (x₀ x₁ x₂ x₃ : UInt32) (b : UInt64)
   have hS : 0 < 2 ^ (31 - l) := Nat.two_pow_pos _
   have hsU : (31 - l).toUInt64.toNat = 31 - l := by
     simp only [Nat.toUInt64, UInt64.toNat_ofNat']
-    exact Nat.mod_eq_of_lt (by lia)
+    exact Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
   have hV64 : b.toNat * 2 ^ (31 - l) < 2 ^ 64 := by
     have h₁ : b.toNat < 2 ^ (l + 1) * 2 ^ 32 := by
-      have := Nat.mul_le_mul_right (2 ^ 32) (show b.toNat / 2 ^ 32 + 1 ≤ 2 ^ (l + 1) by lia)
+      have := Nat.mul_le_mul_right (2 ^ 32) (show b.toNat / 2 ^ 32 + 1 ≤ 2 ^ (l + 1) by lia -filterFacts +splitMatch)
       rw [Nat.succ_mul] at this
-      lia
+      lia -filterFacts +splitMatch
     have h₂ : 2 ^ (l + 1) * 2 ^ 32 * 2 ^ (31 - l) = 2 ^ 64 := by
-      rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia
+      rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia -filterFacts +splitMatch
     rw [← h₂]
     exact Nat.mul_lt_mul_of_pos_right h₁ hS
   have hV : (b <<< (31 - l).toUInt64).toNat = b.toNat * 2 ^ (31 - l) := by
-    rw [UInt64.toNat_shiftLeft, hsU, Nat.mod_eq_of_lt (show 31 - l < 64 by lia),
+    rw [UInt64.toNat_shiftLeft, hsU, Nat.mod_eq_of_lt (show 31 - l < 64 by lia -filterFacts +splitMatch),
       Nat.shiftLeft_eq, Nat.mod_eq_of_lt hV64]
   have hvtvs : ((b <<< (31 - l).toUInt64) >>> 32).toUInt32.toNat * 2 ^ 32 +
       (b <<< (31 - l).toUInt64).toUInt32.toNat = b.toNat * 2 ^ (31 - l) := by
     simp only [UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, UInt64.reduceToNat, Nat.reduceMod,
       Nat.shiftRight_eq_div_pow, hV]
-    lia
+    lia -filterFacts +splitMatch
   have hVge : 2 ^ 32 * 2 ^ (31 - l) ≤ b.toNat * 2 ^ (31 - l) := Nat.mul_le_mul_right _ hb
   have hvt : 0 < ((b <<< (31 - l).toUInt64) >>> 32).toUInt32.toNat := by
     simp only [UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, UInt64.reduceToNat, Nat.reduceMod,
       Nat.shiftRight_eq_div_pow, hV]
     have : 2 ^ 32 ≤ b.toNat * 2 ^ (31 - l) := Nat.le_trans (Nat.le_mul_of_pos_right _ hS) hVge
-    lia
+    lia -filterFacts +splitMatch
   generalize ((b <<< (31 - l).toUInt64) >>> 32).toUInt32 = vt at hvtvs hvt ⊢
   generalize (b <<< (31 - l).toUInt64).toUInt32 = vs at hvtvs ⊢
   -- The shift: four `shlStep`s make `X 2ˢ` in five words.
-  obtain ⟨e₀, c₀⟩ := shlStep_spec (31 - l) (by lia) (x₀) 0 (by simpa using hS)
+  obtain ⟨e₀, c₀⟩ := shlStep_spec (31 - l) (by lia -filterFacts +splitMatch) (x₀) 0 (by simpa using hS)
   simp only [UInt32.toNat_zero, Nat.add_zero] at e₀
-  obtain ⟨e₁, c₁⟩ := shlStep_spec (31 - l) (by lia) (x₁) _ c₀
-  obtain ⟨e₂, c₂⟩ := shlStep_spec (31 - l) (by lia) (x₂) _ c₁
-  obtain ⟨e₃, c₃⟩ := shlStep_spec (31 - l) (by lia) (x₃) _ c₂
+  obtain ⟨e₁, c₁⟩ := shlStep_spec (31 - l) (by lia -filterFacts +splitMatch) (x₁) _ c₀
+  obtain ⟨e₂, c₂⟩ := shlStep_spec (31 - l) (by lia -filterFacts +splitMatch) (x₂) _ c₁
+  obtain ⟨e₃, c₃⟩ := shlStep_spec (31 - l) (by lia -filterFacts +splitMatch) (x₃) _ c₂
   generalize shlStep (31 - l).toUInt64 (x₀) 0 = p₀ at *
   generalize shlStep (31 - l).toUInt64 (x₁) p₀.2 = p₁ at *
   generalize shlStep (31 - l).toUInt64 (x₂) p₁.2 = p₂ at *
@@ -350,16 +350,16 @@ public theorem divRem128L_spec (x₀ x₁ x₂ x₃ : UInt32) (b : UInt64)
       (x₀.toNat + 2 ^ 32 * x₁.toNat + 2 ^ 64 * x₂.toNat + 2 ^ 96 * x₃.toNat) < 2 ^ 128 := by
     have := (x₀).toNat_lt; have := (x₁).toNat_lt
     have := (x₂).toNat_lt; have := (x₃).toNat_lt
-    lia
+    lia -filterFacts +splitMatch
   -- The top two words start the remainder, below `V`.
   have hR0 : ((p₃.2.toUInt64 <<< 32) + p₃.1.toUInt64).toNat =
       p₃.2.toNat * 2 ^ 32 + p₃.1.toNat := by
     have := p₃.1.toNat_lt
     have : p₃.2.toNat < 2 ^ 31 :=
-      Nat.lt_of_lt_of_le c₃ (Nat.pow_le_pow_right (by decide) (by lia))
+      Nat.lt_of_lt_of_le c₃ (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch))
     simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt32.toNat_toUInt64, UInt64.reduceToNat,
       Nat.reduceMod, Nat.shiftLeft_eq]
-    lia
+    lia -filterFacts +splitMatch
   generalize hSdef : 2 ^ (31 - l) = S at *
   generalize hX :
     (x₀.toNat + 2 ^ 32 * x₁.toNat + 2 ^ 64 * x₂.toNat + 2 ^ 96 * x₃.toNat) = X at *
@@ -369,25 +369,25 @@ public theorem divRem128L_spec (x₀ x₁ x₂ x₃ : UInt32) (b : UInt64)
       2 ^ 96 * (p₃.2.toNat * 2 ^ 32 + p₃.1.toNat) := by
     rw [← hX]
     simp only [Nat.add_mul, Nat.mul_assoc]
-    lia
+    lia -filterFacts +splitMatch
   have hXS : X * S < 2 ^ 128 * S := Nat.mul_lt_mul_of_pos_right hXlt hS
   have hR0lt : ((p₃.2.toUInt64 <<< 32) + p₃.1.toUInt64).toNat < vt.toNat * 2 ^ 32 + vs.toNat := by
     rw [hR0, hvtvs]
-    lia
+    lia -filterFacts +splitMatch
   -- The three steps.
   obtain ⟨q₂, r₂⟩ := div2Step_spec vt vs _ p₂.1 hvt hR0lt
   have hr₂ := Nat.mod_lt ((((p₃.2.toUInt64 <<< 32) + p₃.1.toUInt64).toNat * 2 ^ 32 +
-    p₂.1.toNat)) (show 0 < vt.toNat * 2 ^ 32 + vs.toNat by lia)
+    p₂.1.toNat)) (show 0 < vt.toNat * 2 ^ 32 + vs.toNat by lia -filterFacts +splitMatch)
   rw [← r₂] at hr₂
   generalize div2Step vt vs ((p₃.2.toUInt64 <<< 32) + p₃.1.toUInt64) p₂.1 = t₂ at *
   obtain ⟨q₁, r₁⟩ := div2Step_spec vt vs t₂.2 p₁.1 hvt hr₂
   have hr₁ := Nat.mod_lt (t₂.2.toNat * 2 ^ 32 + p₁.1.toNat)
-    (show 0 < vt.toNat * 2 ^ 32 + vs.toNat by lia)
+    (show 0 < vt.toNat * 2 ^ 32 + vs.toNat by lia -filterFacts +splitMatch)
   rw [← r₁] at hr₁
   generalize div2Step vt vs t₂.2 p₁.1 = t₁ at *
   obtain ⟨q₀, r₀⟩ := div2Step_spec vt vs t₁.2 p₀.1 hvt hr₁
   have hr₀ := Nat.mod_lt (t₁.2.toNat * 2 ^ 32 + p₀.1.toNat)
-    (show 0 < vt.toNat * 2 ^ 32 + vs.toNat by lia)
+    (show 0 < vt.toNat * 2 ^ 32 + vs.toNat by lia -filterFacts +splitMatch)
   rw [← r₀] at hr₀
   generalize div2Step vt vs t₁.2 p₀.1 = t₀ at *
   rw [hR0] at q₂ r₂
@@ -405,7 +405,7 @@ public theorem divRem128L_spec (x₀ x₁ x₂ x₃ : UInt32) (b : UInt64)
     generalize B * S = V at *
     rw [Nat.add_mul, Nat.add_mul, Nat.mul_assoc, Nat.mul_assoc, Nat.mul_comm t₀.1.toNat V,
       Nat.mul_comm t₁.1.toNat V, Nat.mul_comm t₂.1.toNat V]
-    lia
+    lia -filterFacts +splitMatch
   obtain ⟨hq, hr⟩ := div_of_scaled hS hQ hr₀
   refine ⟨?_, ?_⟩
   · have := t₀.1.toNat_lt
@@ -413,8 +413,8 @@ public theorem divRem128L_spec (x₀ x₁ x₂ x₃ : UInt32) (b : UInt64)
     simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt32.toNat_toUInt64,
       UInt64.reduceToNat, Nat.reduceMod, Nat.shiftLeft_eq]
     rw [hq]
-    lia
-  · rw [hr, UInt64.toNat_shiftRight, hsU, Nat.mod_eq_of_lt (show 31 - l < 64 by lia),
+    lia -filterFacts +splitMatch
+  · rw [hr, UInt64.toNat_shiftRight, hsU, Nat.mod_eq_of_lt (show 31 - l < 64 by lia -filterFacts +splitMatch),
       Nat.shiftRight_eq_div_pow, hSdef]
 
 public theorem divRem128_spec (a : UInt32Array) (b : UInt64) (ha : a.size ≤ 4)
@@ -522,23 +522,23 @@ public instance natLimbs32 : NatLimbs UInt32Array where
     constructor
     · intro hs
       have := toNat_lt a.toSlice
-      have : 2 ^ (32 * a.size) ≤ 2 ^ 64 := Nat.pow_le_pow_right (by decide) (by lia)
+      have : 2 ^ (32 * a.size) ≤ 2 ^ 64 := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
       simp only [UInt32Array.size_toSlice] at *
       change MPN.W32.toNat a < 2 ^ 64
-      lia
+      lia -filterFacts +splitMatch
     · intro hv
       change MPN.W32.toNat a < 2 ^ 64 at hv
       refine Nat.le_of_not_lt fun hs => ?_
-      have := pow_le_toNat_of_isTrimmed h (by lia)
-      have : 2 ^ 64 ≤ 2 ^ (32 * (a.size - 1)) := Nat.pow_le_pow_right (by decide) (by lia)
-      lia
+      have := pow_le_toNat_of_isTrimmed h (by lia -filterFacts +splitMatch)
+      have : 2 ^ 64 ≤ 2 ^ (32 * (a.size - 1)) := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
+      lia -filterFacts +splitMatch
   toWord := wordOfLimbs
   val_toWord a h hv := by
     change MPN.W32.toNat a < 2 ^ 64 at hv
     refine toNat_wordOfLimbs a (Nat.le_of_not_lt fun hs => ?_)
-    have := pow_le_toNat_of_isTrimmed h (by lia)
-    have : 2 ^ 64 ≤ 2 ^ (32 * (a.size - 1)) := Nat.pow_le_pow_right (by decide) (by lia)
-    lia
+    have := pow_le_toNat_of_isTrimmed h (by lia -filterFacts +splitMatch)
+    have : 2 ^ 64 ≤ 2 ^ (32 * (a.size - 1)) := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
   add a b := MPN.W32.add a b
   trimmed_add a b := isTrimmed_add a b
   val_add a b := MPN.W32.toNat_add a b
@@ -701,14 +701,14 @@ public def sqrtTwo (N : UInt32Array) : UInt32Array × UInt32Array :=
 /-- The value of an array of at most two limbs. -/
 private theorem toNat_le_two (N : UInt32Array) (h : N.size ≤ 2) :
     MPN.W32.toNat N = (N.getD 1 0).toNat * 2 ^ 32 + (N.getD 0 0).toNat := by
-  have hv := toNat_four N (by lia)
+  have hv := toNat_four N (by lia -filterFacts +splitMatch)
   have h2 : N.getD 2 0 = 0 := by
-    rw [UInt32Array.getD_eq_getD_getElem?, getElem?_neg _ _ (by lia)]; rfl
+    rw [UInt32Array.getD_eq_getD_getElem?, getElem?_neg _ _ (by lia -filterFacts +splitMatch)]; rfl
   have h3 : N.getD 3 0 = 0 := by
-    rw [UInt32Array.getD_eq_getD_getElem?, getElem?_neg _ _ (by lia)]; rfl
+    rw [UInt32Array.getD_eq_getD_getElem?, getElem?_neg _ _ (by lia -filterFacts +splitMatch)]; rfl
   rw [h2, h3] at hv
   simp only [UInt32.toNat_zero, Nat.mul_zero, Nat.add_zero] at hv
-  lia
+  lia -filterFacts +splitMatch
 
 private theorem sqrtTwo_spec (N : UInt32Array) (h2 : N.size ≤ 2) :
     MPN.W32.toNat (sqrtTwo N).1 = _root_.Nat.sqrt (MPN.W32.toNat N) ∧
@@ -727,7 +727,7 @@ private theorem sqrtTwo_spec (N : UInt32Array) (h2 : N.size ≤ 2) :
   have hn : ((hi.toUInt64 * 4294967296 + lo.toUInt64 : UInt64)).toNat =
       hi.toNat * 2 ^ 32 + lo.toNat := by
     simp only [UInt64.toNat_add, UInt64.toNat_mul, UInt32.toNat_toUInt64, UInt64.reduceToNat]
-    lia
+    lia -filterFacts +splitMatch
   have hsq : (r.toUInt64 * r.toUInt64).toNat = r.toNat * r.toNat := by
     rw [UInt64.toNat_mul, UInt32.toNat_toUInt64]
     exact Nat.mod_eq_of_lt (by have := Nat.mul_lt_mul'' hr hr; simpa using this)
@@ -789,11 +789,11 @@ public def sqrtWith (Z T : Nat) (n : MPN.W32.Nat) : MPN.W32.Nat :=
       rw [UInt64.toNat_toUInt32, UInt64.toNat_toUInt32, UInt64.toNat_shiftRight]
       simp only [UInt64.reduceToNat, Nat.reduceMod, Nat.shiftRight_eq_div_pow]
       rw [Nat.mod_eq_of_lt (Nat.div_lt_of_lt_mul (by simpa using this))]
-      lia
+      lia -filterFacts +splitMatch
     exact hv.trans (congrArg _root_.Nat.sqrt e)
   | large a h =>
     exact Dispatch.toNat_sqrtBy _ _ (fun a h _ => toNat_sqrtZimmermann _ _ (by
-      simp only [GNat.toNat]; have := h.2; lia)) _
+      simp only [GNat.toNat]; have := h.2; lia -filterFacts +splitMatch)) _
 
 /-- `sqrtWith` from roots of `config.sqrtZimmermann` limbs, down to `config.sqrtBase`. -/
 public def sqrt (n : MPN.W32.Nat) : MPN.W32.Nat := sqrtWith config.sqrtZimmermann config.sqrtBase n
@@ -836,7 +836,7 @@ private theorem mod_step (A m c b : Nat) : (A * m + c) % b = (A % b * m + c) % b
   have h : A * m + c = A % b * m + c + b * (A / b * m) := by
     rw [show A * m = (A % b + b * (A / b)) * m by rw [Nat.mod_add_div], Nat.add_mul,
       Nat.mul_assoc]
-    lia
+    lia -filterFacts +splitMatch
   rw [h, Nat.add_mul_mod_self_left]
 
 /-- The two halves of a word. -/
@@ -845,9 +845,9 @@ private theorem toNat_halves (x : UInt64) :
   have := x.toNat_lt
   simp only [UInt64.toNat_toUInt32, UInt64.toNat_shiftRight, UInt64.reduceToNat, Nat.reduceMod,
     Nat.shiftRight_eq_div_pow]
-  rw [Nat.mod_eq_of_lt (a := x.toNat / 2 ^ 32) (by lia)]
+  rw [Nat.mod_eq_of_lt (a := x.toNat / 2 ^ 32) (by lia -filterFacts +splitMatch)]
   have := Nat.div_add_mod x.toNat (2 ^ 32)
-  lia
+  lia -filterFacts +splitMatch
 
 /--
 `(ah β + al) % bl` in words: by `divRem128L` for `bl ≥ 2³²`, and below by three remainders of words,
@@ -869,7 +869,7 @@ public theorem toNat_rem2 (ah al bl : UInt64) (hb : 0 < bl.toNat) :
     rw [(divRem128L_spec _ _ _ _ bl h).2]
     congr 1
     have e₁ := toNat_halves al; have e₂ := toNat_halves ah
-    lia
+    lia -filterFacts +splitMatch
   · rename_i h
     rw [UInt64.le_iff_toNat_le] at h
     simp only [UInt64.reduceToNat] at h
@@ -879,14 +879,14 @@ public theorem toNat_rem2 (ah al bl : UInt64) (hb : 0 < bl.toNat) :
         ((r <<< 32) + x).toNat = r.toNat * 2 ^ 32 + x.toNat := by
       simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt64.reduceToNat, Nat.reduceMod,
         Nat.shiftLeft_eq]
-      rw [Nat.mod_eq_of_lt (a := r.toNat * 2 ^ 32) (by lia), Nat.mod_eq_of_lt (by lia)]
+      rw [Nat.mod_eq_of_lt (a := r.toNat * 2 ^ 32) (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
     have hhi : (al >>> 32).toNat = al.toNat / 2 ^ 32 := by
       simp [UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow]
     have hlo : (al &&& 0xFFFFFFFF).toNat = al.toNat % 2 ^ 32 := by
       rw [UInt64.toNat_and]; exact Nat.and_two_pow_sub_one_eq_mod _ 32
     have r₁ : (ah % bl).toNat = ah.toNat % bl.toNat := UInt64.toNat_mod ..
     have hr₁ : (ah % bl).toNat < bl.toNat := by rw [r₁]; exact Nat.mod_lt _ hb
-    have e₂ := shift (ah % bl) (al >>> 32) hr₁ (by rw [hhi]; lia)
+    have e₂ := shift (ah % bl) (al >>> 32) hr₁ (by rw [hhi]; lia -filterFacts +splitMatch)
     have r₂ : (((ah % bl) <<< 32 + (al >>> 32)) % bl).toNat =
         (ah.toNat * 2 ^ 32 + al.toNat / 2 ^ 32) % bl.toNat := by
       rw [UInt64.toNat_mod, e₂, r₁, hhi, ← mod_step]
@@ -899,7 +899,7 @@ public theorem toNat_rem2 (ah al bl : UInt64) (hb : 0 < bl.toNat) :
     have hv : (ah.toNat * 2 ^ 32 + al.toNat / 2 ^ 32) * 2 ^ 32 + al.toNat % 2 ^ 32 =
         ah.toNat * 2 ^ 64 + al.toNat := by
       have := Nat.div_add_mod al.toNat (2 ^ 32)
-      lia
+      lia -filterFacts +splitMatch
     rw [hv]
 
 /-- Whether a number is below `2⁹⁶`, from its size. -/
@@ -914,8 +914,8 @@ private theorem toNat_word2 (x y : UInt32) : (word2 x y).toNat = x.toNat + 2 ^ 3
   have := x.toNat_lt; have := y.toNat_lt
   simp only [word2, UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt32.toNat_toUInt64,
     UInt64.reduceToNat, Nat.reduceMod, Nat.shiftLeft_eq]
-  rw [Nat.mod_eq_of_lt (a := y.toNat * 2 ^ 32) (by lia), Nat.mod_eq_of_lt (by lia)]
-  lia
+  rw [Nat.mod_eq_of_lt (a := y.toNat * 2 ^ 32) (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+  lia -filterFacts +splitMatch
 
 /-- The high and low words of a number below `2¹²⁸`, read from its limbs. -/
 public def hiWord : MPN.W32.Nat → UInt64
@@ -935,8 +935,8 @@ public theorem v2_words (x : MPN.W32.Nat) (h : fits2 x = true) :
     show (word2 (a.getD 2 0) (a.getD 3 0)).toNat * 2 ^ 64 +
         (word2 (a.getD 0 0) (a.getD 1 0)).toNat =
       MPN.W32.toNat a
-    simp only [toNat_word2, toNat_four a (by lia)]
-    lia
+    simp only [toNat_word2, toNat_four a (by lia -filterFacts +splitMatch)]
+    lia -filterFacts +splitMatch
 
 /-! ## Lehmer's step and half-gcd's base case
 

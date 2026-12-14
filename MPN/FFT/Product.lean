@@ -105,17 +105,17 @@ private theorem polyVal_pieces_from (a : A) (as al m : Nat) (L : Nat) :
     rw [List.range_succ_eq_map, List.map_cons, List.map_map, polyVal]
     have e : ((fun j => piece a as al m (i + j)) ∘ Nat.succ) =
         fun j => piece a as al m ((i + 1) + j) := by
-      funext j; simp only [Function.comp, Nat.succ_eq_add_one]; congr 1; lia
+      funext j; simp only [Function.comp, Nat.succ_eq_add_one]; congr 1; lia -filterFacts +splitMatch
     rw [e, ih (i + 1), Nat.add_zero, piece]
     -- Split the limbs of the pieces `i` to `i + L` after the first.
     rcases Nat.le_total (al - i * m) m with h | h
-    · rw [Nat.min_eq_right h, show al - (i + 1) * m = 0 by rw [Nat.add_mul]; lia,
+    · rw [Nat.min_eq_right h, show al - (i + 1) * m = 0 by rw [Nat.add_mul]; lia -filterFacts +splitMatch,
         Nat.min_zero, valAt_zero, Nat.mul_zero, Nat.add_zero,
-        Nat.min_eq_right (show al - i * m ≤ (L + 1) * m by rw [Nat.add_mul]; lia)]
-    · rw [Nat.min_eq_left h, show (L + 1) * m = m + L * m by rw [Nat.add_mul]; lia,
+        Nat.min_eq_right (show al - i * m ≤ (L + 1) * m by rw [Nat.add_mul]; lia -filterFacts +splitMatch)]
+    · rw [Nat.min_eq_left h, show (L + 1) * m = m + L * m by rw [Nat.add_mul]; lia -filterFacts +splitMatch,
         show min (m + L * m) (al - i * m) = m + min (L * m) (al - (i + 1) * m)
-          by rw [Nat.add_mul]; lia, valAt_add,
-        show as + i * m + m = as + (i + 1) * m by rw [Nat.add_mul]; lia]
+          by rw [Nat.add_mul]; lia -filterFacts +splitMatch, valAt_add,
+        show as + i * m + m = as + (i + 1) * m by rw [Nat.add_mul]; lia -filterFacts +splitMatch]
 
 /-- The pieces are the digits in base `2^(w m)`. -/
 public theorem polyVal_pieces (a : A) (as al m L : Nat) (hL : al ≤ L * m) :
@@ -137,7 +137,7 @@ public theorem getD_pieces (a : A) (as al m L i : Nat) :
 
 public theorem piece_eq_zero (a : A) (as al m i : Nat) (h : al ≤ i * m) :
     piece a as al m i = 0 := by
-  rw [piece, show al - i * m = 0 by lia, Nat.min_zero, valAt_zero]
+  rw [piece, show al - i * m = 0 by lia -filterFacts +splitMatch, Nat.min_zero, valAt_zero]
 
 section
 
@@ -173,42 +173,42 @@ public theorem scaleLoop_spec (n o t z k : Nat) (hn : 1 ≤ n) (hk : 1 ≤ k)
   induction cnt with
   | zero =>
     intro arr l _ _ _ _ _ _ _ _ _
-    exact ⟨rfl, fun _ _ _ => rfl, fun q h₁ h₂ => absurd h₂ (by lia)⟩
+    exact ⟨rfl, fun _ _ _ => rfl, fun q h₁ h₂ => absurd h₂ (by lia -filterFacts +splitMatch)⟩
   | succ cnt ih =>
     intro arr l hS hB ht hz htd hzd htz hz0 hv
     rw [scaleLoop]
     have hF := fermatW_pos LA.w n
     have hwn := Nat.mul_pos LA.w_pos hn
-    have hww := Nat.mul_le_mul_right (n + 1) (show l + 1 ≤ l + (cnt + 1) by lia)
+    have hww := Nat.mul_le_mul_right (n + 1) (show l + 1 ≤ l + (cnt + 1) by lia -filterFacts +splitMatch)
     rw [Nat.add_mul, Nat.one_mul] at hww
-    obtain ⟨m₁, m₂, m₃⟩ := W.mulPow2_spec arr n t (o + l * (n + 1)) (LA.w * n - k) hS ht (by lia)
-      hn (by lia) (by lia) (by lia) (hv l (Nat.le_refl _) (by lia))
+    obtain ⟨m₁, m₂, m₃⟩ := W.mulPow2_spec arr n t (o + l * (n + 1)) (LA.w * n - k) hS ht (by lia -filterFacts +splitMatch)
+      hn (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (hv l (Nat.le_refl _) (by lia -filterFacts +splitMatch))
     generalize W.mulPow2 arr n t (o + l * (n + 1)) (LA.w * n - k) = a₁ at *
-    have z₁ := win_of_untouched m₂ (o := z) (by lia)
-    have x₁ := win_of_untouched m₂ (o := o + l * (n + 1)) (by lia)
-    obtain ⟨s₁, s₂, s₃⟩ := W.subMod_spec a₁ n (o + l * (n + 1)) z t (by lia) (by lia) (by lia)
-      (by lia) hn (by lia) (by lia) (by rw [z₁, hz0]; exact hF) (by rw [m₃]; exact Nat.mod_lt _ hF)
+    have z₁ := win_of_untouched m₂ (o := z) (by lia -filterFacts +splitMatch)
+    have x₁ := win_of_untouched m₂ (o := o + l * (n + 1)) (by lia -filterFacts +splitMatch)
+    obtain ⟨s₁, s₂, s₃⟩ := W.subMod_spec a₁ n (o + l * (n + 1)) z t (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      (by lia -filterFacts +splitMatch) hn (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by rw [z₁, hz0]; exact hF) (by rw [m₃]; exact Nat.mod_lt _ hF)
     generalize W.subMod a₁ n (o + l * (n + 1)) z t = a₂ at *
     have hu : ∀ q, l + 1 ≤ q → q < l + (cnt + 1) → coef a₂ n o q = coef arr n o q := by
       intro q h₁ h₂
       have d := Nat.mul_le_mul_right (n + 1) h₁
-      have d' := Nat.mul_le_mul_right (n + 1) (show q + 1 ≤ l + (cnt + 1) by lia)
+      have d' := Nat.mul_le_mul_right (n + 1) (show q + 1 ≤ l + (cnt + 1) by lia -filterFacts +splitMatch)
       rw [Nat.add_mul, Nat.one_mul] at d d'
       show win a₂ n _ = win arr n _
-      rw [win_of_untouched s₂ (by lia), win_of_untouched m₂ (by lia)]
-    have z₂ := win_of_untouched s₂ (o := z) (by lia)
-    obtain ⟨i₁, i₂, i₃⟩ := ih a₂ (l + 1) (by lia) (by lia) (by lia) (by lia) (by lia) (by lia) htz
-      (by rw [z₂, z₁, hz0]) fun q h₁ h₂ => by rw [hu q h₁ (by lia)]; exact hv q (by lia) (by lia)
+      rw [win_of_untouched s₂ (by lia -filterFacts +splitMatch), win_of_untouched m₂ (by lia -filterFacts +splitMatch)]
+    have z₂ := win_of_untouched s₂ (o := z) (by lia -filterFacts +splitMatch)
+    obtain ⟨i₁, i₂, i₃⟩ := ih a₂ (l + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) htz
+      (by rw [z₂, z₁, hz0]) fun q h₁ h₂ => by rw [hu q h₁ (by lia -filterFacts +splitMatch)]; exact hv q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
     refine ⟨by rw [i₁, s₁, m₁], fun j h₁ h₂ => ?_, fun q h₁ h₂ => ?_⟩
-    · rw [i₂ j (by lia) h₂, s₂ j (by lia), m₂ j h₂]
+    · rw [i₂ j (by lia -filterFacts +splitMatch) h₂, s₂ j (by lia -filterFacts +splitMatch), m₂ j h₂]
     · by_cases e : q = l
       · subst e
         have : coef (scaleLoop n o t z k a₂ (q + 1) cnt) n o q = coef a₂ n o q :=
-          win_congr fun j _ _ => i₂ j (by lia) (by lia)
+          win_congr fun j _ _ => i₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
         rw [this]
         show win a₂ n _ = _
         rw [s₃, z₁, hz0, Nat.zero_add, m₃]
-      · rw [i₃ q (by lia) (by lia), hu q (by lia) h₂]
+      · rw [i₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), hu q (by lia -filterFacts +splitMatch) h₂]
 
 
 end
@@ -238,42 +238,42 @@ public theorem loadLoop_spec (o n m : Nat) (a : A) (as al : Nat) (hm : m ≤ n +
       (∀ p, i ≤ p → p < i + cnt →
         coef (R.loadLoop o n m a as al arr i cnt) n o p = piece a as al m p) := by
   induction cnt with
-  | zero => intro arr i _ _ _; exact ⟨rfl, fun _ _ => rfl, fun p h₁ h₂ => absurd h₂ (by lia)⟩
+  | zero => intro arr i _ _ _; exact ⟨rfl, fun _ _ => rfl, fun p h₁ h₂ => absurd h₂ (by lia -filterFacts +splitMatch)⟩
   | succ cnt ih =>
     intro arr i hS hB hz
-    have hw := Nat.mul_le_mul_right (n + 1) (show i + 1 ≤ i + (cnt + 1) by lia)
+    have hw := Nat.mul_le_mul_right (n + 1) (show i + 1 ≤ i + (cnt + 1) by lia -filterFacts +splitMatch)
     rw [Nat.add_mul, Nat.one_mul] at hw
     have hpc : valAt a (as + min (i * m) al) (min m (al - i * m)) = piece a as al m i := by
       rw [piece]
       rcases Nat.le_total (i * m) al with h | h
       · rw [Nat.min_eq_left h]
-      · rw [show al - i * m = 0 by lia, Nat.min_zero, valAt_zero, valAt_zero]
-    have h₀ := hz i (Nat.le_refl _) (by lia)
+      · rw [show al - i * m = 0 by lia -filterFacts +splitMatch, Nat.min_zero, valAt_zero, valAt_zero]
+    have h₀ := hz i (Nat.le_refl _) (by lia -filterFacts +splitMatch)
     have hX : 2 ^ (LA.w * m) ≤ 2 ^ (LA.w * (n + 1)) :=
       Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ hm)
     have hlt := piece_lt a as al m i
     simp only [coef, win] at h₀
     obtain ⟨a₁, a₂, a₃⟩ := R.addRange_spec arr (o + i * (n + 1)) (n + 1) a (as + min (i * m) al)
-      (min m (al - i * m)) hS (by lia) haS (by lia) (by lia) (by rw [h₀, hpc]; lia)
+      (min m (al - i * m)) hS (by lia -filterFacts +splitMatch) haS (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by rw [h₀, hpc]; lia -filterFacts +splitMatch)
     rw [loadLoop]
     generalize R.addRange arr (o + i * (n + 1)) (n + 1) a (as + min (i * m) al)
       (min m (al - i * m)) = q at *
-    obtain ⟨i₁, i₂, i₃⟩ := ih q (i + 1) (by lia) (by rw [a₁]; lia) fun p h₁ h₂ => by
+    obtain ⟨i₁, i₂, i₃⟩ := ih q (i + 1) (by lia -filterFacts +splitMatch) (by rw [a₁]; lia -filterFacts +splitMatch) fun p h₁ h₂ => by
       have d := Nat.mul_le_mul_right (n + 1) h₁
       rw [Nat.add_mul, Nat.one_mul] at d
-      rw [← hz p (by lia) (by lia)]
-      exact win_congr fun j _ _ => a₂ j (by lia)
+      rw [← hz p (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
+      exact win_congr fun j _ _ => a₂ j (by lia -filterFacts +splitMatch)
     have hq : coef q n o i = piece a as al m i := by
       simp only [coef, win]
       rw [a₃, h₀, hpc, Nat.zero_add]
     refine ⟨i₁.trans a₁, fun j hj => ?_, fun p h₁ h₂ => ?_⟩
-    · rw [i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia), a₂ j (by lia)]
+    · rw [i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia -filterFacts +splitMatch), a₂ j (by lia -filterFacts +splitMatch)]
     · by_cases e : p = i
       · subst e
         rw [← hq]
         have d := Nat.mul_le_mul_right (n + 1) (Nat.le_refl (p + 1))
-        exact win_congr fun j _ _ => i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia)
-      · exact i₃ p (by lia) (by lia)
+        exact win_congr fun j _ _ => i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia -filterFacts +splitMatch)
+      · exact i₃ p (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
 
 /-! ## Pointwise products -/
 
@@ -320,39 +320,39 @@ public theorem pointLoop_spec (mulP : A → A → Nat → Nat → Nat → A) (n 
   induction cnt with
   | zero =>
     intro arr P p _ _ _ _ _ _
-    exact ⟨rfl, fun _ _ => rfl, fun q h₁ h₂ => absurd h₂ (by lia)⟩
+    exact ⟨rfl, fun _ _ => rfl, fun q h₁ h₂ => absurd h₂ (by lia -filterFacts +splitMatch)⟩
   | succ cnt ih =>
     intro arr P p hP hPS hS hAB hB hv
-    have hw := Nat.mul_le_mul_right (n + 1) (show p + 1 ≤ p + (cnt + 1) by lia)
+    have hw := Nat.mul_le_mul_right (n + 1) (show p + 1 ≤ p + (cnt + 1) by lia -filterFacts +splitMatch)
     rw [Nat.add_mul, Nat.one_mul] at hw
-    obtain ⟨m₁, m₂⟩ := hmul P arr (oA + p * (n + 1)) (oB + p * (n + 1)) hP hPS hS (by lia)
-      (by lia)
+    obtain ⟨m₁, m₂⟩ := hmul P arr (oA + p * (n + 1)) (oB + p * (n + 1)) hP hPS hS (by lia -filterFacts +splitMatch)
+      (by lia -filterFacts +splitMatch)
     rw [pointLoop]; dsimp only
     generalize mulP P arr (oA + p * (n + 1)) (oB + p * (n + 1)) n = P' at *
-    obtain ⟨hvA, hvB⟩ := hv p (Nat.le_refl _) (by lia)
+    obtain ⟨hvA, hvB⟩ := hv p (Nat.le_refl _) (by lia -filterFacts +splitMatch)
     simp only [coef, win, fermatW] at hvA hvB m₂
-    obtain ⟨r₁, r₂, r₃⟩ := R.reduce_spec arr n (oA + p * (n + 1)) P' hS (by lia) hn m₁
-      (by rw [m₁]; lia) (by rw [m₂]; exact Nat.mul_le_mul (by lia) (by lia))
+    obtain ⟨r₁, r₂, r₃⟩ := R.reduce_spec arr n (oA + p * (n + 1)) P' hS (by lia -filterFacts +splitMatch) hn m₁
+      (by rw [m₁]; lia -filterFacts +splitMatch) (by rw [m₂]; exact Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))
     generalize R.reduce arr n (oA + p * (n + 1)) P' = a₁ at *
     have hu : ∀ q, p + 1 ≤ q → q < p + (cnt + 1) →
         coef a₁ n oA q = coef arr n oA q ∧ coef a₁ n oB q = coef arr n oB q := by
       intro q h₁ h₂
       have d := Nat.mul_le_mul_right (n + 1) h₁
-      have d' := Nat.mul_le_mul_right (n + 1) (show q + 1 ≤ p + (cnt + 1) by lia)
+      have d' := Nat.mul_le_mul_right (n + 1) (show q + 1 ≤ p + (cnt + 1) by lia -filterFacts +splitMatch)
       rw [Nat.add_mul, Nat.one_mul] at d d'
-      exact ⟨win_congr fun j _ _ => r₂ j (by lia), win_congr fun j _ _ => r₂ j (by lia)⟩
-    obtain ⟨i₁, i₂, i₃⟩ := ih a₁ P' (p + 1) m₁ (by rw [m₁]; lia)
-      (by rw [r₁]; exact hS) (by lia) (by rw [r₁]; lia) fun q h₁ h₂ => by
-        rw [(hu q h₁ (by lia)).1, (hu q h₁ (by lia)).2]; exact hv q (by lia) (by lia)
+      exact ⟨win_congr fun j _ _ => r₂ j (by lia -filterFacts +splitMatch), win_congr fun j _ _ => r₂ j (by lia -filterFacts +splitMatch)⟩
+    obtain ⟨i₁, i₂, i₃⟩ := ih a₁ P' (p + 1) m₁ (by rw [m₁]; lia -filterFacts +splitMatch)
+      (by rw [r₁]; exact hS) (by lia -filterFacts +splitMatch) (by rw [r₁]; lia -filterFacts +splitMatch) fun q h₁ h₂ => by
+        rw [(hu q h₁ (by lia -filterFacts +splitMatch)).1, (hu q h₁ (by lia -filterFacts +splitMatch)).2]; exact hv q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
     refine ⟨i₁.trans r₁, fun j hj => ?_, fun q h₁ h₂ => ?_⟩
-    · rw [i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia), r₂ j (by lia)]
+    · rw [i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia -filterFacts +splitMatch), r₂ j (by lia -filterFacts +splitMatch)]
     · by_cases e : q = p
       · subst e
         have : coef (R.pointLoop mulP n oA oB a₁ P' (q + 1) cnt) n oA q = coef a₁ n oA q :=
-          win_congr fun j _ _ => i₂ j (by lia)
+          win_congr fun j _ _ => i₂ j (by lia -filterFacts +splitMatch)
         rw [this]
         exact r₃.trans (by rw [m₂])
-      · rw [i₃ q (by lia) (by lia), (hu q (by lia) h₂).1, (hu q (by lia) h₂).2]
+      · rw [i₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), (hu q (by lia -filterFacts +splitMatch) h₂).1, (hu q (by lia -filterFacts +splitMatch) h₂).2]
 
 /--
 The pointwise squares of windows `p` to `p + cnt - 1` of the block at `oA`, through the array `P`
@@ -379,37 +379,37 @@ public theorem pointSqrLoop_spec (sqrP : A → A → Nat → Nat → A) (n oA : 
   induction cnt with
   | zero =>
     intro arr P p _ _ _ _ _
-    exact ⟨rfl, fun _ _ => rfl, fun q h₁ h₂ => absurd h₂ (by lia)⟩
+    exact ⟨rfl, fun _ _ => rfl, fun q h₁ h₂ => absurd h₂ (by lia -filterFacts +splitMatch)⟩
   | succ cnt ih =>
     intro arr P p hP hPS hS hB hv
-    have hw := Nat.mul_le_mul_right (n + 1) (show p + 1 ≤ p + (cnt + 1) by lia)
+    have hw := Nat.mul_le_mul_right (n + 1) (show p + 1 ≤ p + (cnt + 1) by lia -filterFacts +splitMatch)
     rw [Nat.add_mul, Nat.one_mul] at hw
-    obtain ⟨m₁, m₂⟩ := hsqr P arr (oA + p * (n + 1)) hP hPS hS (by lia)
+    obtain ⟨m₁, m₂⟩ := hsqr P arr (oA + p * (n + 1)) hP hPS hS (by lia -filterFacts +splitMatch)
     rw [pointSqrLoop]; dsimp only
     generalize sqrP P arr (oA + p * (n + 1)) n = P' at *
-    have hvA := hv p (Nat.le_refl _) (by lia)
+    have hvA := hv p (Nat.le_refl _) (by lia -filterFacts +splitMatch)
     simp only [coef, win, fermatW] at hvA m₂
-    obtain ⟨r₁, r₂, r₃⟩ := R.reduce_spec arr n (oA + p * (n + 1)) P' hS (by lia) hn m₁
-      (by rw [m₁]; lia) (by rw [m₂]; exact Nat.mul_le_mul (by lia) (by lia))
+    obtain ⟨r₁, r₂, r₃⟩ := R.reduce_spec arr n (oA + p * (n + 1)) P' hS (by lia -filterFacts +splitMatch) hn m₁
+      (by rw [m₁]; lia -filterFacts +splitMatch) (by rw [m₂]; exact Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))
     generalize R.reduce arr n (oA + p * (n + 1)) P' = a₁ at *
     have hu : ∀ q, p + 1 ≤ q → q < p + (cnt + 1) → coef a₁ n oA q = coef arr n oA q := by
       intro q h₁ h₂
       have d := Nat.mul_le_mul_right (n + 1) h₁
-      have d' := Nat.mul_le_mul_right (n + 1) (show q + 1 ≤ p + (cnt + 1) by lia)
+      have d' := Nat.mul_le_mul_right (n + 1) (show q + 1 ≤ p + (cnt + 1) by lia -filterFacts +splitMatch)
       rw [Nat.add_mul, Nat.one_mul] at d d'
-      exact win_congr fun j _ _ => r₂ j (by lia)
-    obtain ⟨i₁, i₂, i₃⟩ := ih a₁ P' (p + 1) m₁ (by rw [m₁]; lia)
-      (by rw [r₁]; exact hS) (by rw [r₁]; lia) fun q h₁ h₂ => by
-        rw [hu q h₁ (by lia)]; exact hv q (by lia) (by lia)
+      exact win_congr fun j _ _ => r₂ j (by lia -filterFacts +splitMatch)
+    obtain ⟨i₁, i₂, i₃⟩ := ih a₁ P' (p + 1) m₁ (by rw [m₁]; lia -filterFacts +splitMatch)
+      (by rw [r₁]; exact hS) (by rw [r₁]; lia -filterFacts +splitMatch) fun q h₁ h₂ => by
+        rw [hu q h₁ (by lia -filterFacts +splitMatch)]; exact hv q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
     refine ⟨i₁.trans r₁, fun j hj => ?_, fun q h₁ h₂ => ?_⟩
-    · rw [i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia), r₂ j (by lia)]
+    · rw [i₂ j (by rw [Nat.add_mul, Nat.one_mul]; lia -filterFacts +splitMatch), r₂ j (by lia -filterFacts +splitMatch)]
     · by_cases e : q = p
       · subst e
         have : coef (R.pointSqrLoop sqrP n oA a₁ P' (q + 1) cnt) n oA q = coef a₁ n oA q :=
-          win_congr fun j _ _ => i₂ j (by lia)
+          win_congr fun j _ _ => i₂ j (by lia -filterFacts +splitMatch)
         rw [this]
         exact r₃.trans (by rw [m₂])
-      · rw [i₃ q (by lia) (by lia), hu q (by lia) h₂]
+      · rw [i₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), hu q (by lia -filterFacts +splitMatch) h₂]
 
 /-! ## Recombination -/
 
@@ -440,24 +440,24 @@ public theorem recLoop_spec (T m n oA : Nat) (src : A) (hsS : LA.size src < USiz
     intro arr o l hS hT hsrc hsum
     rw [sumRange_succ_left] at hsum ⊢
     simp only [Nat.add_zero] at hsum ⊢
-    have hw := Nat.mul_le_mul_right (n + 1) (show l + 1 ≤ l + (cnt + 1) by lia)
+    have hw := Nat.mul_le_mul_right (n + 1) (show l + 1 ≤ l + (cnt + 1) by lia -filterFacts +splitMatch)
     rw [Nat.add_mul, Nat.one_mul] at hw
     have hs' : sumRange (fun i => 2 ^ (LA.w * ((l + (i + 1)) * m)) * coef src n oA (l + (i + 1)))
         cnt = sumRange (fun i => 2 ^ (LA.w * ((l + 1 + i) * m)) * coef src n oA (l + 1 + i)) cnt :=
-      sumRange_congr fun i _ => by rw [show l + (i + 1) = l + 1 + i by lia]
+      sumRange_congr fun i _ => by rw [show l + (i + 1) = l + 1 + i by lia -filterFacts +splitMatch]
     rw [hs'] at hsum ⊢
     rw [recLoop]
     split
     · rename_i hl
       obtain ⟨c₁, c₂, c₃⟩ := R.addCoef_spec arr o T (l * m) src (oA + l * (n + 1)) (n + 1) hS hT
-        hl hsS (by lia) (by simp only [coef, win] at hsum; lia)
+        hl hsS (by lia -filterFacts +splitMatch) (by simp only [coef, win] at hsum; lia -filterFacts +splitMatch)
       generalize R.addCoef arr o T (l * m) src (oA + l * (n + 1)) (n + 1) = a₁ at *
-      obtain ⟨i₁, i₂, i₃⟩ := ih a₁ o (l + 1) (by lia) (by lia) (by lia)
-        (by rw [c₃]; simp only [coef, win] at hsum ⊢; lia)
+      obtain ⟨i₁, i₂, i₃⟩ := ih a₁ o (l + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+        (by rw [c₃]; simp only [coef, win] at hsum ⊢; lia -filterFacts +splitMatch)
       refine ⟨i₁.trans c₁, fun j hj => by rw [i₂ j hj, c₂ j hj], ?_⟩
       rw [i₃, c₃]
       simp only [coef, win]
-      lia
+      lia -filterFacts +splitMatch
     · rename_i hl
       -- The coefficient starts past the region, so it is zero.
       have hc : coef src n oA l = 0 := by
@@ -465,12 +465,12 @@ public theorem recLoop_spec (T m n oA : Nat) (src : A) (hsS : LA.size src < USiz
         · exact h
         · have := Nat.mul_le_mul_left (2 ^ (LA.w * (l * m))) h
           have : 2 ^ (LA.w * T) ≤ 2 ^ (LA.w * (l * m)) :=
-            Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (by lia))
-          lia
-      obtain ⟨i₁, i₂, i₃⟩ := ih arr o (l + 1) hS hT (by lia) (by rw [hc] at hsum; lia)
+            Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch))
+          lia -filterFacts +splitMatch
+      obtain ⟨i₁, i₂, i₃⟩ := ih arr o (l + 1) hS hT (by lia -filterFacts +splitMatch) (by rw [hc] at hsum; lia -filterFacts +splitMatch)
       refine ⟨i₁, i₂, ?_⟩
       rw [i₃, hc]
-      lia
+      lia -filterFacts +splitMatch
 
 variable [W : WinOps A L]
 
@@ -522,9 +522,9 @@ public structure FFTParams (r : A) (rs : Nat) (a : A) (as al : Nat) (b : A) (bs 
 /-- Enough pieces of `m` limbs to cover `x` limbs. -/
 private theorem cover (x m : Nat) (hm : 1 ≤ m) : x ≤ (x + m - 1) / m * m := by
   have h₁ := Nat.div_add_mod (x + m - 1) m
-  have h₂ := Nat.mod_lt (x + m - 1) (show 0 < m by lia)
+  have h₂ := Nat.mod_lt (x + m - 1) (show 0 < m by lia -filterFacts +splitMatch)
   rw [Nat.mul_comm] at h₁
-  lia
+  lia -filterFacts +splitMatch
 
 omit W R in
 private theorem coef_pieces (a : A) (as al m L K i : Nat) (hL : al ≤ L * m) :
@@ -535,7 +535,7 @@ private theorem coef_pieces (a : A) (as al m L K i : Nat) (hL : al ≤ L * m) :
     split
     · rfl
     · rename_i h'
-      exact piece_eq_zero a as al m i (Nat.le_trans hL (Nat.mul_le_mul_right m (by lia)))
+      exact piece_eq_zero a as al m i (Nat.le_trans hL (Nat.mul_le_mul_right m (by lia -filterFacts +splitMatch)))
   · exact .inr h
 
 set_option maxHeartbeats 800000 in
@@ -556,120 +556,120 @@ public theorem fftMulAt_spec (mulP : A → A → Nat → Nat → Nat → A) (r :
   dsimp only [fftMulAt]
   generalize 2 * (LA.w * n) / 2 ^ k = σ at *
   -- The layout.
-  have hw := Nat.mul_le_mul_right (n + 1) (show 2 ^ k ≤ 2 * 2 ^ k by lia)
+  have hw := Nat.mul_le_mul_right (n + 1) (show 2 ^ k ≤ 2 * 2 ^ k by lia -filterFacts +splitMatch)
   have hsz : LA.size (R.zeros (2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1))) =
       2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) := R.size_zeros _
   have hSz : 2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) < USize.size := by
     rw [show 2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) = (2 * 2 ^ k + 2) * (n + 1) by
-      rw [Nat.add_mul]; lia]
+      rw [Nat.add_mul]; lia -filterFacts +splitMatch]
     exact hS
-  have hBB : 2 ^ k * (n + 1) + 2 ^ k * (n + 1) = 2 * 2 ^ k * (n + 1) := by rw [Nat.mul_assoc]; lia
+  have hBB : 2 ^ k * (n + 1) + 2 ^ k * (n + 1) = 2 * 2 ^ k * (n + 1) := by rw [Nat.mul_assoc]; lia -filterFacts +splitMatch
   generalize hS₀ : 2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) = S at *
   -- Loading `a`.
-  obtain ⟨l₁, l₂, l₃⟩ := R.loadLoop_spec 0 n m a as al (by lia) haS hab (2 ^ k)
-    (R.zeros S) 0 (by rw [hsz]; exact hSz) (by rw [hsz]; lia)
+  obtain ⟨l₁, l₂, l₃⟩ := R.loadLoop_spec 0 n m a as al (by lia -filterFacts +splitMatch) haS hab (2 ^ k)
+    (R.zeros S) 0 (by rw [hsz]; exact hSz) (by rw [hsz]; lia -filterFacts +splitMatch)
     (fun p _ _ => valAt_zeros ..)
   generalize R.loadLoop 0 n m a as al (R.zeros S) 0 (2 ^ k) = A₁ at *
   rw [hsz] at l₁
   -- Loading `b`.
-  obtain ⟨m₁, m₂, m₃⟩ := R.loadLoop_spec (2 ^ k * (n + 1)) n m b bs bl (by lia) hbS hbb (2 ^ k) A₁ 0
-    (by rw [l₁]; exact hSz) (by rw [l₁]; lia) (fun p _ hp => by
-      have := win_in (2 ^ k * (n + 1)) n p (2 ^ k) (by lia)
+  obtain ⟨m₁, m₂, m₃⟩ := R.loadLoop_spec (2 ^ k * (n + 1)) n m b bs bl (by lia -filterFacts +splitMatch) hbS hbb (2 ^ k) A₁ 0
+    (by rw [l₁]; exact hSz) (by rw [l₁]; lia -filterFacts +splitMatch) (fun p _ hp => by
+      have := win_in (2 ^ k * (n + 1)) n p (2 ^ k) (by lia -filterFacts +splitMatch)
       show win A₁ n _ = 0
-      rw [win_congr fun j _ _ => l₂ j (by lia)]
+      rw [win_congr fun j _ _ => l₂ j (by lia -filterFacts +splitMatch)]
       exact valAt_zeros ..)
   generalize R.loadLoop (2 ^ k * (n + 1)) n m b bs bl A₁ 0 (2 ^ k) = A₂ at *
   rw [l₁] at m₁
   have cA : ∀ p < 2 ^ k, coef A₂ n 0 p = piece a as al m p := by
     intro p hp
     have := win_in 0 n p (2 ^ k) hp
-    rw [← l₃ p (by lia) (by lia)]
-    exact win_congr fun j _ _ => m₂ j (by lia)
+    rw [← l₃ p (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
+    exact win_congr fun j _ _ => m₂ j (by lia -filterFacts +splitMatch)
   have cB : ∀ p < 2 ^ k, coef A₂ n (2 ^ k * (n + 1)) p = piece b bs bl m p :=
-    fun p hp => m₃ p (by lia) (by lia)
+    fun p hp => m₃ p (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   have hXF : 2 ^ (LA.w * m) < fermatW LA.w n := by
     simp only [fermatW]
     have : 2 ^ (LA.w * m) ≤ 2 ^ (LA.w * n) :=
       Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ hmn)
-    lia
+    lia -filterFacts +splitMatch
   -- The forward transforms.
   obtain ⟨f₁, f₂, f₃⟩ := fwd_spec n (2 * 2 ^ k * (n + 1)) hn hW k A₂ 0 σ hσ
-    ⟨by rw [m₁]; exact hSz, by rw [m₁]; lia, by rw [m₁]; lia, by lia⟩
+    ⟨by rw [m₁]; exact hSz, by rw [m₁]; lia -filterFacts +splitMatch, by rw [m₁]; lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
     (fun p hp => by rw [cA p hp]; exact Nat.lt_trans (piece_lt ..) hXF)
   generalize WinOps.fwd n (2 * 2 ^ k * (n + 1)) k A₂ 0 σ = A₃ at *
   have cB₃ : ∀ p < 2 ^ k, coef A₃ n (2 ^ k * (n + 1)) p = piece b bs bl m p := by
     intro p hp
     have := win_in (2 ^ k * (n + 1)) n p (2 ^ k) hp
     rw [← cB p hp]
-    exact win_congr fun j _ _ => f₂ j (by lia) (by lia)
+    exact win_congr fun j _ _ => f₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   obtain ⟨g₁, g₂, g₃⟩ := fwd_spec n (2 * 2 ^ k * (n + 1)) hn hW k A₃ (2 ^ k * (n + 1)) σ hσ
-    ⟨by rw [f₁, m₁]; exact hSz, by rw [f₁, m₁]; lia, by rw [f₁, m₁]; lia, by lia⟩
+    ⟨by rw [f₁, m₁]; exact hSz, by rw [f₁, m₁]; lia -filterFacts +splitMatch, by rw [f₁, m₁]; lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
     (fun p hp => by rw [cB₃ p hp]; exact Nat.lt_trans (piece_lt ..) hXF)
   generalize WinOps.fwd n (2 * 2 ^ k * (n + 1)) k A₃ (2 ^ k * (n + 1)) σ = A₄ at *
   have cA₄ : ∀ p < 2 ^ k, coef A₄ n 0 p = coef A₃ n 0 p := by
     intro p hp
     have := win_in 0 n p (2 ^ k) hp
-    exact win_congr fun j _ _ => g₂ j (by lia) (by lia)
+    exact win_congr fun j _ _ => g₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   -- The pointwise products.
   obtain ⟨p₁, p₂, p₃⟩ := R.pointLoop_spec mulP n 0 (2 ^ k * (n + 1)) hn hmul (2 ^ k) A₄
-    (R.zeros (2 * n + 2)) 0 (R.size_zeros _) (by rw [R.size_zeros]; lia)
+    (R.zeros (2 * n + 2)) 0 (R.size_zeros _) (by rw [R.size_zeros]; lia -filterFacts +splitMatch)
     (by rw [g₁, f₁, m₁]; exact hSz)
-    (by lia) (by rw [g₁, f₁, m₁]; lia) (fun q _ hq => by
-      rw [cA₄ q (by lia), f₃ q (by lia), g₃ q (by lia)]
+    (by lia -filterFacts +splitMatch) (by rw [g₁, f₁, m₁]; lia -filterFacts +splitMatch) (fun q _ hq => by
+      rw [cA₄ q (by lia -filterFacts +splitMatch), f₃ q (by lia -filterFacts +splitMatch), g₃ q (by lia -filterFacts +splitMatch)]
       exact ⟨Nat.mod_lt _ hF₀, Nat.mod_lt _ hF₀⟩)
   generalize R.pointLoop mulP n 0 (2 ^ k * (n + 1)) A₄ (R.zeros (2 * n + 2)) 0
     (2 ^ k) =
     A₅ at *
   -- The inverse transform.
   obtain ⟨v₁, v₂, v₃⟩ := inv_spec n (2 * 2 ^ k * (n + 1)) hn hW k A₅ 0 σ hσ
-    ⟨by rw [p₁, g₁, f₁, m₁]; exact hSz, by rw [p₁, g₁, f₁, m₁]; lia, by rw [p₁, g₁, f₁, m₁]; lia,
-      by lia⟩ (fun q hq => by rw [p₃ q (by lia) (by lia)]; exact Nat.mod_lt _ hF₀)
+    ⟨by rw [p₁, g₁, f₁, m₁]; exact hSz, by rw [p₁, g₁, f₁, m₁]; lia -filterFacts +splitMatch, by rw [p₁, g₁, f₁, m₁]; lia -filterFacts +splitMatch,
+      by lia -filterFacts +splitMatch⟩ (fun q hq => by rw [p₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]; exact Nat.mod_lt _ hF₀)
   generalize WinOps.inv n (2 * 2 ^ k * (n + 1)) k A₅ 0 σ = A₆ at *
   -- The zero window is untouched.
   have hz : win A₆ n (2 * 2 ^ k * (n + 1) + (n + 1)) = 0 := by
     have : win A₆ n (2 * 2 ^ k * (n + 1) + (n + 1)) =
         win (R.zeros S) n (2 * 2 ^ k * (n + 1) + (n + 1)) :=
       win_congr fun j _ _ => by
-        rw [v₂ j (by lia) (by lia), p₂ j (by lia), g₂ j (by lia) (by lia), f₂ j (by lia) (by lia),
-          m₂ j (by lia), l₂ j (by lia)]
+        rw [v₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), p₂ j (by lia -filterFacts +splitMatch), g₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch),
+          m₂ j (by lia -filterFacts +splitMatch), l₂ j (by lia -filterFacts +splitMatch)]
     rw [this]
     exact valAt_zeros ..
   -- The division by `2ᵏ`.
   have hsz₆ : LA.size A₆ = S := by rw [v₁, p₁, g₁, f₁, m₁]
   obtain ⟨s₁, -, s₃⟩ := scaleLoop_spec n 0 (2 * 2 ^ k * (n + 1)) (2 * 2 ^ k * (n + 1) + (n + 1)) k
-    hn hk hW (2 ^ k) A₆ 0 (by rw [hsz₆]; exact hSz) (by rw [hsz₆]; lia) (by rw [hsz₆]; lia)
-    (by rw [hsz₆]; lia) (by lia) (by lia) (by lia) hz
-    (fun q _ hq => by rw [v₃ q (by lia)]; exact Nat.mod_lt _ hF₀)
+    hn hk hW (2 ^ k) A₆ 0 (by rw [hsz₆]; exact hSz) (by rw [hsz₆]; lia -filterFacts +splitMatch) (by rw [hsz₆]; lia -filterFacts +splitMatch)
+    (by rw [hsz₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) hz
+    (fun q _ hq => by rw [v₃ q (by lia -filterFacts +splitMatch)]; exact Nat.mod_lt _ hF₀)
   generalize scaleLoop n 0 (2 * 2 ^ k * (n + 1)) (2 * 2 ^ k * (n + 1) + (n + 1)) k A₆ 0 (2 ^ k) =
     A₇ at *
   -- The coefficients are those of the product of the pieces.
   have hla := cover al m hm
   have hlb := cover bl m hm
-  have hla₁ : 1 ≤ (al + m - 1) / m := (Nat.le_div_iff_mul_le (by lia)).2 (by lia)
-  have hlb₁ : 1 ≤ (bl + m - 1) / m := (Nat.le_div_iff_mul_le (by lia)).2 (by lia)
+  have hla₁ : 1 ≤ (al + m - 1) / m := (Nat.le_div_iff_mul_le (by lia -filterFacts +splitMatch)).2 (by lia -filterFacts +splitMatch)
+  have hlb₁ : 1 ≤ (bl + m - 1) / m := (Nat.le_div_iff_mul_le (by lia -filterFacts +splitMatch)).2 (by lia -filterFacts +splitMatch)
   generalize (al + m - 1) / m = la at *
   generalize (bl + m - 1) / m = lb at *
   have hαL : ∀ i < 2 ^ k, coef A₂ n 0 i = (pieces a as al m la).getD i 0 := fun i hi => by
     rw [cA i hi]
     rcases coef_pieces a as al m la (2 ^ k) i hla with h | h
     · rw [← h, ite_eq_left hi]
-    · lia
+    · lia -filterFacts +splitMatch
   have hβL : ∀ i < 2 ^ k, coef A₂ n (2 ^ k * (n + 1)) i = (pieces b bs bl m lb).getD i 0 :=
     fun i hi => by
       rw [cB i hi]
       rcases coef_pieces b bs bl m lb (2 ^ k) i hlb with h | h
       · rw [← h, ite_eq_left hi]
-      · lia
+      · lia -filterFacts +splitMatch
   have hβne : pieces b bs bl m lb ≠ [] := by
-    intro h; have := congrArg List.length h; rw [length_pieces] at this; simp at this; lia
+    intro h; have := congrArg List.length h; rw [length_pieces] at this; simp at this; lia -filterFacts +splitMatch
   have hc : ∀ l < 2 ^ k,
       coef A₇ n 0 l = (polyMul (pieces a as al m la) (pieces b bs bl m lb)).getD l 0 := by
     intro l hl
-    rw [s₃ l (by lia) (by lia), v₃ l hl]
+    rw [s₃ l (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), v₃ l hl]
     rw [← fft_coef (pieces a as al m la) (pieces b bs bl m lb) k (LA.w * n) σ (2 ^ (LA.w * m))
       (F := fermatW LA.w n) rfl
       hk hσ
-      (by rw [length_pieces, length_pieces]; lia) hβne
+      (by rw [length_pieces, length_pieces]; lia -filterFacts +splitMatch) hβne
       (fun x hx => by
         simp only [pieces, List.mem_map, List.mem_range] at hx
         obtain ⟨i, -, rfl⟩ := hx; exact piece_lt ..)
@@ -677,7 +677,7 @@ public theorem fftMulAt_spec (mulP : A → A → Nat → Nat → Nat → A) (r :
         simp only [pieces, List.mem_map, List.mem_range] at hx
         obtain ⟨i, -, rfl⟩ := hx; exact piece_lt ..)
       (by rw [← Nat.pow_add]; exact hbits)
-      (by rw [length_pieces]; lia) (by rw [length_pieces]; lia) l hl]
+      (by rw [length_pieces]; lia -filterFacts +splitMatch) (by rw [length_pieces]; lia -filterFacts +splitMatch) l hl]
     have hα : ∀ q, sumRange (fun i => coef A₂ n 0 i * 2 ^ (σ * i * rev k q)) (2 ^ k) =
         sumRange (fun i => (pieces a as al m la).getD i 0 * 2 ^ (σ * i * rev k q)) (2 ^ k) :=
       fun q => sumRange_congr fun i hi => by rw [hαL i hi]
@@ -693,33 +693,33 @@ public theorem fftMulAt_spec (mulP : A → A → Nat → Nat → Nat → A) (r :
                 (2 ^ k) % fermatW LA.w n) % fermatW LA.w n *
               2 ^ ((2 * (LA.w * n) - σ) * rev k p * l)) (2 ^ k) :=
       sumRange_congr fun q hq => by
-        rw [p₃ q (by lia) (by lia), cA₄ q hq, f₃ q hq, g₃ q hq, hα, hβ]
+        rw [p₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), cA₄ q hq, f₃ q hq, g₃ q hq, hα, hβ]
     rw [hsum]
   -- The value of the coefficients at `2^(64 m)`.
   generalize hZ : polyMul (pieces a as al m la) (pieces b bs bl m lb) = Z at hc
   have hZK : Z.length ≤ 2 ^ k := by
     rw [← hZ]; have := length_polyMul (pieces a as al m la) (pieces b bs bl m lb) hβne
-    rw [length_pieces, length_pieces] at this; lia
+    rw [length_pieces, length_pieces] at this; lia -filterFacts +splitMatch
   have hab : sumRange (fun i => 2 ^ (LA.w * ((0 + i) * m)) * coef A₇ n 0 (0 + i)) (2 ^ k) =
       valAt a as al * valAt b bs bl := by
     rw [← polyVal_pieces a as al m la hla, ← polyVal_pieces b bs bl m lb hlb, ← polyVal_polyMul, hZ,
       polyVal_eq_sumRange _ Z _ hZK]
     exact sumRange_congr fun i hi => by
-      rw [Nat.zero_add, hc i hi, Nat.mul_comm, ← Nat.pow_mul]; congr 2; lia
+      rw [Nat.zero_add, hc i hi, Nat.mul_comm, ← Nat.pow_mul]; congr 2; lia -filterFacts +splitMatch
   have hablt : valAt a as al * valAt b bs bl < 2 ^ (LA.w * (al + bl)) := by
     rw [Nat.mul_add, Nat.pow_add]
     have h₁ : valAt a as al < 2 ^ (LA.w * al) := by exact valAt_lt ..
     have h₂ : valAt b bs bl < 2 ^ (LA.w * bl) := by exact valAt_lt ..
     exact Nat.mul_lt_mul'' h₁ h₂
   -- Zeroing the result, and adding the coefficients.
-  obtain ⟨z₁, z₂, z₃⟩ := R.zeroRange_spec r rs (al + bl) hrS (by lia)
+  obtain ⟨z₁, z₂, z₃⟩ := R.zeroRange_spec r rs (al + bl) hrS (by lia -filterFacts +splitMatch)
   generalize R.zeroRange r rs (al + bl) = R₀ at *
   have hsz₇ : LA.size A₇ = S := by rw [s₁, hsz₆]
   obtain ⟨c₁, c₂, c₃⟩ := R.recLoop_spec (al + bl) m n 0 A₇
-    (by rw [hsz₇]; exact hSz) (2 ^ k) R₀ rs 0 (by rw [z₁]; exact hrS) (by rw [z₁]; lia)
-    (by rw [hsz₇]; lia) (by rw [z₃, Nat.zero_add, hab]; exact hablt)
+    (by rw [hsz₇]; exact hSz) (2 ^ k) R₀ rs 0 (by rw [z₁]; exact hrS) (by rw [z₁]; lia -filterFacts +splitMatch)
+    (by rw [hsz₇]; lia -filterFacts +splitMatch) (by rw [z₃, Nat.zero_add, hab]; exact hablt)
   refine ⟨by rw [c₁, z₁], fun i hi => ?_, ?_⟩
-  · rw [c₂ i (by lia), z₂ i (by lia)]
+  · rw [c₂ i (by lia -filterFacts +splitMatch), z₂ i (by lia -filterFacts +splitMatch)]
   · rw [c₃, z₃, Nat.zero_add, hab]
 
 
@@ -777,14 +777,14 @@ private theorem sum_pow_lt (c : Nat → Nat) (C X K : Nat) (hX : 2 ≤ X) (hc : 
   | zero => simp [sumRange]
   | succ K ih =>
     rw [sumRange_succ]
-    have h₁ := ih fun i hi => hc i (by lia)
-    have h₂ := Nat.mul_le_mul_left (X ^ K) (hc K (by lia))
+    have h₁ := ih fun i hi => hc i (by lia -filterFacts +splitMatch)
+    have h₂ := Nat.mul_le_mul_left (X ^ K) (hc K (by lia -filterFacts +splitMatch))
     have h₃ : (C + 1) * X ^ K + X ^ K * C ≤ (C + 1) * X ^ (K + 1) := by
       rw [Nat.pow_succ]
       have := Nat.mul_le_mul_left ((C + 1) * X ^ K) hX
       rw [Nat.mul_comm (X ^ K) C]
-      lia
-    lia
+      lia -filterFacts +splitMatch
+    lia -filterFacts +splitMatch
 
 set_option maxHeartbeats 800000 in
 public theorem fftMulModAt_spec (mulP : A → A → Nat → Nat → Nat → A) (r : A) (rs : Nat) (a : A)
@@ -805,120 +805,120 @@ public theorem fftMulModAt_spec (mulP : A → A → Nat → Nat → Nat → A) (
   dsimp only [fftMulModAt]
   generalize 2 * (LA.w * n) / 2 ^ k = σ at *
   -- The layout.
-  have hw := Nat.mul_le_mul_right (n + 1) (show 2 ^ k ≤ 2 * 2 ^ k by lia)
+  have hw := Nat.mul_le_mul_right (n + 1) (show 2 ^ k ≤ 2 * 2 ^ k by lia -filterFacts +splitMatch)
   have hsz : LA.size (R.zeros (2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1))) =
       2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) := R.size_zeros _
   have hSz : 2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) < USize.size := by
     rw [show 2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) = (2 * 2 ^ k + 2) * (n + 1) by
-      rw [Nat.add_mul]; lia]
+      rw [Nat.add_mul]; lia -filterFacts +splitMatch]
     exact hS
-  have hBB : 2 ^ k * (n + 1) + 2 ^ k * (n + 1) = 2 * 2 ^ k * (n + 1) := by rw [Nat.mul_assoc]; lia
+  have hBB : 2 ^ k * (n + 1) + 2 ^ k * (n + 1) = 2 * 2 ^ k * (n + 1) := by rw [Nat.mul_assoc]; lia -filterFacts +splitMatch
   generalize hS₀ : 2 * 2 ^ k * (n + 1) + (n + 1) + (n + 1) = S at *
   -- Loading `a`.
-  obtain ⟨l₁, l₂, l₃⟩ := R.loadLoop_spec 0 n m a as al (by lia) haS hab (2 ^ k)
-    (R.zeros S) 0 (by rw [hsz]; exact hSz) (by rw [hsz]; lia)
+  obtain ⟨l₁, l₂, l₃⟩ := R.loadLoop_spec 0 n m a as al (by lia -filterFacts +splitMatch) haS hab (2 ^ k)
+    (R.zeros S) 0 (by rw [hsz]; exact hSz) (by rw [hsz]; lia -filterFacts +splitMatch)
     (fun p _ _ => valAt_zeros ..)
   generalize R.loadLoop 0 n m a as al (R.zeros S) 0 (2 ^ k) = A₁ at *
   rw [hsz] at l₁
   -- Loading `b`.
-  obtain ⟨m₁, m₂, m₃⟩ := R.loadLoop_spec (2 ^ k * (n + 1)) n m b bs bl (by lia) hbS hbb (2 ^ k) A₁ 0
-    (by rw [l₁]; exact hSz) (by rw [l₁]; lia) (fun p _ hp => by
-      have := win_in (2 ^ k * (n + 1)) n p (2 ^ k) (by lia)
+  obtain ⟨m₁, m₂, m₃⟩ := R.loadLoop_spec (2 ^ k * (n + 1)) n m b bs bl (by lia -filterFacts +splitMatch) hbS hbb (2 ^ k) A₁ 0
+    (by rw [l₁]; exact hSz) (by rw [l₁]; lia -filterFacts +splitMatch) (fun p _ hp => by
+      have := win_in (2 ^ k * (n + 1)) n p (2 ^ k) (by lia -filterFacts +splitMatch)
       show win A₁ n _ = 0
-      rw [win_congr fun j _ _ => l₂ j (by lia)]
+      rw [win_congr fun j _ _ => l₂ j (by lia -filterFacts +splitMatch)]
       exact valAt_zeros ..)
   generalize R.loadLoop (2 ^ k * (n + 1)) n m b bs bl A₁ 0 (2 ^ k) = A₂ at *
   rw [l₁] at m₁
   have cA : ∀ p < 2 ^ k, coef A₂ n 0 p = piece a as al m p := by
     intro p hp
     have := win_in 0 n p (2 ^ k) hp
-    rw [← l₃ p (by lia) (by lia)]
-    exact win_congr fun j _ _ => m₂ j (by lia)
+    rw [← l₃ p (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
+    exact win_congr fun j _ _ => m₂ j (by lia -filterFacts +splitMatch)
   have cB : ∀ p < 2 ^ k, coef A₂ n (2 ^ k * (n + 1)) p = piece b bs bl m p :=
-    fun p hp => m₃ p (by lia) (by lia)
+    fun p hp => m₃ p (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   have hXF : 2 ^ (LA.w * m) < fermatW LA.w n := by
     simp only [fermatW]
     have : 2 ^ (LA.w * m) ≤ 2 ^ (LA.w * n) :=
       Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ hmn)
-    lia
+    lia -filterFacts +splitMatch
   -- The forward transforms.
   obtain ⟨f₁, f₂, f₃⟩ := fwd_spec n (2 * 2 ^ k * (n + 1)) hn hW k A₂ 0 σ hσ
-    ⟨by rw [m₁]; exact hSz, by rw [m₁]; lia, by rw [m₁]; lia, by lia⟩
+    ⟨by rw [m₁]; exact hSz, by rw [m₁]; lia -filterFacts +splitMatch, by rw [m₁]; lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
     (fun p hp => by rw [cA p hp]; exact Nat.lt_trans (piece_lt ..) hXF)
   generalize WinOps.fwd n (2 * 2 ^ k * (n + 1)) k A₂ 0 σ = A₃ at *
   have cB₃ : ∀ p < 2 ^ k, coef A₃ n (2 ^ k * (n + 1)) p = piece b bs bl m p := by
     intro p hp
     have := win_in (2 ^ k * (n + 1)) n p (2 ^ k) hp
     rw [← cB p hp]
-    exact win_congr fun j _ _ => f₂ j (by lia) (by lia)
+    exact win_congr fun j _ _ => f₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   obtain ⟨g₁, g₂, g₃⟩ := fwd_spec n (2 * 2 ^ k * (n + 1)) hn hW k A₃ (2 ^ k * (n + 1)) σ hσ
-    ⟨by rw [f₁, m₁]; exact hSz, by rw [f₁, m₁]; lia, by rw [f₁, m₁]; lia, by lia⟩
+    ⟨by rw [f₁, m₁]; exact hSz, by rw [f₁, m₁]; lia -filterFacts +splitMatch, by rw [f₁, m₁]; lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
     (fun p hp => by rw [cB₃ p hp]; exact Nat.lt_trans (piece_lt ..) hXF)
   generalize WinOps.fwd n (2 * 2 ^ k * (n + 1)) k A₃ (2 ^ k * (n + 1)) σ = A₄ at *
   have cA₄ : ∀ p < 2 ^ k, coef A₄ n 0 p = coef A₃ n 0 p := by
     intro p hp
     have := win_in 0 n p (2 ^ k) hp
-    exact win_congr fun j _ _ => g₂ j (by lia) (by lia)
+    exact win_congr fun j _ _ => g₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   -- The pointwise products.
   obtain ⟨p₁, p₂, p₃⟩ := R.pointLoop_spec mulP n 0 (2 ^ k * (n + 1)) hn hmul (2 ^ k) A₄
-    (R.zeros (2 * n + 2)) 0 (R.size_zeros _) (by rw [R.size_zeros]; lia)
+    (R.zeros (2 * n + 2)) 0 (R.size_zeros _) (by rw [R.size_zeros]; lia -filterFacts +splitMatch)
     (by rw [g₁, f₁, m₁]; exact hSz)
-    (by lia) (by rw [g₁, f₁, m₁]; lia) (fun q _ hq => by
-      rw [cA₄ q (by lia), f₃ q (by lia), g₃ q (by lia)]
+    (by lia -filterFacts +splitMatch) (by rw [g₁, f₁, m₁]; lia -filterFacts +splitMatch) (fun q _ hq => by
+      rw [cA₄ q (by lia -filterFacts +splitMatch), f₃ q (by lia -filterFacts +splitMatch), g₃ q (by lia -filterFacts +splitMatch)]
       exact ⟨Nat.mod_lt _ hF₀, Nat.mod_lt _ hF₀⟩)
   generalize R.pointLoop mulP n 0 (2 ^ k * (n + 1)) A₄ (R.zeros (2 * n + 2)) 0
     (2 ^ k) =
     A₅ at *
   -- The inverse transform.
   obtain ⟨v₁, v₂, v₃⟩ := inv_spec n (2 * 2 ^ k * (n + 1)) hn hW k A₅ 0 σ hσ
-    ⟨by rw [p₁, g₁, f₁, m₁]; exact hSz, by rw [p₁, g₁, f₁, m₁]; lia, by rw [p₁, g₁, f₁, m₁]; lia,
-      by lia⟩ (fun q hq => by rw [p₃ q (by lia) (by lia)]; exact Nat.mod_lt _ hF₀)
+    ⟨by rw [p₁, g₁, f₁, m₁]; exact hSz, by rw [p₁, g₁, f₁, m₁]; lia -filterFacts +splitMatch, by rw [p₁, g₁, f₁, m₁]; lia -filterFacts +splitMatch,
+      by lia -filterFacts +splitMatch⟩ (fun q hq => by rw [p₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]; exact Nat.mod_lt _ hF₀)
   generalize WinOps.inv n (2 * 2 ^ k * (n + 1)) k A₅ 0 σ = A₆ at *
   -- The zero window is untouched.
   have hz : win A₆ n (2 * 2 ^ k * (n + 1) + (n + 1)) = 0 := by
     have : win A₆ n (2 * 2 ^ k * (n + 1) + (n + 1)) =
         win (R.zeros S) n (2 * 2 ^ k * (n + 1) + (n + 1)) :=
       win_congr fun j _ _ => by
-        rw [v₂ j (by lia) (by lia), p₂ j (by lia), g₂ j (by lia) (by lia), f₂ j (by lia) (by lia),
-          m₂ j (by lia), l₂ j (by lia)]
+        rw [v₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), p₂ j (by lia -filterFacts +splitMatch), g₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch),
+          m₂ j (by lia -filterFacts +splitMatch), l₂ j (by lia -filterFacts +splitMatch)]
     rw [this]
     exact valAt_zeros ..
   -- The division by `2ᵏ`.
   have hsz₆ : LA.size A₆ = S := by rw [v₁, p₁, g₁, f₁, m₁]
   obtain ⟨s₁, -, s₃⟩ := scaleLoop_spec n 0 (2 * 2 ^ k * (n + 1)) (2 * 2 ^ k * (n + 1) + (n + 1)) k
-    hn hk hW (2 ^ k) A₆ 0 (by rw [hsz₆]; exact hSz) (by rw [hsz₆]; lia) (by rw [hsz₆]; lia)
-    (by rw [hsz₆]; lia) (by lia) (by lia) (by lia) hz
-    (fun q _ hq => by rw [v₃ q (by lia)]; exact Nat.mod_lt _ hF₀)
+    hn hk hW (2 ^ k) A₆ 0 (by rw [hsz₆]; exact hSz) (by rw [hsz₆]; lia -filterFacts +splitMatch) (by rw [hsz₆]; lia -filterFacts +splitMatch)
+    (by rw [hsz₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) hz
+    (fun q _ hq => by rw [v₃ q (by lia -filterFacts +splitMatch)]; exact Nat.mod_lt _ hF₀)
   generalize scaleLoop n 0 (2 * 2 ^ k * (n + 1)) (2 * 2 ^ k * (n + 1) + (n + 1)) k A₆ 0 (2 ^ k) =
     A₇ at *
   -- The coefficients are those of the product of the pieces.
   have hla := cover al m hm
   have hlb := cover bl m hm
-  have hla₁ : 1 ≤ (al + m - 1) / m := (Nat.le_div_iff_mul_le (by lia)).2 (by lia)
-  have hlb₁ : 1 ≤ (bl + m - 1) / m := (Nat.le_div_iff_mul_le (by lia)).2 (by lia)
+  have hla₁ : 1 ≤ (al + m - 1) / m := (Nat.le_div_iff_mul_le (by lia -filterFacts +splitMatch)).2 (by lia -filterFacts +splitMatch)
+  have hlb₁ : 1 ≤ (bl + m - 1) / m := (Nat.le_div_iff_mul_le (by lia -filterFacts +splitMatch)).2 (by lia -filterFacts +splitMatch)
   have hlaK : (al + m - 1) / m ≤ 2 ^ k :=
-    (Nat.div_le_iff_le_mul_add_pred (by lia)).2 (by rw [Nat.mul_comm] at hpa; lia)
+    (Nat.div_le_iff_le_mul_add_pred (by lia -filterFacts +splitMatch)).2 (by rw [Nat.mul_comm] at hpa; lia -filterFacts +splitMatch)
   have hlbK : (bl + m - 1) / m ≤ 2 ^ k :=
-    (Nat.div_le_iff_le_mul_add_pred (by lia)).2 (by rw [Nat.mul_comm] at hpb; lia)
+    (Nat.div_le_iff_le_mul_add_pred (by lia -filterFacts +splitMatch)).2 (by rw [Nat.mul_comm] at hpb; lia -filterFacts +splitMatch)
   generalize (al + m - 1) / m = la at *
   generalize (bl + m - 1) / m = lb at *
   have hαL : ∀ i < 2 ^ k, coef A₂ n 0 i = (pieces a as al m la).getD i 0 := fun i hi => by
     rw [cA i hi]
     rcases coef_pieces a as al m la (2 ^ k) i hla with h | h
     · rw [← h, ite_eq_left hi]
-    · lia
+    · lia -filterFacts +splitMatch
   have hβL : ∀ i < 2 ^ k, coef A₂ n (2 ^ k * (n + 1)) i = (pieces b bs bl m lb).getD i 0 :=
     fun i hi => by
       rw [cB i hi]
       rcases coef_pieces b bs bl m lb (2 ^ k) i hlb with h | h
       · rw [← h, ite_eq_left hi]
-      · lia
+      · lia -filterFacts +splitMatch
   have hβne : pieces b bs bl m lb ≠ [] := by
-    intro h; have := congrArg List.length h; rw [length_pieces] at this; simp at this; lia
+    intro h; have := congrArg List.length h; rw [length_pieces] at this; simp at this; lia -filterFacts +splitMatch
   have hc : ∀ l < 2 ^ k, coef A₇ n 0 l =
       (cyc (polyMul (pieces a as al m la) (pieces b bs bl m lb)) (2 ^ k)).getD l 0 := by
     intro l hl
-    rw [getD_cyc _ _ _ hl, s₃ l (by lia) (by lia), v₃ l hl]
+    rw [getD_cyc _ _ _ hl, s₃ l (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), v₃ l hl]
     rw [← fft_coef_cyc (pieces a as al m la) (pieces b bs bl m lb) k (LA.w * n) σ (2 ^ (LA.w * m))
       (F := fermatW LA.w n)
       rfl hk hσ hβne
@@ -929,7 +929,7 @@ public theorem fftMulModAt_spec (mulP : A → A → Nat → Nat → Nat → A) (
         simp only [pieces, List.mem_map, List.mem_range] at hx
         obtain ⟨i, -, rfl⟩ := hx; exact piece_lt ..)
       (by rw [← Nat.pow_add]; exact hbits)
-      (by rw [length_pieces]; lia) (by rw [length_pieces]; lia) l hl]
+      (by rw [length_pieces]; lia -filterFacts +splitMatch) (by rw [length_pieces]; lia -filterFacts +splitMatch) l hl]
     have hα : ∀ q, sumRange (fun i => coef A₂ n 0 i * 2 ^ (σ * i * rev k q)) (2 ^ k) =
         sumRange (fun i => (pieces a as al m la).getD i 0 * 2 ^ (σ * i * rev k q)) (2 ^ k) :=
       fun q => sumRange_congr fun i hi => by rw [hαL i hi]
@@ -945,27 +945,27 @@ public theorem fftMulModAt_spec (mulP : A → A → Nat → Nat → Nat → A) (
                 (2 ^ k) % fermatW LA.w n) % fermatW LA.w n *
               2 ^ ((2 * (LA.w * n) - σ) * rev k p * l)) (2 ^ k) :=
       sumRange_congr fun q hq => by
-        rw [p₃ q (by lia) (by lia), cA₄ q hq, f₃ q hq, g₃ q hq, hα, hβ]
+        rw [p₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), cA₄ q hq, f₃ q hq, g₃ q hq, hα, hβ]
     rw [hsum]
   have hcF : ∀ l < 2 ^ k, coef A₇ n 0 l ≤ 2 ^ (LA.w * n) := by
     intro l hl
-    rw [s₃ l (by lia) (by lia)]
+    rw [s₃ l (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]
     exact Nat.le_of_lt_succ (Nat.mod_lt _ hF₀)
   -- The value of the coefficients at `X = 2^(64 m)`, modulo `X^K - 1`.
   generalize hZ : polyMul (pieces a as al m la) (pieces b bs bl m lb) = Z at hc
   have hZ2 : Z.length ≤ 2 * 2 ^ k := by
     rw [← hZ]; have := length_polyMul (pieces a as al m la) (pieces b bs bl m lb) hβne
-    rw [length_pieces, length_pieces] at this; lia
+    rw [length_pieces, length_pieces] at this; lia -filterFacts +splitMatch
   have hval : sumRange (fun i => 2 ^ (LA.w * ((0 + i) * m)) * coef A₇ n 0 (0 + i)) (2 ^ k) =
       polyVal (2 ^ (LA.w * m)) (cyc Z (2 ^ k)) := by
     rw [polyVal_eq_sumRange _ _ (2 ^ k) (by rw [length_cyc]; exact Nat.le_refl _)]
     exact sumRange_congr fun i hi => by
-      rw [Nat.zero_add, hc i hi, Nat.mul_comm, ← Nat.pow_mul]; congr 2; lia
+      rw [Nat.zero_add, hc i hi, Nat.mul_comm, ← Nat.pow_mul]; congr 2; lia -filterFacts +splitMatch
   have hM : MEq (2 ^ (LA.w * (m * 2 ^ k)) - 1) ((2 ^ (LA.w * m)) ^ 2 ^ k) 1 := by
-    rw [← Nat.pow_mul, show LA.w * m * 2 ^ k = LA.w * (m * 2 ^ k) by lia]
+    rw [← Nat.pow_mul, show LA.w * m * 2 ^ k = LA.w * (m * 2 ^ k) by lia -filterFacts +splitMatch]
     have : 1 ≤ 2 ^ (LA.w * (m * 2 ^ k)) := Nat.one_le_two_pow
     show _ % _ = _ % _
-    rw [show 2 ^ (LA.w * (m * 2 ^ k)) = (2 ^ (LA.w * (m * 2 ^ k)) - 1) + 1 by lia,
+    rw [show 2 ^ (LA.w * (m * 2 ^ k)) = (2 ^ (LA.w * (m * 2 ^ k)) - 1) + 1 by lia -filterFacts +splitMatch,
       Nat.add_sub_cancel, Nat.add_mod_left]
   have hab : MEq (2 ^ (LA.w * (m * 2 ^ k)) - 1) (valAt a as al * valAt b bs bl)
       (polyVal (2 ^ (LA.w * m)) (cyc Z (2 ^ k))) := by
@@ -977,7 +977,7 @@ public theorem fftMulModAt_spec (mulP : A → A → Nat → Nat → Nat → A) (
       (Nat.le_trans (by decide) (Nat.pow_le_pow_right (by decide) (Nat.mul_pos LA.w_pos hm))) hcF
     have e : sumRange (fun i => 2 ^ (LA.w * ((0 + i) * m)) * coef A₇ n 0 (0 + i)) (2 ^ k) =
         sumRange (fun i => (2 ^ (LA.w * m)) ^ i * coef A₇ n 0 i) (2 ^ k) :=
-      sumRange_congr fun i _ => by rw [Nat.zero_add, ← Nat.pow_mul]; congr 2; lia
+      sumRange_congr fun i _ => by rw [Nat.zero_add, ← Nat.pow_mul]; congr 2; lia -filterFacts +splitMatch
     rw [e]
     refine Nat.lt_of_lt_of_le h₁ ?_
     have : 2 ^ (LA.w * n) + 1 ≤ 2 ^ (LA.w * n + LA.w) := by
@@ -986,21 +986,21 @@ public theorem fftMulModAt_spec (mulP : A → A → Nat → Nat → Nat → A) (
       have : 2 ≤ 2 ^ LA.w := by
         have := Nat.pow_le_pow_right (show 0 < 2 by decide) LA.w_pos; simpa using this
       have := Nat.mul_le_mul_left (2 ^ (LA.w * n)) this
-      lia
+      lia -filterFacts +splitMatch
     calc (2 ^ (LA.w * n) + 1) * (2 ^ (LA.w * m)) ^ 2 ^ k
         ≤ 2 ^ (LA.w * n + LA.w) * (2 ^ (LA.w * m)) ^ 2 ^ k := Nat.mul_le_mul_right _ this
       _ = 2 ^ (LA.w * (m * 2 ^ k + n + 1)) := by
           rw [← Nat.pow_mul, ← Nat.pow_add]; congr 1
-          rw [Nat.mul_add, Nat.mul_add, Nat.mul_one, Nat.mul_assoc]; lia
+          rw [Nat.mul_add, Nat.mul_add, Nat.mul_one, Nat.mul_assoc]; lia -filterFacts +splitMatch
   -- Zeroing the result, and adding the coefficients.
-  obtain ⟨z₁, z₂, z₃⟩ := R.zeroRange_spec r rs (m * 2 ^ k + n + 1) hrS (by lia)
+  obtain ⟨z₁, z₂, z₃⟩ := R.zeroRange_spec r rs (m * 2 ^ k + n + 1) hrS (by lia -filterFacts +splitMatch)
   generalize R.zeroRange r rs (m * 2 ^ k + n + 1) = R₀ at *
   have hsz₇ : LA.size A₇ = S := by rw [s₁, hsz₆]
   obtain ⟨c₁, c₂, c₃⟩ := R.recLoop_spec (m * 2 ^ k + n + 1) m n 0 A₇
-    (by rw [hsz₇]; exact hSz) (2 ^ k) R₀ rs 0 (by rw [z₁]; exact hrS) (by rw [z₁]; lia)
-    (by rw [hsz₇]; lia) (by rw [z₃, Nat.zero_add]; exact hlt)
+    (by rw [hsz₇]; exact hSz) (2 ^ k) R₀ rs 0 (by rw [z₁]; exact hrS) (by rw [z₁]; lia -filterFacts +splitMatch)
+    (by rw [hsz₇]; lia -filterFacts +splitMatch) (by rw [z₃, Nat.zero_add]; exact hlt)
   refine ⟨by rw [c₁, z₁], fun i hi => ?_, ?_⟩
-  · rw [c₂ i (by lia), z₂ i (by lia)]
+  · rw [c₂ i (by lia -filterFacts +splitMatch), z₂ i (by lia -filterFacts +splitMatch)]
   · rw [c₃, z₃, Nat.zero_add, hval]
     exact hab.symm
 
@@ -1044,70 +1044,70 @@ public theorem fftSqrAt_spec (sqrP : A → A → Nat → Nat → A) (r : A) (rs 
       2 ^ k * (n + 1) + (n + 1) + (n + 1) := R.size_zeros _
   have hSz : 2 ^ k * (n + 1) + (n + 1) + (n + 1) < USize.size := by
     have : 2 ^ k * (n + 1) + (n + 1) + (n + 1) ≤ (2 * 2 ^ k + 2) * (n + 1) := by
-      rw [Nat.add_mul, Nat.mul_assoc]; lia
-    lia
+      rw [Nat.add_mul, Nat.mul_assoc]; lia -filterFacts +splitMatch
+    lia -filterFacts +splitMatch
   generalize hS₀ : 2 ^ k * (n + 1) + (n + 1) + (n + 1) = S at *
   -- Loading `a`.
-  obtain ⟨l₁, l₂, l₃⟩ := R.loadLoop_spec 0 n m a as al (by lia) haS hab (2 ^ k)
-    (R.zeros S) 0 (by rw [hsz]; exact hSz) (by rw [hsz]; lia)
+  obtain ⟨l₁, l₂, l₃⟩ := R.loadLoop_spec 0 n m a as al (by lia -filterFacts +splitMatch) haS hab (2 ^ k)
+    (R.zeros S) 0 (by rw [hsz]; exact hSz) (by rw [hsz]; lia -filterFacts +splitMatch)
     (fun p _ _ => valAt_zeros ..)
   generalize R.loadLoop 0 n m a as al (R.zeros S) 0 (2 ^ k) = A₂ at *
   rw [hsz] at l₁
-  have cA : ∀ p < 2 ^ k, coef A₂ n 0 p = piece a as al m p := fun p hp => l₃ p (by lia) (by lia)
+  have cA : ∀ p < 2 ^ k, coef A₂ n 0 p = piece a as al m p := fun p hp => l₃ p (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   have hXF : 2 ^ (LA.w * m) < fermatW LA.w n := by
     simp only [fermatW]
     have : 2 ^ (LA.w * m) ≤ 2 ^ (LA.w * n) :=
       Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ hmn)
-    lia
+    lia -filterFacts +splitMatch
   -- The forward transform.
   obtain ⟨f₁, f₂, f₃⟩ := fwd_spec n (2 ^ k * (n + 1)) hn hW k A₂ 0 σ hσ
-    ⟨by rw [l₁]; exact hSz, by rw [l₁]; lia, by rw [l₁]; lia, by lia⟩
+    ⟨by rw [l₁]; exact hSz, by rw [l₁]; lia -filterFacts +splitMatch, by rw [l₁]; lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
     (fun p hp => by rw [cA p hp]; exact Nat.lt_trans (piece_lt ..) hXF)
   generalize WinOps.fwd n (2 ^ k * (n + 1)) k A₂ 0 σ = A₄ at *
   -- The pointwise squares.
   obtain ⟨p₁, p₂, p₃⟩ := R.pointSqrLoop_spec sqrP n 0 hn hsqr (2 ^ k) A₄
-    (R.zeros (2 * n + 2)) 0 (R.size_zeros _) (by rw [R.size_zeros]; lia) (by rw [f₁, l₁]; exact hSz)
-    (by rw [f₁, l₁]; lia) (fun q _ hq => by rw [f₃ q (by lia)]; exact Nat.mod_lt _ hF₀)
+    (R.zeros (2 * n + 2)) 0 (R.size_zeros _) (by rw [R.size_zeros]; lia -filterFacts +splitMatch) (by rw [f₁, l₁]; exact hSz)
+    (by rw [f₁, l₁]; lia -filterFacts +splitMatch) (fun q _ hq => by rw [f₃ q (by lia -filterFacts +splitMatch)]; exact Nat.mod_lt _ hF₀)
   generalize R.pointSqrLoop sqrP n 0 A₄ (R.zeros (2 * n + 2)) 0 (2 ^ k) = A₅ at *
   -- The inverse transform.
   obtain ⟨v₁, v₂, v₃⟩ := inv_spec n (2 ^ k * (n + 1)) hn hW k A₅ 0 σ hσ
-    ⟨by rw [p₁, f₁, l₁]; exact hSz, by rw [p₁, f₁, l₁]; lia, by rw [p₁, f₁, l₁]; lia,
-      by lia⟩ (fun q hq => by rw [p₃ q (by lia) (by lia)]; exact Nat.mod_lt _ hF₀)
+    ⟨by rw [p₁, f₁, l₁]; exact hSz, by rw [p₁, f₁, l₁]; lia -filterFacts +splitMatch, by rw [p₁, f₁, l₁]; lia -filterFacts +splitMatch,
+      by lia -filterFacts +splitMatch⟩ (fun q hq => by rw [p₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]; exact Nat.mod_lt _ hF₀)
   generalize WinOps.inv n (2 ^ k * (n + 1)) k A₅ 0 σ = A₆ at *
   -- The zero window is untouched.
   have hz : win A₆ n (2 ^ k * (n + 1) + (n + 1)) = 0 := by
     have : win A₆ n (2 ^ k * (n + 1) + (n + 1)) =
         win (R.zeros S) n (2 ^ k * (n + 1) + (n + 1)) :=
       win_congr fun j _ _ => by
-        rw [v₂ j (by lia) (by lia), p₂ j (by lia), f₂ j (by lia) (by lia), l₂ j (by lia)]
+        rw [v₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), p₂ j (by lia -filterFacts +splitMatch), f₂ j (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), l₂ j (by lia -filterFacts +splitMatch)]
     rw [this]
     exact valAt_zeros ..
   -- The division by `2ᵏ`.
   have hsz₆ : LA.size A₆ = S := by rw [v₁, p₁, f₁, l₁]
   obtain ⟨s₁, -, s₃⟩ := scaleLoop_spec n 0 (2 ^ k * (n + 1)) (2 ^ k * (n + 1) + (n + 1)) k
-    hn hk hW (2 ^ k) A₆ 0 (by rw [hsz₆]; exact hSz) (by rw [hsz₆]; lia) (by rw [hsz₆]; lia)
-    (by rw [hsz₆]; lia) (by lia) (by lia) (by lia) hz
-    (fun q _ hq => by rw [v₃ q (by lia)]; exact Nat.mod_lt _ hF₀)
+    hn hk hW (2 ^ k) A₆ 0 (by rw [hsz₆]; exact hSz) (by rw [hsz₆]; lia -filterFacts +splitMatch) (by rw [hsz₆]; lia -filterFacts +splitMatch)
+    (by rw [hsz₆]; lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch) hz
+    (fun q _ hq => by rw [v₃ q (by lia -filterFacts +splitMatch)]; exact Nat.mod_lt _ hF₀)
   generalize scaleLoop n 0 (2 ^ k * (n + 1)) (2 ^ k * (n + 1) + (n + 1)) k A₆ 0 (2 ^ k) = A₇ at *
   -- The coefficients are those of the square of the pieces.
   have hla := cover al m hm
-  have hla₁ : 1 ≤ (al + m - 1) / m := (Nat.le_div_iff_mul_le (by lia)).2 (by lia)
+  have hla₁ : 1 ≤ (al + m - 1) / m := (Nat.le_div_iff_mul_le (by lia -filterFacts +splitMatch)).2 (by lia -filterFacts +splitMatch)
   generalize (al + m - 1) / m = la at *
   have hαL : ∀ i < 2 ^ k, coef A₂ n 0 i = (pieces a as al m la).getD i 0 := fun i hi => by
     rw [cA i hi]
     rcases coef_pieces a as al m la (2 ^ k) i hla with h | h
     · rw [← h, ite_eq_left hi]
-    · lia
+    · lia -filterFacts +splitMatch
   have hαne : pieces a as al m la ≠ [] := by
-    intro h; have := congrArg List.length h; rw [length_pieces] at this; simp at this; lia
+    intro h; have := congrArg List.length h; rw [length_pieces] at this; simp at this; lia -filterFacts +splitMatch
   have hc : ∀ l < 2 ^ k,
       coef A₇ n 0 l = (polyMul (pieces a as al m la) (pieces a as al m la)).getD l 0 := by
     intro l hl
-    rw [s₃ l (by lia) (by lia), v₃ l hl]
+    rw [s₃ l (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), v₃ l hl]
     rw [← fft_coef (pieces a as al m la) (pieces a as al m la) k (LA.w * n) σ (2 ^ (LA.w * m))
       (F := fermatW LA.w n) rfl
       hk hσ
-      (by rw [length_pieces]; lia) hαne
+      (by rw [length_pieces]; lia -filterFacts +splitMatch) hαne
       (fun x hx => by
         simp only [pieces, List.mem_map, List.mem_range] at hx
         obtain ⟨i, -, rfl⟩ := hx; exact piece_lt ..)
@@ -1115,7 +1115,7 @@ public theorem fftSqrAt_spec (sqrP : A → A → Nat → Nat → A) (r : A) (rs 
         simp only [pieces, List.mem_map, List.mem_range] at hx
         obtain ⟨i, -, rfl⟩ := hx; exact piece_lt ..)
       (by rw [← Nat.pow_add]; exact hbits)
-      (by rw [length_pieces]; lia) (by rw [length_pieces]; lia) l hl]
+      (by rw [length_pieces]; lia -filterFacts +splitMatch) (by rw [length_pieces]; lia -filterFacts +splitMatch) l hl]
     have hα : ∀ q, sumRange (fun i => coef A₂ n 0 i * 2 ^ (σ * i * rev k q)) (2 ^ k) =
         sumRange (fun i => (pieces a as al m la).getD i 0 * 2 ^ (σ * i * rev k q)) (2 ^ k) :=
       fun q => sumRange_congr fun i hi => by rw [hαL i hi]
@@ -1127,31 +1127,31 @@ public theorem fftSqrAt_spec (sqrP : A → A → Nat → Nat → A) (r : A) (rs 
                 (2 ^ k) % fermatW LA.w n) % fermatW LA.w n *
               2 ^ ((2 * (LA.w * n) - σ) * rev k p * l)) (2 ^ k) :=
       sumRange_congr fun q hq => by
-        rw [p₃ q (by lia) (by lia), f₃ q hq, hα]
+        rw [p₃ q (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), f₃ q hq, hα]
     rw [hsum]
   -- The value of the coefficients at `2^(64 m)`.
   generalize hZ : polyMul (pieces a as al m la) (pieces a as al m la) = Z at hc
   have hZK : Z.length ≤ 2 ^ k := by
     rw [← hZ]; have := length_polyMul (pieces a as al m la) (pieces a as al m la) hαne
-    rw [length_pieces] at this; lia
+    rw [length_pieces] at this; lia -filterFacts +splitMatch
   have hab : sumRange (fun i => 2 ^ (LA.w * ((0 + i) * m)) * coef A₇ n 0 (0 + i)) (2 ^ k) =
       valAt a as al * valAt a as al := by
     rw [← polyVal_pieces a as al m la hla, ← polyVal_polyMul, hZ, polyVal_eq_sumRange _ Z _ hZK]
     exact sumRange_congr fun i hi => by
-      rw [Nat.zero_add, hc i hi, Nat.mul_comm, ← Nat.pow_mul]; congr 2; lia
+      rw [Nat.zero_add, hc i hi, Nat.mul_comm, ← Nat.pow_mul]; congr 2; lia -filterFacts +splitMatch
   have hablt : valAt a as al * valAt a as al < 2 ^ (LA.w * (al + al)) := by
     rw [Nat.mul_add, Nat.pow_add]
     have h₁ : valAt a as al < 2 ^ (LA.w * al) := by exact valAt_lt ..
     exact Nat.mul_lt_mul'' h₁ h₁
   -- Zeroing the result, and adding the coefficients.
-  obtain ⟨z₁, z₂, z₃⟩ := R.zeroRange_spec r rs (al + al) hrS (by lia)
+  obtain ⟨z₁, z₂, z₃⟩ := R.zeroRange_spec r rs (al + al) hrS (by lia -filterFacts +splitMatch)
   generalize R.zeroRange r rs (al + al) = R₀ at *
   have hsz₇ : LA.size A₇ = S := by rw [s₁, hsz₆]
   obtain ⟨c₁, c₂, c₃⟩ := R.recLoop_spec (al + al) m n 0 A₇
-    (by rw [hsz₇]; exact hSz) (2 ^ k) R₀ rs 0 (by rw [z₁]; exact hrS) (by rw [z₁]; lia)
-    (by rw [hsz₇]; lia) (by rw [z₃, Nat.zero_add, hab]; exact hablt)
+    (by rw [hsz₇]; exact hSz) (2 ^ k) R₀ rs 0 (by rw [z₁]; exact hrS) (by rw [z₁]; lia -filterFacts +splitMatch)
+    (by rw [hsz₇]; lia -filterFacts +splitMatch) (by rw [z₃, Nat.zero_add, hab]; exact hablt)
   refine ⟨by rw [c₁, z₁], fun i hi => ?_, ?_⟩
-  · rw [c₂ i (by lia), z₂ i (by lia)]
+  · rw [c₂ i (by lia -filterFacts +splitMatch), z₂ i (by lia -filterFacts +splitMatch)]
   · rw [c₃, z₃, Nat.zero_add, hab]
 
 
@@ -1196,7 +1196,7 @@ public theorem FFTCheck.params {r : A} {rs rl : Nat} {a : A} {as al : Nat} {b : 
     FFTParams r rs a as al b bs bl k m n := by
   obtain ⟨h₁, -, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, h₁₃, h₁₄, h₁₅, h₁₆, h₁₇, h₁₈, h₁₉⟩ := h
   exact ⟨h₁, h₃, h₄, h₅, h₆, h₇, h₈, h₉,
-    by rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by decide) h₁₀, by lia, h₁₂, h₁₃, h₁₄,
+    by rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by decide) h₁₀, by lia -filterFacts +splitMatch, h₁₂, h₁₃, h₁₄,
     h₁₅, h₁₆, h₁₈, h₁₉⟩
 
 /--
@@ -1217,7 +1217,7 @@ public theorem FFTModCheck.params {r : A} {rs rl : Nat} {a : A} {as al : Nat} {b
     FFTModParams r rs a as al b bs bl k m n := by
   obtain ⟨h₁, -, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, h₁₁, h₁₂, h₁₃, h₁₄, h₁₅, h₁₆, h₁₇, h₁₈, h₁₉,
     h₂₀⟩ := h
-  refine ⟨h₁, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, ?_, by lia, h₁₃, h₁₄, h₁₅, h₁₆, h₁₇, h₁₉, h₂₀⟩
+  refine ⟨h₁, h₃, h₄, h₅, h₆, h₇, h₈, h₉, h₁₀, ?_, by lia -filterFacts +splitMatch, h₁₃, h₁₄, h₁₅, h₁₆, h₁₇, h₁₉, h₂₀⟩
   rw [show 2 * 2 ^ k = 2 ^ (k + 1) by rw [Nat.pow_succ, Nat.mul_comm], ← Nat.pow_add]
   exact Nat.pow_le_pow_right (by decide) h₁₁
 

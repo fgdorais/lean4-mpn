@@ -26,8 +26,8 @@ public theorem UInt32.toNat_addh (c x y : UInt32) :
   have := x.toNat_lt; have := y.toNat_lt
   simp only [UInt32.addh, UInt32.toNat_add, UInt32.toNat_toUInt64, UInt64.toNat_add,
     UInt64.toNat_shiftRight, UInt64.toNat_toUInt32, Nat.shiftRight_eq_div_pow]
-  rw [Nat.mod_eq_of_lt (a := x.toNat + y.toNat) (by lia),
-    Nat.mod_eq_of_lt (a := (x.toNat + y.toNat) / _) (by simp; lia)]
+  rw [Nat.mod_eq_of_lt (a := x.toNat + y.toNat) (by lia -filterFacts +splitMatch),
+    Nat.mod_eq_of_lt (a := (x.toNat + y.toNat) / _) (by simp; lia -filterFacts +splitMatch)]
   rfl
 
 /--
@@ -47,16 +47,16 @@ public theorem UInt32.toNat_subh (b x y : UInt32) :
   simp only [UInt64.reduceToNat, Nat.reduceMod]
   split
   · have hd : (2 ^ 64 - y.toNat + x.toNat) % 2 ^ 64 = 2 ^ 64 - y.toNat + x.toNat :=
-      Nat.mod_eq_of_lt (by lia)
-    have hq : (2 ^ 64 - y.toNat + x.toNat) / 2 ^ 32 = 2 ^ 32 - 1 := by lia
+      Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)
+    have hq : (2 ^ 64 - y.toNat + x.toNat) / 2 ^ 32 = 2 ^ 32 - 1 := by lia -filterFacts +splitMatch
     rw [hd, hq]
-    lia
+    lia -filterFacts +splitMatch
   · have hd : (2 ^ 64 - y.toNat + x.toNat) % 2 ^ 64 = x.toNat - y.toNat := by
-      rw [show 2 ^ 64 - y.toNat + x.toNat = x.toNat - y.toNat + 2 ^ 64 by lia, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by lia)]
-    have hq : (x.toNat - y.toNat) / 2 ^ 32 = 0 := Nat.div_eq_of_lt (by lia)
+      rw [show 2 ^ 64 - y.toNat + x.toNat = x.toNat - y.toNat + 2 ^ 64 by lia -filterFacts +splitMatch, Nat.add_mod_right,
+        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+    have hq : (x.toNat - y.toNat) / 2 ^ 32 = 0 := Nat.div_eq_of_lt (by lia -filterFacts +splitMatch)
     rw [hd, hq]
-    lia
+    lia -filterFacts +splitMatch
 
 /-- The high word of `x * y`. -/
 @[inline, expose]
@@ -69,8 +69,8 @@ public theorem UInt32.toNat_mulh (x y : UInt32) :
   have := Nat.mul_lt_mul'' x.toNat_lt y.toNat_lt
   simp only [UInt32.mulh, UInt32.toNat_toUInt64, UInt64.toNat_mul,
     UInt64.toNat_shiftRight, UInt64.toNat_toUInt32, Nat.shiftRight_eq_div_pow]
-  rw [Nat.mod_eq_of_lt (a := x.toNat * y.toNat) (by lia),
-    Nat.mod_eq_of_lt (a := x.toNat * y.toNat / _) (by simp; lia)]
+  rw [Nat.mod_eq_of_lt (a := x.toNat * y.toNat) (by lia -filterFacts +splitMatch),
+    Nat.mod_eq_of_lt (a := x.toNat * y.toNat / _) (by simp; lia -filterFacts +splitMatch)]
   rfl
 
 /--
@@ -85,16 +85,16 @@ public theorem UInt32.toNat_div2 (hi lo d : UInt32) (h : hi.toNat < d.toNat) :
     (UInt32.div2 hi lo d).toNat = (hi.toNat * 2 ^ 32 + lo.toNat) / d.toNat := by
   have := lo.toNat_lt
   have hq : (hi.toNat * 2 ^ 32 + lo.toNat) / d.toNat < 2 ^ 32 := by
-    rw [Nat.div_lt_iff_lt_mul (by lia)]
+    rw [Nat.div_lt_iff_lt_mul (by lia -filterFacts +splitMatch)]
     have := Nat.mul_le_mul_right (2 ^ 32) (show hi.toNat + 1 ≤ d.toNat from h)
     rw [Nat.add_mul, Nat.one_mul] at this
     rw [Nat.mul_comm]
-    lia
+    lia -filterFacts +splitMatch
   have hw : ((hi.toUInt64 <<< 32) + lo.toUInt64).toNat = hi.toNat * 2 ^ 32 + lo.toNat := by
     have := hi.toNat_lt
     simp only [UInt64.toNat_add, UInt64.toNat_shiftLeft, UInt32.toNat_toUInt64,
       UInt64.reduceToNat, Nat.reduceMod, Nat.shiftLeft_eq]
-    rw [Nat.mod_eq_of_lt (a := hi.toNat * 2 ^ 32) (by lia), Nat.mod_eq_of_lt (by lia)]
+    rw [Nat.mod_eq_of_lt (a := hi.toNat * 2 ^ 32) (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   simp only [UInt32.div2, UInt64.toNat_toUInt32, UInt64.toNat_div, hw, UInt32.toNat_toUInt64]
   exact Nat.mod_eq_of_lt hq
 
@@ -105,7 +105,7 @@ public theorem UInt32.toNat_div2_rem (hi lo d : UInt32) (h : hi.toNat < d.toNat)
         hi.toNat * 2 ^ 32 + lo.toNat := by
   have hq := UInt32.toNat_div2 hi lo d h
   have hdm := Nat.div_add_mod (hi.toNat * 2 ^ 32 + lo.toNat) d.toNat
-  have hr := Nat.mod_lt (hi.toNat * 2 ^ 32 + lo.toNat) (show 0 < d.toNat by lia)
+  have hr := Nat.mod_lt (hi.toNat * 2 ^ 32 + lo.toNat) (show 0 < d.toNat by lia -filterFacts +splitMatch)
   have hd := d.toNat_lt
   -- `lo = r + q d` in words, so `lo - q d = r`.
   have e : lo = UInt32.ofNat ((hi.toNat * 2 ^ 32 + lo.toNat) % d.toNat) +
@@ -120,7 +120,7 @@ public theorem UInt32.toNat_div2_rem (hi lo d : UInt32) (h : hi.toNat < d.toNat)
   have e' : (lo - UInt32.div2 hi lo d * d).toNat = (hi.toNat * 2 ^ 32 + lo.toNat) % d.toNat := by
     generalize (hi.toNat * 2 ^ 32 + lo.toNat) % d.toNat = r at e hr ⊢
     generalize UInt32.div2 hi lo d = Q at e ⊢
-    rw [e, UInt32.add_sub_cancel, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (by lia)]
+    rw [e, UInt32.add_sub_cancel, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   refine ⟨e', ?_⟩
   rw [e', hq]
   exact hdm
@@ -128,10 +128,10 @@ public theorem UInt32.toNat_div2_rem (hi lo d : UInt32) (h : hi.toNat < d.toNat)
 public theorem _root_.USize.toNat_min (a b : USize) : (min a b).toNat = min a.toNat b.toNat := by
   show (if a ≤ b then a else b).toNat = _
   have := @USize.le_iff_toNat_le a b
-  split <;> lia
+  split <;> lia -filterFacts +splitMatch
 
 public theorem _root_.USize.min_le_left (a b : USize) : min a b ≤ a :=
-  USize.le_iff_toNat_le.2 (by rw [USize.toNat_min]; lia)
+  USize.le_iff_toNat_le.2 (by rw [USize.toNat_min]; lia -filterFacts +splitMatch)
 
 public theorem _root_.USize.min_le_right (a b : USize) : min a b ≤ b :=
-  USize.le_iff_toNat_le.2 (by rw [USize.toNat_min]; lia)
+  USize.le_iff_toNat_le.2 (by rw [USize.toNat_min]; lia -filterFacts +splitMatch)

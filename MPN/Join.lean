@@ -40,21 +40,21 @@ public theorem JoinOK.hz {k : USize} {x : A} {xo xn : USize} {y : A} {yo yn : US
     (h : JoinOK k x xo xn y yo yn z) : LoopBound z 0 (min k yn) := by
   have := toNat_minU k yn
   have := h.hzs
-  refine ⟨?_, ?_⟩ <;> simp only [USize.toNat_zero, Nat.zero_add] <;> lia
+  refine ⟨?_, ?_⟩ <;> simp only [USize.toNat_zero, Nat.zero_add] <;> lia -filterFacts +splitMatch
 
 omit R F in
 public theorem JoinOK.hym {k : USize} {x : A} {xo xn : USize} {y : A} {yo yn : USize} {z : A}
     (h : JoinOK k x xo xn y yo yn z) : LoopBound y yo (min k yn) := by
   have := toNat_minU k yn
   have := h.hy
-  exact ⟨by lia, by lia⟩
+  exact ⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
 
 variable (A) in
 /-- `x βᵏ + y mod βᵏ`, in the `k + xn` zeros of `z`, by two copies. -/
 @[inline, expose] public def joinW (k : USize) (x : A) (xo xn : USize) (y : A) (yo yn : USize)
     (z : A) (h : JoinOK k x xo xn y yo yn z) : A :=
   let r := copyW z 0 y yo (min k yn) h.hz h.hym
-  copyW r k x xo xn ⟨by rw [size_copyW, h.hzs]; lia, by have := h.hk; lia⟩ h.hx
+  copyW r k x xo xn ⟨by rw [size_copyW, h.hzs]; lia -filterFacts +splitMatch, by have := h.hk; lia -filterFacts +splitMatch⟩ h.hx
 
 /-- The second copy of `joinW`, on any array that holds the first. -/
 private theorem join_aux (k : USize) (x : A) (xo xn : USize) (y : A) (yo yn : USize)
@@ -74,23 +74,23 @@ private theorem join_aux (k : USize) (x : A) (xo xn : USize) (y : A) (yo yn : US
   -- The low `k` limbs are those of `y`, then zeros.
   have hlow : LimbArray.valAt r₂ 0 k.toNat =
       LimbArray.valAt y yo.toNat yn.toNat % 2 ^ (LA.w * k.toNat) := by
-    rw [LimbArray.valAt_congr k.toNat fun i _ hi => b₂ i (.inl (by lia))]
+    rw [LimbArray.valAt_congr k.toNat fun i _ hi => b₂ i (.inl (by lia -filterFacts +splitMatch))]
     have hsplit : LimbArray.valAt r₁ 0 k.toNat = LimbArray.valAt r₁ 0 (min k yn).toNat +
         2 ^ (LA.w * (min k yn).toNat) *
           LimbArray.valAt r₁ (min k yn).toNat (k.toNat - (min k yn).toNat) := by
       have := LimbArray.valAt_add r₁ 0 (min k yn).toNat (k.toNat - (min k yn).toNat)
-      rwa [Nat.zero_add, show (min k yn).toNat + (k.toNat - (min k yn).toNat) = k.toNat by lia]
+      rwa [Nat.zero_add, show (min k yn).toNat + (k.toNat - (min k yn).toNat) = k.toNat by lia -filterFacts +splitMatch]
         at this
     rw [hsplit, a₃]
     have hz : LimbArray.valAt r₁ (min k yn).toNat (k.toNat - (min k yn).toNat) = 0 :=
       LimbArray.valAt_eq_zero _ fun i h₁ _ => a₂ i h₁
     rw [hz, Nat.mul_zero, Nat.add_zero]
     by_cases hky : k.toNat ≤ yn.toNat
-    · rw [show (min k yn).toNat = k.toNat by lia]
+    · rw [show (min k yn).toNat = k.toNat by lia -filterFacts +splitMatch]
       exact LimbArray.valAt_mod y yo.toNat hky
-    · rw [show (min k yn).toNat = yn.toNat by lia, Nat.mod_eq_of_lt]
+    · rw [show (min k yn).toNat = yn.toNat by lia -filterFacts +splitMatch, Nat.mod_eq_of_lt]
       exact Nat.lt_of_lt_of_le (LimbArray.valAt_lt ..)
-        (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (by lia)))
+        (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)))
   rw [hlow, Nat.add_comm, Nat.mul_comm]
 
 public theorem joinW_spec (k : USize) (x : A) (xo xn : USize) (y : A) (yo yn : USize)
@@ -103,6 +103,6 @@ public theorem joinW_spec (k : USize) (x : A) (xo xn : USize) (y : A) (yo yn : U
   rw [h.hzs] at a₁
   rw [USize.toNat_zero] at a₂ a₃
   exact join_aux k x xo xn y yo yn z h _ a₁
-    (fun i hi => by rw [a₂ i (.inr (by lia))]; exact h.hz0 _) a₃ _
+    (fun i hi => by rw [a₂ i (.inr (by lia -filterFacts +splitMatch))]; exact h.hz0 _) a₃ _
 
 end MPN.WordArray

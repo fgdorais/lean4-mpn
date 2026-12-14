@@ -32,7 +32,7 @@ public def divRem64 (x y : UInt64Array) : UInt64Array × UInt64Array :=
     · rename_i h
       dsimp only
       rw [toNat_trimA, toNat_trimA]
-      exact Num.toNat_divMod _ _ (by lia) (lt_of_fits h)
+      exact Num.toNat_divMod _ _ (by lia -filterFacts +splitMatch) (lt_of_fits h)
     · exact ⟨toNat_ofNat _, toNat_ofNat _⟩
 
 @[simp] public theorem ops64_val (x : UInt64Array) : ops64.val x = x.toNat := vA_eq_toNat x

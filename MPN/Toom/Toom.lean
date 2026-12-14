@@ -52,34 +52,34 @@ omit R in
 /-- A piece below the top one. -/
 public theorem piece_full (x : A) (xo xl k i : Nat) (h : i * k + k ≤ xl) :
     piece x xo xl k i = valAt x (xo + i * k) k := by
-  rw [piece, Nat.min_eq_left (by lia)]
+  rw [piece, Nat.min_eq_left (by lia -filterFacts +splitMatch)]
 
 omit R in
 /-- The top piece. -/
 public theorem piece_top (x : A) (xo xl k i : Nat) (h : xl ≤ i * k + k) :
     piece x xo xl k i = valAt x (xo + i * k) (xl - i * k) := by
-  rw [piece, Nat.min_eq_right (by lia)]
+  rw [piece, Nat.min_eq_right (by lia -filterFacts +splitMatch)]
 
 omit R in
 /-- The pieces are the digits in base `2^(w k)`. -/
 public theorem valAt_eq_pieces (x : A) (k : Nat) :
     ∀ p xo xl, xl ≤ p * k →
       valAt x xo xl = sumRange (fun i => piece x xo xl k i * (2 ^ (LA.w * k)) ^ i) p
-  | 0, xo, xl, h => by rw [show xl = 0 by lia]; simp
+  | 0, xo, xl, h => by rw [show xl = 0 by lia -filterFacts +splitMatch]; simp
   | p + 1, xo, xl, h => by
     rw [sumRange_succ_left]
     have hs : ∀ i, piece x xo xl k (i + 1) * (2 ^ (LA.w * k)) ^ (i + 1) =
         2 ^ (LA.w * k) * (piece x (xo + k) (xl - k) k i * (2 ^ (LA.w * k)) ^ i) := by
       intro i
-      rw [piece, piece, show xo + (i + 1) * k = xo + k + i * k by rw [Nat.add_mul]; lia,
-        show xl - (i + 1) * k = xl - k - i * k by rw [Nat.add_mul]; lia, Nat.pow_succ]
+      rw [piece, piece, show xo + (i + 1) * k = xo + k + i * k by rw [Nat.add_mul]; lia -filterFacts +splitMatch,
+        show xl - (i + 1) * k = xl - k - i * k by rw [Nat.add_mul]; lia -filterFacts +splitMatch, Nat.pow_succ]
       grind
     rw [sumRange_congr (fun i _ => hs i), ← sumRange_mul_left,
-      ← valAt_eq_pieces x k p (xo + k) (xl - k) (by rw [Nat.add_mul] at h; lia),
+      ← valAt_eq_pieces x k p (xo + k) (xl - k) (by rw [Nat.add_mul] at h; lia -filterFacts +splitMatch),
       piece, Nat.zero_mul, Nat.add_zero, Nat.sub_zero, Nat.pow_zero, Nat.mul_one]
     rcases Nat.le_total k xl with hk | hk
     · rw [Nat.min_eq_left hk]; exact valAt_split x xo xl k hk
-    · rw [Nat.min_eq_right hk, show xl - k = 0 by lia]
+    · rw [Nat.min_eq_right hk, show xl - k = 0 by lia -filterFacts +splitMatch]
       simp
 
 /-! ## Evaluations -/
@@ -112,24 +112,24 @@ private theorem evalLoopW_spec (x : A) (xo xl k j p len eo : Nat) (hj : 1 ≤ j)
         valAt (evalLoopW x xo xl k j p len e eo i jp) eo len =
           valAt e eo len + sumRange (fun l => piece x xo xl k (i + l) * j ^ (i + l)) m
   | 0, e, i, jp, hm, _, he, _ => by
-    have hc : ¬ i < p := by lia
+    have hc : ¬ i < p := by lia -filterFacts +splitMatch
     rw [evalLoopW]; simp only [hc, ↓reduceIte]; exact ⟨Writes.refl .., by simp⟩
   | m + 1, e, i, jp, hm, hjp, he, hlt => by
     subst hjp
-    have hc : i < p := by lia
+    have hc : i < p := by lia -filterFacts +splitMatch
     rw [evalLoopW]; simp only [hc, ↓reduceIte]
     rw [sumRange_succ_left, Nat.add_zero] at hlt ⊢
-    have hji : j ^ i < 2 ^ 32 := Nat.lt_of_le_of_lt (Nat.pow_le_pow_right hj (by lia)) hjp
+    have hji : j ^ i < 2 ^ 32 := Nat.lt_of_le_of_lt (Nat.pow_le_pow_right hj (by lia -filterFacts +splitMatch)) hjp
     obtain ⟨w, v⟩ := R.addMulInto_spec e eo len x (xo + i * k) (min k (xl - i * k)) (j ^ i)
-      (by lia) (lt_limb hji) (by rw [← piece]; lia)
+      (by lia -filterFacts +splitMatch) (lt_limb hji) (by rw [← piece]; lia -filterFacts +splitMatch)
     have hs : ∀ l, piece x xo xl k (i + (l + 1)) * j ^ (i + (l + 1)) =
         piece x xo xl k (i + 1 + l) * j ^ (i + 1 + l) := fun l => by rw [Nat.add_assoc, Nat.add_comm 1]
     rw [sumRange_congr (fun l _ => hs l)] at hlt ⊢
-    have := evalLoopW_spec x xo xl k j p len eo hj hjp m _ (i + 1) _ (by lia) (Nat.pow_succ ..).symm
+    have := evalLoopW_spec x xo xl k j p len eo hj hjp m _ (i + 1) _ (by lia -filterFacts +splitMatch) (Nat.pow_succ ..).symm
       (by rw [w.1]; exact he)
-      (by rw [v, ← piece]; lia)
+      (by rw [v, ← piece]; lia -filterFacts +splitMatch)
     rw [this.2, v, ← piece]
-    exact ⟨this.1.trans w, by lia⟩
+    exact ⟨this.1.trans w, by lia -filterFacts +splitMatch⟩
 
 /-- A sum of `p` multiples of `jⁱ` by numbers below `X`. -/
 private theorem sum_le (f : Nat → Nat) (j X : Nat) (hf : ∀ i, f i < X) :
@@ -138,8 +138,8 @@ private theorem sum_le (f : Nat → Nat) (j X : Nat) (hf : ∀ i, f i < X) :
   | p + 1 => by
     rw [sumRange_succ, sumRange_succ, Nat.mul_add]
     have := sum_le f j X hf p
-    have := Nat.mul_le_mul_right (j ^ p) (show f p ≤ X - 1 by have := hf p; lia)
-    lia
+    have := Nat.mul_le_mul_right (j ^ p) (show f p ≤ X - 1 by have := hf p; lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
 
 /--
 The value of the evaluation at `1 ≤ j` of `p` pieces into a window of `k + 1` limbs, which holds
@@ -161,21 +161,21 @@ public theorem evalInto_spec (e : A) (eo : Nat) (x : A) (xo xl k p j : Nat) (hp 
     rw [hP]
     have := Nat.mul_le_mul_left (2 ^ (LA.w * k) - 1) h32
     have : (2 ^ (LA.w * k) - 1) * 2 ^ LA.w < 2 ^ (LA.w * k) * 2 ^ LA.w :=
-      Nat.mul_lt_mul_of_pos_right (by lia) (Nat.two_pow_pos _)
-    lia
+      Nat.mul_lt_mul_of_pos_right (by lia -filterFacts +splitMatch) (Nat.two_pow_pos _)
+    lia -filterFacts +splitMatch
   have hsplit := sumRange_succ_left (fun i => piece x xo xl k i * j ^ i) (p - 1)
-  rw [show p - 1 + 1 = p by lia] at hsplit
+  rw [show p - 1 + 1 = p by lia -filterFacts +splitMatch] at hsplit
   have hp0 : piece x xo xl k 0 = valAt x xo (min k xl) := by simp [piece]
-  obtain ⟨w₀, v₀⟩ := R.addInto_spec e eo (k + 1) x xo (min k xl) he (by rw [hz, ← hp0]; simp only [Nat.pow_zero, Nat.mul_one] at hsplit; lia)
+  obtain ⟨w₀, v₀⟩ := R.addInto_spec e eo (k + 1) x xo (min k xl) he (by rw [hz, ← hp0]; simp only [Nat.pow_zero, Nat.mul_one] at hsplit; lia -filterFacts +splitMatch)
   rw [hz, Nat.zero_add, ← hp0] at v₀
   have hjp' : j ^ (p - 1) < 2 ^ 32 := by
     have h₁ := sumRange_succ (fun i => j ^ i) (p - 1)
-    rw [show p - 1 + 1 = p by lia] at h₁
+    rw [show p - 1 + 1 = p by lia -filterFacts +splitMatch] at h₁
     rcases Nat.eq_zero_or_pos (p - 1) with h | h
     · rw [h, Nat.pow_zero]; decide
     · have h₂ := sumRange_succ_left (fun i => j ^ i) (p - 2)
-      rw [show p - 2 + 1 = p - 1 by lia, Nat.pow_zero] at h₂
-      lia
+      rw [show p - 2 + 1 = p - 1 by lia -filterFacts +splitMatch, Nat.pow_zero] at h₂
+      lia -filterFacts +splitMatch
   have := evalLoopW_spec x xo xl k j p (k + 1) eo hj hjp' (p - 1) _ 1 j rfl (Nat.pow_one j).symm
     (by rw [w₀.1]; exact he) (by
       rw [v₀]
@@ -183,14 +183,14 @@ public theorem evalInto_spec (e : A) (eo : Nat) (x : A) (xo xl k p j : Nat) (hp 
         fun l => by rw [Nat.add_comm]
       rw [sumRange_congr (fun l _ => e l)]
       simp only [Nat.pow_zero, Nat.mul_one] at hsplit
-      lia)
+      lia -filterFacts +splitMatch)
   refine ⟨this.1.trans w₀, ?_⟩
   rw [evalInto, this.2, v₀]
   have e : ∀ l, piece x xo xl k (1 + l) * j ^ (1 + l) = piece x xo xl k (l + 1) * j ^ (l + 1) :=
     fun l => by rw [Nat.add_comm]
   rw [sumRange_congr (fun l _ => e l)]
   simp only [Nat.pow_zero, Nat.mul_one] at hsplit
-  lia
+  lia -filterFacts +splitMatch
 
 /-! ## The products -/
 
@@ -238,24 +238,24 @@ public theorem evalsLoop_spec (x : A) (xo xl k p m : Nat) (hp : 1 ≤ p)
           valAt (evalsLoop x xo xl k p m e j) ((i - 1) * (k + 1)) (k + 1) =
             sumRange (fun l => piece x xo xl k l * i ^ l) p
   | 0, e, j, hn, hj, he, _ => by
-    rw [evalsLoop, ite_eq_right (show ¬ j ≤ m by lia)]
-    exact ⟨he, fun _ _ _ => rfl, fun i h₁ h₂ => absurd h₂ (by lia)⟩
+    rw [evalsLoop, ite_eq_right (show ¬ j ≤ m by lia -filterFacts +splitMatch)]
+    exact ⟨he, fun _ _ _ => rfl, fun i h₁ h₂ => absurd h₂ (by lia -filterFacts +splitMatch)⟩
   | n + 1, e, j, hn, hj, he, hz => by
-    rw [evalsLoop, ite_eq_left (show j ≤ m by lia)]
-    have hw : (j - 1) * (k + 1) + (k + 1) ≤ LA.size e := by rw [he]; exact win_lt (by lia)
-    obtain ⟨w, v⟩ := evalInto_spec e ((j - 1) * (k + 1)) x xo xl k p j hp hj (hjp j (by lia)) hw
-      (hz j (Nat.le_refl _) (by lia))
+    rw [evalsLoop, ite_eq_left (show j ≤ m by lia -filterFacts +splitMatch)]
+    have hw : (j - 1) * (k + 1) + (k + 1) ≤ LA.size e := by rw [he]; exact win_lt (by lia -filterFacts +splitMatch)
+    obtain ⟨w, v⟩ := evalInto_spec e ((j - 1) * (k + 1)) x xo xl k p j hp hj (hjp j (by lia -filterFacts +splitMatch)) hw
+      (hz j (Nat.le_refl _) (by lia -filterFacts +splitMatch))
     generalize evalInto e ((j - 1) * (k + 1)) x xo xl k p j (k + 1) = e' at w v
     have hkeep : ∀ i, 1 ≤ i → i ≠ j → valAt e' ((i - 1) * (k + 1)) (k + 1) =
         valAt e ((i - 1) * (k + 1)) (k + 1) := fun i hi₁ hi =>
-      w.valAt_eq (win_ne (K := k + 1) (show i - 1 ≠ j - 1 by lia))
-    obtain ⟨r₁, r₂, r₃⟩ := evalsLoop_spec x xo xl k p m hp hjp n e' (j + 1) (by lia) (by lia)
-      (by rw [w.1, he]) (fun i h₁ h₂ => by rw [hkeep i (by lia) (by lia)]; exact hz i (by lia) h₂)
+      w.valAt_eq (win_ne (K := k + 1) (show i - 1 ≠ j - 1 by lia -filterFacts +splitMatch))
+    obtain ⟨r₁, r₂, r₃⟩ := evalsLoop_spec x xo xl k p m hp hjp n e' (j + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      (by rw [w.1, he]) (fun i h₁ h₂ => by rw [hkeep i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)]; exact hz i (by lia -filterFacts +splitMatch) h₂)
     refine ⟨r₁, fun i h₁ h₂ => ?_, fun i h₁ h₂ => ?_⟩
-    · rw [r₂ i h₁ (by lia), hkeep i h₁ (by lia)]
+    · rw [r₂ i h₁ (by lia -filterFacts +splitMatch), hkeep i h₁ (by lia -filterFacts +splitMatch)]
     · rcases Nat.lt_or_ge j i with h | h
       · exact r₃ i h h₂
-      · rw [r₂ i (by lia) (by lia), show i = j by lia, v]
+      · rw [r₂ i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), show i = j by lia -filterFacts +splitMatch, v]
 
 /--
 The products of the values at `j, …, m` in the windows of `k + 1` limbs of `E` and `G`, into the
@@ -281,26 +281,26 @@ public theorem prodsLoop_spec {N : Nat} (mul : MulFn A N) (hmul : IsMul mul) (E 
           valAt (prodsLoop mul E G k m h W j) ((i - 1) * (k + k + 2)) (k + k + 2) =
             valAt E ((i - 1) * (k + 1)) (k + 1) * valAt G ((i - 1) * (k + 1)) (k + 1)
   | 0, W, j, hn, hj, hW => by
-    rw [prodsLoop, ite_eq_right (show ¬ j ≤ m by lia)]
-    exact ⟨hW, fun _ _ _ => rfl, fun i h₁ h₂ => absurd h₂ (by lia)⟩
+    rw [prodsLoop, ite_eq_right (show ¬ j ≤ m by lia -filterFacts +splitMatch)]
+    exact ⟨hW, fun _ _ _ => rfl, fun i h₁ h₂ => absurd h₂ (by lia -filterFacts +splitMatch)⟩
   | n + 1, W, j, hn, hj, hW => by
-    rw [prodsLoop, ite_eq_left (show j ≤ m by lia)]
+    rw [prodsLoop, ite_eq_left (show j ≤ m by lia -filterFacts +splitMatch)]
     obtain ⟨w, v⟩ := hmul W ((j - 1) * (k + k + 2)) E ((j - 1) * (k + 1)) (k + 1) G
-      ((j - 1) * (k + 1)) (k + 1) h (by rw [hW, show k + 1 + (k + 1) = k + k + 2 by lia]
-                                        exact win_lt (by lia))
-    rw [show k + 1 + (k + 1) = k + k + 2 by lia] at w v
+      ((j - 1) * (k + 1)) (k + 1) h (by rw [hW, show k + 1 + (k + 1) = k + k + 2 by lia -filterFacts +splitMatch]
+                                        exact win_lt (by lia -filterFacts +splitMatch))
+    rw [show k + 1 + (k + 1) = k + k + 2 by lia -filterFacts +splitMatch] at w v
     generalize mul W ((j - 1) * (k + k + 2)) E ((j - 1) * (k + 1)) (k + 1) G ((j - 1) * (k + 1))
       (k + 1) h = W' at w v
     have hkeep : ∀ i, 1 ≤ i → i ≠ j → valAt W' ((i - 1) * (k + k + 2)) (k + k + 2) =
         valAt W ((i - 1) * (k + k + 2)) (k + k + 2) := fun i hi₁ hi =>
-      w.valAt_eq (win_ne (K := k + k + 2) (show i - 1 ≠ j - 1 by lia))
-    obtain ⟨r₁, r₂, r₃⟩ := prodsLoop_spec mul hmul E G k m h n W' (j + 1) (by lia) (by lia)
+      w.valAt_eq (win_ne (K := k + k + 2) (show i - 1 ≠ j - 1 by lia -filterFacts +splitMatch))
+    obtain ⟨r₁, r₂, r₃⟩ := prodsLoop_spec mul hmul E G k m h n W' (j + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
       (by rw [w.1, hW])
     refine ⟨r₁, fun i h₁ h₂ => ?_, fun i h₁ h₂ => ?_⟩
-    · rw [r₂ i h₁ (by lia), hkeep i h₁ (by lia)]
+    · rw [r₂ i h₁ (by lia -filterFacts +splitMatch), hkeep i h₁ (by lia -filterFacts +splitMatch)]
     · rcases Nat.lt_or_ge j i with h' | h'
       · exact r₃ i h' h₂
-      · rw [r₂ i (by lia) (by lia), show i = j by lia, v]
+      · rw [r₂ i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), show i = j by lia -filterFacts +splitMatch, v]
 
 /--
 The values at `1, …, m` of the `p` pieces of `X` in the windows of `k + 1` limbs of one array:
@@ -393,24 +393,24 @@ public theorem sqrsLoop_spec {N : Nat} (sq : SqrFn A N) (hsq : IsSqr sq) (E : A)
           valAt (sqrsLoop sq E k m h W j) ((i - 1) * (k + k + 2)) (k + k + 2) =
             valAt E ((i - 1) * (k + 1)) (k + 1) * valAt E ((i - 1) * (k + 1)) (k + 1)
   | 0, W, j, hn, hj, hW => by
-    rw [sqrsLoop, ite_eq_right (show ¬ j ≤ m by lia)]
-    exact ⟨hW, fun _ _ _ => rfl, fun i h₁ h₂ => absurd h₂ (by lia)⟩
+    rw [sqrsLoop, ite_eq_right (show ¬ j ≤ m by lia -filterFacts +splitMatch)]
+    exact ⟨hW, fun _ _ _ => rfl, fun i h₁ h₂ => absurd h₂ (by lia -filterFacts +splitMatch)⟩
   | n + 1, W, j, hn, hj, hW => by
-    rw [sqrsLoop, ite_eq_left (show j ≤ m by lia)]
+    rw [sqrsLoop, ite_eq_left (show j ≤ m by lia -filterFacts +splitMatch)]
     obtain ⟨w, v⟩ := hsq W ((j - 1) * (k + k + 2)) E ((j - 1) * (k + 1)) (k + 1) h
-      (by rw [hW, show k + 1 + (k + 1) = k + k + 2 by lia]; exact win_lt (by lia))
-    rw [show k + 1 + (k + 1) = k + k + 2 by lia] at w v
+      (by rw [hW, show k + 1 + (k + 1) = k + k + 2 by lia -filterFacts +splitMatch]; exact win_lt (by lia -filterFacts +splitMatch))
+    rw [show k + 1 + (k + 1) = k + k + 2 by lia -filterFacts +splitMatch] at w v
     generalize sq W ((j - 1) * (k + k + 2)) E ((j - 1) * (k + 1)) (k + 1) h = W' at w v
     have hkeep : ∀ i, 1 ≤ i → i ≠ j → valAt W' ((i - 1) * (k + k + 2)) (k + k + 2) =
         valAt W ((i - 1) * (k + k + 2)) (k + k + 2) := fun i hi₁ hi =>
-      w.valAt_eq (win_ne (K := k + k + 2) (show i - 1 ≠ j - 1 by lia))
-    obtain ⟨r₁, r₂, r₃⟩ := sqrsLoop_spec sq hsq E k m h n W' (j + 1) (by lia) (by lia)
+      w.valAt_eq (win_ne (K := k + k + 2) (show i - 1 ≠ j - 1 by lia -filterFacts +splitMatch))
+    obtain ⟨r₁, r₂, r₃⟩ := sqrsLoop_spec sq hsq E k m h n W' (j + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
       (by rw [w.1, hW])
     refine ⟨r₁, fun i h₁ h₂ => ?_, fun i h₁ h₂ => ?_⟩
-    · rw [r₂ i h₁ (by lia), hkeep i h₁ (by lia)]
+    · rw [r₂ i h₁ (by lia -filterFacts +splitMatch), hkeep i h₁ (by lia -filterFacts +splitMatch)]
     · rcases Nat.lt_or_ge j i with h' | h'
       · exact r₃ i h' h₂
-      · rw [r₂ i (by lia) (by lia), show i = j by lia, v]
+      · rw [r₂ i (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch), show i = j by lia -filterFacts +splitMatch, v]
 
 /--
 The squares of the values at `1, …, m` of the `p` pieces of `x`: the values in windows of one

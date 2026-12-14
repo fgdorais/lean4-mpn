@@ -64,26 +64,26 @@ public theorem sqrtRem2_spec (hi lo : UInt64) :
   · rename_i hb
     have hb' : lo.toNat < P % 2 ^ 64 := by rw [← hq]; exact UInt64.lt_iff_toNat_lt.1 hb
     have h1 : (lo - s * s).toNat = lo.toNat + 2 ^ 64 - P % 2 ^ 64 := by
-      rw [UInt64.toNat_sub, hq]; rw [Nat.mod_eq_of_lt (by lia)]; lia
-    have hge : P / 2 ^ 64 + 1 ≤ hi.toNat := by lia
+      rw [UInt64.toNat_sub, hq]; rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+    have hge : P / 2 ^ 64 + 1 ≤ hi.toNat := by lia -filterFacts +splitMatch
     have h2 : (hi - UInt64.mulh s s - 1).toNat = hi.toNat - P / 2 ^ 64 - 1 := by
       rw [UInt64.toNat_sub_of_le, UInt64.toNat_sub_of_le, hm]
       · simp
-      · exact UInt64.le_iff_toNat_le.2 (by rw [hm]; lia)
+      · exact UInt64.le_iff_toNat_le.2 (by rw [hm]; lia -filterFacts +splitMatch)
       · apply UInt64.le_iff_toNat_le.2
-        rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.2 (by rw [hm]; lia)), hm]
-        simp; lia
-    rw [h1, h2]; lia
+        rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.2 (by rw [hm]; lia -filterFacts +splitMatch)), hm]
+        simp; lia -filterFacts +splitMatch
+    rw [h1, h2]; lia -filterFacts +splitMatch
   · rename_i hb
     have hb' : P % 2 ^ 64 ≤ lo.toNat := by
       rw [← hq]; exact UInt64.le_iff_toNat_le.1 (UInt64.not_lt.1 hb)
     have h1 : (lo - s * s).toNat = lo.toNat - P % 2 ^ 64 := by
       rw [UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.2 (by rw [hq]; exact hb')), hq]
-    have hge : P / 2 ^ 64 ≤ hi.toNat := by lia
+    have hge : P / 2 ^ 64 ≤ hi.toNat := by lia -filterFacts +splitMatch
     have h2 : (hi - UInt64.mulh s s - 0).toNat = hi.toNat - P / 2 ^ 64 := by
-      rw [UInt64.sub_zero, UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.2 (by rw [hm]; lia)),
+      rw [UInt64.sub_zero, UInt64.toNat_sub_of_le _ _ (UInt64.le_iff_toNat_le.2 (by rw [hm]; lia -filterFacts +splitMatch)),
         hm]
-    rw [h1, h2]; lia
+    rw [h1, h2]; lia -filterFacts +splitMatch
 
 /-! ## The base case -/
 
@@ -117,23 +117,23 @@ public theorem sqrtBase_spec (N : UInt64Array) (hN : N.toNat < (2 ^ 64) ^ (2 * 1
     rcases Nat.lt_or_ge N.size 3 with h | h
     · rcases Nat.lt_or_ge N.size 2 with h' | h'
       · rcases Nat.lt_or_ge N.size 1 with h'' | h''
-        · rw [show N.size = 0 by lia, valAt_zero, getElem!_neg N 1 (by lia),
-            getElem!_neg N 0 (by lia)]; rfl
-        · rw [show N.size = 1 by lia, valAt_one, getElem!_neg N 1 (by lia)]
-          change _ = 0 * 2 ^ 64 + _; lia
-      · rw [show N.size = 2 by lia, valAt_succ, valAt_one]; lia
+        · rw [show N.size = 0 by lia -filterFacts +splitMatch, valAt_zero, getElem!_neg N 1 (by lia -filterFacts +splitMatch),
+            getElem!_neg N 0 (by lia -filterFacts +splitMatch)]; rfl
+        · rw [show N.size = 1 by lia -filterFacts +splitMatch, valAt_one, getElem!_neg N 1 (by lia -filterFacts +splitMatch)]
+          change _ = 0 * 2 ^ 64 + _; lia -filterFacts +splitMatch
+      · rw [show N.size = 2 by lia -filterFacts +splitMatch, valAt_succ, valAt_one]; lia -filterFacts +splitMatch
     · -- More limbs, zero above the second since `N < β²`.
       have hsplit := UInt64Array.valAt_add N 0 2 (N.size - 2)
-      rw [show 2 + (N.size - 2) = N.size by lia, ← toNat_eq_valAt] at hsplit
+      rw [show 2 + (N.size - 2) = N.size by lia -filterFacts +splitMatch, ← toNat_eq_valAt] at hsplit
       have hlo : N.valAt 0 2 = N[1]!.toNat * 2 ^ 64 + N[0]!.toNat := by
-        rw [valAt_succ, valAt_one]; lia
+        rw [valAt_succ, valAt_one]; lia -filterFacts +splitMatch
       have hlt := valAt_lt N 0 2
       have : N.valAt (0 + 2) (N.size - 2) = 0 := by
         rcases Nat.eq_zero_or_pos (N.valAt (0 + 2) (N.size - 2)) with e | e
         · exact e
         · have e' : 1 ≤ N.valAt (0 + 2) (N.size - 2) := e
           have := Nat.mul_le_mul_left (2 ^ (64 * 2)) e'
-          lia
+          lia -filterFacts +splitMatch
       rw [toNat_eq_valAt] at hsplit
       rw [hsplit, this, Nat.mul_zero, Nat.add_zero, hlo]
   obtain ⟨h₁, h₂⟩ := sqrtRem2_spec (Num.limbAt N 1) (Num.limbAt N 0)

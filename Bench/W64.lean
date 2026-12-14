@@ -88,7 +88,7 @@ def toNatAt (a : UInt64Array) (lo n : Nat) : Nat :=
   else
     toNatAt a lo (n / 2) + (toNatAt a (lo + n / 2) (n - n / 2) <<< (64 * (n / 2)))
 termination_by n
-decreasing_by all_goals lia
+decreasing_by all_goals lia -filterFacts +splitMatch
 
 /-- The value of an array of limbs. -/
 def toNat (a : UInt64Array) : Nat := toNatAt a 0 a.size

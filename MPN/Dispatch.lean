@@ -79,8 +79,8 @@ variable {A L : Type} [LA : LimbArray A L] [W : WordArray A L] [F : WordFolds A 
 
 public theorem isMulP (cfg : Toom.Config) (n : Nat) : FFTOps.IsMulP (mulP (A := A) cfg) n := by
   intro P arr x y hP _ _ _ _
-  obtain ⟨⟨s₁, -⟩, s₂⟩ := Toom.mulToom_spec cfg P 0 arr x (n + 1) arr y (n + 1) (by lia)
-  rw [show n + 1 + (n + 1) = 2 * n + 2 by lia] at s₂
+  obtain ⟨⟨s₁, -⟩, s₂⟩ := Toom.mulToom_spec cfg P 0 arr x (n + 1) arr y (n + 1) (by lia -filterFacts +splitMatch)
+  rw [show n + 1 + (n + 1) = 2 * n + 2 by lia -filterFacts +splitMatch] at s₂
   exact ⟨s₁.trans hP, s₂⟩
 
 /-- The pointwise squares of the FFT: the Toom squares into `P`. -/
@@ -89,8 +89,8 @@ public theorem isMulP (cfg : Toom.Config) (n : Nat) : FFTOps.IsMulP (mulP (A := 
 
 public theorem isSqrP (cfg : Toom.Config) (n : Nat) : FFTOps.IsSqrP (sqrP (A := A) cfg) n := by
   intro P arr x hP _ _ _
-  obtain ⟨⟨s₁, -⟩, s₂⟩ := Toom.sqrToom_spec cfg P 0 arr x (n + 1) (by lia)
-  rw [show n + 1 + (n + 1) = 2 * n + 2 by lia] at s₂
+  obtain ⟨⟨s₁, -⟩, s₂⟩ := Toom.sqrToom_spec cfg P 0 arr x (n + 1) (by lia -filterFacts +splitMatch)
+  rw [show n + 1 + (n + 1) = 2 * n + 2 by lia -filterFacts +splitMatch] at s₂
   exact ⟨s₁.trans hP, s₂⟩
 
 /--
@@ -130,7 +130,7 @@ public theorem isMulPD (cfg : MulConfig) :
       · rename_i h
         obtain ⟨s₁, -, s₃⟩ := FFTOps.fftMulAt_spec (mulPD cfg d) P 0 arr x (n + 1) arr y (n + 1)
           _ _ _ (FFTOps.FFTCheck.params h) (isMulPD cfg d _)
-        rw [show n + 1 + (n + 1) = 2 * n + 2 by lia] at s₃
+        rw [show n + 1 + (n + 1) = 2 * n + 2 by lia -filterFacts +splitMatch] at s₃
         exact ⟨s₁.trans hP, s₃⟩
       · exact isMulP cfg.toConfig n P arr x y hP hPS hS hx hy
     · exact isMulP cfg.toConfig n P arr x y hP hPS hS hx hy
@@ -162,7 +162,7 @@ public theorem isSqrPD (cfg : MulConfig) :
       · rename_i h
         obtain ⟨s₁, -, s₃⟩ := FFTOps.fftSqrAt_spec (sqrPD cfg d) P 0 arr x (n + 1) _ _ _
           (FFTOps.FFTCheck.params h) (isSqrPD cfg d _)
-        rw [show n + 1 + (n + 1) = 2 * n + 2 by lia] at s₃
+        rw [show n + 1 + (n + 1) = 2 * n + 2 by lia -filterFacts +splitMatch] at s₃
         exact ⟨s₁.trans hP, s₃⟩
       · exact isSqrP cfg.toConfig n P arr x hP hPS hS hx
     · exact isSqrP cfg.toConfig n P arr x hP hPS hS hx
@@ -274,13 +274,13 @@ public theorem chunkLoop_spec (cfg : MulConfig) (T c rs : Nat) (a : A) (ao al : 
         (FFTOps.piece a ao al c (i + (j + 1)) * valAt b bo bl)) cnt = sumRange (fun j =>
           2 ^ (LA.w * ((i + 1 + j) * c)) * (FFTOps.piece a ao al c (i + 1 + j) * valAt b bo bl))
           cnt :=
-      sumRange_congr fun j _ => by rw [show i + (j + 1) = i + 1 + j by lia]
+      sumRange_congr fun j _ => by rw [show i + (j + 1) = i + 1 + j by lia -filterFacts +splitMatch]
     rw [hs'] at hsum ⊢
     rw [chunkLoop]; dsimp only
     -- The product of piece `i` by `B`.
     have hpl : min c (al - i * c) ≤ al := Nat.le_trans (Nat.min_le_right _ _) (Nat.sub_le _ _)
     obtain ⟨⟨p₁, -⟩, p₂⟩ := mulBal_spec cfg (W.zeros (min c (al - i * c) + bl)) 0 a (ao + i * c)
-      (min c (al - i * c)) b bo bl (by rw [W.size_zeros]; lia)
+      (min c (al - i * c)) b bo bl (by rw [W.size_zeros]; lia -filterFacts +splitMatch)
     rw [W.size_zeros] at p₁
     have p₂' : valAt (mulBal cfg (W.zeros (min c (al - i * c) + bl)) 0 a (ao + i * c)
         (min c (al - i * c)) b bo bl) 0 (min c (al - i * c) + bl) =
@@ -290,15 +290,15 @@ public theorem chunkLoop_spec (cfg : MulConfig) (T c rs : Nat) (a : A) (ao al : 
     -- Added from limb `i c` on.
     obtain ⟨c₁, c₂, c₃⟩ := WordArray.addCoefK_spec arr rs T (i * c) P 0 (min c (al - i * c) + bl)
       hS hT (by
-        have := Nat.mul_le_mul_right c (show i ≤ i + (cnt + 1) by lia)
-        lia) (by rw [p₁]; lia) (by rw [p₁]; lia) (by rw [p₂']; lia)
+        have := Nat.mul_le_mul_right c (show i ≤ i + (cnt + 1) by lia -filterFacts +splitMatch)
+        lia -filterFacts +splitMatch) (by rw [p₁]; lia -filterFacts +splitMatch) (by rw [p₁]; lia -filterFacts +splitMatch) (by rw [p₂']; lia -filterFacts +splitMatch)
     rw [p₂'] at c₃
     generalize WordArray.addCoefK arr rs T (i * c) P 0 (min c (al - i * c) + bl) = X at c₁ c₂ c₃
     obtain ⟨⟨i₁, i₂⟩, i₃⟩ := ih X (i + 1) (by rw [c₁]; exact hS) (by rw [c₁]; exact hT)
-      (by rw [show i + 1 + cnt = i + (cnt + 1) by lia]; exact hcov) (by rw [c₃]; lia)
+      (by rw [show i + 1 + cnt = i + (cnt + 1) by lia -filterFacts +splitMatch]; exact hcov) (by rw [c₃]; lia -filterFacts +splitMatch)
     refine ⟨⟨i₁.trans c₁, fun t ht => (i₂ t ht).trans (c₂ t ht)⟩, ?_⟩
     rw [i₃, c₃]
-    lia
+    lia -filterFacts +splitMatch
 
 /--
 `A B` for `bl ≤ al`, by `mulBal` on the pieces of `A` of `bl` limbs, the products added into the
@@ -319,10 +319,10 @@ public theorem mulChunked_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao a
     have h₁ := Nat.div_add_mod (al + bl - 1) bl
     have h₂ := Nat.mod_lt (al + bl - 1) hb
     rw [hL, Nat.mul_comm] at h₁
-    lia
+    lia -filterFacts +splitMatch
   have hL₂ : L * bl < al + bl := by
     rw [← hL]
-    exact Nat.lt_of_le_of_lt (Nat.div_mul_le_self _ _) (by lia)
+    exact Nat.lt_of_le_of_lt (Nat.div_mul_le_self _ _) (by lia -filterFacts +splitMatch)
   -- The sum of the products of the pieces is `A B`.
   have hab : sumRange (fun j => 2 ^ (LA.w * ((0 + j) * bl)) *
       (FFTOps.piece a ao al bl (0 + j) * valAt b bo bl)) L = valAt a ao al * valAt b bo bl := by
@@ -342,7 +342,7 @@ public theorem mulChunked_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao a
   rw [hL]
   generalize WordArray.zeroIntoK d o (al + bl) = R₀ at z₁ z₂ z₃
   obtain ⟨⟨c₁, c₂⟩, c₃⟩ := chunkLoop_spec cfg (al + bl) bl o a ao al b bo bl (Nat.le_refl _)
-    (by lia) L R₀ 0 (by rw [z₁]; exact hS) (by rw [z₁]; exact hd) (by lia)
+    (by lia -filterFacts +splitMatch) L R₀ 0 (by rw [z₁]; exact hS) (by rw [z₁]; exact hd) (by lia -filterFacts +splitMatch)
     (by rw [z₃, Nat.zero_add, hab]; exact hablt)
   refine ⟨⟨c₁.trans z₁, fun i hi => (c₂ i hi).trans (z₂ i hi)⟩, ?_⟩
   rw [c₃, z₃, Nat.zero_add, hab]
@@ -365,7 +365,7 @@ public theorem mulU_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al : Na
   split
   · rename_i h
     have := cfg.one_le_mulUnbalanced
-    exact mulChunked_spec _ _ _ _ _ _ _ _ _ (by lia) hd h.2.2.2.2
+    exact mulChunked_spec _ _ _ _ _ _ _ _ _ (by lia -filterFacts +splitMatch) hd h.2.2.2.2
   · exact mulBal_spec _ _ _ _ _ _ _ _ _ hd
 
 /--
@@ -385,7 +385,7 @@ public theorem mul_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al : Nat
   unfold mul
   split
   · exact mulU_spec _ _ _ _ _ _ _ _ _ hd
-  · obtain ⟨s₁, s₂⟩ := mulU_spec cfg d o b bo bl a ao al (by lia)
+  · obtain ⟨s₁, s₂⟩ := mulU_spec cfg d o b bo bl a ao al (by lia -filterFacts +splitMatch)
     rw [Nat.add_comm bl al, Nat.mul_comm] at s₂
     rw [Nat.add_comm bl al] at s₁
     exact ⟨s₁, s₂⟩
@@ -420,7 +420,7 @@ public theorem le_modSize (c n : Nat) : n ≤ modSize c n := by
   have h₁ := Nat.div_add_mod (n + P - 1) P
   have h₂ := Nat.mod_lt (n + P - 1) h₀
   rw [Nat.mul_comm] at h₁
-  lia
+  lia -filterFacts +splitMatch
 
 /--
 `A B` modulo `β^N - 1` for `N = modSize c n`, up to a multiple, in a fresh array: by the FFT's
@@ -449,7 +449,7 @@ public theorem mulModW_spec (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b
       (LA.size (mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl)) =
         valAt a ao al * valAt b bo bl := by
     obtain ⟨⟨s₁, -⟩, e⟩ := mul_spec cfg (W.zeros (al + bl)) 0 a ao al b bo bl
-      (by rw [W.size_zeros]; lia)
+      (by rw [W.size_zeros]; lia -filterFacts +splitMatch)
     rw [s₁, W.size_zeros, e]
   unfold mulModW modSize
   dsimp only

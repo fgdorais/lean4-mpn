@@ -144,7 +144,7 @@ variable {A : Type} [C : NatLimbs A]
   if h : n < 2 ^ 64 then
     small n.toUInt64
   else
-    large (C.ofNat n) ⟨C.trimmed_ofNat n, by rw [C.val_ofNat]; lia⟩
+    large (C.ofNat n) ⟨C.trimmed_ofNat n, by rw [C.val_ofNat]; lia -filterFacts +splitMatch⟩
 
 @[simp] public theorem toNat_ofNat (n : Nat) : (ofNat n : GNat A).toNat = n := by
   unfold ofNat
@@ -165,13 +165,13 @@ public theorem toNat_inj {x y : GNat A} : x.toNat = y.toNat ↔ x = y := by
     | large b hb =>
       have := m.toNat_lt
       simp only [toNat] at h
-      lia
+      lia -filterFacts +splitMatch
   | large a ha =>
     cases y with
     | small n =>
       have := n.toNat_lt
       simp only [toNat] at h
-      lia
+      lia -filterFacts +splitMatch
     | large b hb =>
       simp only [toNat] at h
       have : a = b := C.eq_of_val a b ha.1 hb.1 h
@@ -226,7 +226,7 @@ for each word first.
     rw [(C.wide_spec lo hi h).2]
     have : hi.toNat ≠ 0 := fun e => h (UInt64.toNat_inj.1 (by simpa using e))
     have := Nat.mul_le_mul_left (2 ^ 64) (Nat.one_le_iff_ne_zero.2 this)
-    lia⟩
+    lia -filterFacts +splitMatch⟩
 
 public theorem toNat_wideOf (lo hi : UInt64) :
     (wideOf lo hi : GNat A).toNat = lo.toNat + 2 ^ 64 * hi.toNat := by
@@ -266,8 +266,8 @@ public theorem mulWide_spec (a b : UInt64) :
   have e₂ : b.toNat = 2 ^ 32 * (b.toNat / 2 ^ 32) + b.toNat % 2 ^ 32 := (Nat.div_add_mod _ _).symm
   have hA₀ : a.toNat % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
   have hB₀ : b.toNat % 2 ^ 32 < 2 ^ 32 := Nat.mod_lt _ (by decide)
-  have hA₁ : a.toNat / 2 ^ 32 < 2 ^ 32 := by lia
-  have hB₁ : b.toNat / 2 ^ 32 < 2 ^ 32 := by lia
+  have hA₁ : a.toNat / 2 ^ 32 < 2 ^ 32 := by lia -filterFacts +splitMatch
+  have hB₁ : b.toNat / 2 ^ 32 < 2 ^ 32 := by lia -filterFacts +splitMatch
   generalize a.toNat % 2 ^ 32 = A₀ at *
   generalize b.toNat % 2 ^ 32 = B₀ at *
   generalize a.toNat / 2 ^ 32 = A₁ at *
@@ -277,18 +277,18 @@ public theorem mulWide_spec (a b : UInt64) :
     rw [e₁, e₂]
     simp only [Nat.mul_add, Nat.add_mul]
     grind
-  have b₀₀ : A₀ * B₀ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia) (by lia)
-  have b₀₁ : A₀ * B₁ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia) (by lia)
-  have b₁₀ : A₁ * B₀ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia) (by lia)
-  have b₁₁ : A₁ * B₁ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia) (by lia)
+  have b₀₀ : A₀ * B₀ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have b₀₁ : A₀ * B₁ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have b₁₀ : A₁ * B₀ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have b₁₁ : A₁ * B₁ ≤ 4294967295 * 4294967295 := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [hprod]
   generalize A₀ * B₀ = P₀₀ at *
   generalize A₀ * B₁ = P₀₁ at *
   generalize A₁ * B₀ = P₁₀ at *
   generalize A₁ * B₁ = P₁₁ at *
-  rw [Nat.mod_eq_of_lt (show P₀₀ < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show P₀₁ < 2 ^ 64 by lia),
-    Nat.mod_eq_of_lt (show P₁₀ < 2 ^ 64 by lia), Nat.mod_eq_of_lt (show P₁₁ < 2 ^ 64 by lia)]
-  lia
+  rw [Nat.mod_eq_of_lt (show P₀₀ < 2 ^ 64 by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (show P₀₁ < 2 ^ 64 by lia -filterFacts +splitMatch),
+    Nat.mod_eq_of_lt (show P₁₀ < 2 ^ 64 by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (show P₁₁ < 2 ^ 64 by lia -filterFacts +splitMatch)]
+  lia -filterFacts +splitMatch
 
 namespace GNat
 
@@ -337,7 +337,7 @@ private theorem small_lt_large (a : UInt64) (b : A)
     (hb : C.trimmed b = true ∧ 2 ^ 64 ≤ C.val b) : (small a : GNat A).toNat < (large b hb).toNat := by
   have := a.toNat_lt
   simp only [toNat]
-  lia
+  lia -filterFacts +splitMatch
 
 @[simp] public theorem toNat_add (x y : GNat A) : (add x y).toNat = x.toNat + y.toNat := by
   have hgen : ∀ x y : GNat A, (ofLimbs (C.add x.limbs y.limbs) (C.trimmed_add _ _)).toNat =
@@ -355,11 +355,11 @@ private theorem small_lt_large (a : UInt64) (b : A)
         rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_add] at h
         rw [toNat_wideOf, UInt64.toNat_add]
         simp only [toNat, UInt64.toNat_one]
-        lia
+        lia -filterFacts +splitMatch
       · rename_i h
         rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_add] at h
         simp only [toNat, UInt64.toNat_add]
-        lia
+        lia -filterFacts +splitMatch
     | large b hb => exact hgen _ _
   | large a ha => exact hgen _ _
 
@@ -371,11 +371,11 @@ private theorem small_lt_large (a : UInt64) (b : A)
     · rw [ite_eq_left h]
       rw [C.lt_iff, val_limbs, val_limbs] at h
       rw [toNat_small, UInt64.toNat_zero]
-      lia
+      lia -filterFacts +splitMatch
     · rw [ite_eq_right h]
       have h' : y.toNat ≤ x.toNat := by
         rw [C.lt_iff, val_limbs, val_limbs] at h
-        lia
+        lia -filterFacts +splitMatch
       rw [toNat_ofLimbs, C.val_sub _ _ (by rw [val_limbs, val_limbs]; exact h'), val_limbs,
         val_limbs]
   cases x with
@@ -389,7 +389,7 @@ private theorem small_lt_large (a : UInt64) (b : A)
       · rename_i h
         rw [UInt64.le_iff_toNat_le] at h
         simp only [toNat, UInt64.toNat_zero]
-        lia
+        lia -filterFacts +splitMatch
     | large b hb => exact hgen _ _
   | large a ha => exact hgen _ _
 
@@ -486,7 +486,7 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
     | small b =>
       have := small_lt_large b a ha
       simp only [blt, Bool.false_eq_true, false_iff, Nat.not_lt]
-      lia
+      lia -filterFacts +splitMatch
     | large b hb => simp only [blt, C.lt_iff]; rfl
 
 /-- Decides equality on the representation, which is unique. -/
@@ -532,18 +532,18 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
         rw [UInt64.toNat_shiftRight, UInt64.toNat_zero, Nat.shiftRight_eq_div_pow] at h₂
         have hn : (64 - n).toUInt64.toNat % 64 = 64 - n := by
           simp only [Nat.toUInt64, UInt64.toNat_ofNat']
-          rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+          rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
         have hn' : n.toUInt64.toNat % 64 = n := by
           simp only [Nat.toUInt64, UInt64.toNat_ofNat']
-          rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+          rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
         rw [hn] at h₂
         have hlt : a.toNat < 2 ^ (64 - n) := by
           rcases Nat.eq_zero_or_pos (a.toNat / 2 ^ (64 - n)) with h | h
           · exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos _)).1 h
-          · lia
+          · lia -filterFacts +splitMatch
         have : a.toNat * 2 ^ n < 2 ^ 64 := by
           have := Nat.mul_lt_mul_of_pos_right hlt (Nat.two_pow_pos n)
-          rwa [← Nat.pow_add, show 64 - n + n = 64 by lia] at this
+          rwa [← Nat.pow_add, show 64 - n + n = 64 by lia -filterFacts +splitMatch] at this
         simp only [toNat, UInt64.toNat_shiftLeft, hn', Nat.shiftLeft_eq]
         exact Nat.mod_eq_of_lt this
       · rw [toNat_ofLimbs, C.val_shl, C.val_ofWord]
@@ -563,12 +563,12 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
     · rename_i h
       have hn' : n.toUInt64.toNat % 64 = n := by
         simp only [Nat.toUInt64, UInt64.toNat_ofNat']
-        rw [Nat.mod_eq_of_lt (by lia), Nat.mod_eq_of_lt (by lia)]
+        rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
       simp only [toNat, UInt64.toNat_shiftRight, hn', Nat.shiftRight_eq_div_pow]
     · rename_i h
-      have : 2 ^ 64 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide) (by lia)
+      have : 2 ^ 64 ≤ 2 ^ n := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
       simp only [toNat, UInt64.toNat_zero]
-      exact (Nat.div_eq_of_lt (by lia)).symm
+      exact (Nat.div_eq_of_lt (by lia -filterFacts +splitMatch)).symm
   | large a ha =>
     simp only [shiftRight]
     rw [toNat_ofLimbs, C.val_shr]
@@ -662,7 +662,7 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
   else if n % 2 = 0 then pow (sqr x) (n / 2)
   else mul x (pow (sqr x) (n / 2))
 termination_by n
-decreasing_by all_goals lia
+decreasing_by all_goals lia -filterFacts +splitMatch
 
 @[simp] public theorem toNat_pow (x : GNat A) (n : Nat) : (pow x n).toNat = x.toNat ^ n := by
   induction n using Nat.strongRecOn generalizing x with
@@ -676,13 +676,13 @@ decreasing_by all_goals lia
       have hn := Nat.div_add_mod n 2
       split
       · rename_i h
-        rw [ih _ (by lia), toNat_sqr, ← Nat.pow_two, ← Nat.pow_mul]
+        rw [ih _ (by lia -filterFacts +splitMatch), toNat_sqr, ← Nat.pow_two, ← Nat.pow_mul]
         congr 1
-        lia
+        lia -filterFacts +splitMatch
       · rename_i h
-        rw [toNat_mul, ih _ (by lia), toNat_sqr, ← Nat.pow_two, ← Nat.pow_mul, ← Nat.pow_succ']
+        rw [toNat_mul, ih _ (by lia -filterFacts +splitMatch), toNat_sqr, ← Nat.pow_two, ← Nat.pow_mul, ← Nat.pow_succ']
         congr 1
-        lia
+        lia -filterFacts +splitMatch
 
 /--
 Steps down from `x ≥ ⌊√n⌋` to `⌊√n⌋`, while `x² > n`, with `sq = x²`: `(x - 1)² = x² - 2 x + 1`
@@ -697,7 +697,7 @@ decreasing_by
   rw [blt_iff, blt_iff, toNat_small] at _h
   rw [toNat_sub, toNat_small]
   simp only [UInt64.toNat_zero, UInt64.toNat_one] at *
-  lia
+  lia -filterFacts +splitMatch
 
 private theorem toNat_sqrtFix (n x sq : GNat A) (hsq : sq.toNat = x.toNat * x.toNat)
     (hx : n.toNat < (x.toNat + 1) * (x.toNat + 1)) :
@@ -712,10 +712,10 @@ private theorem toNat_sqrtFix (n x sq : GNat A) (hsq : sq.toNat = x.toNat * x.to
         Nat.pow_one]
       -- `(x - 1)² = x² + 1 - 2 x` for `x ≥ 1`.
       generalize x.toNat = X at h₂ ⊢
-      obtain ⟨y, rfl⟩ : ∃ y, X = y + 1 := ⟨X - 1, by lia⟩
+      obtain ⟨y, rfl⟩ : ∃ y, X = y + 1 := ⟨X - 1, by lia -filterFacts +splitMatch⟩
       simp only [Nat.add_sub_cancel, Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul]
-      lia
-    · rw [toNat_sub, toNat_small, UInt64.toNat_one, Nat.sub_add_cancel (by lia)]
+      lia -filterFacts +splitMatch
+    · rw [toNat_sub, toNat_small, UInt64.toNat_one, Nat.sub_add_cancel (by lia -filterFacts +splitMatch)]
       rw [hsq] at h₁
       exact h₁
   | case2 x sq h =>
@@ -725,8 +725,8 @@ private theorem toNat_sqrtFix (n x sq : GNat A) (hsq : sq.toNat = x.toNat * x.to
     refine eq_sqrt ?_ hx
     rw [hsq] at h
     rcases Nat.eq_zero_or_pos x.toNat with h0 | h0
-    · rw [h0]; lia
-    · lia
+    · rw [h0]; lia -filterFacts +splitMatch
+    · lia -filterFacts +splitMatch
 
 /--
 `⌊√n⌋`: from `Nat.sqrt` on words, and above by Newton's iteration at growing precision: the root
@@ -746,11 +746,11 @@ the step with a second division would cost more.
 termination_by n.toNat
 decreasing_by
   rw [toNat_shiftRight]
-  have hpos : 0 < n.toNat := by rw [hn]; simp only [toNat]; lia
+  have hpos : 0 < n.toNat := by rw [hn]; simp only [toNat]; lia -filterFacts +splitMatch
   rw [← hn]
   apply Nat.div_lt_self hpos
   apply Nat.one_lt_two_pow
-  lia
+  lia -filterFacts +splitMatch
 
 @[simp] public theorem toNat_sqrtNewton (n : GNat A) :
     (sqrtNewton n).toNat = _root_.Nat.sqrt n.toNat := by
@@ -761,14 +761,14 @@ decreasing_by
     have hs : _root_.Nat.sqrt a.toNat < 2 ^ 64 := by
       have := Nat.sqrt_le a.toNat
       have := Nat.le_mul_self (_root_.Nat.sqrt a.toNat)
-      lia
+      lia -filterFacts +splitMatch
     simp only [toNat, Nat.toUInt64, UInt64.toNat_ofNat', Nat.mod_eq_of_lt hs]
   | case2 a ha k ih =>
     rw [sqrtNewton]
     have hx₀ :
         0 < (shiftLeft (add (sqrtNewton (shiftRight (large a ha) (2 * k))) (small 1)) k).toNat := by
       rw [toNat_shiftLeft, toNat_add, toNat_small, UInt64.toNat_one]
-      exact Nat.mul_pos (by lia) (Nat.two_pow_pos _)
+      exact Nat.mul_pos (by lia -filterFacts +splitMatch) (Nat.two_pow_pos _)
     -- One Newton step stays at or above the root.
     have hge := le_newton hx₀ (Nat.sqrt_le (large a ha).toNat)
     apply toNat_sqrtFix _ _ _ (toNat_sqr _)
@@ -834,7 +834,7 @@ public instance (x y : GNat A) : Decidable (x ≤ y) :=
   decidable_of_iff (blt y x = false) (by
     show blt y x = false ↔ x.toNat ≤ y.toNat
     rw [← Bool.not_eq_true, blt_iff]
-    lia)
+    lia -filterFacts +splitMatch)
 public instance : Ord (GNat A) := ⟨fun x y => compareOfLessAndEq x y⟩
 public instance : HShiftLeft (GNat A) Nat (GNat A) := ⟨shiftLeft⟩
 public instance : HShiftRight (GNat A) Nat (GNat A) := ⟨shiftRight⟩

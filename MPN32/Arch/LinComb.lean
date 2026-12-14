@@ -59,17 +59,17 @@ public theorem mulSubMulStep_spec (v x y a b h : UInt32) (ha : a.toNat < 2 ^ 31)
   have := x.toNat_lt
   have := y.toNat_lt
   have := h.toNat_lt
-  have hxa : x.toNat * a.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia) (by lia)
-  have hyb : y.toNat * b.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia) (by lia)
+  have hxa : x.toNat * a.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have hyb : y.toNat * b.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   rw [mulSubMulStep_eq]
   simp only [UInt64.toNat_sub, UInt64.toNat_add, UInt64.toNat_mul,
     UInt64.toNat_toUInt32, UInt32.toNat_toUInt64, UInt64.toNat_shiftRight,
     Nat.shiftRight_eq_div_pow, UInt64.toNat_ofNat, Nat.reduceMod, Nat.reducePow] at *
   generalize x.toNat * a.toNat = p at *
   generalize y.toNat * b.toNat = q at *
-  rw [Nat.mod_eq_of_lt (show p < 18446744073709551616 by lia),
-    Nat.mod_eq_of_lt (show q < 18446744073709551616 by lia)]
-  lia
+  rw [Nat.mod_eq_of_lt (show p < 18446744073709551616 by lia -filterFacts +splitMatch),
+    Nat.mod_eq_of_lt (show q < 18446744073709551616 by lia -filterFacts +splitMatch)]
+  lia -filterFacts +splitMatch
 
 /-! ## A sum of two multiples
 
@@ -90,16 +90,16 @@ public theorem mulAddMulStep_spec (v x y a b c : UInt32) (ha : a.toNat < 2 ^ 31)
   have := x.toNat_lt
   have := y.toNat_lt
   have := c.toNat_lt
-  have hxa : x.toNat * a.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia) (by lia)
-  have hyb : y.toNat * b.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia) (by lia)
+  have hxa : x.toNat * a.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+  have hyb : y.toNat * b.toNat ≤ (2 ^ 32 - 1) * (2 ^ 31 - 1) := Nat.mul_le_mul (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
   simp only [mulAddMulStep, UInt64.toNat_add, UInt64.toNat_mul, UInt64.toNat_toUInt32,
     UInt32.toNat_toUInt64, UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow,
     UInt64.toNat_ofNat, Nat.reduceMod, Nat.reducePow] at *
   generalize x.toNat * a.toNat = p at *
   generalize y.toNat * b.toNat = q at *
-  rw [Nat.mod_eq_of_lt (show p < 18446744073709551616 by lia),
-    Nat.mod_eq_of_lt (show q < 18446744073709551616 by lia)]
-  lia
+  rw [Nat.mod_eq_of_lt (show p < 18446744073709551616 by lia -filterFacts +splitMatch),
+    Nat.mod_eq_of_lt (show q < 18446744073709551616 by lia -filterFacts +splitMatch)]
+  lia -filterFacts +splitMatch
 
 /--
 The steps of `main`'s linear combinations on `UInt32Array`: `mulSubMulStep` with its carry plus
@@ -134,19 +134,19 @@ public instance linComb32 : LinCombOps UInt32Array UInt32 where
       a.toNat * xi.toNat - b.toNat * yi.toNat + ((h.toNat : Int) - 2 ^ 31)
     rw [Nat.mul_comm yi.toNat, Nat.mul_comm xi.toNat] at this
     simp only [UInt32.toNat_zero, Nat.zero_add] at this
-    lia
+    lia -filterFacts +splitMatch
   sNeg h := decide (h < 0x80000000)
   sNeg_iff h _ := by
     show decide (h < 0x80000000) = true ↔ (h.toNat : Int) - 2 ^ 31 < 0
     rw [decide_eq_true_eq, UInt32.lt_iff_toNat_lt,
       show (0x80000000 : UInt32).toNat = 2 ^ 31 from rfl]
-    lia
+    lia -filterFacts +splitMatch
   sTop h := h - 0x80000000
   val_sTop h _ hs := by
     show ((h - 0x80000000).toNat : Int) = (h.toNat : Int) - 2 ^ 31
     change 0 ≤ (h.toNat : Int) - 2 ^ 31 at hs
     have e : (0x80000000 : UInt32).toNat = 2 ^ 31 := rfl
-    rw [UInt32.toNat_sub_of_le _ _ (by rw [UInt32.le_iff_toNat_le, e]; lia), e]
-    lia
+    rw [UInt32.toNat_sub_of_le _ _ (by rw [UInt32.le_iff_toNat_le, e]; lia -filterFacts +splitMatch), e]
+    lia -filterFacts +splitMatch
 
 end MPN.W32

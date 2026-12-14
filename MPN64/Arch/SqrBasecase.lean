@@ -43,7 +43,7 @@ private def diagSum (a : USlice) (i : Nat) : Nat → Nat
 
 private theorem sqTail_succ (a : USlice) (i : Nat) (h : i < a.size.toNat) :
     sqTail a i = sqLimb a i + 2 ^ 64 * sqTail a (i + 1) := by
-  rw [sqTail, sqTail, show a.size.toNat - i = a.size.toNat - (i + 1) + 1 by lia, valAt_succ,
+  rw [sqTail, sqTail, show a.size.toNat - i = a.size.toNat - (i + 1) + 1 by lia -filterFacts +splitMatch, valAt_succ,
     sqLimb, Nat.add_assoc]
 
 private theorem sqTail_size (a : USlice) : sqTail a a.size.toNat = 0 := by
@@ -55,11 +55,11 @@ private theorem sqTail_sq (a : USlice) (i : Nat) (h : i ≤ a.size.toNat) :
       diagSum a i (a.size.toNat - i) + 2 * 2 ^ 64 * crossSum a i (a.size.toNat - i) := by
   induction h : a.size.toNat - i generalizing i with
   | zero =>
-    rw [show i = a.size.toNat by lia, sqTail_size]
+    rw [show i = a.size.toNat by lia -filterFacts +splitMatch, sqTail_size]
     simp [diagSum, crossSum]
   | succ m ih =>
-    rw [sqTail_succ a i (by lia), diagSum, crossSum]
-    have := ih (i + 1) (by lia) (by lia)
+    rw [sqTail_succ a i (by lia -filterFacts +splitMatch), diagSum, crossSum]
+    have := ih (i + 1) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
     generalize sqTail a (i + 1) = Q at *
     generalize sqLimb a i = x
     generalize diagSum a (i + 1) m = D at *
@@ -84,10 +84,10 @@ private theorem diagTail_pair (a : USlice) (i m : Nat) :
   induction m generalizing i with
   | zero => rfl
   | succ m ih =>
-    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by lia, diagTail, diagTail,
-      show 2 * i + 1 + 1 = 2 * (i + 1) by lia, ih, diagSum, diagLimb, diagLimb]
-    simp only [show 2 * i % 2 = 0 by lia, show (2 * i + 1) % 2 ≠ 0 by lia, ↓reduceIte,
-      show 2 * i / 2 = i by lia, show (2 * i + 1) / 2 = i by lia]
+    rw [show 2 * (m + 1) = 2 * m + 1 + 1 by lia -filterFacts +splitMatch, diagTail, diagTail,
+      show 2 * i + 1 + 1 = 2 * (i + 1) by lia -filterFacts +splitMatch, ih, diagSum, diagLimb, diagLimb]
+    simp only [show 2 * i % 2 = 0 by lia -filterFacts +splitMatch, show (2 * i + 1) % 2 ≠ 0 by lia -filterFacts +splitMatch, ↓reduceIte,
+      show 2 * i / 2 = i by lia -filterFacts +splitMatch, show (2 * i + 1) / 2 = i by lia -filterFacts +splitMatch]
     have := Nat.mod_add_div (sqLimb a i * sqLimb a i) (2 ^ 64)
     generalize sqLimb a i * sqLimb a i = X at *
     generalize diagSum a (i + 1) m = D
@@ -114,15 +114,15 @@ private theorem sqrDiagStep_spec (a : USlice) (n : USize)
       2 * x.toNat + diagLimb a k.toNat + c.toNat := by
   have hk := USize.lt_iff_toNat_lt.1 h
   have hk2 : (k / 2).toNat = k.toNat / 2 := by rw [USize.toNat_div, toNat_two]
-  have hy : (a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia)).toNat =
+  have hy : (a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia -filterFacts +splitMatch)).toNat =
       sqLimb a (k.toNat / 2) := by
     rw [USlice.getElem_eq_getElem!, hk2, sqLimb]
   have hpar : (k % 2 = 0) ↔ k.toNat % 2 = 0 := by
     rw [← USize.toNat_inj, USize.toNat_mod, toNat_two, USize.toNat_zero]
-  have hd : (if k % 2 = 0 then a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia) *
-      a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia) else
-      (a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia)).mulh
-        (a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia))).toNat = diagLimb a k.toNat := by
+  have hd : (if k % 2 = 0 then a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia -filterFacts +splitMatch) *
+      a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia -filterFacts +splitMatch) else
+      (a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia -filterFacts +splitMatch)).mulh
+        (a[k / 2]'(by rw [USize.lt_iff_toNat_lt, hk2]; lia -filterFacts +splitMatch))).toNat = diagLimb a k.toNat := by
     rw [diagLimb]
     by_cases hp : k % 2 = 0
     · simp only [hp, ↓reduceIte, hpar.1 hp, UInt64.toNat_mul, hy]
@@ -137,7 +137,7 @@ private theorem sqrDiagStep_spec (a : USlice) (n : USize)
   generalize x.toNat = x at *
   generalize c.toNat = c at *
   generalize d.toNat = d at *
-  lia
+  lia -filterFacts +splitMatch
 
 /-- The diagonal pass from limb `j` on, by `foldUInPlace`. -/
 private theorem diag_spec (a : USlice) (n : USize) (hn : n.toNat ≤ a.size.toNat + a.size.toNat)
@@ -161,23 +161,23 @@ private theorem diag_spec (a : USlice) (n : USize) (hn : n.toNat ≤ a.size.toNa
     simp only [p] at ih₁ ih₂ ih₃
     rw [hj₁] at ih₂ ih₃
     simp only [UInt64Array.size_uset] at ih₁
-    have hv := ih₂ (rs.toNat + j.toNat) (.inl (by lia))
+    have hv := ih₂ (rs.toNat + j.toNat) (.inl (by lia -filterFacts +splitMatch))
     rw [getElem!_uset, hidx] at hv
     simp only [↓reduceIte] at hv
     have hr' : (arr.uset (rs + j) (sqrDiagStep a n hn j h (arr.uget (rs + j) (hr.uset_bound h)) c).1
         (hr.uset_bound h)).valAt (rs.toNat + (j.toNat + 1))
         (n.toNat - (j.toNat + 1)) =
           arr.valAt (rs.toNat + (j.toNat + 1)) (n.toNat - (j.toNat + 1)) :=
-      UInt64Array.valAt_congr _ fun i hi _ => by rw [getElem!_uset]; simp only [hidx]; split <;> lia
+      UInt64Array.valAt_congr _ fun i hi _ => by rw [getElem!_uset]; simp only [hidx]; split <;> lia -filterFacts +splitMatch
     have hx : arr.uget (rs + j) (hr.uset_bound h) = arr[rs.toNat + j.toNat]! := by
       rw [uget_eq_getElem!, hidx]
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
-    · rw [ih₂ i (by lia), getElem!_uset]
+    · rw [ih₂ i (by lia -filterFacts +splitMatch), getElem!_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts +splitMatch
     · rw [hr'] at ih₃
-      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
-      rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc] at ih₃
+      obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia -filterFacts +splitMatch⟩
+      rw [show n.toNat - (j.toNat + 1) = k by lia -filterFacts +splitMatch, ← Nat.add_assoc] at ih₃
       rw [hk, UInt64Array.valAt_succ, UInt64Array.valAt_succ, hv, diagTail, ← hx,
         Nat.mul_succ, Nat.pow_add]
       have := sqrDiagStep_spec a n hn j h (arr.uget (rs + j) (hr.uset_bound h)) c
@@ -191,7 +191,7 @@ private theorem diag_spec (a : USlice) (n : USize) (hn : n.toNat ≤ a.size.toNa
       grind
   | case2 arr hr j c h =>
     rw [foldUInPlace_ge _ _ _ _ _ _ _ h]
-    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia
+    have : n.toNat - j.toNat = 0 := by have := USize.lt_iff_toNat_lt (a := j) (b := n); lia -filterFacts +splitMatch
     simp [this, diagTail]
 
 /-! ## The cross products -/
@@ -199,11 +199,11 @@ private theorem diag_spec (a : USlice) (n : USize) (hn : n.toNat ≤ a.size.toNa
 private theorem MulBound.toNat_add {arr : UInt64Array} {rs : USize} {n : Nat}
     (hr : MulBound arr rs n n) {i : USize} (hi : i.toNat ≤ n) :
     (rs + i).toNat = rs.toNat + i.toNat :=
-  USize.toNat_add_of_lt (by lia)
+  USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)
 
 private theorem MulBound.toNat_one {arr : UInt64Array} {rs : USize} {n : Nat}
     (hr : MulBound arr rs n n) {i : USize} (hi : i.toNat < n) : (i + 1).toNat = i.toNat + 1 := by
-  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one]
+  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts +splitMatch), USize.toNat_one]
 
 /--
 Row `i` of `sqrRowsLoop` by `addMul1LoopK`: the carry goes to its limb inside the continuation,
@@ -213,13 +213,13 @@ so that it is never boxed, and the row returns the array with its size.
     (hr : MulBound arr rs a.size.toNat a.size.toNat) (i : USize) (hi : i.toNat ≤ a.size.toNat)
     (h : i + 1 < a.size) (hi' : i.toNat < a.size.toNat) : {arr' : UInt64Array // arr'.size = arr.size} :=
   addMul1LoopK arr.size arr rfl (rs + i) a a.size (USize.le_iff_toNat_le.2 (Nat.le_refl _))
-    (by rw [LoopBound, hr.toNat_add hi]; constructor <;> lia)
+    (by rw [LoopBound, hr.toNat_add hi]; constructor <;> lia -filterFacts +splitMatch)
     (a[i]'(USize.lt_iff_toNat_lt.2 hi')) (i + 1) 0 fun arr' h' c =>
       ⟨arr'.uset (rs + i + a.size) c (by
-          rw [h', USize.toNat_add_of_lt (by rw [hr.toNat_add hi]; lia), hr.toNat_add hi]
+          rw [h', USize.toNat_add_of_lt (by rw [hr.toNat_add hi]; lia -filterFacts +splitMatch), hr.toNat_add hi]
           have := USize.lt_iff_toNat_lt.1 h
           rw [hr.toNat_one hi'] at this
-          lia), by rw [size_uset, h']⟩
+          lia -filterFacts +splitMatch), by rw [size_uset, h']⟩
 
 private theorem sqrRowK_eq (arr : UInt64Array) (rs : USize) (a : USlice)
     (hr : MulBound arr rs a.size.toNat a.size.toNat) (i : USize) (hi : i.toNat ≤ a.size.toNat)
@@ -242,17 +242,17 @@ def sqrRowsLoop (arr : UInt64Array) (rs : USize) (a : USlice)
   if h : i + 1 < a.size then
     have hi' : i.toNat < a.size.toNat := by
       have := USize.lt_iff_toNat_lt.1 h
-      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one] at this
-      lia
+      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts +splitMatch), USize.toNat_one] at this
+      lia -filterFacts +splitMatch
     let p := sqrRowK arr rs a hr i hi h hi'
     sqrRowsLoop p.1 rs a (by simp only [MulBound, p.2]; exact hr) (i + 1)
-      (by rw [hr.toNat_one hi']; lia)
+      (by rw [hr.toNat_one hi']; lia -filterFacts +splitMatch)
   else
     arr
 termination_by a.size.toNat - i.toNat
 decreasing_by
   rw [hr.toNat_one hi']
-  lia
+  lia -filterFacts +splitMatch
 
 private theorem sqrRowsLoop_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     (hr : MulBound arr rs a.size.toNat a.size.toNat) (i : USize) (hi : i.toNat ≤ a.size.toNat) :
@@ -272,13 +272,13 @@ private theorem sqrRowsLoop_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     have hI₂ := USize.lt_iff_toNat_lt.1 h
     rw [hI₁] at hI₂
     have htop : (rs + i + a.size).toNat = rs.toNat + i.toNat + a.size.toNat := by
-      rw [USize.toNat_add_of_lt (by rw [hrow]; lia), hrow]
+      rw [USize.toNat_add_of_lt (by rw [hrow]; lia -filterFacts +splitMatch), hrow]
     obtain ⟨hp₁, hp₂, hp₃⟩ := addMul1Loop_spec arr (rs + i) a a.size
       (USize.le_iff_toNat_le.2 (Nat.le_refl _))
-      (by rw [LoopBound, hrow]; constructor <;> lia) (a[i]'(USize.lt_iff_toNat_lt.2 hi')) (i + 1) 0
+      (by rw [LoopBound, hrow]; constructor <;> lia -filterFacts +splitMatch) (a[i]'(USize.lt_iff_toNat_lt.2 hi')) (i + 1) 0
     simp only [hrow, hI₁, UInt64.toNat_zero, Nat.add_zero] at hp₂ hp₃
-    have e := sqrRowK_eq arr rs a hr i hi h hi' (by rw [LoopBound, hrow]; constructor <;> lia)
-      (by rw [hp₁, htop]; lia)
+    have e := sqrRowK_eq arr rs a hr i hi h hi' (by rw [LoopBound, hrow]; constructor <;> lia -filterFacts +splitMatch)
+      (by rw [hp₁, htop]; lia -filterFacts +splitMatch)
     simp only [show p = sqrRowK arr rs a hr i hi h hi' from rfl] at ih
     obtain ⟨ih₁, ih₂, ih₃⟩ := ih
     generalize sqrRowsLoop (sqrRowK arr rs a hr i hi h hi').1 rs a _ (i + 1) _ = X at ih₁ ih₂ ih₃ ⊢
@@ -286,25 +286,25 @@ private theorem sqrRowsLoop_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     simp only [size_uset] at ih₁
     rw [hI₁] at ih₂ ih₃
     refine ⟨ih₁.trans hp₁, fun k hk => ?_, fun _ => ?_⟩
-    · rw [ih₂ k (by lia), getElem!_uset, htop]
-      simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia, ↓reduceIte]
-      exact hp₂ k (by lia)
-    · rw [ih₃ (by lia)]
+    · rw [ih₂ k (by lia -filterFacts +splitMatch), getElem!_uset, htop]
+      simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia -filterFacts +splitMatch, ↓reduceIte]
+      exact hp₂ k (by lia -filterFacts +splitMatch)
+    · rw [ih₃ (by lia -filterFacts +splitMatch)]
       generalize hp : addMul1Loop arr (rs + i) a a.size _ _ _ (i + 1) 0 = p at *
       -- The new row: the limbs below it, the row itself, and its carry.
-      have hlow : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia)).valAt rs.toNat
+      have hlow : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia -filterFacts +splitMatch)).valAt rs.toNat
           (2 * i.toNat + 1) = arr.valAt rs.toNat (2 * i.toNat + 1) :=
         UInt64Array.valAt_congr _ fun k _ hk => by
           rw [getElem!_uset, htop]
-          simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia, ↓reduceIte]
-          exact hp₂ k (by lia)
-      have hrow' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia)).valAt
+          simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia -filterFacts +splitMatch, ↓reduceIte]
+          exact hp₂ k (by lia -filterFacts +splitMatch)
+      have hrow' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia -filterFacts +splitMatch)).valAt
           (rs.toNat + i.toNat + (i.toNat + 1)) (a.size.toNat - (i.toNat + 1)) =
           p.1.valAt (rs.toNat + i.toNat + (i.toNat + 1)) (a.size.toNat - (i.toNat + 1)) :=
         UInt64Array.valAt_congr _ fun k _ hk => by
           rw [getElem!_uset, htop]
-          simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia, ↓reduceIte]
-      have htop' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia))[rs.toNat + i.toNat +
+          simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia -filterFacts +splitMatch, ↓reduceIte]
+      have htop' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia -filterFacts +splitMatch))[rs.toNat + i.toNat +
           a.size.toNat]! = p.2 := by
         rw [getElem!_uset, htop]
         simp
@@ -315,29 +315,29 @@ private theorem sqrRowsLoop_spec (arr : UInt64Array) (rs : USize) (a : USlice)
                 arr'[rs.toNat + i.toNat + a.size.toNat]!.toNat) := by
         intro arr'
         rw [show a.size.toNat + (i.toNat + 1) = 2 * i.toNat + 1 +
-            (a.size.toNat - (i.toNat + 1) + 1) by lia,
+            (a.size.toNat - (i.toNat + 1) + 1) by lia -filterFacts +splitMatch,
           UInt64Array.valAt_add arr' rs.toNat (2 * i.toNat + 1),
           UInt64Array.valAt_add arr' (rs.toNat + (2 * i.toNat + 1))
             (a.size.toNat - (i.toNat + 1)) 1,
           UInt64Array.valAt_one,
-          show rs.toNat + (2 * i.toNat + 1) = rs.toNat + i.toNat + (i.toNat + 1) by lia,
+          show rs.toNat + (2 * i.toNat + 1) = rs.toNat + i.toNat + (i.toNat + 1) by lia -filterFacts +splitMatch,
           show rs.toNat + i.toNat + (i.toNat + 1) + (a.size.toNat - (i.toNat + 1)) =
-            rs.toNat + i.toNat + a.size.toNat by lia]
+            rs.toNat + i.toNat + a.size.toNat by lia -filterFacts +splitMatch]
       have hsplit₀ : arr.valAt rs.toNat (a.size.toNat + i.toNat) =
           arr.valAt rs.toNat (2 * i.toNat + 1) + 2 ^ (64 * (2 * i.toNat + 1)) *
             arr.valAt (rs.toNat + i.toNat + (i.toNat + 1)) (a.size.toNat - (i.toNat + 1)) := by
-        rw [show a.size.toNat + i.toNat = 2 * i.toNat + 1 + (a.size.toNat - (i.toNat + 1)) by lia,
+        rw [show a.size.toNat + i.toNat = 2 * i.toNat + 1 + (a.size.toNat - (i.toNat + 1)) by lia -filterFacts +splitMatch,
           UInt64Array.valAt_add, show rs.toNat + (2 * i.toNat + 1) =
-            rs.toNat + i.toNat + (i.toNat + 1) by lia]
+            rs.toNat + i.toNat + (i.toNat + 1) by lia -filterFacts +splitMatch]
       rw [hsplit, hlow, hrow', htop', hsplit₀]
       have hc : crossSum a i.toNat (a.size.toNat - i.toNat) =
           sqLimb a i.toNat * sqTail a (i.toNat + 1) +
             2 ^ 128 * crossSum a (i.toNat + 1) (a.size.toNat - (i.toNat + 1)) := by
-        rw [show a.size.toNat - i.toNat = a.size.toNat - (i.toNat + 1) + 1 by lia, crossSum]
+        rw [show a.size.toNat - i.toNat = a.size.toNat - (i.toNat + 1) + 1 by lia -filterFacts +splitMatch, crossSum]
       have hx : (a[i]'(USize.lt_iff_toNat_lt.2 hi')).toNat = sqLimb a i.toNat := by
         rw [USlice.getElem_eq_getElem!, sqLimb]
       rw [hx, ← sqTail] at hp₃
-      rw [hc, show 2 * (i.toNat + 1) + 1 = 2 * i.toNat + 1 + 2 by lia, Nat.mul_add 64 _ 2,
+      rw [hc, show 2 * (i.toNat + 1) + 1 = 2 * i.toNat + 1 + 2 by lia -filterFacts +splitMatch, Nat.mul_add 64 _ 2,
         Nat.pow_add]
       generalize p.1.valAt _ _ = R at *
       generalize p.2.toNat = c at *
@@ -354,13 +354,13 @@ private theorem sqrRowsLoop_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     simp only [h, ↓reduceDIte]
     refine ⟨by simp, by simp, fun hI => ?_⟩
     have hI' : i.toNat + 1 = a.size.toNat := by
-      have hI₁ := hr.toNat_one (i := i) (by lia)
+      have hI₁ := hr.toNat_one (i := i) (by lia -filterFacts +splitMatch)
       have := mt (USize.lt_iff_toNat_lt (a := i + 1) (b := a.size)).2 h
       rw [hI₁] at this
-      lia
-    rw [show a.size.toNat - i.toNat = 1 by lia, crossSum, crossSum,
-      show i.toNat + 1 = a.size.toNat by lia, sqTail_size,
-      show a.size.toNat + i.toNat = 2 * a.size.toNat - 1 by lia]
+      lia -filterFacts +splitMatch
+    rw [show a.size.toNat - i.toNat = 1 by lia -filterFacts +splitMatch, crossSum, crossSum,
+      show i.toNat + 1 = a.size.toNat by lia -filterFacts +splitMatch, sqTail_size,
+      show a.size.toNat + i.toNat = 2 * a.size.toNat - 1 by lia -filterFacts +splitMatch]
     simp
 
 /-! ### Two rows per pass -/
@@ -392,13 +392,13 @@ private theorem sqr2_facts {arr : UInt64Array} {rs : USize} {a : USlice}
   have h₂ := USize.lt_iff_toNat_lt.1 h
   have hm := hr
   rw [MulBound] at hm
-  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one, h₁] at h₂
-  have hrow := hr.toNat_add (i := i) (by lia)
+  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts +splitMatch), USize.toNat_one, h₁] at h₂
+  have hrow := hr.toNat_add (i := i) (by lia -filterFacts +splitMatch)
   have htop : (rs + i + a.size).toNat = rs.toNat + i.toNat + a.size.toNat := by
-    rw [USize.toNat_add_of_lt (by rw [hrow]; lia), hrow]
-  refine ⟨by rw [hrow]; lia, by rw [h₁]; lia, h₁, ?_, by lia, hrow, htop, ?_, hm.1, hm.2⟩
-  · rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, h₁]; lia), USize.toNat_one, h₁]
-  · rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, htop]; lia), USize.toNat_one, htop]
+    rw [USize.toNat_add_of_lt (by rw [hrow]; lia -filterFacts +splitMatch), hrow]
+  refine ⟨by rw [hrow]; lia -filterFacts +splitMatch, by rw [h₁]; lia -filterFacts +splitMatch, h₁, ?_, by lia -filterFacts +splitMatch, hrow, htop, ?_, hm.1, hm.2⟩
+  · rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, h₁]; lia -filterFacts +splitMatch), USize.toNat_one, h₁]
+  · rw [USize.toNat_add_of_lt (by rw [USize.toNat_one, htop]; lia -filterFacts +splitMatch), USize.toNat_one, htop]
 
 /--
 Rows `i` and `i + 1` of the cross products in one pass, like GMP's `mpn_addmul_2`, as an
@@ -439,15 +439,15 @@ private theorem sqrRow2K_spec (arr : UInt64Array) (rs : USize) (a : USlice)
           crossSum a i.toNat 2 := by
   obtain ⟨hw, h1, hI₁, hI₂, hI, hrow, htop, htop1, hm1, hm2⟩ := sqr2_facts hr hi' h
   have lb : ∀ arr' : UInt64Array, arr'.size = arr.size → LoopBound arr' (rs + i) a.size :=
-    fun arr' hs => by rw [LoopBound, hs, hrow]; constructor <;> lia
+    fun arr' hs => by rw [LoopBound, hs, hrow]; constructor <;> lia -filterFacts +splitMatch
   have e := fun (γ : Type) (k : UInt64 → UInt64 → InPlace.Tail arr.size γ) arr' hs c =>
     run_addMul2Loop a (a[i]'(USize.lt_iff_toNat_lt.2 hi')) (a[i + 1]'(USize.lt_iff_toNat_lt.2 h1))
       (rs + i) (i + 1 + 1) hw k arr' (lb arr' hs) (i + 1 + 1) (Nat.le_refl _) c hs
   simp only [sqrRow2K, runInPlaceThenOf_eq, InPlace.Tail.run_readThen, InPlace.Tail.run_writeThen,
     InPlace.Tail.forIn2_eq, InPlace.Tail.run_done, e]
   have hfirst : (rs + i + (i + 1)).toNat = rs.toNat + 2 * i.toNat + 1 := by
-    rw [USize.toNat_add_of_lt (by rw [hrow, hI₁]; lia), hrow, hI₁]; lia
-  have hb₁ : (rs + i + (i + 1)).toNat < arr.size := by rw [hfirst]; lia
+    rw [USize.toNat_add_of_lt (by rw [hrow, hI₁]; lia -filterFacts +splitMatch), hrow, hI₁]; lia -filterFacts +splitMatch
+  have hb₁ : (rs + i + (i + 1)).toNat < arr.size := by rw [hfirst]; lia -filterFacts +splitMatch
   have hz' : arr[(rs + i + (i + 1)).toNat]! = arr[(rs + i + (i + 1)).toNat]'hb₁ :=
     getElem!_eq_getElem _ _ hb₁
   generalize arr[(rs + i + (i + 1)).toNat]'hb₁ = z at hz' ⊢
@@ -468,9 +468,9 @@ private theorem sqrRow2K_spec (arr : UInt64Array) (rs : USize) (a : USlice)
   rw [← hQ] at q₁ q₂ q₃
   simp only [← hQ]
   rw [size_set] at q₁
-  have hQ₁ : (rs + i + a.size).toNat < Q.1.size := by rw [q₁, htop]; lia
+  have hQ₁ : (rs + i + a.size).toNat < Q.1.size := by rw [q₁, htop]; lia -filterFacts +splitMatch
   have hQ₂ : (rs + i + a.size + 1).toNat < (Q.1.set (rs + i + a.size).toNat Q.2.1 hQ₁).size := by
-    rw [size_set, q₁, htop1]; lia
+    rw [size_set, q₁, htop1]; lia -filterFacts +splitMatch
   have hgp : ∀ k, ((Q.1.set (rs + i + a.size).toNat Q.2.1 hQ₁).set (rs + i + a.size + 1).toNat
       Q.2.2 hQ₂)[k]! = if k = rs.toNat + i.toNat + a.size.toNat + 1 then Q.2.2 else
         if k = rs.toNat + i.toNat + a.size.toNat then Q.2.1 else Q.1[k]! := by
@@ -480,37 +480,37 @@ private theorem sqrRow2K_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     · simp [e₁]
     · by_cases e₂ : k = rs.toNat + i.toNat + a.size.toNat
       · simp [e₂]
-      · simp only [e₁, e₂, ↓reduceIte, show ¬ rs.toNat + i.toNat + a.size.toNat + 1 = k by lia,
-          show ¬ rs.toNat + i.toNat + a.size.toNat = k by lia]
+      · simp only [e₁, e₂, ↓reduceIte, show ¬ rs.toNat + i.toNat + a.size.toNat + 1 = k by lia -filterFacts +splitMatch,
+          show ¬ rs.toNat + i.toNat + a.size.toNat = k by lia -filterFacts +splitMatch]
   refine ⟨by rw [size_set, size_set, q₁], fun k hk => ?_, ?_⟩
-  · rw [hgp, ite_ne _ _ (by lia), ite_ne _ _ (by lia), q₂ k (by lia), hA₁, hfirst,
-      ite_ne _ _ (by lia)]
+  · rw [hgp, ite_ne _ _ (by lia -filterFacts +splitMatch), ite_ne _ _ (by lia -filterFacts +splitMatch), q₂ k (by lia -filterFacts +splitMatch), hA₁, hfirst,
+      ite_ne _ _ (by lia -filterFacts +splitMatch)]
   · -- The window: the first limb, the pass, and the two carries.
     generalize ((Q.1.set (rs + i + a.size).toNat Q.2.1 hQ₁).set (rs + i + a.size + 1).toNat
       Q.2.2 hQ₂) = P at hgp ⊢
     have hp₀ : P[rs.toNat + 2 * i.toNat + 1]! = W.1 := by
-      rw [hgp, ite_ne _ _ (by lia), ite_ne _ _ (by lia), q₂ _ (.inl (by lia)), hA₁, hfirst,
+      rw [hgp, ite_ne _ _ (by lia -filterFacts +splitMatch), ite_ne _ _ (by lia -filterFacts +splitMatch), q₂ _ (.inl (by lia -filterFacts +splitMatch)), hA₁, hfirst,
         ite_eq' _ _ rfl]
     have hpt : P.valAt (rs.toNat + i.toNat + a.size.toNat) 2 =
         Q.2.1.toNat + 2 ^ 64 * Q.2.2.toNat := by
-      rw [UInt64Array.valAt_succ, UInt64Array.valAt_one, hgp, hgp, ite_ne _ _ (by lia),
+      rw [UInt64Array.valAt_succ, UInt64Array.valAt_one, hgp, hgp, ite_ne _ _ (by lia -filterFacts +splitMatch),
         ite_eq' _ _ rfl, ite_eq' _ _ rfl]
     have hmid : P.valAt (rs.toNat + i.toNat + (i.toNat + 2)) (a.size.toNat - (i.toNat + 2)) =
         Q.1.valAt (rs.toNat + i.toNat + (i.toNat + 2)) (a.size.toNat - (i.toNat + 2)) :=
-      UInt64Array.valAt_congr _ fun k _ hk => by rw [hgp, ite_ne _ _ (by lia), ite_ne _ _ (by lia)]
+      UInt64Array.valAt_congr _ fun k _ hk => by rw [hgp, ite_ne _ _ (by lia -filterFacts +splitMatch), ite_ne _ _ (by lia -filterFacts +splitMatch)]
     have hmid₁ : (arr.set (rs + i + (i + 1)).toNat W.1 hb₁).valAt
         (rs.toNat + i.toNat + (i.toNat + 2)) (a.size.toNat - (i.toNat + 2)) =
         arr.valAt (rs.toNat + i.toNat + (i.toNat + 2)) (a.size.toNat - (i.toNat + 2)) :=
-      UInt64Array.valAt_congr _ fun k _ hk => by rw [hA₁, hfirst, ite_ne _ _ (by lia)]
-    rw [show a.size.toNat - i.toNat + 1 = 1 + (a.size.toNat - (i.toNat + 2) + 2) by lia,
+      UInt64Array.valAt_congr _ fun k _ hk => by rw [hA₁, hfirst, ite_ne _ _ (by lia -filterFacts +splitMatch)]
+    rw [show a.size.toNat - i.toNat + 1 = 1 + (a.size.toNat - (i.toNat + 2) + 2) by lia -filterFacts +splitMatch,
       UInt64Array.valAt_add, UInt64Array.valAt_add _ _ (a.size.toNat - (i.toNat + 2)) 2,
       UInt64Array.valAt_one, hp₀,
-      show rs.toNat + 2 * i.toNat + 1 + 1 = rs.toNat + i.toNat + (i.toNat + 2) by lia, hmid,
+      show rs.toNat + 2 * i.toNat + 1 + 1 = rs.toNat + i.toNat + (i.toNat + 2) by lia -filterFacts +splitMatch, hmid,
       show rs.toNat + i.toNat + (i.toNat + 2) + (a.size.toNat - (i.toNat + 2)) =
-        rs.toNat + i.toNat + a.size.toNat by lia, hpt,
-      show a.size.toNat - i.toNat - 1 = 1 + (a.size.toNat - (i.toNat + 2)) by lia,
+        rs.toNat + i.toNat + a.size.toNat by lia -filterFacts +splitMatch, hpt,
+      show a.size.toNat - i.toNat - 1 = 1 + (a.size.toNat - (i.toNat + 2)) by lia -filterFacts +splitMatch,
       UInt64Array.valAt_add, UInt64Array.valAt_one, ← hfirst, hz', hfirst,
-      show rs.toNat + 2 * i.toNat + 1 + 1 = rs.toNat + i.toNat + (i.toNat + 2) by lia]
+      show rs.toNat + 2 * i.toNat + 1 + 1 = rs.toNat + i.toNat + (i.toNat + 2) by lia -filterFacts +splitMatch]
     rw [hmid₁] at q₃
     -- The cross products of rows `i` and `i + 1`.
     have hx₀ : (a[i]'(USize.lt_iff_toNat_lt.2 hi')).toNat = sqLimb a i.toNat := by
@@ -523,7 +523,7 @@ private theorem sqrRow2K_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     rw [hx₀, hx₁] at hW
     simp only [UInt64.toNat_zero, Nat.mul_zero, Nat.add_zero] at hW
     simp only [crossSum, Nat.mul_zero, Nat.add_zero]
-    rw [sqTail_succ a (i.toNat + 1) (by lia)]
+    rw [sqTail_succ a (i.toNat + 1) (by lia -filterFacts +splitMatch)]
     generalize Q.1.valAt _ _ = R at *
     generalize arr.valAt _ _ = R₀ at *
     generalize sqTail a (i.toNat + 2) = T at *
@@ -548,12 +548,12 @@ def sqrRowsLoop2 (arr : UInt64Array) (rs : USize) (a : USlice)
   if h : i + 1 < a.size then
     have hi' : i.toNat < a.size.toNat := by
       have := USize.lt_iff_toNat_lt.1 h
-      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one] at this
-      lia
+      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts +splitMatch), USize.toNat_one] at this
+      lia -filterFacts +splitMatch
     if h' : i + 1 + 1 < a.size then
       let p := sqrRow2K arr rs a hr i hi' h'
       sqrRowsLoop2 p.1 rs a (by simp only [MulBound, p.2]; exact hr) (i + 1 + 1)
-        (by have := (sqr2_facts hr hi' h').2.2.2; lia)
+        (by have := (sqr2_facts hr hi' h').2.2.2; lia -filterFacts +splitMatch)
     else
       (sqrRowK arr rs a hr i hi h hi').1
   else
@@ -561,7 +561,7 @@ def sqrRowsLoop2 (arr : UInt64Array) (rs : USize) (a : USlice)
 termination_by a.size.toNat - i.toNat
 decreasing_by
   have := (sqr2_facts hr hi' h').2.2.2
-  lia
+  lia -filterFacts +splitMatch
 
 private theorem sqrRowsLoop2_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     (hr : MulBound arr rs a.size.toNat a.size.toNat) (i : USize) (hi : i.toNat ≤ a.size.toNat) :
@@ -583,18 +583,18 @@ private theorem sqrRowsLoop2_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     rw [hI₂] at ih₂ ih₃
     generalize sqrRowsLoop2 (sqrRow2K arr rs a hr i hi' h').1 rs a _ (i + 1 + 1) _ = X at ih₁ ih₂ ih₃ ⊢
     generalize (sqrRow2K arr rs a hr i hi' h').1 = P at p₁ p₂ p₃ ih₁ ih₂ ih₃
-    refine ⟨ih₁.trans p₁, fun k hk => by rw [ih₂ k (by lia), p₂ k (by lia)], fun _ => ?_⟩
-    rw [ih₃ (by lia)]
+    refine ⟨ih₁.trans p₁, fun k hk => by rw [ih₂ k (by lia -filterFacts +splitMatch), p₂ k (by lia -filterFacts +splitMatch)], fun _ => ?_⟩
+    rw [ih₃ (by lia -filterFacts +splitMatch)]
     have hlow : P.valAt rs.toNat (2 * i.toNat + 1) = arr.valAt rs.toNat (2 * i.toNat + 1) :=
-      UInt64Array.valAt_congr _ fun k _ hk => p₂ k (.inl (by lia))
-    rw [show a.size.toNat + (i.toNat + 2) = 2 * i.toNat + 1 + (a.size.toNat - i.toNat + 1) by lia,
+      UInt64Array.valAt_congr _ fun k _ hk => p₂ k (.inl (by lia -filterFacts +splitMatch))
+    rw [show a.size.toNat + (i.toNat + 2) = 2 * i.toNat + 1 + (a.size.toNat - i.toNat + 1) by lia -filterFacts +splitMatch,
       UInt64Array.valAt_add P rs.toNat (2 * i.toNat + 1), hlow, ← Nat.add_assoc, p₃,
-      show a.size.toNat + i.toNat = 2 * i.toNat + 1 + (a.size.toNat - i.toNat - 1) by lia,
+      show a.size.toNat + i.toNat = 2 * i.toNat + 1 + (a.size.toNat - i.toNat - 1) by lia -filterFacts +splitMatch,
       UInt64Array.valAt_add arr rs.toNat (2 * i.toNat + 1), ← Nat.add_assoc,
-      show a.size.toNat - i.toNat = a.size.toNat - (i.toNat + 2) + 1 + 1 by lia]
+      show a.size.toNat - i.toNat = a.size.toNat - (i.toNat + 2) + 1 + 1 by lia -filterFacts +splitMatch]
     simp only [crossSum, Nat.mul_zero, Nat.add_zero]
-    rw [show i.toNat + 1 + 1 = i.toNat + 2 by lia,
-      show 64 * (2 * (i.toNat + 2) + 1) = 64 * (2 * i.toNat + 1) + 128 + 128 by lia,
+    rw [show i.toNat + 1 + 1 = i.toNat + 2 by lia -filterFacts +splitMatch,
+      show 64 * (2 * (i.toNat + 2) + 1) = 64 * (2 * i.toNat + 1) + 128 + 128 by lia -filterFacts +splitMatch,
       Nat.pow_add, Nat.pow_add]
     generalize crossSum a (i.toNat + 2) _ = C
     generalize arr.valAt _ (a.size.toNat - i.toNat - 1) = R
@@ -628,9 +628,9 @@ private theorem sqrRowsLoop2_spec (arr : UInt64Array) (rs : USize) (a : USlice)
 /-- Limb `rs` cleared, then row 0, `a₀` times the limbs of `a` above it, from limb `rs + 1` on. -/
 def sqrRow0 (arr : UInt64Array) (rs : USize) (a : USlice)
     (hb : MulBound arr rs a.size.toNat a.size.toNat) (ha : 0 < a.size) : UInt64Array :=
-  let arr₀ := arr.uset rs 0 (by rw [MulBound] at hb; have := USize.lt_iff_toNat_lt.1 ha; lia)
+  let arr₀ := arr.uset rs 0 (by rw [MulBound] at hb; have := USize.lt_iff_toNat_lt.1 ha; lia -filterFacts +splitMatch)
   let p := mul1Loop arr₀ rs a a.size (USize.le_iff_toNat_le.2 (Nat.le_refl _))
-    (by simp only [arr₀, LoopBound, size_uset]; rw [MulBound] at hb; constructor <;> lia)
+    (by simp only [arr₀, LoopBound, size_uset]; rw [MulBound] at hb; constructor <;> lia -filterFacts +splitMatch)
     (a[(0 : USize)]'ha) 1 0
   p.1.uset (rs + a.size) p.2 (by
     simp only [p, size_mul1Loop, arr₀, size_uset]
@@ -638,7 +638,7 @@ def sqrRow0 (arr : UInt64Array) (rs : USize) (a : USlice)
     rw [MulBound] at hb
     have := USize.lt_iff_toNat_lt.1 ha
     rw [USize.toNat_zero] at this
-    lia)
+    lia -filterFacts +splitMatch)
 
 private theorem sqrRow0_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     (hb : MulBound arr rs a.size.toNat a.size.toNat) (ha : 0 < a.size) :
@@ -651,9 +651,9 @@ private theorem sqrRow0_spec (arr : UInt64Array) (rs : USize) (a : USlice)
   have hm := hb
   rw [MulBound] at hm
   have hi := hb.toNat_add (i := a.size) (Nat.le_refl _)
-  obtain ⟨hp₁, hp₂, hp₃⟩ := mul1Loop_spec (arr.uset rs 0 (by lia)) rs a a.size
+  obtain ⟨hp₁, hp₂, hp₃⟩ := mul1Loop_spec (arr.uset rs 0 (by lia -filterFacts +splitMatch)) rs a a.size
     (USize.le_iff_toNat_le.2 (Nat.le_refl _))
-    (by simp only [LoopBound, size_uset]; constructor <;> lia)
+    (by simp only [LoopBound, size_uset]; constructor <;> lia -filterFacts +splitMatch)
     (a[(0 : USize)]'ha) 1 0
   simp only [USize.toNat_one, UInt64.toNat_zero, Nat.add_zero, size_uset] at hp₁ hp₂ hp₃
   have hx : (a[(0 : USize)]'ha).toNat = sqLimb a 0 := by
@@ -662,18 +662,18 @@ private theorem sqrRow0_spec (arr : UInt64Array) (rs : USize) (a : USlice)
   refine ⟨by simp [sqrRow0, hp₁], fun k hk => ?_, ?_⟩
   · simp only [sqrRow0]
     rw [getElem!_uset, hi]
-    simp only [show ¬(rs.toNat + a.size.toNat = k) by lia, ↓reduceIte]
-    rw [hp₂ k (by lia), getElem!_uset]
-    simp only [show ¬(rs.toNat = k) by lia, ↓reduceIte]
+    simp only [show ¬(rs.toNat + a.size.toNat = k) by lia -filterFacts +splitMatch, ↓reduceIte]
+    rw [hp₂ k (by lia -filterFacts +splitMatch), getElem!_uset]
+    simp only [show ¬(rs.toNat = k) by lia -filterFacts +splitMatch, ↓reduceIte]
   · simp only [sqrRow0]
-    rw [show a.size.toNat + 1 = 1 + ((a.size.toNat - 1) + 1) by lia, UInt64Array.valAt_add,
+    rw [show a.size.toNat + 1 = 1 + ((a.size.toNat - 1) + 1) by lia -filterFacts +splitMatch, UInt64Array.valAt_add,
       UInt64Array.valAt_add, UInt64Array.valAt_one, UInt64Array.valAt_one, getElem!_uset,
       getElem!_uset, hi]
-    simp only [show ¬(rs.toNat + a.size.toNat = rs.toNat) by lia,
-      show rs.toNat + 1 + (a.size.toNat - 1) = rs.toNat + a.size.toNat by lia, ↓reduceIte]
-    rw [hp₂ _ (.inl (by lia)), getElem!_uset]
+    simp only [show ¬(rs.toNat + a.size.toNat = rs.toNat) by lia -filterFacts +splitMatch,
+      show rs.toNat + 1 + (a.size.toNat - 1) = rs.toNat + a.size.toNat by lia -filterFacts +splitMatch, ↓reduceIte]
+    rw [hp₂ _ (.inl (by lia -filterFacts +splitMatch)), getElem!_uset]
     simp only [↓reduceIte, UInt64.toNat_zero, Nat.zero_add]
-    rw [valAt_uset_of _ _ _ _ _ _ (.inr (by rw [hi]; lia))]
+    rw [valAt_uset_of _ _ _ _ _ _ (.inr (by rw [hi]; lia -filterFacts +splitMatch))]
     rw [Nat.mul_one, Nat.mul_comm (sqLimb a 0), ← hp₃]
 
 /-! ### The other rows -/
@@ -684,24 +684,24 @@ private theorem sqr_top {arr : UInt64Array} {rs : USize} {a : USlice}
   have hn := USize.lt_iff_toNat_lt.1 ha
   rw [USize.toNat_zero] at hn
   rw [MulBound] at hb
-  have hs : (a.size + a.size).toNat = a.size.toNat + a.size.toNat := USize.toNat_add_of_lt (by lia)
+  have hs : (a.size + a.size).toNat = a.size.toNat + a.size.toNat := USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)
   have h₁ : (a.size + a.size - 1).toNat = 2 * a.size.toNat - 1 := by
-    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [hs, USize.toNat_one]; lia)), hs,
+    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [hs, USize.toNat_one]; lia -filterFacts +splitMatch)), hs,
       USize.toNat_one]
-    lia
-  rw [USize.toNat_add_of_lt (by rw [h₁]; lia), h₁]
+    lia -filterFacts +splitMatch
+  rw [USize.toNat_add_of_lt (by rw [h₁]; lia -filterFacts +splitMatch), h₁]
 
 /-- Rows 1 on, two at a time, and the top limb cleared: the cross products, from row 0's. -/
 def sqrCross (arr : UInt64Array) (rs : USize) (a : USlice)
     (hb : MulBound arr rs a.size.toNat a.size.toNat) (ha : 0 < a.size) : UInt64Array :=
   (sqrRowsLoop2 arr rs a hb 1 (by
       have := USize.lt_iff_toNat_lt.1 ha
-      rw [USize.toNat_zero] at this; rw [USize.toNat_one]; lia)).uset
+      rw [USize.toNat_zero] at this; rw [USize.toNat_one]; lia -filterFacts +splitMatch)).uset
     (rs + (a.size + a.size - 1)) 0 (by
       rw [(sqrRowsLoop2_spec ..).1, sqr_top hb ha]
       rw [MulBound] at hb
       have := USize.lt_iff_toNat_lt.1 ha; rw [USize.toNat_zero] at this
-      lia)
+      lia -filterFacts +splitMatch)
 
 private theorem sqrCross_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     (hb : MulBound arr rs a.size.toNat a.size.toNat) (ha : 0 < a.size) :
@@ -714,34 +714,34 @@ private theorem sqrCross_spec (arr : UInt64Array) (rs : USize) (a : USlice)
   have hn := USize.lt_iff_toNat_lt.1 ha
   rw [USize.toNat_zero] at hn
   have ht := sqr_top hb ha
-  obtain ⟨h2s, h2u, h2v⟩ := sqrRowsLoop2_spec arr rs a hb 1 (by rw [USize.toNat_one]; lia)
+  obtain ⟨h2s, h2u, h2v⟩ := sqrRowsLoop2_spec arr rs a hb 1 (by rw [USize.toNat_one]; lia -filterFacts +splitMatch)
   simp only [USize.toNat_one] at h2u h2v
   refine ⟨by simp [sqrCross, h2s], fun k hk => ?_, fun hpre => ?_⟩
   · simp only [sqrCross]
     rw [getElem!_uset, ht]
-    simp only [show ¬(rs.toNat + (2 * a.size.toNat - 1) = k) by lia, ↓reduceIte]
-    exact h2u k (by lia)
+    simp only [show ¬(rs.toNat + (2 * a.size.toNat - 1) = k) by lia -filterFacts +splitMatch, ↓reduceIte]
+    exact h2u k (by lia -filterFacts +splitMatch)
   · simp only [sqrCross]
-    rw [show 2 * a.size.toNat = (2 * a.size.toNat - 1) + 1 by lia, UInt64Array.valAt_add,
+    rw [show 2 * a.size.toNat = (2 * a.size.toNat - 1) + 1 by lia -filterFacts +splitMatch, UInt64Array.valAt_add,
       UInt64Array.valAt_one, getElem!_uset, ht]
     simp only [↓reduceIte, UInt64.toNat_zero, Nat.mul_zero, Nat.add_zero]
-    rw [valAt_uset_of _ _ _ _ _ _ (.inr (by rw [ht]; lia))]
+    rw [valAt_uset_of _ _ _ _ _ _ (.inr (by rw [ht]; lia -filterFacts +splitMatch))]
     rcases Nat.lt_or_ge 1 a.size.toNat with h₂ | h₂
-    · rw [h2v (by lia), hpre, show a.size.toNat = (a.size.toNat - 1) + 1 by lia, crossSum,
-        show a.size.toNat - 1 + 1 - 1 = a.size.toNat - 1 by lia,
-        show 64 * (2 * 1 + 1) = 64 + 128 by lia, Nat.pow_add, Nat.zero_add]
+    · rw [h2v (by lia -filterFacts +splitMatch), hpre, show a.size.toNat = (a.size.toNat - 1) + 1 by lia -filterFacts +splitMatch, crossSum,
+        show a.size.toNat - 1 + 1 - 1 = a.size.toNat - 1 by lia -filterFacts +splitMatch,
+        show 64 * (2 * 1 + 1) = 64 + 128 by lia -filterFacts +splitMatch, Nat.pow_add, Nat.zero_add]
       generalize sqTail a 1 = T
       generalize sqLimb a 0 = x
       generalize crossSum a 1 _ = C
       grind
     · -- One limb: no other rows, and no cross products.
-      have h1 : a.size.toNat = 1 := by lia
+      have h1 : a.size.toNat = 1 := by lia -filterFacts +splitMatch
       have hT1 : sqTail a 1 = 0 := by rw [← h1]; exact sqTail_size a
       rw [hT1, Nat.mul_zero, Nat.mul_zero, h1, UInt64Array.valAt_succ,
         UInt64Array.valAt_one] at hpre
-      rw [h1, show 2 * 1 - 1 = 1 by rfl, UInt64Array.valAt_one, h2u _ (.inl (by lia))]
+      rw [h1, show 2 * 1 - 1 = 1 by rfl, UInt64Array.valAt_one, h2u _ (.inl (by lia -filterFacts +splitMatch))]
       simp only [crossSum, hT1, Nat.mul_zero, Nat.zero_add, Nat.add_zero]
-      lia
+      lia -filterFacts +splitMatch
 
 /-! ### The diagonal pass -/
 
@@ -763,10 +763,10 @@ private theorem sqrFinish_spec (arr : UInt64Array) (rs : USize) (a : USlice)
   obtain ⟨h3s, h3u, h3v⟩ := diag_spec a (a.size + a.size) (Nat.le_of_eq hs) arr rs hr 0 0
   simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, UInt64.toNat_zero, hs] at h3u h3v
   simp only [sqrFinish, foldUInPlaceThen_eq]
-  refine ⟨h3s, fun k hk => h3u k (by lia), fun hT => ?_⟩
-  rw [show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia] at hT ⊢
+  refine ⟨h3s, fun k hk => h3u k (by lia -filterFacts +splitMatch), fun hT => ?_⟩
+  rw [show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia -filterFacts +splitMatch] at hT ⊢
   have hD := diagTail_pair a 0 a.size.toNat
-  simp only [Nat.mul_zero, show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia] at hD
+  simp only [Nat.mul_zero, show 2 * a.size.toNat = a.size.toNat + a.size.toNat by lia -filterFacts +splitMatch] at hD
   rw [hT, hD] at h3v
   have hsq := sqTail_sq a 0 (Nat.zero_le _)
   rw [Nat.sub_zero] at hsq
@@ -783,10 +783,10 @@ private theorem sqrFinish_spec (arr : UInt64Array) (rs : USize) (a : USlice)
   generalize 2 ^ (64 * (a.size.toNat + a.size.toNat)) = P at *
   generalize a.toNat * a.toNat = S at *
   rcases Nat.eq_zero_or_pos c with hc | hc
-  · subst hc; lia
+  · subst hc; lia -filterFacts +splitMatch
   · have := Nat.le_mul_of_pos_right P hc
     generalize P * c = Pc at *
-    lia
+    lia -filterFacts +splitMatch
 
 /-! ### The square -/
 
@@ -798,7 +798,7 @@ private theorem sqr_bound (r a : USlice) (h : a.size ≤ r.size ∧ a.size ≤ r
   have h₂ := USize.le_iff_toNat_le.1 h.2
   rw [USize.toNat_sub_of_le _ _ h.1] at h₂
   simp only [LoopBound] at hr
-  exact ⟨⟨by lia, by lia⟩, USize.toNat_add_of_lt (by lia)⟩
+  exact ⟨⟨by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩, USize.toNat_add_of_lt (by lia -filterFacts +splitMatch)⟩
 
 private theorem sqr_loopBound {arr : UInt64Array} {rs : USize} {a : USlice}
     (hb : MulBound arr rs a.size.toNat a.size.toNat)
@@ -806,7 +806,7 @@ private theorem sqr_loopBound {arr : UInt64Array} {rs : USize} {a : USlice}
     LoopBound arr rs (a.size + a.size) := by
   rw [MulBound] at hb
   rw [LoopBound, hs]
-  constructor <;> lia
+  constructor <;> lia -filterFacts +splitMatch
 
 /--
 Writes the `2 a.size` limbs of `a * a` into `r`, like GMP's `mpn_sqr_basecase`. It requires
@@ -836,17 +836,17 @@ public theorem getElem!_sqrBasecase (r a : USlice) (k : Nat)
     (sqrBasecase r a)[k]! = r.array[k]! := by
   rw [sqrBasecase]
   split
-  · rw [(sqrFinish_spec ..).2.1 k hk, (sqrCross_spec ..).2.1 k (by lia),
-      (sqrRow0_spec ..).2.1 k (by lia)]
+  · rw [(sqrFinish_spec ..).2.1 k hk, (sqrCross_spec ..).2.1 k (by lia -filterFacts +splitMatch),
+      (sqrRow0_spec ..).2.1 k (by lia -filterFacts +splitMatch)]
   · rfl
 
 public theorem valAt_sqrBasecase (r a : USlice) (ha : 0 < a.size)
     (hr : 2 * a.size.toNat ≤ r.size.toNat) :
     (sqrBasecase r a).valAt r.start.toNat (2 * a.size.toNat) = a.toNat * a.toNat := by
   have h : 0 < a.size ∧ a.size ≤ r.size ∧ a.size ≤ r.size - a.size := by
-    refine ⟨ha, USize.le_iff_toNat_le.2 (by lia), USize.le_iff_toNat_le.2 ?_⟩
-    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by lia))]
-    lia
+    refine ⟨ha, USize.le_iff_toNat_le.2 (by lia -filterFacts +splitMatch), USize.le_iff_toNat_le.2 ?_⟩
+    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by lia -filterFacts +splitMatch))]
+    lia -filterFacts +splitMatch
   rw [sqrBasecase]
   simp only [h, and_self, ↓reduceDIte]
   exact (sqrFinish_spec ..).2.2 ((sqrCross_spec ..).2.2 (sqrRow0_spec ..).2.2)

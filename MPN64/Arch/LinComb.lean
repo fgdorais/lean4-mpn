@@ -31,27 +31,27 @@ private theorem sval_of_mod (w : UInt64) (z k : Int) (h : (w.toNat : Int) - z = 
     (hz : -2 ^ 63 ≤ z ∧ z < 2 ^ 63) : sval w = z := by
   have hw := w.toNat_lt
   unfold sval
-  split <;> lia
+  split <;> lia -filterFacts +splitMatch
 
 private theorem sub_word (u v : UInt64) :
     ∃ k, k ≤ 1 ∧ (u - v).toNat + v.toNat = u.toNat + 2 ^ 64 * k := by
   have := u.toNat_lt; have := v.toNat_lt
   rw [UInt64.toNat_sub]
   by_cases h : v.toNat ≤ u.toNat
-  · exact ⟨0, by lia, by
-      rw [show 2 ^ 64 - v.toNat + u.toNat = (u.toNat - v.toNat) + 2 ^ 64 by lia, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by lia)]; lia⟩
-  · exact ⟨1, by lia, by rw [Nat.mod_eq_of_lt (by lia)]; lia⟩
+  · exact ⟨0, by lia -filterFacts +splitMatch, by
+      rw [show 2 ^ 64 - v.toNat + u.toNat = (u.toNat - v.toNat) + 2 ^ 64 by lia -filterFacts +splitMatch, Nat.add_mod_right,
+        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch⟩
+  · exact ⟨1, by lia -filterFacts +splitMatch, by rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch⟩
 
 private theorem add_word (u v : UInt64) :
     ∃ k, k ≤ 1 ∧ (u + v).toNat + 2 ^ 64 * k = u.toNat + v.toNat := by
   have := u.toNat_lt; have := v.toNat_lt
   rw [UInt64.toNat_add]
   by_cases h : u.toNat + v.toNat < 2 ^ 64
-  · exact ⟨0, by lia, by rw [Nat.mod_eq_of_lt h]; try lia⟩
-  · exact ⟨1, by lia, by
-      rw [show u.toNat + v.toNat = (u.toNat + v.toNat - 2 ^ 64) + 2 ^ 64 by lia, Nat.add_mod_right,
-        Nat.mod_eq_of_lt (by lia)]; try lia⟩
+  · exact ⟨0, by lia -filterFacts +splitMatch, by rw [Nat.mod_eq_of_lt h]; try lia -filterFacts +splitMatch⟩
+  · exact ⟨1, by lia -filterFacts +splitMatch, by
+      rw [show u.toNat + v.toNat = (u.toNat + v.toNat - 2 ^ 64) + 2 ^ 64 by lia -filterFacts +splitMatch, Nat.add_mod_right,
+        Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; try lia -filterFacts +splitMatch⟩
 
 /-! ## One limb -/
 
@@ -84,8 +84,8 @@ private theorem msWord_spec (xi yi a b s : UInt64) (ha : a.toNat < 2 ^ 62) (hb :
   have hσ : σ = s.toNat - 2 ^ 64 * (s.toNat / 2 ^ 63 : Nat) := by
     rw [← hsv]; unfold sval
     split
-    · rw [Nat.div_eq_of_lt (by lia)]; lia
-    · rw [show s.toNat / 2 ^ 63 = 1 by lia]; lia
+    · rw [Nat.div_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+    · rw [show s.toNat / 2 ^ 63 = 1 by lia -filterFacts +splitMatch]; lia -filterFacts +splitMatch
   have hpw : (UInt64.mulh a xi).toNat = a.toNat * xi.toNat / 2 ^ 64 := UInt64.toNat_mulh ..
   have hqw : (UInt64.mulh b yi).toNat = b.toNat * yi.toNat / 2 ^ 64 := UInt64.toNat_mulh ..
   have hplw : (a * xi).toNat = a.toNat * xi.toNat % 2 ^ 64 := UInt64.toNat_mul ..
@@ -103,19 +103,19 @@ private theorem msWord_spec (xi yi a b s : UInt64) (ha : a.toNat < 2 ^ 62) (hb :
     rw [UInt64.toNat_subh]; split <;> simp
   have hcy : (UInt64.addh 0 d s).toNat = (d.toNat + s.toNat) / 2 ^ 64 := by
     rw [UInt64.toNat_addh]; simp only [UInt64.toNat_zero, Nat.zero_add]
-    exact Nat.mod_eq_of_lt (by have := d.toNat_lt; lia)
+    exact Nat.mod_eq_of_lt (by have := d.toNat_lt; lia -filterFacts +splitMatch)
   generalize d + s = e at *
   generalize UInt64.subh 0 pl ql = bw at *
   generalize UInt64.addh 0 d s = cy at *
   -- The three exact relations of the step.
   have E1 : d.toNat + ql.toNat = pl.toNat + 2 ^ 64 * bw.toNat := by
     have := pl.toNat_lt; have := ql.toNat_lt
-    split at hbw <;> lia
+    split at hbw <;> lia -filterFacts +splitMatch
   have E2 : e.toNat + 2 ^ 64 * cy.toNat = d.toNat + s.toNat := by
-    have := Nat.div_add_mod (d.toNat + s.toNat) (2 ^ 64); lia
-  have hbw1 : bw.toNat ≤ 1 := by split at hbw <;> lia
-  have hcy1 : cy.toNat ≤ 1 := by have := d.toNat_lt; lia
-  have hneg1 : (s >>> 63).toNat ≤ 1 := by lia
+    have := Nat.div_add_mod (d.toNat + s.toNat) (2 ^ 64); lia -filterFacts +splitMatch
+  have hbw1 : bw.toNat ≤ 1 := by split at hbw <;> lia -filterFacts +splitMatch
+  have hcy1 : cy.toNat ≤ 1 := by have := d.toNat_lt; lia -filterFacts +splitMatch
+  have hneg1 : (s >>> 63).toNat ≤ 1 := by lia -filterFacts +splitMatch
   -- The carry out, word by word.
   obtain ⟨k₁, hk₁, w₁⟩ := sub_word ph qh
   obtain ⟨k₂, hk₂, w₂⟩ := sub_word (ph - qh) bw
@@ -126,19 +126,19 @@ private theorem msWord_spec (xi yi a b s : UInt64) (ha : a.toNat < 2 ^ 62) (hb :
   generalize v₂ + cy = v₃ at *
   generalize v₃ - s >>> 63 = w at *
   have hz := sval_of_mod w ((ph.toNat : Int) - qh.toNat - bw.toNat + cy.toNat - (s >>> 63).toNat)
-    ((k₁ : Int) + k₂ - k₃ + k₄) (by push_cast; lia) (by constructor <;> lia)
+    ((k₁ : Int) + k₂ - k₃ + k₄) (by push_cast; lia -filterFacts +splitMatch) (by constructor <;> lia -filterFacts +splitMatch)
   rw [hz]
-  have hP' : P = 2 ^ 64 * ph.toNat + pl.toNat := by rw [hpw, hplw]; lia
-  have hQ' : Q = 2 ^ 64 * qh.toNat + ql.toNat := by rw [hqw, hqlw]; lia
+  have hP' : P = 2 ^ 64 * ph.toNat + pl.toNat := by rw [hpw, hplw]; lia -filterFacts +splitMatch
+  have hQ' : Q = 2 ^ 64 * qh.toNat + ql.toNat := by rw [hqw, hqlw]; lia -filterFacts +splitMatch
   have hσ' : σ = s.toNat - 2 ^ 64 * (s >>> 63).toNat := by rw [hneg]; exact hσ
-  have hph : ph.toNat < 2 ^ 62 := by rw [hpw]; lia
-  have hqh : qh.toNat < 2 ^ 62 := by rw [hqw]; lia
+  have hph : ph.toNat < 2 ^ 62 := by rw [hpw]; lia -filterFacts +splitMatch
+  have hqh : qh.toNat < 2 ^ 62 := by rw [hqw]; lia -filterFacts +splitMatch
   clear hpl hql hpw hqw hplw hqlw hσ hneg hd he hcy hbw
   have hPi : (a.toNat : Int) * xi.toNat = P := by rw [← hPd]; push_cast; rfl
   have hQi : (b.toNat : Int) * yi.toNat = Q := by rw [← hQd]; push_cast; rfl
   rw [hPi, hQi]
-  refine ⟨?_, by lia, by lia⟩
-  lia
+  refine ⟨?_, by lia -filterFacts +splitMatch, by lia -filterFacts +splitMatch⟩
+  lia -filterFacts +splitMatch
 
 /-! ## Sums -/
 
@@ -170,35 +170,35 @@ private theorem maWord_spec (xi yi a b c : UInt64) (ha : a.toNat < 2 ^ 62) (hb :
   generalize UInt64.mulh b yi = qh at *
   generalize a.toNat * xi.toNat = P at *
   generalize b.toNat * yi.toNat = Q at *
-  have hph : ph.toNat < 2 ^ 62 := by rw [hpw]; lia
-  have hqh : qh.toNat < 2 ^ 62 := by rw [hqw]; lia
+  have hph : ph.toNat < 2 ^ 62 := by rw [hpw]; lia -filterFacts +splitMatch
+  have hqh : qh.toNat < 2 ^ 62 := by rw [hqw]; lia -filterFacts +splitMatch
   have h₁ : (ph + qh).toNat = ph.toNat + qh.toNat := by
-    rw [UInt64.toNat_add, Nat.mod_eq_of_lt (by lia)]
+    rw [UInt64.toNat_add, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   have ht : (pl + ql).toNat = (pl.toNat + ql.toNat) % 2 ^ 64 := UInt64.toNat_add ..
   have hk₁ := Nat.div_add_mod (pl.toNat + ql.toNat) (2 ^ 64)
   have hk₁' : (pl.toNat + ql.toNat) / 2 ^ 64 ≤ 1 := by
-    have := pl.toNat_lt; have := ql.toNat_lt; lia
+    have := pl.toNat_lt; have := ql.toNat_lt; lia -filterFacts +splitMatch
   have h₂ : (UInt64.addh (ph + qh) pl ql).toNat = ph.toNat + qh.toNat +
       (pl.toNat + ql.toNat) / 2 ^ 64 := by
-    rw [UInt64.toNat_addh, h₁, Nat.mod_eq_of_lt (by lia)]
+    rw [UInt64.toNat_addh, h₁, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   generalize pl + ql = t at *
   have he : (t + c).toNat = (t.toNat + c.toNat) % 2 ^ 64 := UInt64.toNat_add ..
   have hk₂ := Nat.div_add_mod (t.toNat + c.toNat) (2 ^ 64)
-  have hk₂' : (t.toNat + c.toNat) / 2 ^ 64 ≤ 1 := by have := t.toNat_lt; lia
+  have hk₂' : (t.toNat + c.toNat) / 2 ^ 64 ≤ 1 := by have := t.toNat_lt; lia -filterFacts +splitMatch
   have h₃ : (UInt64.addh (UInt64.addh (ph + qh) pl ql) t c).toNat = ph.toNat + qh.toNat +
       (pl.toNat + ql.toNat) / 2 ^ 64 + (t.toNat + c.toNat) / 2 ^ 64 := by
-    rw [UInt64.toNat_addh, h₂, Nat.mod_eq_of_lt (by lia)]
+    rw [UInt64.toNat_addh, h₂, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   rw [h₃, he]
   generalize (pl.toNat + ql.toNat) / 2 ^ 64 = k₁ at *
   generalize (t.toNat + c.toNat) / 2 ^ 64 = k₂ at *
-  have hP' : P = 2 ^ 64 * ph.toNat + pl.toNat := by rw [hpw, hplw]; lia
-  have hQ' : Q = 2 ^ 64 * qh.toNat + ql.toNat := by rw [hqw, hqlw]; lia
+  have hP' : P = 2 ^ 64 * ph.toNat + pl.toNat := by rw [hpw, hplw]; lia -filterFacts +splitMatch
+  have hQ' : Q = 2 ^ 64 * qh.toNat + ql.toNat := by rw [hqw, hqlw]; lia -filterFacts +splitMatch
   rw [ht] at hk₂ he
   constructor
-  · lia
+  · lia -filterFacts +splitMatch
   · -- `2⁶⁴ (carry) ≤ P + Q + c < 2¹²⁷ + 2⁶³`.
-    have : 2 ^ 64 * (ph.toNat + qh.toNat + k₁ + k₂) ≤ P + Q + c.toNat := by lia
-    lia
+    have : 2 ^ 64 * (ph.toNat + qh.toNat + k₁ + k₂) ≤ P + Q + c.toNat := by lia -filterFacts +splitMatch
+    lia -filterFacts +splitMatch
 
 /-! ## The passes -/
 
@@ -226,7 +226,7 @@ public instance linComb64 : LinCombOps UInt64Array UInt64 where
     have := s.toNat_lt
     simp only [Bool.not_eq_true', decide_eq_false_iff_not, UInt64.lt_iff_toNat_lt,
       UInt64.reduceToNat, Nat.not_lt, sval]
-    split <;> lia
+    split <;> lia -filterFacts +splitMatch
   sTop s := s
   val_sTop s _ hs := by
     show (s.toNat : Int) = sval s
@@ -235,7 +235,7 @@ public instance linComb64 : LinCombOps UInt64Array UInt64 where
     · simp [sval, h]
     · exfalso
       simp only [sval, h, ↓reduceIte] at hs
-      lia
+      lia -filterFacts +splitMatch
 
 /--
 `a x - b y` for `a, b < 2⁶²`, or `none` when it is negative, in one pass over the limbs: `main`'s
@@ -263,7 +263,7 @@ public theorem toNat_mulSubMul (x y : UInt64Array) (a b : UInt64) (ha : a.toNat 
       exact e
     have : ((LinComb.mulSubMul x y a b).1.toNat : Int) + b.toNat * y.toNat = a.toNat * x.toNat := by
       exact_mod_cast e'
-    lia
+    lia -filterFacts +splitMatch
 
 /-- `a x + b y` for `a, b < 2⁶²`, in one pass over the limbs, in `max` sizes `+ 1`: `main`'s
 `LinComb.mulAddMul`. -/

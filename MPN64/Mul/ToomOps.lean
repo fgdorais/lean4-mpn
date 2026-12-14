@@ -36,13 +36,13 @@ private theorem winS_spec (a : UInt64Array) (o len : Nat) (hS : a.size < USize.s
     (h : o + len ≤ a.size) :
     (winS a o len).array = a ∧ (winS a o len).start.toNat = o ∧
       (winS a o len).size.toNat = len ∧ (winS a o len).toNat = a.valAt o len := by
-  have h₁ := toNat_toUSize (a := o) (by lia)
-  have h₂ := toNat_toUSize (a := o + len) (by lia)
+  have h₁ := toNat_toUSize (a := o) (by lia -filterFacts +splitMatch)
+  have h₂ := toNat_toUSize (a := o + len) (by lia -filterFacts +splitMatch)
   have hs := uslice_start a o.toUSize (o + len).toUSize
-    (USize.le_iff_toNat_le.2 (by rw [h₁, h₂]; lia)) (by rw [h₂]; exact h)
+    (USize.le_iff_toNat_le.2 (by rw [h₁, h₂]; lia -filterFacts +splitMatch)) (by rw [h₂]; exact h)
   have ht := uslice_stop a o.toUSize (o + len).toUSize (by rw [h₂]; exact h)
   have hz : (winS a o len).size.toNat = len := by
-    rw [winS, USlice.toNat_size, hs, ht, h₁, h₂]; lia
+    rw [winS, USlice.toNat_size, hs, ht, h₁, h₂]; lia -filterFacts +splitMatch
   refine ⟨rfl, by rw [winS, hs, h₁], hz, ?_⟩
   rw [USlice.toNat_eq_valAt, hz, show (winS a o len).start.toNat = o by rw [winS, hs, h₁]]
   rfl
@@ -90,7 +90,7 @@ private theorem toNat_toUInt64 {v : Nat} (h : v < 2 ^ 64) : v.toUInt64.toNat = v
   rw [Nat.toUInt64_eq, UInt64.toNat_ofNat', Nat.mod_eq_of_lt h]
 
 private theorem le_usize {a b : USlice} {x y : Nat} (ha : a.size.toNat = x) (hb : b.size.toNat = y)
-    (h : y ≤ x) : b.size ≤ a.size := USize.le_iff_toNat_le.2 (by lia)
+    (h : y ≤ x) : b.size ≤ a.size := USize.le_iff_toNat_le.2 (by lia -filterFacts +splitMatch)
 
 private theorem lt_mul (x y : UInt64Array) (xo xl yo yl : Nat) :
     x.valAt xo xl * y.valAt yo yl < 2 ^ (64 * (xl + yl)) := by
@@ -109,10 +109,10 @@ public theorem mulBaseT_spec (d : UInt64Array) (o : Nat) (x : UInt64Array) (xo x
     obtain ⟨x₁, x₂, x₃, x₄⟩ := winS_spec x xo xl hx.lt hxo
     obtain ⟨y₁, y₂, y₃, y₄⟩ := winS_spec y yo yl hy.lt hyo
     have := valAt_mulBasecase (winS d o (xl + yl)) (winS x xo xl) (winS y yo yl)
-      (USize.lt_iff_toNat_lt.2 (by rw [y₃, USize.toNat_zero]; exact hyl)) (by rw [d₃, x₃, y₃] <;> lia)
+      (USize.lt_iff_toNat_lt.2 (by rw [y₃, USize.toNat_zero]; exact hyl)) (by rw [d₃, x₃, y₃] <;> lia -filterFacts +splitMatch)
     rw [d₂, x₃, y₃, x₄, y₄] at this
     refine ⟨writes_of (by rw [size_mulBasecase, d₁]) fun i hi => ?_, this⟩
-    rw [getElem!_mulBasecase _ _ _ i (by rw [d₂, x₃, y₃]; lia), d₁]
+    rw [getElem!_mulBasecase _ _ _ i (by rw [d₂, x₃, y₃]; lia -filterFacts +splitMatch), d₁]
   · exact fallback _ _ _ _ h (lt_mul ..)
 
 public theorem sqrBaseT_spec (d : UInt64Array) (o : Nat) (x : UInt64Array) (xo xl : Nat)
@@ -126,10 +126,10 @@ public theorem sqrBaseT_spec (d : UInt64Array) (o : Nat) (x : UInt64Array) (xo x
     obtain ⟨d₁, d₂, d₃, d₄⟩ := winS_spec d o (xl + xl) hd.lt h
     obtain ⟨x₁, x₂, x₃, x₄⟩ := winS_spec x xo xl hx.lt hxo
     have := valAt_sqrBasecase (winS d o (xl + xl)) (winS x xo xl)
-      (USize.lt_iff_toNat_lt.2 (by rw [x₃, USize.toNat_zero]; exact hxl)) (by rw [d₃, x₃]; lia)
-    rw [d₂, x₃, x₄, show 2 * xl = xl + xl by lia] at this
+      (USize.lt_iff_toNat_lt.2 (by rw [x₃, USize.toNat_zero]; exact hxl)) (by rw [d₃, x₃]; lia -filterFacts +splitMatch)
+    rw [d₂, x₃, x₄, show 2 * xl = xl + xl by lia -filterFacts +splitMatch] at this
     refine ⟨writes_of (by rw [size_sqrBasecase, d₁]) fun i hi => ?_, this⟩
-    rw [getElem!_sqrBasecase _ _ i (by rw [d₂, x₃]; lia), d₁]
+    rw [getElem!_sqrBasecase _ _ i (by rw [d₂, x₃]; lia -filterFacts +splitMatch), d₁]
   · exact fallback _ _ _ _ h (lt_mul ..)
 
 /--
