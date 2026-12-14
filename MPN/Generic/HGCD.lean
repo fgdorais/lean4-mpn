@@ -98,11 +98,11 @@ public theorem val_absDiff (p q : α) :
   · rename_i h
     rw [o.le_iff] at h
     rw [o.val_sub _ _ h]
-    lia
+    lia -filterFacts +splitMatch
   · rename_i h
     rw [o.le_iff] at h
-    rw [o.val_sub _ _ (by lia)]
-    lia
+    rw [o.val_sub _ _ (by lia -filterFacts +splitMatch)]
+    lia -filterFacts +splitMatch
 
 /--
 The numbers `|m₂₂ a - m₁₂ b|` and `|m₁₁ b - m₂₁ a|`: `M⁻¹ (a, b)` up to signs, which are the
@@ -149,12 +149,12 @@ public theorem gcd_applyInv (M : Mat2 α) (hM : o.Unimodular M) (a b : α) :
     (-(o.val M.m21 : Int)) (o.val M.m11) (by
       unfold Unimodular at hM
       cases hn : M.neg <;> rw [hn] at hM <;> simp at hM
-      · left; lia
-      · right; lia)
+      · left; lia -filterFacts +splitMatch
+      · right; lia -filterFacts +splitMatch)
   rw [← h]
   congr 1
-  · congr 1; push_cast; lia
-  · congr 1; push_cast; lia
+  · congr 1; push_cast; lia -filterFacts +splitMatch
+  · congr 1; push_cast; lia -filterFacts +splitMatch
 
 /-! ## The exact relation -/
 
@@ -180,8 +180,8 @@ public theorem gcd_of_fwd (M : Mat2 α) (hM : o.Unimodular M) (a b x y : α)
     (o.val M.m22) (by
       unfold Unimodular at hM
       cases hn : M.neg <;> rw [hn] at hM <;> simp at hM
-      · left; lia
-      · right; lia)
+      · left; lia -filterFacts +splitMatch
+      · right; lia -filterFacts +splitMatch)
   rw [← g, h.1, h.2]
   norm_cast
 
@@ -195,13 +195,13 @@ private theorem det_nat (M : Mat2 α) (hM : o.Unimodular M) :
     rw [hn] at hM
     have : ((o.val M.m11 * o.val M.m22 : Nat) : Int) =
         ((o.val M.m12 * o.val M.m21 + 1 : Nat) : Int) := by
-      push_cast; simp at hM; lia
+      push_cast; simp at hM; lia -filterFacts +splitMatch
     exact Int.ofNat_inj.1 this
   · intro hn
     rw [hn] at hM
     have : ((o.val M.m12 * o.val M.m21 : Nat) : Int) =
         ((o.val M.m11 * o.val M.m22 + 1 : Nat) : Int) := by
-      push_cast; simp at hM; lia
+      push_cast; simp at hM; lia -filterFacts +splitMatch
     exact Int.ofNat_inj.1 this
 
 private theorem fwd_pos (m₁₁ m₁₂ m₂₁ m₂₂ a b X Y : Nat) (hd : m₁₁ * m₂₂ = m₁₂ * m₂₁ + 1)
@@ -262,7 +262,7 @@ public theorem fwd_applyInvC (M : Mat2 α) (hM : o.Unimodular M) (a b : α) (p :
       have hY := o.val_sub (o.mul M.m11 b) (o.mul M.m21 a)
         (by rw [o.val_mul, o.val_mul]; exact hc.2)
       rw [o.val_mul, o.val_mul] at hX hY
-      exact fwd_pos _ _ _ _ _ _ _ _ (hd₁ hn) (by rw [hX]; lia) (by rw [hY]; lia)
+      exact fwd_pos _ _ _ _ _ _ _ _ (hd₁ hn) (by rw [hX]; lia -filterFacts +splitMatch) (by rw [hY]; lia -filterFacts +splitMatch)
     · exact absurd h (by simp)
   · rename_i hn
     simp only [Bool.not_eq_true', Bool.not_eq_false] at hn
@@ -276,7 +276,7 @@ public theorem fwd_applyInvC (M : Mat2 α) (hM : o.Unimodular M) (a b : α) (p :
       have hY := o.val_sub (o.mul M.m21 a) (o.mul M.m11 b)
         (by rw [o.val_mul, o.val_mul]; exact hc.2)
       rw [o.val_mul, o.val_mul] at hX hY
-      exact fwd_neg _ _ _ _ _ _ _ _ (hd₂ hn) (by rw [hX]; lia) (by rw [hY]; lia)
+      exact fwd_neg _ _ _ _ _ _ _ _ (hd₂ hn) (by rw [hX]; lia -filterFacts +splitMatch) (by rw [hY]; lia -filterFacts +splitMatch)
     · exact absurd h (by simp)
 
 /-- The pair `p` with the larger number first, and `M` with its columns swapped if they were not. -/
@@ -343,8 +343,8 @@ public theorem fwd_applySplit (M : Mat2 α) (hM : o.Unimodular M) (x₁ y₁ a b
       have hY := o.val_sub _ _ hc.2
       simp only [o.val_mul, o.val_add, o.val_shl, o.val_lo] at hX hY hc
       rw [← ha, ← hb]
-      exact split_pos _ _ _ _ _ _ _ _ _ _ _ _ _ (hd₁ hn) h₁.1 h₁.2 (by rw [hX]; lia)
-        (by rw [hY]; lia)
+      exact split_pos _ _ _ _ _ _ _ _ _ _ _ _ _ (hd₁ hn) h₁.1 h₁.2 (by rw [hX]; lia -filterFacts +splitMatch)
+        (by rw [hY]; lia -filterFacts +splitMatch)
     · exact absurd h (by simp)
   · rename_i hn
     simp only [Bool.not_eq_true', Bool.not_eq_false] at hn
@@ -357,8 +357,8 @@ public theorem fwd_applySplit (M : Mat2 α) (hM : o.Unimodular M) (x₁ y₁ a b
       have hY := o.val_sub _ _ hc.2
       simp only [o.val_mul, o.val_add, o.val_shl, o.val_lo] at hX hY hc
       rw [← ha, ← hb]
-      exact split_neg _ _ _ _ _ _ _ _ _ _ _ _ _ (hd₂ hn) h₁.1 h₁.2 (by rw [hX]; lia)
-        (by rw [hY]; lia)
+      exact split_neg _ _ _ _ _ _ _ _ _ _ _ _ _ (hd₂ hn) h₁.1 h₁.2 (by rw [hX]; lia -filterFacts +splitMatch)
+        (by rw [hY]; lia -filterFacts +splitMatch)
     · exact absurd h (by simp)
 
 /-- What half-gcd computes: a matrix of determinant `±1` and the numbers it takes to `a`, `b`. -/
@@ -474,9 +474,9 @@ private theorem unimodular_mulMat (B : o.SmallSteps) (M : Mat2 α) (S : B.W) (hM
   have hS' : (B.e₁₁ S * B.e₂₂ S - B.e₁₂ S * B.e₂₁ S : Int) = if B.neg S then -1 else 1 := by
     cases hs : B.neg S
     · have := congrArg (fun n : Nat => (n : Int)) (hp hs)
-      push_cast at this; simp; lia
+      push_cast at this; simp; lia -filterFacts +splitMatch
     · have := congrArg (fun n : Nat => (n : Int)) (hq hs)
-      push_cast at this; simp; lia
+      push_cast at this; simp; lia -filterFacts +splitMatch
   rw [hS']
   rcases Bool.eq_false_or_eq_true M.neg with h | h <;>
     rcases Bool.eq_false_or_eq_true (B.neg S) with h' | h' <;> simp [h, h']
@@ -573,7 +573,7 @@ public def hgcd (base : Nat → α → α → Mat2 α × α × α) (T : Nat) (a 
             (o.matMul M₃ r₂.1, r₂.2)
 termination_by o.size a
 decreasing_by
-  all_goals rw [o.size_hi]; lia
+  all_goals rw [o.size_hi]; lia -filterFacts +splitMatch
 
 public theorem hgcd_ok (base : Nat → α → α → Mat2 α × α × α)
     (hbase : ∀ s a b, o.HgcdOK a b (base s a b)) (T : Nat) (a b : α) :
@@ -587,7 +587,7 @@ public theorem hgcd_ok (base : Nat → α → α → Mat2 α × α × α)
     split
     · exact hbase _ a b
     rename_i hT
-    have hR₁ := ih (o.size (o.hi (o.size a / 2 + 1) a)) (by rw [o.size_hi]; lia)
+    have hR₁ := ih (o.size (o.hi (o.size a / 2 + 1) a)) (by rw [o.size_hi]; lia -filterFacts +splitMatch)
       (o.hi (o.size a / 2 + 1) a) (o.hi (o.size a / 2 + 1) b) rfl
     split
     · exact ⟨o.unimodular_matId, o.fwd_matId a b⟩
@@ -606,11 +606,11 @@ public theorem hgcd_ok (base : Nat → α → α → Mat2 α × α × α)
       have := (o.le_iff _ _).1 hb₁
       rw [o.val_pow] at this
       have := Nat.pow_pos (n := o.size a / 2 + 1) (Nat.lt_trans Nat.zero_lt_one o.one_lt_B)
-      lia
+      lia -filterFacts +splitMatch
     have hF₃ : o.Fwd (o.matMul r.1 (o.matStep (o.divRem r.2.1 r.2.2).1)) a b r.2.2
         (o.divRem r.2.1 r.2.2).2 := by
       apply o.fwd_matMul _ _ a b r.2.1 r.2.2 _ _ hF₂
-      obtain ⟨hq, hr⟩ := o.val_divRem r.2.1 r.2.2 (by lia)
+      obtain ⟨hq, hr⟩ := o.val_divRem r.2.1 r.2.2 (by lia -filterFacts +splitMatch)
       refine ⟨?_, ?_⟩
       · simp only [matStep, val_one, hq, hr]
         rw [Nat.mul_comm (o.val r.2.1 / o.val r.2.2), Nat.one_mul]
@@ -620,7 +620,7 @@ public theorem hgcd_ok (base : Nat → α → α → Mat2 α × α × α)
     split
     · exact ⟨hM₃, hF₃⟩
     rename_i hm
-    have hR₂ := ih _ (by rw [o.size_hi]; lia)
+    have hR₂ := ih _ (by rw [o.size_hi]; lia -filterFacts +splitMatch)
       (o.hi (2 * (o.size a / 2 + 1) - o.size r.2.2) r.2.2)
       (o.hi (2 * (o.size a / 2 + 1) - o.size r.2.2) (o.divRem r.2.1 r.2.2).2) rfl
     split

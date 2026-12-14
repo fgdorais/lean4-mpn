@@ -30,9 +30,9 @@ public def foldInPlace.loop {β : Type v} (len' : USize)
   if hk : k < len then
     let p := f k.toUSize (by
       have := len'.toNat_lt_size
-      rw [USize.toNat_ofNat_of_lt' (by lia)]
-      lia) (a[start + k]'(by lia)) b
-    foldInPlace.loop len' f start len (a.set (start + k) p.1 (by lia)) (by simpa using h) hlen
+      rw [USize.toNat_ofNat_of_lt' (by lia -filterFacts +splitMatch)]
+      lia -filterFacts +splitMatch) (a[start + k]'(by lia -filterFacts +splitMatch)) b
+    foldInPlace.loop len' f start len (a.set (start + k) p.1 (by lia -filterFacts +splitMatch)) (by simpa using h) hlen
       (k + 1) p.2
   else
     (a, b)
@@ -119,7 +119,7 @@ private theorem foldlInPlace_loop_eq {β : Type v} (len' : USize)
     (f : (k : USize) → k.toNat < len'.toNat → UInt64 → β → UInt64 × β) (len n : Nat)
     (hn : n = len) (hlen : len ≤ len'.toNat)
     (f' : (k : USize) → k.toNat < n → UInt64 → β → UInt64 × β)
-    (hf : ∀ k hk, f' k hk = f k (by lia)) (k : Nat) :
+    (hf : ∀ k hk, f' k hk = f k (by lia -filterFacts +splitMatch)) (k : Nat) :
     ∀ (s : UInt64Array.Slice) (hs : s.size = n) (h : s.start + len ≤ s.array.size) (b : β),
       ((Slice.foldlInPlace.loop n f' s hs k b).1.array,
           (Slice.foldlInPlace.loop n f' s hs k b).2) =
@@ -129,22 +129,22 @@ private theorem foldlInPlace_loop_eq {β : Type v} (len' : USize)
   | zero =>
     intro s hs h b
     rw [Slice.foldlInPlace.loop, foldInPlace.loop]
-    simp only [show ¬k < n by lia, ↓reduceDIte]
+    simp only [show ¬k < n by lia -filterFacts +splitMatch, ↓reduceDIte]
   | succ d ih =>
     intro s hs h b
-    have hk : k < n := by lia
+    have hk : k < n := by lia -filterFacts +splitMatch
     rw [Slice.foldlInPlace.loop, foldInPlace.loop]
     simp only [hk, ↓reduceDIte]
     rw [hf]
-    exact ih (k + 1) (by lia) _ _ (by simpa using h) _
+    exact ih (k + 1) (by lia -filterFacts +splitMatch) _ _ (by simpa using h) _
 
 @[csimp] public theorem foldInPlace_eq_fast : @foldInPlace.{v} = @foldInPlaceFast.{v} := by
   funext β a start len init f h
   rw [foldInPlaceFast, foldlInPlaceRange_eq]
   have hst : (a.toSlice start.toNat (start.toNat + len.toNat)).start = start.toNat := by
-    simp only [start_toSlice]; lia
+    simp only [start_toSlice]; lia -filterFacts +splitMatch
   have hsz : (a.toSlice start.toNat (start.toNat + len.toNat)).size = len.toNat := by
-    simp only [size_toSlice]; lia
+    simp only [size_toSlice]; lia -filterFacts +splitMatch
   rw [Slice.foldlInPlace]
   refine Eq.symm ((foldlInPlace_loop_eq len f len.toNat _ hsz (Nat.le_refl _) _ (fun _ _ => rfl) 0
     (a.toSlice start.toNat (start.toNat + len.toNat)) rfl (by rw [hst, array_toSlice]; exact h)

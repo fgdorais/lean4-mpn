@@ -23,18 +23,18 @@ namespace MPN
 public theorem log2_div_add {n k : Nat} (h : 2 ^ k ≤ n) : n.log2 = (n / 2 ^ k).log2 + k := by
   have hk : 0 < 2 ^ k := Nat.two_pow_pos k
   have hm : n / 2 ^ k ≠ 0 := by
-    have := (Nat.le_div_iff_mul_le hk).2 (show 1 * 2 ^ k ≤ n by lia); lia
-  have hn : n ≠ 0 := by lia
+    have := (Nat.le_div_iff_mul_le hk).2 (show 1 * 2 ^ k ≤ n by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch
+  have hn : n ≠ 0 := by lia -filterFacts +splitMatch
   have h₁ := Nat.log2_self_le hm
   have h₂ := Nat.lt_log2_self (n := n / 2 ^ k)
   refine Nat.le_antisymm ?_ ?_
   · refine Nat.le_of_lt_succ ((Nat.log2_lt hn).2 ?_)
-    rw [Nat.succ_eq_add_one, show (n / 2 ^ k).log2 + k + 1 = ((n / 2 ^ k).log2 + 1) + k by lia,
+    rw [Nat.succ_eq_add_one, show (n / 2 ^ k).log2 + k + 1 = ((n / 2 ^ k).log2 + 1) + k by lia -filterFacts +splitMatch,
       Nat.pow_add]
     have := Nat.lt_mul_div_succ n hk
     have := Nat.mul_le_mul_left (2 ^ k) (show n / 2 ^ k + 1 ≤ 2 ^ ((n / 2 ^ k).log2 + 1) from h₂)
     rw [Nat.mul_comm (2 ^ k)] at this
-    lia
+    lia -filterFacts +splitMatch
   · refine (Nat.le_log2 hn).2 ?_
     rw [Nat.pow_add]
     calc 2 ^ (n / 2 ^ k).log2 * 2 ^ k ≤ n / 2 ^ k * 2 ^ k := Nat.mul_le_mul_right _ h₁
@@ -119,12 +119,12 @@ public theorem _root_.UInt64.log2Fast_eq (x : UInt64) : x.log2Fast = x.log2 := b
   obtain ⟨a6, b6, d6⟩ := log2Shift_spec64 1 (by decide) (((((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x)) >>> UInt64.log2Shift 8 ((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x))) >>> UInt64.log2Shift 4 (((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x)) >>> UInt64.log2Shift 8 ((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x)))) >>> UInt64.log2Shift 2 ((((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x)) >>> UInt64.log2Shift 8 ((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x))) >>> UInt64.log2Shift 4 (((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x)) >>> UInt64.log2Shift 8 ((x >>> UInt64.log2Shift 32 x) >>> UInt64.log2Shift 16 (x >>> UInt64.log2Shift 32 x))))) (by
     have := a5; simp only [UInt64.reduceToNat] at this ⊢; exact this)
   have hlast : ∀ y : Nat, y < 2 ^ 1 → y.log2 = 0 := fun y hy => by
-    rw [Nat.log2_def]; simp; lia
+    rw [Nat.log2_def]; simp; lia -filterFacts +splitMatch
   simp only [UInt64.reduceToNat] at *
   rw [hlast _ a6] at b6
   simp only [UInt64.toNat_add]
   generalize UInt64.log2Shift _ _ = s₁ at *
-  lia
+  lia -filterFacts +splitMatch
 
 @[csimp] public theorem _root_.UInt64.log2_eq_log2Fast : @UInt64.log2 = @UInt64.log2Fast := by
   funext x; exact (UInt64.log2Fast_eq x).symm
@@ -188,12 +188,12 @@ public theorem _root_.UInt32.log2Fast_eq (x : UInt32) : x.log2Fast = x.log2 := b
   obtain ⟨a5, b5, d5⟩ := log2Shift_spec32 1 (by decide) ((((x >>> UInt32.log2Shift 16 x) >>> UInt32.log2Shift 8 (x >>> UInt32.log2Shift 16 x)) >>> UInt32.log2Shift 4 ((x >>> UInt32.log2Shift 16 x) >>> UInt32.log2Shift 8 (x >>> UInt32.log2Shift 16 x))) >>> UInt32.log2Shift 2 (((x >>> UInt32.log2Shift 16 x) >>> UInt32.log2Shift 8 (x >>> UInt32.log2Shift 16 x)) >>> UInt32.log2Shift 4 ((x >>> UInt32.log2Shift 16 x) >>> UInt32.log2Shift 8 (x >>> UInt32.log2Shift 16 x)))) (by
     have := a4; simp only [UInt32.reduceToNat] at this ⊢; exact this)
   have hlast : ∀ y : Nat, y < 2 ^ 1 → y.log2 = 0 := fun y hy => by
-    rw [Nat.log2_def]; simp; lia
+    rw [Nat.log2_def]; simp; lia -filterFacts +splitMatch
   simp only [UInt32.reduceToNat] at *
   rw [hlast _ a5] at b5
   simp only [UInt32.toNat_add]
   generalize UInt32.log2Shift _ _ = s₁ at *
-  lia
+  lia -filterFacts +splitMatch
 
 @[csimp] public theorem _root_.UInt32.log2_eq_log2Fast : @UInt32.log2 = @UInt32.log2Fast := by
   funext x; exact (UInt32.log2Fast_eq x).symm

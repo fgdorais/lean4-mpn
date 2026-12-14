@@ -35,10 +35,10 @@ namespace MPN.W32
 
 private theorem winL_spec {a : UInt32Array} {o len : Nat} (h : o + len ≤ a.size) :
     (winL a o len).size = len ∧ MPN.W32.toNat (winL a o len) = a.valAt o len := by
-  have hs : (winL a o len).size = len := by rw [winL, UInt32Array.size_toSlice]; lia
+  have hs : (winL a o len).size = len := by rw [winL, UInt32Array.size_toSlice]; lia -filterFacts +splitMatch
   refine ⟨hs, ?_⟩
   rw [toNat_eq_valAt, hs, winL, UInt32Array.array_toSlice, UInt32Array.start_toSlice,
-    show min o (min (o + len) a.size) = o by lia]
+    show min o (min (o + len) a.size) = o by lia -filterFacts +splitMatch]
 
 /-- The value of an array of `n` limbs. -/
 private theorem toNat_arr {r : UInt32Array} {n : Nat} (h : r.size = n) :
@@ -54,30 +54,30 @@ private theorem getElem!_put {d r : UInt32Array} {o len : Nat} (h : o + len ≤ 
     (put d o len r)[i]! = if o ≤ i ∧ i < o + len then r[i - o]! else d[i]! := by
   unfold put
   have hsz : (r.copySlice 0 d o len).size = d.size := by
-    rw [UInt32Array.size_copySlice]; lia
+    rw [UInt32Array.size_copySlice]; lia -filterFacts +splitMatch
   by_cases hi : i < d.size
   · rw [getElem!_eq_getElem _ _ (by rw [hsz]; exact hi), UInt32Array.getElem_copySlice]
-    have hmin : min o d.size = o := by lia
-    have hmin2 : min len (r.size - 0) = len := by lia
+    have hmin : min o d.size = o := by lia -filterFacts +splitMatch
+    have hmin2 : min len (r.size - 0) = len := by lia -filterFacts +splitMatch
     simp only [hmin, hmin2]
     split
-    · rw [ite_eq_right_iff.2 (fun _ => by exfalso; lia), getElem!_eq_getElem _ _ hi]
+    · rw [ite_eq_right_iff.2 (fun _ => by exfalso; lia -filterFacts +splitMatch), getElem!_eq_getElem _ _ hi]
     · split
-      · rw [ite_eq_left_iff.2 (fun _ => by exfalso; lia), getElem!_eq_getElem _ _ (by lia)]
+      · rw [ite_eq_left_iff.2 (fun _ => by exfalso; lia -filterFacts +splitMatch), getElem!_eq_getElem _ _ (by lia -filterFacts +splitMatch)]
         simp
-      · rw [ite_eq_right_iff.2 (fun _ => by exfalso; lia), getElem!_eq_getElem _ _ hi]
+      · rw [ite_eq_right_iff.2 (fun _ => by exfalso; lia -filterFacts +splitMatch), getElem!_eq_getElem _ _ hi]
   · rw [getElem!_neg (r.copySlice 0 d o len) i (by rw [hsz]; exact hi), getElem!_neg d i hi,
-      ite_eq_right_iff.2 (fun _ => by exfalso; lia)]
+      ite_eq_right_iff.2 (fun _ => by exfalso; lia -filterFacts +splitMatch)]
 
 private theorem put_spec {d r : UInt32Array} {o len : Nat} (h : o + len ≤ d.size)
     (hr : len ≤ r.size) :
     Writes (put d o len r) d o len ∧ (put d o len r).valAt o len = r.valAt 0 len := by
-  refine ⟨⟨by show (put d o len r).size = d.size; rw [put, UInt32Array.size_copySlice]; lia,
+  refine ⟨⟨by show (put d o len r).size = d.size; rw [put, UInt32Array.size_copySlice]; lia -filterFacts +splitMatch,
     fun i hi => ?_⟩, ?_⟩
   · show (put d o len r)[i]! = d[i]!
-    rw [getElem!_put h hr]; simp only [show ¬(o ≤ i ∧ i < o + len) by lia, ↓reduceIte]
+    rw [getElem!_put h hr]; simp only [show ¬(o ≤ i ∧ i < o + len) by lia -filterFacts +splitMatch, ↓reduceIte]
   · exact valAt_shift (j := o) (i := 0) len fun i hi => by
-      rw [getElem!_put h hr, ite_eq_left_iff.2 (fun h' => by exfalso; exact h' (by lia)),
+      rw [getElem!_put h hr, ite_eq_left_iff.2 (fun h' => by exfalso; exact h' (by lia -filterFacts +splitMatch)),
         Nat.add_sub_cancel_left, Nat.zero_add]
 
 /-- The window in a new array of `len` limbs, copied with one `memcpy`. -/
@@ -85,9 +85,9 @@ private theorem put_spec {d r : UInt32Array} {o len : Nat} (h : o + len ≤ d.si
 
 private theorem cut_spec {a : UInt32Array} {o len : Nat} (h : o + len ≤ a.size) :
     (cut a o len).size = len ∧ MPN.W32.toNat (cut a o len) = a.valAt o len := by
-  have hs : (cut a o len).size = len := by rw [cut, UInt32Array.size_extract]; lia
+  have hs : (cut a o len).size = len := by rw [cut, UInt32Array.size_extract]; lia -filterFacts +splitMatch
   refine ⟨hs, ?_⟩
-  rw [cut, toNat_extract, show o + len - o = len by lia]
+  rw [cut, toNat_extract, show o + len - o = len by lia -filterFacts +splitMatch]
 
 /-- The fallback: the value of the specification, when it fits. -/
 private theorem fallback (d : UInt32Array) (o len v : Nat) (h : o + len ≤ d.size)
@@ -142,7 +142,7 @@ public theorem mulBaseT_spec (d : UInt32Array) (o : Nat) (x : UInt32Array) (xo x
     obtain ⟨y₁, y₂⟩ := winL_spec hg.2.2
     by_cases hyx : yl ≤ xl
     · simp only [hyx, ↓reduceIte]
-      exact put_val h (by rw [size_mulBasecase, x₁, y₁]; lia)
+      exact put_val h (by rw [size_mulBasecase, x₁, y₁]; lia -filterFacts +splitMatch)
         (by rw [toNat_mulBasecase, x₂, y₂, Nat.mul_comm])
     · simp only [hyx, ↓reduceIte]
       exact put_val h (by rw [size_mulBasecase, x₁, y₁]) (by rw [toNat_mulBasecase, x₂, y₂])

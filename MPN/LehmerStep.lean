@@ -232,9 +232,9 @@ private theorem tryNums_ok (a b : A) (m : Cofactors) (p : A × A) (h : tryNums a
     (LA.val (O.s21 S)) (LA.val (O.s22 S)) (by
       cases hs : O.neg S
       · have := congrArg (fun n : Nat => (n : Int)) (hpos hs)
-        push_cast at this; left; lia
+        push_cast at this; left; lia -filterFacts +splitMatch
       · have := congrArg (fun n : Nat => (n : Int)) (hneg hs)
-        push_cast at this; right; lia)
+        push_cast at this; right; lia -filterFacts +splitMatch)
   rw [← g, ha, hb]
   push_cast
   rfl

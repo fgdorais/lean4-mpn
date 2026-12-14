@@ -36,7 +36,7 @@ termination_by j.toNat
 decreasing_by
   have := toNat_pred' (pos_of_ne hj)
   have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
-  lia
+  lia -filterFacts +splitMatch
 
 /-- `log2` of a value with its top limb `x ≠ 0` above `e` bits. -/
 private theorem log2_top {V x e : Nat} (hV : V < 2 ^ e) (hx : x ≠ 0) :
@@ -45,17 +45,17 @@ private theorem log2_top {V x e : Nat} (hV : V < 2 ^ e) (hx : x ≠ 0) :
   have h₂ := Nat.lt_log2_self (n := x)
   have hpos : V + 2 ^ e * x ≠ 0 := by
     have := Nat.two_pow_pos e
-    have := Nat.mul_le_mul_left (2 ^ e) (show 1 ≤ x by lia)
-    lia
+    have := Nat.mul_le_mul_left (2 ^ e) (show 1 ≤ x by lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
   rw [Nat.log2_eq_iff hpos]
   rw [Nat.pow_add, Nat.add_assoc, Nat.pow_add]
   have h₃ := Nat.mul_le_mul_left (2 ^ e) h₁
   have h₄ := Nat.mul_le_mul_left (2 ^ e) (show x + 1 ≤ 2 ^ (Nat.log2 x + 1) from h₂)
   rw [Nat.pow_add] at h₄
   constructor
-  · lia
+  · lia -filterFacts +splitMatch
   · rw [Nat.mul_add, Nat.mul_one] at h₄
-    lia
+    lia -filterFacts +splitMatch
 
 omit F in
 public theorem log2W_eq (a : A) (o j : USize) (h : LoopBound a o j) :
@@ -71,7 +71,7 @@ public theorem log2W_eq (a : A) (o j : USize) (h : LoopBound a o j) :
     have hp := toNat_pred' (pos_of_ne hj)
     have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
     rw [R.isZero_iff, R.uget_eq, h.toNat_add (pred_lt' (pos_of_ne hj)), hp] at hx
-    rw [show j.toNat = (j.toNat - 1) + 1 by lia, LimbArray.valAt_add, LimbArray.valAt_one, hx, hp]
+    rw [show j.toNat = (j.toNat - 1) + 1 by lia -filterFacts +splitMatch, LimbArray.valAt_add, LimbArray.valAt_one, hx, hp]
     simp
   | case3 j h hj x hx =>
     rw [log2W, dite_eq_right hj]
@@ -81,8 +81,8 @@ public theorem log2W_eq (a : A) (o j : USize) (h : LoopBound a o j) :
     have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
     rw [R.isZero_iff] at hx
     rw [R.uget_eq, h.toNat_add (pred_lt' (pos_of_ne hj)), hp] at hx ⊢
-    rw [show j.toNat = (j.toNat - 1) + 1 by lia, LimbArray.valAt_add, LimbArray.valAt_one,
-      show j.toNat - 1 + 1 - 1 = j.toNat - 1 by lia,
+    rw [show j.toNat = (j.toNat - 1) + 1 by lia -filterFacts +splitMatch, LimbArray.valAt_add, LimbArray.valAt_one,
+      show j.toNat - 1 + 1 - 1 = j.toNat - 1 by lia -filterFacts +splitMatch,
       log2_top (LimbArray.valAt_lt ..) hx]
 
 /-! ## Size without the zero limbs on top -/
@@ -97,7 +97,7 @@ termination_by j.toNat
 decreasing_by
   have := toNat_pred' (pos_of_ne hj)
   have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
-  lia
+  lia -filterFacts +splitMatch
 
 omit F in
 /-- `topLenW` is at most `j`, the limbs from it to `j` are zero, and the one below it is not. -/
@@ -118,18 +118,18 @@ public theorem topLenW_spec (a : A) (o j : USize) (h : LoopBound a o j) :
     have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
     rw [R.isZero_iff, R.uget_eq, h.toNat_add (pred_lt' (pos_of_ne hj)), hp] at hx
     rw [hp] at ih
-    refine ⟨by lia, fun k hk hkj => ?_, ih.2.2⟩
+    refine ⟨by lia -filterFacts +splitMatch, fun k hk hkj => ?_, ih.2.2⟩
     by_cases e : k = j.toNat - 1
     · rw [e]; exact hx
-    · exact ih.2.1 k hk (by lia)
+    · exact ih.2.1 k hk (by lia -filterFacts +splitMatch)
   | case3 j h hj x hx =>
     rw [topLenW, dite_eq_right hj]
     simp only [x] at hx ⊢
     rw [ite_eq_right hx]
     rw [R.isZero_iff, R.uget_eq, h.toNat_add (pred_lt' (pos_of_ne hj)), toNat_pred' (pos_of_ne hj)]
       at hx
-    refine ⟨Nat.le_refl _, fun k hk hkj => by lia, fun _ => ?_⟩
-    rwa [Nat.add_sub_assoc (by lia)]
+    refine ⟨Nat.le_refl _, fun k hk hkj => by lia -filterFacts +splitMatch, fun _ => ?_⟩
+    rwa [Nat.add_sub_assoc (by lia -filterFacts +splitMatch)]
 
 /-! ## Comparison -/
 
@@ -148,7 +148,7 @@ termination_by j.toNat
 decreasing_by
   have := toNat_pred' (pos_of_ne hj)
   have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
-  lia
+  lia -filterFacts +splitMatch
 
 omit F in
 public theorem ltW_iff (hz : ∀ a i, LA.size a ≤ i → LA.val (LA.get a i) = 0) (a b : A) (j : USize)
@@ -165,11 +165,11 @@ public theorem ltW_iff (hz : ∀ a i, LA.size a ≤ i → LA.val (LA.get a i) = 
     have hp := toNat_pred' (pos_of_ne hj)
     have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
     rw [R.eqB_iff, LinComb.val_limbU hz _ _ ha, LinComb.val_limbU hz _ _ hb, hp] at he
-    obtain ⟨m, hm⟩ : ∃ m, j.toNat = m + 1 := ⟨j.toNat - 1, by lia⟩
+    obtain ⟨m, hm⟩ : ∃ m, j.toNat = m + 1 := ⟨j.toNat - 1, by lia -filterFacts +splitMatch⟩
     simp only [hm, Nat.add_sub_cancel] at he ⊢
     rw [hp, hm, Nat.add_sub_cancel, LimbArray.valAt_add, LimbArray.valAt_add b,
       LimbArray.valAt_one, LimbArray.valAt_one, Nat.zero_add, he]
-    lia
+    lia -filterFacts +splitMatch
   | case3 j hj x y he =>
     rw [ltW, dite_eq_right hj]
     simp only [x, y] at he ⊢
@@ -178,7 +178,7 @@ public theorem ltW_iff (hz : ∀ a i, LA.size a ≤ i → LA.val (LA.get a i) = 
     have : j.toNat ≠ 0 := fun e => hj (USize.toNat_inj.1 (by rw [e]; rfl))
     rw [R.eqB_iff, LinComb.val_limbU hz _ _ ha, LinComb.val_limbU hz _ _ hb, hp] at he
     rw [LinComb.val_limbU hz _ _ ha, LinComb.val_limbU hz _ _ hb, hp]
-    obtain ⟨m, hm⟩ : ∃ m, j.toNat = m + 1 := ⟨j.toNat - 1, by lia⟩
+    obtain ⟨m, hm⟩ : ∃ m, j.toNat = m + 1 := ⟨j.toNat - 1, by lia -filterFacts +splitMatch⟩
     simp only [hm, Nat.add_sub_cancel] at he ⊢
     rw [LimbArray.valAt_add, LimbArray.valAt_add b, LimbArray.valAt_one, LimbArray.valAt_one,
       Nat.zero_add]
@@ -193,14 +193,14 @@ public theorem ltW_iff (hz : ∀ a i, LA.size a ≤ i → LA.val (LA.get a i) = 
     · intro h
       have := Nat.mul_le_mul_left P (Nat.succ_le_of_lt h)
       rw [Nat.mul_succ] at this
-      lia
+      lia -filterFacts +splitMatch
     · intro h
       rcases Nat.lt_or_ge u v with e | e
       · exact e
-      · have : v < u := by lia
+      · have : v < u := by lia -filterFacts +splitMatch
         have := Nat.mul_le_mul_left P (Nat.succ_le_of_lt this)
         rw [Nat.mul_succ] at this
-        lia
+        lia -filterFacts +splitMatch
 
 /-! ## Bitwise operations -/
 
@@ -236,18 +236,18 @@ private theorem bit_spec (f : L → L → L) (a b : A) (n : USize) (arr : A) (hr
     rw [hj₁] at ih₂
     rw [R.size_uset] at ih₁
     refine ⟨ih₁, fun i hi => ?_, fun i hji hin => ?_⟩
-    · rw [ih₂ i (by lia), R.get_uset]
+    · rw [ih₂ i (by lia -filterFacts +splitMatch), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts +splitMatch
     · by_cases e : i = j
       · subst e
-        rw [ih₂ _ (.inl (by lia)), R.get_uset, hidx]
+        rw [ih₂ _ (.inl (by lia -filterFacts +splitMatch)), R.get_uset, hidx]
         simp [bitStep]
       · exact ih₃ i (by
           rw [USize.le_iff_toNat_le, hj₁]
           have := USize.le_iff_toNat_le.1 hji
           have : i.toNat ≠ j.toNat := fun e' => e (USize.toNat_inj.1 e')
-          lia) hin
+          lia -filterFacts +splitMatch) hin
   | case2 arr hr j c h =>
     rw [foldUInPlace_ge _ _ _ _ _ _ _ h]
     refine ⟨rfl, fun _ _ => rfl, fun i hji hin => ?_⟩
@@ -277,15 +277,15 @@ public theorem valAt_bitW (f : L → L → L) (op : Nat → Nat → Nat) (g : Bo
   intro j
   rw [hop]
   by_cases hj : j < LA.w * n.toNat
-  · have hw : 0 < LA.w := by have := R.w_ge; lia
+  · have hw : 0 < LA.w := by have := R.w_ge; lia -filterFacts +splitMatch
     have hq : j / LA.w < n.toNat := by
       rw [Nat.div_lt_iff_lt_mul hw, Nat.mul_comm]; exact hj
     have hqu : (j / LA.w).toUSize.toNat = j / LA.w := by
-      rw [USize.toNat_ofNat', Nat.mod_eq_of_lt (by have := n.toNat_lt_size; lia)]
+      rw [USize.toNat_ofNat', Nat.mod_eq_of_lt (by have := n.toNat_lt_size; lia -filterFacts +splitMatch)]
     rw [LimbArray.testBit_valAt _ hj, LimbArray.testBit_valAt _ hj, LimbArray.testBit_valAt _ hj,
       ← hqu, e₃ _ (USize.zero_le) (USize.lt_iff_toNat_lt.2 (by rw [hqu]; exact hq)), hf, hop,
       LinComb.val_limbU hz _ _ ha, LinComb.val_limbU hz _ _ hb]
-  · have h₁ : 2 ^ (LA.w * n.toNat) ≤ 2 ^ j := Nat.pow_le_pow_right (by decide) (by lia)
+  · have h₁ : 2 ^ (LA.w * n.toNat) ≤ 2 ^ j := Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
     rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (LimbArray.valAt_lt ..) h₁),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (LimbArray.valAt_lt ..) h₁),
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (LimbArray.valAt_lt ..) h₁), hg]

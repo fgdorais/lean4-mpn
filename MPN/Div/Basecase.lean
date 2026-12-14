@@ -33,12 +33,12 @@ omit F in
 /-- Limbs `0` to `n - 1` of new zero limbs, `n ≤ k`, within the bounds of a loop. -/
 public theorem zeros_bound {n : USize} {k : Nat} (h : n.toNat ≤ k ∧ k < USize.size) :
     LoopBound (R.zeros k) 0 n :=
-  ⟨by rw [R.size_zeros]; simp; lia, by simp; lia⟩
+  ⟨by rw [R.size_zeros]; simp; lia -filterFacts +splitMatch, by simp; lia -filterFacts +splitMatch⟩
 
 omit R F in
 /-- `n - j < n` for `1 ≤ j ≤ n`. -/
 public theorem usub_lt {n j : USize} (h₁ : 1 ≤ j.toNat) (h : j.toNat ≤ n.toNat) : n - j < n :=
-  USize.lt_iff_toNat_lt.2 (by rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 h)]; lia)
+  USize.lt_iff_toNat_lt.2 (by rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 h)]; lia -filterFacts +splitMatch)
 
 omit R F in
 /-- Limb `n - j` of a window from `vs`, as an index. -/
@@ -46,8 +46,8 @@ public theorem toNat_add_sub {arr : A} {vs n j : USize} (hv : LoopBound arr vs n
     (h : j.toNat ≤ n.toNat) : (vs + (n - j)).toNat = vs.toNat + n.toNat - j.toNat := by
   have hs : (n - j).toNat = n.toNat - j.toNat :=
     USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 h)
-  rw [USize.toNat_add_of_lt (by rw [hs]; have := hv.2; lia), hs]
-  lia
+  rw [USize.toNat_add_of_lt (by rw [hs]; have := hv.2; lia -filterFacts +splitMatch), hs]
+  lia -filterFacts +splitMatch
 
 /-! ## Normalization
 
@@ -60,11 +60,11 @@ division by blocks of `MPN.Div.Driver`.
 /-- The `m` limbs of `a` from `ao` times `2ˢ`, for `s < w`, in `m + 1` new limbs. -/
 @[inline, expose] public def shlTop (a : A) (ao m : USize) (ha : LoopBound a ao m)
     (hU : m.toNat + 1 < USize.size) (s : Nat) : A :=
-  if s = 0 then copyW (R.zeros (m.toNat + 1)) 0 a ao m (zeros_bound (by lia)) ha
+  if s = 0 then copyW (R.zeros (m.toNat + 1)) 0 a ao m (zeros_bound (by lia -filterFacts +splitMatch)) ha
   else
-    let p := lshiftW (R.zeros (m.toNat + 1)) 0 a ao m (R.ofUSize s.toUSize) (zeros_bound (by lia))
+    let p := lshiftW (R.zeros (m.toNat + 1)) 0 a ao m (R.ofUSize s.toUSize) (zeros_bound (by lia -filterFacts +splitMatch))
       ha
-    R.uset p.1 m p.2 (by rw [size_lshiftW, R.size_zeros]; lia)
+    R.uset p.1 m p.2 (by rw [size_lshiftW, R.size_zeros]; lia -filterFacts +splitMatch)
 
 /-- The `n` limbs of `b` from `bo` times `2ˢ`, for `s < w`, in `n` new limbs, when it fits. -/
 @[inline, expose] public def shlFit (b : A) (bo n : USize) (hb : LoopBound b bo n) (s : Nat) : A :=
@@ -79,21 +79,21 @@ division by blocks of `MPN.Div.Driver`.
     (zeros_bound ⟨Nat.le_refl _, n.toNat_lt_size⟩) hr
     (USize.lt_iff_toNat_lt.2 (by
       have : n.toNat ≠ 0 := fun e => h (.inr (USize.toNat_inj.1 (by simpa using e)))
-      simp; lia))).1
+      simp; lia -filterFacts +splitMatch))).1
 
 @[simp] public theorem size_shlFit (b : A) (bo n : USize) (hb : LoopBound b bo n) (s : Nat) :
     LA.size (shlFit b bo n hb s) = n.toNat := by
   rw [shlFit]
   split
-  · rw [R.size_extract]; have := hb.1; lia
+  · rw [R.size_extract]; have := hb.1; lia -filterFacts +splitMatch
   · rw [size_lshiftW, R.size_zeros]
 
 omit R F in
 /-- The first `n` limbs of an array that `USize` indices reach, as a loop bound. -/
 public theorem arr_bound (a : A) {n : Nat} (hn : n ≤ LA.size a) (hU : LA.size a < USize.size) :
     LoopBound a 0 n.toUSize := by
-  have : n.toUSize.toNat = n := by rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by lia)]
-  exact ⟨by rw [this]; simp; lia, by rw [this]; simp; lia⟩
+  have : n.toUSize.toNat = n := by rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by lia -filterFacts +splitMatch)]
+  exact ⟨by rw [this]; simp; lia -filterFacts +splitMatch, by rw [this]; simp; lia -filterFacts +splitMatch⟩
 
 /-- `shrNew` on a whole array: `⌊r / 2ˢ⌋` in `size r` limbs. -/
 @[inline, expose] public def shrArr (r : A) (s : Nat) : A :=
@@ -109,12 +109,12 @@ per pass from `t₂` limbs.
 -/
 @[inline, expose] public def loopN (t t₂ : USize) (w v : A) (vs n : USize) (hv : LoopBound v vs n)
     (hn : 2 ≤ n.toNat) (i : USize) : A :=
-  let v₁ := R.uget v (vs + (n - 1)) (hv.uset_bound (usub_lt (by simp) (by simp; lia)))
-  let v₂ := R.uget v (vs + (n - 2)) (hv.uset_bound (usub_lt (by rw [toNat_two]; lia)
-    (by rw [toNat_two]; lia)))
+  let v₁ := R.uget v (vs + (n - 1)) (hv.uset_bound (usub_lt (by simp) (by simp; lia -filterFacts +splitMatch)))
+  let v₂ := R.uget v (vs + (n - 2)) (hv.uset_bound (usub_lt (by rw [toNat_two]; lia -filterFacts +splitMatch)
+    (by rw [toNat_two]; lia -filterFacts +splitMatch)))
   let v₃ := if h : 3 ≤ n.toNat then
-      R.uget v (vs + (n - 3)) (hv.uset_bound (usub_lt (by rw [toNat_three]; lia)
-        (by rw [toNat_three]; lia)))
+      R.uget v (vs + (n - 3)) (hv.uset_bound (usub_lt (by rw [toNat_three]; lia -filterFacts +splitMatch)
+        (by rw [toNat_three]; lia -filterFacts +splitMatch)))
     else R.zero
   divLoop2In w v vs n hv v₁ v₂ v₃ (divRecip32 A t n v₁ v₂) t₂ i
 
@@ -130,7 +130,7 @@ per pass from `t₂` limbs.
 @[expose, specialize] public def popTo (k : Nat) (x : A) : A :=
   if k < LA.size x then popTo k (R.pop x) else x
 termination_by LA.size x
-decreasing_by rw [R.size_pop]; lia
+decreasing_by rw [R.size_pop]; lia -filterFacts +splitMatch
 
 /--
 The remainder of the division in `w`, limbs `0` to `n - 1`, shifted back by `s` bits in place
@@ -144,7 +144,7 @@ The remainder of the division in `w`, limbs `0` to `n - 1`, shifted back by `s` 
 /-- The shift `w - 1 - ⌊log₂ T⌋` that sets the top bit of the top limb `T` of `b`. -/
 @[inline, expose] public def shiftN (b : A) (bo n : USize) (hb : LoopBound b bo n)
     (hn : 2 ≤ n.toNat) : Nat :=
-  LA.w - 1 - R.log2 (R.uget b (bo + (n - 1)) (hb.uset_bound (usub_lt (by simp) (by simp; lia))))
+  LA.w - 1 - R.log2 (R.uget b (bo + (n - 1)) (hb.uset_bound (usub_lt (by simp) (by simp; lia -filterFacts +splitMatch))))
 
 variable (A) in
 /--
@@ -193,7 +193,7 @@ omit F in
 public theorem quotN_spec (w : A) (n k : USize) (hs : LA.size w = n.toNat + k.toNat) :
     LA.size (quotN w n k) = k.toNat ∧
       LimbArray.valAt (quotN w n k) 0 k.toNat = LimbArray.valAt w n.toNat k.toNat :=
-  extract_spec w n.toNat k.toNat (by lia)
+  extract_spec w n.toNat k.toNat (by lia -filterFacts +splitMatch)
 
 /-- `shlTop` holds `a 2ˢ` in `m + 1` limbs. -/
 public theorem shlTop_spec (a : A) (ao m : USize) (ha : LoopBound a ao m)
@@ -204,22 +204,22 @@ public theorem shlTop_spec (a : A) (ao m : USize) (ha : LoopBound a ao m)
   rw [shlTop]
   split
   · rename_i hS
-    obtain ⟨c₁, c₂, c₃⟩ := copyW_spec (R.zeros (m.toNat + 1)) 0 a ao m (zeros_bound (by lia)) ha
+    obtain ⟨c₁, c₂, c₃⟩ := copyW_spec (R.zeros (m.toNat + 1)) 0 a ao m (zeros_bound (by lia -filterFacts +splitMatch)) ha
     rw [R.size_zeros] at c₁
     simp only [USize.toNat_zero] at c₂ c₃
     refine ⟨c₁, ?_⟩
     rw [hS, Nat.pow_zero, Nat.mul_one, LimbArray.valAt_add, LimbArray.valAt_one, Nat.zero_add,
-      c₂ _ (.inr (by lia)), R.val_get_zeros, Nat.mul_zero, Nat.add_zero, c₃]
+      c₂ _ (.inr (by lia -filterFacts +splitMatch)), R.val_get_zeros, Nat.mul_zero, Nat.add_zero, c₃]
   · rename_i hS
     have hsv := val_ofUSize_lt (R := R) hs
     obtain ⟨p₁, p₂, p₃⟩ := lshiftW_spec (R.zeros (m.toNat + 1)) 0 a ao m (R.ofUSize s.toUSize)
-      (zeros_bound (by lia)) ha (by rw [hsv]; lia) (by rw [hsv]; exact hs)
+      (zeros_bound (by lia -filterFacts +splitMatch)) ha (by rw [hsv]; lia -filterFacts +splitMatch) (by rw [hsv]; exact hs)
     rw [R.size_zeros] at p₁
     simp only [USize.toNat_zero] at p₂ p₃
     rw [hsv] at p₃
     refine ⟨by rw [R.size_uset, p₁], ?_⟩
     rw [LimbArray.valAt_add, LimbArray.valAt_one, Nat.zero_add, R.get_uset,
-      valAt_uset_of _ _ _ _ _ _ (.inr (by lia))]
+      valAt_uset_of _ _ _ _ _ _ (.inr (by lia -filterFacts +splitMatch))]
     simp only [↓reduceIte]
     rw [← p₃]
 
@@ -236,13 +236,13 @@ public theorem shlFit_spec (b : A) (bo n : USize) (hb : LoopBound b bo n) (s : N
   · rename_i hS
     have hsv := val_ofUSize_lt (R := R) hs
     obtain ⟨v₁, -, v₃⟩ := lshiftW_spec (R.zeros n.toNat) 0 b bo n (R.ofUSize s.toUSize)
-      (zeros_bound ⟨Nat.le_refl _, n.toNat_lt_size⟩) hb (by rw [hsv]; lia) (by rw [hsv]; exact hs)
+      (zeros_bound ⟨Nat.le_refl _, n.toNat_lt_size⟩) hb (by rw [hsv]; lia -filterFacts +splitMatch) (by rw [hsv]; exact hs)
     simp only [USize.toNat_zero] at v₃
     rw [hsv] at v₃
     generalize lshiftW (R.zeros n.toNat) 0 b bo n (R.ofUSize s.toUSize) _ hb = p at v₃ ⊢
     rcases Nat.eq_zero_or_pos (LA.val p.2) with h | h
     · rw [h, Nat.mul_zero, Nat.add_zero] at v₃; exact v₃
-    · have := Nat.mul_le_mul_left (2 ^ (LA.w * n.toNat)) h; lia
+    · have := Nat.mul_le_mul_left (2 ^ (LA.w * n.toNat)) h; lia -filterFacts +splitMatch
 
 /-- `shrNew` holds `⌊r / 2ˢ⌋` in `n` limbs. -/
 public theorem shrNew_spec (r : A) (ro n : USize) (hr : LoopBound r ro n) (s : Nat)
@@ -293,7 +293,7 @@ public theorem resultsN_spec (w : A) (n k : USize) (s : Nat) (hs : s < LA.w)
       LA.size (resultsN w n k s).2 = n.toNat ∧
       LimbArray.valAt (resultsN w n k s).2 0 n.toNat =
         LimbArray.valAt w 0 n.toNat / 2 ^ s := by
-  have h : LoopBound w 0 n := ⟨by simp; lia, by simp [n.toNat_lt_size]⟩
+  have h : LoopBound w 0 n := ⟨by simp; lia -filterFacts +splitMatch, by simp [n.toNat_lt_size]⟩
   rw [resultsN, dite_eq_left h]
   obtain ⟨q₁, q₂⟩ := quotN_spec w n k hsz
   obtain ⟨r₁, r₂⟩ := shrNew_spec w 0 n h s hs
@@ -313,19 +313,19 @@ public theorem loopN_spec (t t₂ : USize) (w v : A) (vs n : USize) (hv : LoopBo
         LimbArray.valAt w 0 (i.toNat + n.toNat) ∧
       LimbArray.valAt (loopN A t t₂ w v vs n hv hn i) 0 n.toNat <
         LimbArray.valAt v vs.toNat n.toNat := by
-  have e₁ := toNat_add_sub hv (j := 1) (by simp; lia)
-  have e₂ := toNat_add_sub hv (j := 2) (by rw [toNat_two]; lia)
-  have e₃ := fun h3 : 3 ≤ n.toNat => toNat_add_sub hv (j := 3) (by rw [toNat_three]; lia)
+  have e₁ := toNat_add_sub hv (j := 1) (by simp; lia -filterFacts +splitMatch)
+  have e₂ := toNat_add_sub hv (j := 2) (by rw [toNat_two]; lia -filterFacts +splitMatch)
+  have e₃ := fun h3 : 3 ≤ n.toNat => toNat_add_sub hv (j := 3) (by rw [toNat_three]; lia -filterFacts +splitMatch)
   rw [USize.toNat_one] at e₁
   rw [toNat_two] at e₂
   simp only [toNat_three] at e₃
   obtain ⟨l₁, -, l₃, l₄⟩ := divLoop2In_spec w v vs n hv
-    (R.uget v (vs + (n - 1)) (hv.uset_bound (usub_lt (by simp) (by simp; lia))))
-    (R.uget v (vs + (n - 2)) (hv.uset_bound (usub_lt (by rw [toNat_two]; lia)
-      (by rw [toNat_two]; lia))))
+    (R.uget v (vs + (n - 1)) (hv.uset_bound (usub_lt (by simp) (by simp; lia -filterFacts +splitMatch))))
+    (R.uget v (vs + (n - 2)) (hv.uset_bound (usub_lt (by rw [toNat_two]; lia -filterFacts +splitMatch)
+      (by rw [toNat_two]; lia -filterFacts +splitMatch))))
     (if h : 3 ≤ n.toNat then
-      R.uget v (vs + (n - 3)) (hv.uset_bound (usub_lt (by rw [toNat_three]; lia)
-        (by rw [toNat_three]; lia)))
+      R.uget v (vs + (n - 3)) (hv.uset_bound (usub_lt (by rw [toNat_three]; lia -filterFacts +splitMatch)
+        (by rw [toNat_three]; lia -filterFacts +splitMatch)))
     else R.zero) _ t₂ i hn hk hU hv₀
     (by rw [R.uget_eq, e₁]) (by rw [R.uget_eq, e₂])
     (fun h3 => by rw [dite_eq_left h3, R.uget_eq, e₃ h3]) hR
@@ -347,7 +347,7 @@ public theorem coreW_spec (t t₂ : USize) (w v : A) (vs n k : USize) (hv : Loop
       LimbArray.valAt (loopN A t t₂ w v vs n hv hn k) 0 n.toNat = X % Y * 2 ^ s := by
   have hS := Nat.two_pow_pos s
   have hVpos : 0 < Y * 2 ^ s := Nat.mul_pos hY hS
-  obtain ⟨l₁, l₂, l₃⟩ := loopN_spec t t₂ w v vs n hv hn k (by lia) hU (by rw [hV]; exact hVpos)
+  obtain ⟨l₁, l₂, l₃⟩ := loopN_spec t t₂ w v vs n hv hn k (by lia -filterFacts +splitMatch) hU (by rw [hV]; exact hVpos)
     (by
       rw [hW, hV, Nat.mul_right_comm]
       exact Nat.mul_lt_mul_of_pos_right hX hS)
@@ -368,17 +368,17 @@ public theorem popTo_spec (k : Nat) (x : A) :
   | case1 x h ih =>
     rw [popTo, ite_eq_left h]
     obtain ⟨i₁, i₂⟩ := ih
-    refine ⟨by rw [i₁, R.size_pop]; lia, fun i hi => ?_⟩
+    refine ⟨by rw [i₁, R.size_pop]; lia -filterFacts +splitMatch, fun i hi => ?_⟩
     rw [i₂ i hi]
     rcases Nat.lt_or_ge i (LA.size x - 1) with h' | h'
     · exact R.get_pop x i h'
     · -- `i` is past the limbs of `pop x`, which `k` limbs reach only if `x` has them.
       exfalso
       have := (R.size_pop x)
-      lia
+      lia -filterFacts +splitMatch
   | case2 x h =>
     rw [popTo, ite_eq_right h]
-    exact ⟨by lia, fun _ _ => rfl⟩
+    exact ⟨by lia -filterFacts +splitMatch, fun _ _ => rfl⟩
 
 omit F in
 /-- `remN` holds `⌊w / 2ˢ⌋` of limbs `0` to `n - 1` of `w`, in `n` limbs. -/
@@ -390,13 +390,13 @@ public theorem remN_spec (w : A) (n : USize) (s : Nat) (hs : s < LA.w)
   split
   · rename_i h
     have hsv := val_ofUSize_lt (R := R) hs
-    obtain ⟨d₁, -, d₃⟩ := rshDown_spec (R.ofUSize s.toUSize) (by rw [hsv]; lia)
+    obtain ⟨d₁, -, d₃⟩ := rshDown_spec (R.ofUSize s.toUSize) (by rw [hsv]; lia -filterFacts +splitMatch)
       (by rw [hsv]; exact hs) w 0 n h.2 R.zero (by rw [R.val_zero]; exact Nat.two_pow_pos _)
     rw [R.val_zero, Nat.zero_mul, Nat.zero_add, hsv, USize.toNat_zero] at d₃
     obtain ⟨p₁, p₂⟩ := popTo_spec n.toNat (rshDown A (R.ofUSize s.toUSize) w 0 n h.2 R.zero)
-    refine ⟨by rw [p₁, d₁]; lia, ?_⟩
+    refine ⟨by rw [p₁, d₁]; lia -filterFacts +splitMatch, ?_⟩
     rw [← d₃]
-    exact LimbArray.valAt_congr _ fun i h₁ h₂ => p₂ _ (by lia)
+    exact LimbArray.valAt_congr _ fun i h₁ h₂ => p₂ _ (by lia -filterFacts +splitMatch)
   · rename_i h
     have hs0 : s = 0 ∨ ¬LoopBound w 0 n := by
       by_cases e : s = 0
@@ -404,10 +404,10 @@ public theorem remN_spec (w : A) (n : USize) (s : Nat) (hs : s < LA.w)
       · exact .inr fun hb => h ⟨e, hb⟩
     obtain ⟨p₁, p₂⟩ := popTo_spec n.toNat w
     rcases hs0 with e | hb
-    · refine ⟨by rw [p₁]; lia, ?_⟩
+    · refine ⟨by rw [p₁]; lia -filterFacts +splitMatch, ?_⟩
       rw [e, Nat.pow_zero, Nat.div_one]
-      exact LimbArray.valAt_congr _ fun i h₁ h₂ => p₂ _ (by lia)
-    · exact absurd ⟨by simp; lia, by simp [n.toNat_lt_size]⟩ hb
+      exact LimbArray.valAt_congr _ fun i h₁ h₂ => p₂ _ (by lia -filterFacts +splitMatch)
+    · exact absurd ⟨by simp; lia -filterFacts +splitMatch, by simp [n.toNat_lt_size]⟩ hb
 
 omit R F in
 /-- The bounds of a divisor of `n` limbs whose top limb `T ≠ 0` has `⌊log₂ T⌋ = L`. -/
@@ -417,27 +417,27 @@ public theorem top_bounds (b : A) (bo n : Nat) (hn : 1 ≤ n)
       LimbArray.valAt b bo n <
         2 ^ (LA.w * (n - 1)) * 2 ^ ((LA.val (LA.get b (bo + n - 1))).log2 + 1) := by
   have e := LimbArray.valAt_add b bo (n - 1) 1
-  rw [show n - 1 + 1 = n by lia, LimbArray.valAt_one,
-    show bo + (n - 1) = bo + n - 1 by lia] at e
+  rw [show n - 1 + 1 = n by lia -filterFacts +splitMatch, LimbArray.valAt_one,
+    show bo + (n - 1) = bo + n - 1 by lia -filterFacts +splitMatch] at e
   rw [e]
   have hlo := LimbArray.valAt_lt b bo (n - 1)
   have hlog := Nat.lt_log2_self (n := LA.val (LA.get b (bo + n - 1)))
   generalize LA.val (LA.get b (bo + n - 1)) = T at *
   generalize LimbArray.valAt b bo (n - 1) = Lo at *
   generalize 2 ^ (LA.w * (n - 1)) = P at *
-  have h₁ := Nat.mul_le_mul_left P (show 1 ≤ T by lia)
+  have h₁ := Nat.mul_le_mul_left P (show 1 ≤ T by lia -filterFacts +splitMatch)
   have h₂ := Nat.mul_le_mul_left P (show T + 1 ≤ 2 ^ (T.log2 + 1) from hlog)
   rw [Nat.mul_add, Nat.mul_one] at h₂
-  constructor <;> lia
+  constructor <;> lia -filterFacts +splitMatch
 
 omit R F in
 /-- `(m + 1 - n).toNat`, for `n ≤ m` and `m + 1` within `USize`. -/
 public theorem toNat_k {m n : USize} (hnm : n.toNat ≤ m.toNat) (hU : m.toNat + 1 < USize.size) :
     (m + 1 - n).toNat = m.toNat + 1 - n.toNat := by
   have hm1 : (m + 1).toNat = m.toNat + 1 :=
-    (USize.toNat_add_of_lt (a := m) (b := 1) (by rw [USize.toNat_one]; lia)).trans
+    (USize.toNat_add_of_lt (a := m) (b := 1) (by rw [USize.toNat_one]; lia -filterFacts +splitMatch)).trans
       (by rw [USize.toNat_one])
-  rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [hm1]; lia)), hm1]
+  rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [hm1]; lia -filterFacts +splitMatch)), hm1]
 
 /--
 The array of the division, `workS` with the shift `shiftN`, holds `a / b` in limbs `n` to `m` and
@@ -455,25 +455,25 @@ public theorem workN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n 
         LimbArray.valAt a ao.toNat m.toNat % LimbArray.valAt b bo.toNat n.toNat *
           2 ^ shiftN b bo n hb hn := by
   have hm1 : (m + 1).toNat = m.toNat + 1 :=
-    (USize.toNat_add_of_lt (a := m) (b := 1) (by rw [USize.toNat_one]; lia)).trans
+    (USize.toNat_add_of_lt (a := m) (b := 1) (by rw [USize.toNat_one]; lia -filterFacts +splitMatch)).trans
       (by rw [USize.toNat_one])
   have hk : (m + 1 - n).toNat = m.toNat + 1 - n.toNat := by
-    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [hm1]; lia)), hm1]
+    rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [hm1]; lia -filterFacts +splitMatch)), hm1]
   have hwU : LA.w < USize.size := by rw [← R.toNat_wU]; exact R.wU.toNat_lt_size
   have hwB : LA.w < 2 ^ LA.w := Nat.lt_two_pow_self
-  have htopI := toNat_add_sub hb (j := 1) (by simp; lia)
+  have htopI := toNat_add_sub hb (j := 1) (by simp; lia -filterFacts +splitMatch)
   rw [USize.toNat_one] at htopI
   -- The top limb `T` of `b`, its `⌊log₂ T⌋ = L` and the shift `S`.
   have hT := LA.val_lt (LA.get b (bo.toNat + n.toNat - 1))
   have hL := (Nat.log2_lt htop).2 hT
-  obtain ⟨hb₁, hb₂⟩ := top_bounds b bo.toNat n.toNat (by lia) htop
+  obtain ⟨hb₁, hb₂⟩ := top_bounds b bo.toNat n.toNat (by lia -filterFacts +splitMatch) htop
   generalize hLd : (LA.val (LA.get b (bo.toNat + n.toNat - 1))).log2 = L at hL hb₂
   have hβn : 2 ^ (LA.w * (n.toNat - 1)) * 2 ^ (L + 1) * 2 ^ (LA.w - 1 - L) =
       2 ^ (LA.w * n.toNat) := by
     rw [← Nat.pow_add, ← Nat.pow_add]; congr 1
     have : LA.w * n.toNat = LA.w * (n.toNat - 1) + LA.w := by
-      rw [← Nat.mul_succ]; congr 1; lia
-    lia
+      rw [← Nat.mul_succ]; congr 1; lia -filterFacts +splitMatch
+    lia -filterFacts +splitMatch
   have hbS : LimbArray.valAt b bo.toNat n.toNat * 2 ^ (LA.w - 1 - L) < 2 ^ (LA.w * n.toNat) := by
     rw [← hβn]; exact Nat.mul_lt_mul_of_pos_right hb₂ (Nat.two_pow_pos _)
   have hBpos : 0 < LimbArray.valAt b bo.toNat n.toNat :=
@@ -485,10 +485,10 @@ public theorem workN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n 
     have e : 2 ^ (LA.w * m.toNat) =
         2 ^ (LA.w * (n.toNat - 1)) * 2 ^ (LA.w * (m + 1 - n).toNat) := by
       rw [← Nat.pow_add, hk]; congr 1
-      rw [← Nat.mul_add]; congr 1; lia
+      rw [← Nat.mul_add]; congr 1; lia -filterFacts +splitMatch
     rw [e] at hA
     exact Nat.lt_of_lt_of_le hA (Nat.mul_le_mul_right _ hb₁)
-  have hs : LA.w - 1 - L < LA.w := by have := LA.w_pos; lia
+  have hs : LA.w - 1 - L < LA.w := by have := LA.w_pos; lia -filterFacts +splitMatch
   have hsh : shiftN b bo n hb hn = LA.w - 1 - L := by
     unfold shiftN
     rw [R.uget_eq, htopI, R.log2_eq, hLd]
@@ -498,23 +498,23 @@ public theorem workN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n 
   obtain ⟨w₁, w₂⟩ := shlTop_spec a ao m ha hU _ hs
   have hW : LimbArray.valAt (shlTop a ao m ha hU (LA.w - 1 - L)) 0 ((m + 1 - n).toNat + n.toNat) =
       LimbArray.valAt a ao.toNat m.toNat * 2 ^ (LA.w - 1 - L) := by
-    rw [hk, show m.toNat + 1 - n.toNat + n.toNat = m.toNat + 1 by lia, w₂]
+    rw [hk, show m.toNat + 1 - n.toNat + n.toNat = m.toNat + 1 by lia -filterFacts +splitMatch, w₂]
   split
   · -- `b` is normalized: only `a` is copied.
     rename_i hS
     obtain ⟨r₁, r₂, r₃⟩ := coreW_spec t t₂ _ b bo n (m + 1 - n) hb hn _
       (LimbArray.valAt a ao.toNat m.toNat) (LimbArray.valAt b bo.toNat n.toNat)
-      (by rw [w₁, hk]; lia) (by rw [w₁]; exact hU)
+      (by rw [w₁, hk]; lia -filterFacts +splitMatch) (by rw [w₁]; exact hU)
       (by rw [hS, Nat.pow_zero, Nat.mul_one]) hBpos hW hX
     rw [hk] at r₁ r₂
-    exact ⟨by rw [r₁]; lia, r₂, r₃⟩
+    exact ⟨by rw [r₁]; lia -filterFacts +splitMatch, r₂, r₃⟩
   · -- `a` and `b` shifted left by `S` bits.
     obtain ⟨r₁, r₂, r₃⟩ := coreW_spec t t₂ _ _ 0 n (m + 1 - n) _ hn _
       (LimbArray.valAt a ao.toNat m.toNat) (LimbArray.valAt b bo.toNat n.toNat)
-      (by rw [w₁, hk]; lia) (by rw [w₁]; exact hU)
+      (by rw [w₁, hk]; lia -filterFacts +splitMatch) (by rw [w₁]; exact hU)
       (by simpa using shlFit_spec b bo n hb _ hs hbS) hBpos hW hX
     rw [hk] at r₁ r₂
-    exact ⟨by rw [r₁]; lia, r₂, r₃⟩
+    exact ⟨by rw [r₁]; lia -filterFacts +splitMatch, r₂, r₃⟩
 
 /-- `divRemN` divides: the quotient in `m + 1 - n` limbs and the remainder in `n` limbs. -/
 public theorem divRemN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n : USize)
@@ -532,7 +532,7 @@ public theorem divRemN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo 
   dsimp only
   generalize workS A t t₂ a ao m b bo n ha hb hn hU (shiftN b bo n hb hn) = W at *
   generalize shiftN b bo n hb hn = S at *
-  obtain ⟨r₁, r₂, r₃, r₄⟩ := resultsN_spec W n (m + 1 - n) S hs (by rw [w₁, hk]; lia)
+  obtain ⟨r₁, r₂, r₃, r₄⟩ := resultsN_spec W n (m + 1 - n) S hs (by rw [w₁, hk]; lia -filterFacts +splitMatch)
   rw [hk] at r₁ r₂
   refine ⟨r₁, by rw [r₂, w₂], r₃, ?_⟩
   rw [r₄, w₃, Nat.mul_div_cancel _ (Nat.two_pow_pos _)]
@@ -548,7 +548,7 @@ public theorem divQN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n 
   have hk := toNat_k (m := m) (n := n) hnm hU
   unfold divQN
   generalize workS A t t₂ a ao m b bo n ha hb hn hU (shiftN b bo n hb hn) = W at *
-  obtain ⟨q₁, q₂⟩ := quotN_spec W n (m + 1 - n) (by rw [w₁, hk]; lia)
+  obtain ⟨q₁, q₂⟩ := quotN_spec W n (m + 1 - n) (by rw [w₁, hk]; lia -filterFacts +splitMatch)
   rw [hk] at q₁ q₂
   exact ⟨q₁, by rw [q₂, w₂]⟩
 
@@ -564,7 +564,7 @@ public theorem modN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n :
   dsimp only
   generalize workS A t t₂ a ao m b bo n ha hb hn hU (shiftN b bo n hb hn) = W at *
   generalize shiftN b bo n hb hn = S at *
-  obtain ⟨r₁, r₂⟩ := remN_spec W n S hs (by rw [w₁]; lia)
+  obtain ⟨r₁, r₂⟩ := remN_spec W n S hs (by rw [w₁]; lia -filterFacts +splitMatch)
   refine ⟨r₁, ?_⟩
   rw [r₂, w₃, Nat.mul_div_cancel _ (Nat.two_pow_pos _)]
 

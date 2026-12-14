@@ -34,13 +34,13 @@ public theorem rev_lt (m p : Nat) : rev m p < 2 ^ m := by
   | succ m ih =>
     rw [rev, Nat.pow_succ]
     have := ih p; have := ih (p - 2 ^ m)
-    split <;> lia
+    split <;> lia -filterFacts +splitMatch
 
 public theorem rev_succ_lo (m p : Nat) (hp : p < 2 ^ m) : rev (m + 1) p = 2 * rev m p := by
   simp only [rev, hp, ↓reduceIte]
 
 public theorem rev_succ_hi (m p : Nat) : rev (m + 1) (2 ^ m + p) = 2 * rev m p + 1 := by
-  simp only [rev, show ¬2 ^ m + p < 2 ^ m by lia, ↓reduceIte, Nat.add_sub_cancel_left]
+  simp only [rev, show ¬2 ^ m + p < 2 ^ m by lia -filterFacts +splitMatch, ↓reduceIte, Nat.add_sub_cancel_left]
 
 /-- `rev` permutes `0, …, 2ᵐ - 1`, so it does not change sums over them. -/
 public theorem sumRange_rev (f : Nat → Nat) (m : Nat) :
@@ -48,7 +48,7 @@ public theorem sumRange_rev (f : Nat → Nat) (m : Nat) :
   induction m generalizing f with
   | zero => simp [rev, sumRange]
   | succ m ih =>
-    have h2 : 2 ^ (m + 1) = 2 ^ m + 2 ^ m := by rw [Nat.pow_succ]; lia
+    have h2 : 2 ^ (m + 1) = 2 ^ m + 2 ^ m := by rw [Nat.pow_succ]; lia -filterFacts +splitMatch
     have e₁ : sumRange (fun p => f (rev (m + 1) p)) (2 ^ m) =
         sumRange (fun p => f (2 * rev m p)) (2 ^ m) :=
       sumRange_congr fun p hp => by rw [rev_succ_lo m p hp]
@@ -63,9 +63,9 @@ public theorem sumRange_rev (f : Nat → Nat) (m : Nat) :
     induction h with
     | zero => rfl
     | succ h ih =>
-      rw [sumRange_succ, ih, show h + 1 + (h + 1) = h + h + 1 + 1 by lia, sumRange_succ,
-        sumRange_succ, show h + h = 2 * h by lia]
-      lia
+      rw [sumRange_succ, ih, show h + 1 + (h + 1) = h + h + 1 + 1 by lia -filterFacts +splitMatch, sumRange_succ,
+        sumRange_succ, show h + h = 2 * h by lia -filterFacts +splitMatch]
+      lia -filterFacts +splitMatch
 
 /-! ## Congruences -/
 
@@ -103,7 +103,7 @@ include hF
 /-- `2^(2 N) ≡ 1`. -/
 public theorem pow_two_N : MEq F (2 ^ (2 * N)) 1 := by
   have := sq_of_neg_one (y := 2 ^ N) (F := F) (by rw [hF]; simp)
-  rw [← Nat.pow_add, show N + N = 2 * N by lia] at this
+  rw [← Nat.pow_add, show N + N = 2 * N by lia -filterFacts +splitMatch] at this
   exact this
 
 /-- Powers of two modulo `F` have period `2 N`. -/
@@ -184,12 +184,12 @@ public theorem inv_lo (u ρ : Nat → Nat) (σ τ τ' h l : Nat) (hτ : τ + σ 
   rw [sumRange_mul_right]
   refine MEq.add (MEq.sum fun p _ => ?_) (MEq.sum fun p _ => ?_)
   · have e : τ * (2 * ρ p) * l = τ' * ρ p * l + 2 * N * (ρ p * l) := by
-      have : 2 * τ = τ' + 2 * N := by lia
+      have : 2 * τ = τ' + 2 * N := by lia -filterFacts +splitMatch
       grind
     rw [e]
     exact MEq.mul (MEq.refl _ _) (pow_period hF _ _)
   · have e : τ * (2 * ρ p + 1) * l = τ' * ρ p * l + τ * l + 2 * N * (ρ p * l) := by
-      have : 2 * τ = τ' + 2 * N := by lia
+      have : 2 * τ = τ' + 2 * N := by lia -filterFacts +splitMatch
       grind
     rw [e]
     refine (MEq.mul (MEq.refl _ _) (pow_period hF _ _)).trans (MEq.of_eq ?_)
@@ -203,8 +203,8 @@ public theorem inv_hi (u ρ : Nat → Nat) (σ τ τ' h l : Nat) (hτ : τ + σ 
       (sumRange (fun p => u p * 2 ^ (τ' * ρ p * l)) h +
         sumRange (fun p => u (h + p) * 2 ^ (τ' * ρ p * l)) h * 2 ^ (τ * l) * 2 ^ N) := by
   rw [Nat.mul_assoc, sumRange_mul_right]
-  obtain ⟨h₁, rfl⟩ : ∃ h₁, h = h₁ + 1 := ⟨h - 1, by lia⟩
-  have h2τ : 2 * τ = τ' + 2 * N := by lia
+  obtain ⟨h₁, rfl⟩ : ∃ h₁, h = h₁ + 1 := ⟨h - 1, by lia -filterFacts +splitMatch⟩
+  have h2τ : 2 * τ = τ' + 2 * N := by lia -filterFacts +splitMatch
   have hτ'h : τ' * (h₁ + 1) = 2 * N * h₁ := by
     have : τ' * (h₁ + 1) + 2 * σ * (h₁ + 1) = 2 * N * (h₁ + 1) := by rw [← Nat.add_mul, hτ']
     grind
@@ -292,11 +292,11 @@ public theorem fft_coef (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF : F 
   have hF₀ : 0 < F := by rw [hF]; exact Nat.succ_pos _
   generalize hZ : polyMul αL βL = Z
   have hZK : Z.length ≤ 2 ^ k := by
-    rw [← hZ]; have := length_polyMul αL βL hβ; lia
+    rw [← hZ]; have := length_polyMul αL βL hβ; lia -filterFacts +splitMatch
   -- `σ 2ᵏ⁻¹ = N`, and `τ = 2 N - σ` is the inverse root.
   have hk₁ : 2 ^ k = 2 * 2 ^ (k - 1) := by
-    rw [← Nat.pow_succ']; congr 1; lia
-  have hσN : σ * 2 ^ (k - 1) = N := by rw [hk₁] at hσ; lia
+    rw [← Nat.pow_succ']; congr 1; lia -filterFacts +splitMatch
+  have hσN : σ * 2 ^ (k - 1) = N := by rw [hk₁] at hσ; lia -filterFacts +splitMatch
   have hσle : σ ≤ 2 * (N) := by
     rw [← hσ]; exact Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _)
   -- The pointwise products are the values of `Z`.
@@ -326,7 +326,7 @@ public theorem fft_coef (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF : F 
     rw [e]
     refine inverse_mod (2 ^ σ) (2 ^ (2 * (N) - σ)) (F) k hk ?_ ?_ _ l hl
     · rw [← Nat.pow_mul, hσN, hF]; simp
-    · rw [← Nat.pow_add, show σ + (2 * (N) - σ) = 2 * (N) by lia]
+    · rw [← Nat.pow_add, show σ + (2 * (N) - σ) = 2 * (N) by lia -filterFacts +splitMatch]
       exact pow_two_N hF
   -- Dividing by `2ᵏ`: `-2^(N - k) 2ᵏ = -2ᴺ ≡ 1`.
   have hc : MEq (F) ((F - sumRange (fun p =>
@@ -349,23 +349,23 @@ public theorem fft_coef (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF : F 
     refine (MEq.mul ((MEq.mod _ _).trans (MEq.mul hV (MEq.refl _ _))) (MEq.refl _ _)).trans ?_
     rw [show 2 ^ k * Z.getD l 0 * 2 ^ (N - k) = Z.getD l 0 * 2 ^ (N) by
       rw [Nat.mul_comm (2 ^ k), Nat.mul_assoc, ← Nat.pow_add,
-        show k + (N - k) = N by lia]]
+        show k + (N - k) = N by lia -filterFacts +splitMatch]]
     exact pow_N_pow_N hF _
   -- Both are less than `F`.
   have hZl : Z.getD l 0 < F := by
-    have h₁ := getD_polyMul_le αL βL (X - 1) (X - 1) (fun a h => by have := hαX a h; lia)
-      (fun b h => by have := hβX b h; lia) l
+    have h₁ := getD_polyMul_le αL βL (X - 1) (X - 1) (fun a h => by have := hαX a h; lia -filterFacts +splitMatch)
+      (fun b h => by have := hβX b h; lia -filterFacts +splitMatch) l
     rw [hZ] at h₁
     have h₂ : (X - 1) * (X - 1) < X * X ∨ X = 0 := by
       rcases Nat.eq_zero_or_pos X with e | e
       · exact .inr e
-      · exact .inl (Nat.mul_lt_mul'' (by lia) (by lia))
+      · exact .inl (Nat.mul_lt_mul'' (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))
     have h₃ : αL.length * ((X - 1) * (X - 1)) ≤ 2 ^ k * (X * X) := by
       rcases h₂ with h | h
       · exact Nat.mul_le_mul hαK (Nat.le_of_lt h)
       · subst h; simp
     rw [hF]
-    lia
+    lia -filterFacts +splitMatch
   rw [← Nat.mod_eq_of_lt hZl]
   exact (Nat.mod_mod _ _).symm.trans hc
 
@@ -384,7 +384,7 @@ public theorem getD_cyc (Z : List Nat) (K l : Nat) (hl : l < K) :
 /-- At a `K`-th root of unity, a polynomial of degree below `2 K` has the value of its fold. -/
 public theorem polyVal_cyc (y F K : Nat) (Z : List Nat) (hy : MEq F (y ^ K) 1)
     (hZ : Z.length ≤ 2 * K) : MEq F (polyVal y Z) (polyVal y (cyc Z K)) := by
-  rw [polyVal_eq_sumRange _ Z (K + K) (by lia), sumRange_append,
+  rw [polyVal_eq_sumRange _ Z (K + K) (by lia -filterFacts +splitMatch), sumRange_append,
     polyVal_eq_sumRange _ (cyc Z K) K (by rw [length_cyc]; exact Nat.le_refl _)]
   have e : sumRange (fun i => (cyc Z K).getD i 0 * y ^ i) K =
       sumRange (fun i => Z.getD i 0 * y ^ i) K +
@@ -417,13 +417,13 @@ public theorem fft_coef_cyc (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF 
       (polyMul αL βL).getD l 0 + (polyMul αL βL).getD (l + 2 ^ k) 0 := by
   have hF₀ : 0 < F := by rw [hF]; exact Nat.succ_pos _
   have hZ2 : (polyMul αL βL).length ≤ 2 * 2 ^ k := by
-    have := length_polyMul αL βL hβ; lia
+    have := length_polyMul αL βL hβ; lia -filterFacts +splitMatch
   rw [← getD_cyc _ _ _ hl]
   generalize hZ : cyc (polyMul αL βL) (2 ^ k) = Z
   have hZK : Z.length ≤ 2 ^ k := by rw [← hZ, length_cyc]; exact Nat.le_refl _
   have hk₁ : 2 ^ k = 2 * 2 ^ (k - 1) := by
-    rw [← Nat.pow_succ']; congr 1; lia
-  have hσN : σ * 2 ^ (k - 1) = N := by rw [hk₁] at hσ; lia
+    rw [← Nat.pow_succ']; congr 1; lia -filterFacts +splitMatch
+  have hσN : σ * 2 ^ (k - 1) = N := by rw [hk₁] at hσ; lia -filterFacts +splitMatch
   have hσle : σ ≤ 2 * (N) := by
     rw [← hσ]; exact Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _)
   -- The pointwise products are the values of the fold `Z`.
@@ -466,7 +466,7 @@ public theorem fft_coef_cyc (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF 
     rw [e]
     refine inverse_mod (2 ^ σ) (2 ^ (2 * (N) - σ)) (F) k hk ?_ ?_ _ l hl
     · rw [← Nat.pow_mul, hσN, hF]; simp
-    · rw [← Nat.pow_add, show σ + (2 * (N) - σ) = 2 * (N) by lia]
+    · rw [← Nat.pow_add, show σ + (2 * (N) - σ) = 2 * (N) by lia -filterFacts +splitMatch]
       exact pow_two_N hF
   -- Dividing by `2ᵏ`.
   have hc : MEq (F) ((F - sumRange (fun p =>
@@ -480,7 +480,7 @@ public theorem fft_coef_cyc (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF 
           rcases βL with _ | ⟨b, _⟩
           · exact absurd rfl hβ
           · exact Nat.lt_of_le_of_lt (Nat.zero_le _) (hβX b (by simp))
-        exact Nat.mul_pos this this)) (by rw [Nat.mul_assoc] at hbits; lia)
+        exact Nat.mul_pos this this)) (by rw [Nat.mul_assoc] at hbits; lia -filterFacts +splitMatch)
       exact (Nat.pow_le_pow_iff_right (by decide)).1 this
     refine (MEq.mod _ _).trans ?_
     rw [show F - _ = 0 + F - _ by rw [Nat.zero_add]]
@@ -489,17 +489,17 @@ public theorem fft_coef_cyc (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF 
     refine (MEq.mul ((MEq.mod _ _).trans (MEq.mul hV (MEq.refl _ _))) (MEq.refl _ _)).trans ?_
     rw [show 2 ^ k * Z.getD l 0 * 2 ^ (N - k) = Z.getD l 0 * 2 ^ (N) by
       rw [Nat.mul_comm (2 ^ k), Nat.mul_assoc, ← Nat.pow_add,
-        show k + (N - k) = N by lia]]
+        show k + (N - k) = N by lia -filterFacts +splitMatch]]
     exact pow_N_pow_N hF _
   -- Both are less than `F`.
   have hZl : Z.getD l 0 < F := by
     rw [← hZ, getD_cyc _ _ _ hl]
-    have h₁ := getD_polyMul_le αL βL (X - 1) (X - 1) (fun a h => by have := hαX a h; lia)
-      (fun b h => by have := hβX b h; lia)
+    have h₁ := getD_polyMul_le αL βL (X - 1) (X - 1) (fun a h => by have := hαX a h; lia -filterFacts +splitMatch)
+      (fun b h => by have := hβX b h; lia -filterFacts +splitMatch)
     have h₂ : (X - 1) * (X - 1) < X * X ∨ X = 0 := by
       rcases Nat.eq_zero_or_pos X with e | e
       · exact .inr e
-      · exact .inl (Nat.mul_lt_mul'' (by lia) (by lia))
+      · exact .inl (Nat.mul_lt_mul'' (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch))
     have h₃ : αL.length * ((X - 1) * (X - 1)) ≤ 2 ^ k * (X * X) := by
       rcases h₂ with h | h
       · exact Nat.mul_le_mul hαK (Nat.le_of_lt h)
@@ -507,7 +507,7 @@ public theorem fft_coef_cyc (αL βL : List Nat) (k N σ X : Nat) {F : Nat} (hF 
     have := h₁ l
     have := h₁ (l + 2 ^ k)
     rw [hF]
-    lia
+    lia -filterFacts +splitMatch
   rw [← Nat.mod_eq_of_lt hZl]
   exact (Nat.mod_mod _ _).symm.trans hc
 

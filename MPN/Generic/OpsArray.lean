@@ -59,10 +59,10 @@ private theorem valAt_from (x : A) (k : Nat) :
     valAt x k (LA.size x - k) = vA x / 2 ^ (LA.w * k) := by
   rcases Nat.le_total k (LA.size x) with h | h
   · have e := valAt_add x 0 k (LA.size x - k)
-    rw [show k + (LA.size x - k) = LA.size x by lia, Nat.zero_add] at e
+    rw [show k + (LA.size x - k) = LA.size x by lia -filterFacts +splitMatch, Nat.zero_add] at e
     rw [vA, e, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _), Nat.div_eq_of_lt (valAt_lt ..),
       Nat.zero_add]
-  · rw [show LA.size x - k = 0 by lia, valAt_zero, Nat.div_eq_of_lt]
+  · rw [show LA.size x - k = 0 by lia -filterFacts +splitMatch, valAt_zero, Nat.div_eq_of_lt]
     exact Nat.lt_of_lt_of_le (valAt_lt ..) (Nat.pow_le_pow_right (by decide)
       (Nat.mul_le_mul_left _ h))
 
@@ -72,7 +72,7 @@ omit F in
 
 omit F in
 public theorem vA_loA (k : Nat) (x : A) : vA (loA k x) = vA x % 2 ^ (LA.w * k) := by
-  have e := extract_spec x 0 (min k (LA.size x)) (by lia)
+  have e := extract_spec x 0 (min k (LA.size x)) (by lia -filterFacts +splitMatch)
   rw [Nat.zero_add] at e
   rw [vA, loA, e.1, e.2, valAt_min]
 
@@ -88,9 +88,9 @@ omit F in
 public theorem vA_hiA (k : Nat) (x : A) : vA (hiA k x) = vA x / 2 ^ (LA.w * k) := by
   rw [← valAt_from, vA, size_hiA]
   rcases Nat.le_total k (LA.size x) with h | h
-  · have e := (extract_spec x k (LA.size x - k) (by lia)).2
-    rwa [show k + (LA.size x - k) = LA.size x by lia] at e
-  · rw [show LA.size x - k = 0 by lia, valAt_zero, valAt_zero]
+  · have e := (extract_spec x k (LA.size x - k) (by lia -filterFacts +splitMatch)).2
+    rwa [show k + (LA.size x - k) = LA.size x by lia -filterFacts +splitMatch] at e
+  · rw [show LA.size x - k = 0 by lia -filterFacts +splitMatch, valAt_zero, valAt_zero]
 
 /-- `x βᵏ + y mod βᵏ`, by `joinW` into new limbs. -/
 @[inline, expose] public def joinA (k : Nat) (x y : A) : A :=
@@ -98,9 +98,9 @@ public theorem vA_hiA (k : Nat) (x : A) : vA (hiA k x) = vA x / 2 ^ (LA.w * k) :
     joinW A k.toUSize x 0 (LA.size x).toUSize y 0 (LA.size y).toUSize (R.zeros (k + LA.size x))
       (by
         have hU := lt_of_fitsU h
-        refine ⟨full_bound x (by lia), full_bound y (by lia), ?_, ?_, fun i => R.val_get_zeros ..⟩
-        · rw [toNat_toUSize_of_lt (by lia), toNat_toUSize_of_lt (by lia)]; lia
-        · rw [R.size_zeros, toNat_toUSize_of_lt (by lia), toNat_toUSize_of_lt (by lia)])
+        refine ⟨full_bound x (by lia -filterFacts +splitMatch), full_bound y (by lia -filterFacts +splitMatch), ?_, ?_, fun i => R.val_get_zeros ..⟩
+        · rw [toNat_toUSize_of_lt (by lia -filterFacts +splitMatch), toNat_toUSize_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+        · rw [R.size_zeros, toNat_toUSize_of_lt (by lia -filterFacts +splitMatch), toNat_toUSize_of_lt (by lia -filterFacts +splitMatch)])
   else ofNatW (R := R) (vA x * 2 ^ (LA.w * k) + vA y % 2 ^ (LA.w * k))
 
 public theorem vA_joinA (k : Nat) (x y : A) :
@@ -111,9 +111,9 @@ public theorem vA_joinA (k : Nat) (x y : A) :
     have hU := lt_of_fitsU h
     obtain ⟨j₁, j₂⟩ := joinW_spec (A := A) k.toUSize x 0 (LA.size x).toUSize y 0
       (LA.size y).toUSize (R.zeros (k + LA.size x)) _
-    simp only [toNat_toUSize_of_lt (show k < USize.size by lia),
-      toNat_toUSize_of_lt (show LA.size x < USize.size by lia),
-      toNat_toUSize_of_lt (show LA.size y < USize.size by lia), USize.toNat_zero] at j₁ j₂
+    simp only [toNat_toUSize_of_lt (show k < USize.size by lia -filterFacts +splitMatch),
+      toNat_toUSize_of_lt (show LA.size x < USize.size by lia -filterFacts +splitMatch),
+      toNat_toUSize_of_lt (show LA.size y < USize.size by lia -filterFacts +splitMatch), USize.toNat_zero] at j₁ j₂
     rw [vA, j₁]
     exact j₂
   · exact valAt_ofNatW ..
@@ -159,7 +159,7 @@ division `div`, with the rest shared.
   le x y := !ltA y x
   le_iff x y := by
     rw [Bool.not_eq_true', ← Bool.not_eq_true, ltA_iff]
-    lia
+    lia -filterFacts +splitMatch
   lo := loA
   val_lo k x := by rw [vA_loA, ← Nat.pow_mul]
   hi := hiA

@@ -40,20 +40,20 @@ public theorem sumRange_pow_two_succ (x k : Nat) :
     | zero => simp
     | succ m ih =>
       rw [← Nat.add_assoc, sumRange_succ, ih, sumRange_succ, Nat.mul_add, Nat.pow_add]
-      lia
+      lia -filterFacts +splitMatch
   rw [Nat.pow_succ, Nat.mul_two, split, Nat.mul_add, Nat.mul_one, Nat.mul_comm]
 
 /-- When some `x^(2ˢ)`, `s < k`, is `-1` modulo `F`, the geometric sum of length `2ᵏ` vanishes. -/
 public theorem sumRange_pow_two_mod {x k s F : Nat} (hs : s < k)
     (hx : (x ^ 2 ^ s + 1) % F = 0) : sumRange (x ^ ·) (2 ^ k) % F = 0 := by
   induction k with
-  | zero => lia
+  | zero => lia -filterFacts +splitMatch
   | succ k ih =>
     rw [sumRange_pow_two_succ, Nat.mul_mod]
     by_cases hsk : s = k
     · subst hsk
       rw [Nat.add_comm 1, hx, Nat.mul_zero, Nat.zero_mod]
-    · rw [ih (by lia), Nat.zero_mul, Nat.zero_mod]
+    · rw [ih (by lia -filterFacts +splitMatch), Nat.zero_mul, Nat.zero_mod]
 
 /-! ## Roots of unity -/
 
@@ -63,8 +63,8 @@ public theorem exists_two_pow_mul_odd (d : Nat) (hd : 0 < d) :
   induction d using Nat.strongRecOn with
   | ind d ih =>
     rcases Nat.mod_two_eq_zero_or_one d with h | h
-    · obtain ⟨v, u, e, hu⟩ := ih (d / 2) (by lia) (by lia)
-      exact ⟨v + 1, u, by rw [Nat.pow_succ]; lia, hu⟩
+    · obtain ⟨v, u, e, hu⟩ := ih (d / 2) (by lia -filterFacts +splitMatch) (by lia -filterFacts +splitMatch)
+      exact ⟨v + 1, u, by rw [Nat.pow_succ]; lia -filterFacts +splitMatch, hu⟩
     · exact ⟨0, d, by simp, h⟩
 
 /--
@@ -75,14 +75,14 @@ public theorem exists_pow_two_neg_one {w F k d : Nat} (hw : (w ^ 2 ^ (k - 1) + 1
     (hd : 0 < d) (hdk : d < 2 ^ k) : ∃ s < k, ((w ^ d) ^ 2 ^ s + 1) % F = 0 := by
   obtain ⟨v, u, rfl, hu⟩ := exists_two_pow_mul_odd d hd
   have hv : v < k := by
-    have : 2 ^ v ≤ 2 ^ v * u := Nat.le_mul_of_pos_right _ (by lia)
-    exact (Nat.pow_lt_pow_iff_right (show 1 < 2 by decide)).1 (by lia)
-  refine ⟨k - 1 - v, by lia, ?_⟩
+    have : 2 ^ v ≤ 2 ^ v * u := Nat.le_mul_of_pos_right _ (by lia -filterFacts +splitMatch)
+    exact (Nat.pow_lt_pow_iff_right (show 1 < 2 by decide)).1 (by lia -filterFacts +splitMatch)
+  refine ⟨k - 1 - v, by lia -filterFacts +splitMatch, ?_⟩
   have e : (w ^ (2 ^ v * u)) ^ 2 ^ (k - 1 - v) = (w ^ 2 ^ (k - 1)) ^ u := by
     rw [← Nat.pow_mul, ← Nat.pow_mul]
     congr 1
     rw [Nat.mul_comm (2 ^ v) u, Nat.mul_assoc, ← Nat.pow_add,
-      show v + (k - 1 - v) = k - 1 by lia, Nat.mul_comm]
+      show v + (k - 1 - v) = k - 1 by lia -filterFacts +splitMatch, Nat.mul_comm]
   rw [e]
   exact pow_odd_mod hw hu
 
@@ -109,7 +109,7 @@ public theorem inverse_mod (w w' F k : Nat) (hk : 1 ≤ k) (hw : (w ^ 2 ^ (k - 1
   have hK : (w ^ 2 ^ k) % F = 1 % F := by
     have := sq_of_neg_one hw
     rw [← Nat.pow_two, ← Nat.pow_mul,
-      show 2 ^ (k - 1) * 2 = 2 ^ k by rw [← Nat.pow_succ]; congr 1; lia] at this
+      show 2 ^ (k - 1) * 2 = 2 ^ k by rw [← Nat.pow_succ]; congr 1; lia -filterFacts +splitMatch] at this
     exact this
   -- `ωⁿ ω'ⁿ ≡ 1`.
   have hpow : ∀ n, (w ^ n * w' ^ n) % F = 1 % F := fun n => by
@@ -127,21 +127,21 @@ public theorem inverse_mod (w w' F k : Nat) (hk : 1 ≤ k) (hw : (w ^ 2 ^ (k - 1
   · -- Elsewhere, `ωⁱ ω'ˡ ≡ ωᵈ` with `0 < d < 2ᵏ`, whose geometric sum vanishes.
     have hd : 0 < (i + 2 ^ k - l) % 2 ^ k := by
       rcases Nat.lt_or_ge i l with h | h
-      · rw [Nat.mod_eq_of_lt (by lia)]; lia
-      · rw [show i + 2 ^ k - l = (i - l) + 2 ^ k by lia, Nat.add_mod_right,
-          Nat.mod_eq_of_lt (by lia)]
-        lia
+      · rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
+      · rw [show i + 2 ^ k - l = (i - l) + 2 ^ k by lia -filterFacts +splitMatch, Nat.add_mod_right,
+          Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+        lia -filterFacts +splitMatch
     generalize hdd : (i + 2 ^ k - l) % 2 ^ k = d at hd
     have hdk : d < 2 ^ k := by rw [← hdd]; exact Nat.mod_lt _ (Nat.two_pow_pos k)
     -- `d + l = i + 2ᵏ c`.
     have hdl : ∃ c, d + l = i + 2 ^ k * c := by
       rcases Nat.lt_or_ge i l with h | h
       · refine ⟨1, ?_⟩
-        rw [← hdd, Nat.mod_eq_of_lt (by lia)]; lia
+        rw [← hdd, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]; lia -filterFacts +splitMatch
       · refine ⟨0, ?_⟩
-        rw [← hdd, show i + 2 ^ k - l = (i - l) + 2 ^ k by lia, Nat.add_mod_right,
-          Nat.mod_eq_of_lt (by lia)]
-        lia
+        rw [← hdd, show i + 2 ^ k - l = (i - l) + 2 ^ k by lia -filterFacts +splitMatch, Nat.add_mod_right,
+          Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
+        lia -filterFacts +splitMatch
     obtain ⟨c, hc⟩ := hdl
     have hx : (w ^ i * w' ^ l) % F = (w ^ d) % F := by
       -- `ωᵈ ≡ ωᵈ (ωˡ ω'ˡ) = ω^(d + l) ω'ˡ ≡ ωⁱ ω'ˡ`.

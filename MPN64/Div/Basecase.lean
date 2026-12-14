@@ -78,38 +78,38 @@ public theorem divRemWith_spec (t : USize) (a b : USlice) (h₀ : 0 < b.size.toN
   rw [divRemWith]
   split
   · rename_i h₁
-    have hb1 : b.size.toNat = 1 := by have := USize.le_iff_toNat_le.1 h₁; simp at this; lia
+    have hb1 : b.size.toNat = 1 := by have := USize.le_iff_toNat_le.1 h₁; simp at this; lia -filterFacts +splitMatch
     rw [hb1, Nat.add_sub_cancel] at ht
     have hd : 0 < (b.array[b.start.toNat]!).toNat :=
       Nat.pos_of_ne_zero fun e => ht (UInt64.toNat_inj.1 (by rw [e]; rfl))
     have hbv : b.toNat = (b.array[b.start.toNat]!).toNat := by
       rw [USlice.toNat_eq_valAt, hb1, valAt_one]
-    have hsz := size_toUSlice (UInt64Array.replicate a.size.toNat 0) (by simp; lia)
+    have hsz := size_toUSlice (UInt64Array.replicate a.size.toNat 0) (by simp; lia -filterFacts +splitMatch)
     simp only [UInt64Array.size_replicate] at hsz
     have haq : a.size ≤ (UInt64Array.replicate a.size.toNat 0).toUSlice.size :=
       USize.le_iff_toNat_le.2 (by rw [hsz]; exact Nat.le_refl _)
     have e₁ := valAt_divRem1 _ _ _ hd haq
     have e₂ := toNat_divRem1_snd _ _ _ hd haq
     simp only [start_toUSlice, USize.toNat_zero] at e₁
-    refine ⟨by simp; lia, ?_, by simp [hb1], ?_⟩
+    refine ⟨by simp; lia -filterFacts +splitMatch, ?_, by simp [hb1], ?_⟩
     · rw [toNat_eq_valAt, size_divRem1, array_toUSlice, UInt64Array.size_replicate, e₁, hbv]
     · rw [toNat_eq_valAt, UInt64Array.size_replicate, valAt_one, hbv, ← e₂]
       simp
   · rename_i h₁
     have hn₂ : 2 ≤ b.size.toNat := by
-      have := fun h => h₁ (USize.le_iff_toNat_le.2 h); rw [USize.toNat_one] at this; lia
+      have := fun h => h₁ (USize.le_iff_toNat_le.2 h); rw [USize.toNat_one] at this; lia -filterFacts +splitMatch
     by_cases hf : WordArray.fitsU (a.size.toNat + 1) = false
     · -- Past the sizes of the fast path, by the values.
       rw [dite_eq_right (fun h => by rw [hf] at h; exact absurd h.2.2 (by decide))]
       have hB : 2 ^ (64 * (b.size.toNat - 1)) ≤ b.toNat := by
         have e := UInt64Array.valAt_add b.array b.start.toNat (b.size.toNat - 1) 1
-        rw [show b.size.toNat - 1 + 1 = b.size.toNat by lia, valAt_one,
-          show b.start.toNat + (b.size.toNat - 1) = b.start.toNat + b.size.toNat - 1 by lia] at e
+        rw [show b.size.toNat - 1 + 1 = b.size.toNat by lia -filterFacts +splitMatch, valAt_one,
+          show b.start.toNat + (b.size.toNat - 1) = b.start.toNat + b.size.toNat - 1 by lia -filterFacts +splitMatch] at e
         have : 1 ≤ (b.array[b.start.toNat + b.size.toNat - 1]!).toNat :=
           Nat.pos_of_ne_zero fun e => ht (UInt64.toNat_inj.1 (by rw [e]; rfl))
         rw [USlice.toNat_eq_valAt, e]
         have := Nat.mul_le_mul_left (2 ^ (64 * (b.size.toNat - 1))) this
-        lia
+        lia -filterFacts +splitMatch
       have hA : a.toNat < 2 ^ (64 * a.size.toNat) := by
         rw [USlice.toNat_eq_valAt]; exact valAt_lt ..
       have hb0 : 0 < b.toNat := Nat.lt_of_lt_of_le (Nat.two_pow_pos _) hB
@@ -117,7 +117,7 @@ public theorem divRemWith_spec (t : USize) (a b : USlice) (h₀ : 0 < b.size.toN
         rw [Nat.div_lt_iff_lt_mul hb0]
         calc a.toNat < 2 ^ (64 * a.size.toNat) := hA
           _ ≤ 2 ^ (64 * (a.size.toNat - b.size.toNat + 1)) * 2 ^ (64 * (b.size.toNat - 1)) := by
-              rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by decide) (by lia)
+              rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)
           _ ≤ _ := Nat.mul_le_mul_left _ hB
       have hr : a.toNat % b.toNat < 2 ^ (64 * b.size.toNat) :=
         Nat.lt_of_lt_of_le (Nat.mod_lt _ hb0) (by
@@ -143,7 +143,7 @@ public theorem divRemWith_spec (t : USize) (a b : USlice) (h₀ : 0 < b.size.toN
     obtain ⟨d₁, d₂, d₃, d₄⟩ := Schoolbook.divRemN_spec t div2RowsU a.array a.start a.size b.array
       b.start b.size (a.loopBound (USize.le_refl _)) (b.loopBound (USize.le_refl _)) hn₂ hab' hU
       (fun e => ht (UInt64.toNat_inj.1 (by exact e)))
-    refine ⟨(show LimbArray.size _ = _ from d₁).trans (by lia), ?_, d₃, ?_⟩
+    refine ⟨(show LimbArray.size _ = _ from d₁).trans (by lia -filterFacts +splitMatch), ?_, d₃, ?_⟩
     · rw [toNat_eq_valAt, USlice.toNat_eq_valAt, USlice.toNat_eq_valAt]
       exact (congrArg (fun k => LimbArray.valAt _ 0 k) d₁).trans d₂
     · rw [toNat_eq_valAt, USlice.toNat_eq_valAt, USlice.toNat_eq_valAt]

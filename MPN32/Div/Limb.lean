@@ -28,13 +28,13 @@ private theorem div1_bound (a : UInt32Array.Slice) (h : a.start + a.size < USize
   have := a.stop_le_array_size
   have := a.size_eq
   have := a.start_le_stop
-  have e₁ := toNat_toUSize (show a.size < USize.size by lia)
-  have e₂ := toNat_toUSize (show a.start < USize.size by lia)
+  have e₁ := toNat_toUSize (show a.size < USize.size by lia -filterFacts +splitMatch)
+  have e₂ := toNat_toUSize (show a.start < USize.size by lia -filterFacts +splitMatch)
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
   · show (0 : USize).toNat + _ ≤ (UInt32Array.replicate _ 0).size; simp [e₁]
-  · simp [e₁]; lia
-  · show _ ≤ a.array.size; rw [e₁, e₂]; lia
-  · rw [e₁, e₂]; lia
+  · simp [e₁]; lia -filterFacts +splitMatch
+  · show _ ≤ a.array.size; rw [e₁, e₂]; lia -filterFacts +splitMatch
+  · rw [e₁, e₂]; lia -filterFacts +splitMatch
 
 /--
 `a / d` and `a % d`, like GMP's `mpn_divrem_1`, as `a.size` limbs and a limb: by
@@ -66,8 +66,8 @@ public theorem divRem1With_spec (t tu : USize) (a : UInt32Array.Slice) (d : UInt
         (div1_bound a hU).1 (div1_bound a hU).2 d := by
       simp only [divRem1With, h, ↓reduceDIte]
     rw [e]
-    have e₁ := toNat_toUSize (show a.size < USize.size by lia)
-    have e₂ := toNat_toUSize (show a.start < USize.size by lia)
+    have e₁ := toNat_toUSize (show a.size < USize.size by lia -filterFacts +splitMatch)
+    have e₂ := toNat_toUSize (show a.start < USize.size by lia -filterFacts +splitMatch)
     obtain ⟨i₁, -, i₃, i₄⟩ := WordArray.divRem1W_spec (A := UInt32Array) t tu
       (UInt32Array.replicate a.size 0) 0 a.array a.start.toUSize a.size.toUSize
       (div1_bound a hU).1 (div1_bound a hU).2 d hd'
@@ -86,7 +86,7 @@ public theorem divRem1With_spec (t tu : USize) (a : UInt32Array.Slice) (d : UInt
     rw [e]
     have hm := Nat.mod_lt (toNat a) hd'
     have := d.toNat_lt
-    rw [toNat_toSlice, ← toNat_toSlice, toNat_ofNat, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (by lia)]
+    rw [toNat_toSlice, ← toNat_toSlice, toNat_ofNat, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
     exact ⟨Nat.div_add_mod' .., hm⟩
 
 /-- `config.div1Recip` as a `USize`, at most `4294967295`, which no guarded size reaches. -/

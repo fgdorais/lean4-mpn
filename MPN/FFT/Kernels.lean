@@ -73,7 +73,7 @@ public theorem addCoefK_spec (arr : A) (o T off : Nat) (src : A) (so len₀ : Na
   rw [hsplit arr, hsplitT] at hV
   -- The part of the region from `off` on, plus the source, fits.
   have hfit : valAt arr (o + off) (T - off) + valAt src so len₀ < 2 ^ (LA.w * (T - off)) := by
-    exact Nat.lt_of_mul_lt_mul_left (a := 2 ^ (LA.w * off)) (by rw [Nat.mul_add]; lia)
+    exact Nat.lt_of_mul_lt_mul_left (a := 2 ^ (LA.w * off)) (by rw [Nat.mul_add]; lia -filterFacts +splitMatch)
   have hS' : valAt src so (min len₀ (T - off)) = valAt src so len₀ := by
     rcases Nat.le_total len₀ (T - off) with h | h
     · rw [Nat.min_eq_left h]
@@ -82,20 +82,20 @@ public theorem addCoefK_spec (arr : A) (o T off : Nat) (src : A) (so len₀ : Na
       rw [Nat.add_sub_cancel' h] at e
       rcases Nat.eq_zero_or_pos (valAt src (so + (T - off)) (len₀ - (T - off))) with e₀ | e₀
       · rw [e, e₀, Nat.mul_zero, Nat.add_zero]
-      · have := Nat.mul_le_mul_left (2 ^ (LA.w * (T - off))) e₀; lia
+      · have := Nat.mul_le_mul_left (2 ^ (LA.w * (T - off))) e₀; lia -filterFacts +splitMatch
   obtain ⟨⟨w₁, w₂⟩, w₃⟩ := addIntoK_spec arr (o + off) (T - off) src so (min len₀ (T - off))
-    (by lia) (by rw [hS']; exact hfit)
+    (by lia -filterFacts +splitMatch) (by rw [hS']; exact hfit)
   rw [hS'] at w₃
   unfold addCoefK
-  refine ⟨w₁, fun i hi => w₂ i (by lia), ?_⟩
+  refine ⟨w₁, fun i hi => w₂ i (by lia -filterFacts +splitMatch), ?_⟩
   have hlo : valAt (addIntoK arr (o + off) (T - off) src so (min len₀ (T - off))) o off =
-      valAt arr o off := valAt_congr _ fun i _ _ => w₂ i (by lia)
+      valAt arr o off := valAt_congr _ fun i _ _ => w₂ i (by lia -filterFacts +splitMatch)
   rw [hsplit, hsplit arr, hlo, w₃, Nat.mul_add, Nat.add_assoc]
 
 /-! ## The residue of a pointwise product -/
 
 private theorem toNat_toUSize'' {n : Nat} (h : n < 4294967295) : n.toUSize.toNat = n := by
-  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by have := USize.size_eq; lia)]
+  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by have := USize.size_eq; lia -filterFacts +splitMatch)]
 
 /-- The bounds of `reduceK`, from its checks. -/
 public structure ReduceOK (arr : A) (n d : Nat) (P : A) : Prop where
@@ -114,8 +114,8 @@ public theorem reduceOK_of {arr P : A} {n d : Nat}
     (h : winOK arr d (n + 1) = true ∧ winOK P 0 (2 * n + 2) = true) : ReduceOK arr n d P := by
   simp only [winOK, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨h₁, h₂⟩, h₃, h₄⟩ := h
-  exact ⟨toNat_toUSize'' (by lia), toNat_toUSize'' (by lia), toNat_toUSize'' (by lia),
-    toNat_toUSize'' (by lia), toNat_toUSize'' (by lia), by lia, h₂, by lia, h₄⟩
+  exact ⟨toNat_toUSize'' (by lia -filterFacts +splitMatch), toNat_toUSize'' (by lia -filterFacts +splitMatch), toNat_toUSize'' (by lia -filterFacts +splitMatch),
+    toNat_toUSize'' (by lia -filterFacts +splitMatch), toNat_toUSize'' (by lia -filterFacts +splitMatch), by lia -filterFacts +splitMatch, h₂, by lia -filterFacts +splitMatch, h₄⟩
 
 namespace ReduceOK
 
@@ -124,38 +124,38 @@ variable {arr P : A} {n d : Nat}
 omit R F in
 public theorem lo (h : ReduceOK arr n d P) : LoopBound P 0 n.toUSize := by
   have := h.hP; have := h.hPS; have := USize.le_size
-  constructor <;> simp only [USize.toNat_zero, h.hn] <;> lia
+  constructor <;> simp only [USize.toNat_zero, h.hn] <;> lia -filterFacts +splitMatch
 
 omit R F in
 public theorem hi (h : ReduceOK arr n d P) : LoopBound P n.toUSize n.toUSize := by
   have := h.hP; have := h.hPS; have := USize.le_size
-  constructor <;> simp only [h.hn] <;> lia
+  constructor <;> simp only [h.hn] <;> lia -filterFacts +splitMatch
 
 omit R F in
 public theorem dn (h : ReduceOK arr n d P) : LoopBound arr d.toUSize n.toUSize := by
   have := h.hw; have := h.hS; have := USize.le_size
-  constructor <;> simp only [h.hn, h.hd] <;> lia
+  constructor <;> simp only [h.hn, h.hd] <;> lia -filterFacts +splitMatch
 
 omit R F in
 public theorem idx2n (h : ReduceOK arr n d P) : (2 * n).toUSize.toNat < LA.size P := by
-  have := h.hP; rw [h.h2n]; lia
+  have := h.hP; rw [h.h2n]; lia -filterFacts +splitMatch
 
 omit R F in
 public theorem idxTop (h : ReduceOK arr n d P) {a : A} (ha : LA.size a = LA.size arr) :
     (d + n).toUSize.toNat < LA.size a := by
-  have := h.hw; rw [h.hdn, ha]; lia
+  have := h.hw; rw [h.hdn, ha]; lia -filterFacts +splitMatch
 
 omit R F in
 public theorem lb1 (h : ReduceOK arr n d P) {a : A} (ha : LA.size a = LA.size arr) :
     LoopBound a d.toUSize (n + 1).toUSize := by
   have := h.hw; have := h.hS; have := USize.le_size
-  constructor <;> simp only [h.hn1, h.hd, ha] <;> lia
+  constructor <;> simp only [h.hn1, h.hd, ha] <;> lia -filterFacts +splitMatch
 
 omit R F in
 public theorem window (h : ReduceOK arr n d P) {a : A} (ha : LA.size a = LA.size arr) :
     FFT.Win a n.toUSize d.toUSize := by
   have := h.hw; have := h.hS; have := USize.le_size
-  constructor <;> simp only [h.hn, h.hd, ha] <;> lia
+  constructor <;> simp only [h.hn, h.hd, ha] <;> lia -filterFacts +splitMatch
 
 end ReduceOK
 
@@ -180,21 +180,21 @@ public def reduceK (arr : A) (n d : Nat) (P : A) : A :=
 private theorem reduce_eq {V Plo Pmid c H Bn : Nat} (h : V + Pmid = Plo + Bn * c) (hc : c ≤ 1)
     (hH : H ≤ 1) (hV : V < Bn) :
     Plo + Bn * Pmid + Bn * Bn * H = V + (c + H) + (Bn + 1) * (Pmid - c + H * (Bn - 1)) := by
-  obtain ⟨B', rfl⟩ : ∃ B', Bn = B' + 1 := ⟨Bn - 1, by lia⟩
+  obtain ⟨B', rfl⟩ : ∃ B', Bn = B' + 1 := ⟨Bn - 1, by lia -filterFacts +splitMatch⟩
   rcases Nat.lt_or_ge c 1 with ec | ec <;> rcases Nat.lt_or_ge H 1 with eH | eH
-  · obtain rfl : c = 0 := by lia
-    obtain rfl : H = 0 := by lia
+  · obtain rfl : c = 0 := by lia -filterFacts +splitMatch
+    obtain rfl : H = 0 := by lia -filterFacts +splitMatch
     grind
-  · obtain rfl : c = 0 := by lia
-    obtain rfl : H = 1 := by lia
+  · obtain rfl : c = 0 := by lia -filterFacts +splitMatch
+    obtain rfl : H = 1 := by lia -filterFacts +splitMatch
     grind
-  · obtain rfl : c = 1 := by lia
-    obtain rfl : H = 0 := by lia
-    obtain ⟨P', rfl⟩ : ∃ P', Pmid = P' + 1 := ⟨Pmid - 1, by lia⟩
+  · obtain rfl : c = 1 := by lia -filterFacts +splitMatch
+    obtain rfl : H = 0 := by lia -filterFacts +splitMatch
+    obtain ⟨P', rfl⟩ : ∃ P', Pmid = P' + 1 := ⟨Pmid - 1, by lia -filterFacts +splitMatch⟩
     grind
-  · obtain rfl : c = 1 := by lia
-    obtain rfl : H = 1 := by lia
-    obtain ⟨P', rfl⟩ : ∃ P', Pmid = P' + 1 := ⟨Pmid - 1, by lia⟩
+  · obtain rfl : c = 1 := by lia -filterFacts +splitMatch
+    obtain rfl : H = 1 := by lia -filterFacts +splitMatch
+    obtain ⟨P', rfl⟩ : ∃ P', Pmid = P' + 1 := ⟨Pmid - 1, by lia -filterFacts +splitMatch⟩
     grind
 
 omit R F in
@@ -231,7 +231,7 @@ private theorem reduce_aux (arr : A) (n d : Nat) (P : A) (hb : ReduceOK arr n d 
   have hn1 := hb.hn1
   -- The top limb, cleared.
   have t₁ : valAt (R.uset a (d + n).toUSize R.zero (hb.idxTop ha)) d (n + 1) = valAt a d n := by
-    rw [valAt_top', R.get_uset, valAt_uset_of _ _ _ _ _ _ (by rw [hdn]; lia)]
+    rw [valAt_top', R.get_uset, valAt_uset_of _ _ _ _ _ _ (by rw [hdn]; lia -filterFacts +splitMatch)]
     simp only [hdn, ↓reduceIte, R.val_zero, Nat.mul_zero, Nat.add_zero]
   -- `P` in three parts: `P_lo`, `P_mid` and the top limbs.
   have hPv' : valAt P 0 (2 * n + 2) = valAt P 0 n + 2 ^ (LA.w * n) * valAt P n n +
@@ -241,36 +241,36 @@ private theorem reduce_aux (arr : A) (n d : Nat) (P : A) (hb : ReduceOK arr n d 
     have e₂ := valAt_add P n n 2
     have e₃ := valAt_succ P (n + n) 1
     have e₄ := valAt_one P (n + n + 1)
-    rw [show n + (n + 2) = 2 * n + 2 by lia, Nat.zero_add] at e₁
-    rw [e₂, e₃, e₄, show n + n = 2 * n by lia] at e₁
+    rw [show n + (n + 2) = 2 * n + 2 by lia -filterFacts +splitMatch, Nat.zero_add] at e₁
+    rw [e₂, e₃, e₄, show n + n = 2 * n by lia -filterFacts +splitMatch] at e₁
     rw [e₁, Nat.mul_add, Nat.mul_add, Nat.mul_add, ← Nat.pow_add, ← Nat.mul_add,
-      show LA.w * n + LA.w * n = LA.w * (2 * n) by lia]
-    rw [show LA.w * (2 * n) = LA.w * n + LA.w * n by lia, Nat.pow_add]
-    lia
+      show LA.w * n + LA.w * n = LA.w * (2 * n) by lia -filterFacts +splitMatch]
+    rw [show LA.w * (2 * n) = LA.w * n + LA.w * n by lia -filterFacts +splitMatch, Nat.pow_add]
+    lia -filterFacts +splitMatch
   have hB : 1 ≤ 2 ^ (LA.w * n) := Nat.one_le_two_pow
   have hBB : 1 ≤ 2 ^ (LA.w * n) * 2 ^ (LA.w * n) := Nat.mul_le_mul hB hB
   have hhi : LA.val (LA.get P (2 * n)) + 2 ^ LA.w * LA.val (LA.get P (2 * n + 1)) ≤ 1 := by
     rcases Nat.lt_or_ge (LA.val (LA.get P (2 * n)) +
       2 ^ LA.w * LA.val (LA.get P (2 * n + 1))) 2 with e | e
-    · lia
-    · have := Nat.mul_le_mul_left (2 ^ (LA.w * n) * 2 ^ (LA.w * n)) e; lia
+    · lia -filterFacts +splitMatch
+    · have := Nat.mul_le_mul_left (2 ^ (LA.w * n) * 2 ^ (LA.w * n)) e; lia -filterFacts +splitMatch
   have hP₁ : LA.val (LA.get P (2 * n + 1)) = 0 := by
     rcases Nat.eq_zero_or_pos (LA.val (LA.get P (2 * n + 1))) with e | e
     · exact e
-    · have := Nat.mul_le_mul_left (2 ^ LA.w) e; lia
+    · have := Nat.mul_le_mul_left (2 ^ LA.w) e; lia -filterFacts +splitMatch
   simp only [hP₁, Nat.mul_zero, Nat.add_zero] at hPv' hhi
   have hc₁ : LA.val c ≤ 1 := by
     rcases Nat.lt_or_ge (LA.val c) 2 with e | e
-    · lia
+    · lia -filterFacts +splitMatch
     · have := Nat.mul_le_mul_left (2 ^ (LA.w * n)) e
       have := valAt_lt a d n
       have := valAt_lt P n n
-      lia
+      lia -filterFacts +splitMatch
   have hP2 : R.uget P (2 * n).toUSize hb.idx2n = LA.get P (2 * n) := by
     rw [R.uget_eq, hb.h2n]
   have hc : LA.val (R.add (c) (R.uget P (2 * n).toUSize hb.idx2n)) =
       LA.val c + LA.val (LA.get P (2 * n)) := by
-    rw [R.val_add, hP2, Nat.mod_eq_of_lt (by lia)]
+    rw [R.val_add, hP2, Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)]
   -- The increment by the borrow and `P_hi`.
   obtain ⟨i₁, i₂, i₃⟩ := FFT.incrAt_spec (R.uset a (d + n).toUSize R.zero (hb.idxTop ha))
     d.toUSize (n + 1).toUSize (hb.lb1 (by rw [R.size_uset, ha])) 0
@@ -289,17 +289,17 @@ private theorem reduce_aux (arr : A) (n d : Nat) (P : A) (hb : ReduceOK arr n d 
     · exact e
     · have := Nat.mul_le_mul_left (2 ^ (LA.w * (n + 1))) e
       have : 2 ^ (LA.w * n) * 2 ≤ 2 ^ (LA.w * (n + 1)) := by
-        rw [hB1]; exact Nat.mul_le_mul_left _ (by lia)
+        rw [hB1]; exact Nat.mul_le_mul_left _ (by lia -filterFacts +splitMatch)
       have : 2 ^ LA.w ≤ 2 ^ (LA.w * n) :=
         Nat.pow_le_pow_right (by decide) (Nat.le_mul_of_pos_right _ hn)
-      lia
+      lia -filterFacts +splitMatch
   rw [hc', Nat.mul_zero, Nat.add_zero] at i₃
   obtain ⟨n₁, n₂, n₃⟩ := FFT.normAt_spec q.1 n.toUSize d.toUSize
     (hb.window (by rw [i₁, ha])) (by rw [hn']; exact hn)
   rw [hn', hd'] at n₂ n₃
   refine ⟨by rw [n₁, i₁, ha], fun i hi => ?_, ?_⟩
-  · rw [n₂ i hi, i₂ i (by lia), R.get_uset, ite_eq_right_iff.2 (fun e => by rw [hdn] at e; lia),
-      a₂ i (by lia)]
+  · rw [n₂ i hi, i₂ i (by lia -filterFacts +splitMatch), R.get_uset, ite_eq_right_iff.2 (fun e => by rw [hdn] at e; lia -filterFacts +splitMatch),
+      a₂ i (by lia -filterFacts +splitMatch)]
   · rw [win, n₃, i₃]
     simp only [fermatW]
     rw [hPv']
@@ -333,20 +333,20 @@ public theorem reduceK_spec (arr : A) (n d : Nat) (P : A) (_ : LA.size arr < USi
           (R.uget P (n.toUSize + j) (hb.hi.uset_bound hj)) c
         simp only [subNStep, R.uget_eq, hb.lo.toNat_add hj,
           hb.hi.toNat_add hj] at e ⊢
-        lia)
+        lia -filterFacts +splitMatch)
       arr d.toUSize hb.dn 0 R.zero trivial
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, Nat.zero_add, hb.hn, hb.hd,
       Nat.one_mul, Nat.zero_mul, Nat.mul_zero, R.val_zero] at f₂ f₃
-    exact reduce_aux arr n d P hb hn hPv _ f₁ _ f₂ (by lia)
-  · refine ⟨size_writeNat .., fun i hi => get_writeNat _ _ _ _ _ (by lia), ?_⟩
-    rw [win, valAt_writeNat arr d (n + 1) _ (by lia), Nat.mod_eq_of_lt]
+    exact reduce_aux arr n d P hb hn hPv _ f₁ _ f₂ (by lia -filterFacts +splitMatch)
+  · refine ⟨size_writeNat .., fun i hi => get_writeNat _ _ _ _ _ (by lia -filterFacts +splitMatch), ?_⟩
+    rw [win, valAt_writeNat arr d (n + 1) _ (by lia -filterFacts +splitMatch), Nat.mod_eq_of_lt]
     refine Nat.lt_of_lt_of_le (Nat.mod_lt _ (fermatW_pos _ _)) ?_
     simp only [fermatW]
     rw [Nat.mul_succ, Nat.pow_add]
     have := four_le (R := R)
     have : 1 ≤ 2 ^ (LA.w * n) := Nat.one_le_two_pow
-    have := Nat.mul_le_mul_left (2 ^ (LA.w * n)) (show 2 ≤ 2 ^ LA.w by lia)
-    lia
+    have := Nat.mul_le_mul_left (2 ^ (LA.w * n)) (show 2 ≤ 2 ^ LA.w by lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
 
 /-! ## The instance -/
 

@@ -84,11 +84,11 @@ public theorem toNat_mul (a b : UInt64Array) (hU : a.size + b.size < USize.size)
     rcases this with h | h <;> simp [h, toNat_eq_valAt]
   · rename_i h
     obtain ⟨z₁, z₂, -⟩ := zeros_spec (a.size + b.size) hU
-    obtain ⟨a₁, a₂, a₃⟩ := toUSlice_spec a (by lia)
-    obtain ⟨b₁, b₂, b₃⟩ := toUSlice_spec b (by lia)
+    obtain ⟨a₁, a₂, a₃⟩ := toUSlice_spec a (by lia -filterFacts +splitMatch)
+    obtain ⟨b₁, b₂, b₃⟩ := toUSlice_spec b (by lia -filterFacts +splitMatch)
     have hm := valAt_mul config (UInt64Array.replicate (a.size + b.size) 0).toUSlice a.toUSlice
-      b.toUSlice (USize.lt_iff_toNat_lt.2 (by rw [a₂]; simp; lia))
-      (USize.lt_iff_toNat_lt.2 (by rw [b₂]; simp; lia)) (by rw [a₂, b₂, z₂]; exact Nat.le_refl _)
+      b.toUSlice (USize.lt_iff_toNat_lt.2 (by rw [a₂]; simp; lia -filterFacts +splitMatch))
+      (USize.lt_iff_toNat_lt.2 (by rw [b₂]; simp; lia -filterFacts +splitMatch)) (by rw [a₂, b₂, z₂]; exact Nat.le_refl _)
     rw [z₁, a₂, b₂, a₃, b₃] at hm
     rw [toNat_eq_valAt]
     simpa using hm
@@ -140,9 +140,9 @@ public theorem toNat_sqr (a : UInt64Array) (hU : 2 * a.size < USize.size) :
     simp [this, toNat_eq_valAt]
   · rename_i h
     obtain ⟨z₁, z₂, -⟩ := zeros_spec (2 * a.size) hU
-    obtain ⟨a₁, a₂, a₃⟩ := toUSlice_spec a (by lia)
+    obtain ⟨a₁, a₂, a₃⟩ := toUSlice_spec a (by lia -filterFacts +splitMatch)
     have hm := valAt_sqr config (UInt64Array.replicate (2 * a.size) 0).toUSlice a.toUSlice
-      (USize.lt_iff_toNat_lt.2 (by rw [a₂]; simp; lia)) (by rw [a₂, z₂]; exact Nat.le_refl _)
+      (USize.lt_iff_toNat_lt.2 (by rw [a₂]; simp; lia -filterFacts +splitMatch)) (by rw [a₂, z₂]; exact Nat.le_refl _)
     rw [z₁, a₂, a₃] at hm
     rw [toNat_eq_valAt]
     simpa using hm
@@ -218,35 +218,35 @@ public theorem divModBase_spec (a b : UInt64Array) (hb : 0 < b.toNat)
     (divModBase a b).1.toNat = a.toNat / b.toNat ∧
       (divModBase a b).2.toNat = a.toNat % b.toNat ∧
       (divModBase a b).1.size ≤ a.size + 1 ∧ (divModBase a b).2.size ≤ max a.size b.size := by
-  obtain ⟨b₁, b₂, b₃⟩ := toUSlice_spec b (by lia)
-  obtain ⟨a₁, a₂, a₃⟩ := toUSlice_spec a (by lia)
+  obtain ⟨b₁, b₂, b₃⟩ := toUSlice_spec b (by lia -filterFacts +splitMatch)
+  obtain ⟨a₁, a₂, a₃⟩ := toUSlice_spec a (by lia -filterFacts +splitMatch)
   have hL : MPN.W64.log2 b.toUSlice = _root_.Nat.log2 b.toNat := by rw [log2_eq, b₃]
   generalize hl : _root_.Nat.log2 b.toNat = L at hL
-  have hb₀ : b.toNat ≠ 0 := by lia
+  have hb₀ : b.toNat ≠ 0 := by lia -filterFacts +splitMatch
   have hlo : 2 ^ L ≤ b.toNat := by rw [← hl]; exact Nat.log2_self_le hb₀
   have hhi : b.toNat < 2 ^ (L + 1) := by rw [← hl]; exact Nat.lt_log2_self
   have hB : b.toNat < 2 ^ (64 * b.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
   have hA : a.toNat < 2 ^ (64 * a.size) := by rw [toNat_eq_valAt]; exact valAt_lt ..
   have hlow : 2 ^ (64 * (L / 64)) ≤ b.toNat :=
-    Nat.le_trans (Nat.pow_le_pow_right (by decide) (by lia)) hlo
+    Nat.le_trans (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)) hlo
   have hup : b.toNat < 2 ^ (64 * (L / 64 + 1)) :=
-    Nat.lt_of_lt_of_le hhi (Nat.pow_le_pow_right (by decide) (by lia))
+    Nat.lt_of_lt_of_le hhi (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch))
   have hnb : L / 64 + 1 ≤ b.size := by
     refine Nat.le_of_not_lt fun h => ?_
-    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 64 * b.size ≤ 64 * (L / 64) by lia)
-    lia
+    have := Nat.pow_le_pow_right (show 0 < 2 by decide) (show 64 * b.size ≤ 64 * (L / 64) by lia -filterFacts +splitMatch)
+    lia -filterFacts +splitMatch
   unfold divModBase
   dsimp only
   rw [hL]
   split
   · rename_i h
     have hlt : a.toNat < b.toNat :=
-      Nat.lt_of_lt_of_le hA (Nat.le_trans (Nat.pow_le_pow_right (by decide) (by lia)) hlow)
+      Nat.lt_of_lt_of_le hA (Nat.le_trans (Nat.pow_le_pow_right (by decide) (by lia -filterFacts +splitMatch)) hlow)
     rw [Nat.div_eq_of_lt hlt, Nat.mod_eq_of_lt hlt, toNat_eq_valAt]
-    simp; lia
+    simp; lia -filterFacts +splitMatch
   · rename_i h
     -- The divisor without its zero limbs on top.
-    have hq : (L / 64 + 1).toUSize.toNat = L / 64 + 1 := USize.toNat_ofNat_of_lt' (by lia)
+    have hq : (L / 64 + 1).toUSize.toNat = L / 64 + 1 := USize.toNat_ofNat_of_lt' (by lia -filterFacts +splitMatch)
     have hs : (b.toUSlice.slice 0 (L / 64 + 1).toUSize).size.toNat = L / 64 + 1 := by
       rw [USlice.size_slice _ (by simp) (by rw [hq, b₂]; exact hnb), hq]; rfl
     have hst : (b.toUSlice.slice 0 (L / 64 + 1).toUSize).start.toNat = 0 := by
@@ -265,16 +265,16 @@ public theorem divModBase_spec (a b : UInt64Array) (hb : 0 < b.toNat)
         Nat.mod_eq_of_lt hup] at e
       have := valAt_lt b 0 (L / 64)
       simp at e
-      lia
-    have hpos : 0 < (b.toUSlice.slice 0 (L / 64 + 1).toUSize).size.toNat := by rw [hs]; lia
+      lia -filterFacts +splitMatch
+    have hpos : 0 < (b.toUSlice.slice 0 (L / 64 + 1).toUSize).size.toNat := by rw [hs]; lia -filterFacts +splitMatch
     have hab : (b.toUSlice.slice 0 (L / 64 + 1).toUSize).size ≤ a.toUSlice.size :=
-      USize.le_iff_toNat_le.2 (by rw [hs, a₂]; lia)
-    have hU' : a.toUSlice.size.toNat + 1 < USize.size := by rw [a₂]; lia
+      USize.le_iff_toNat_le.2 (by rw [hs, a₂]; lia -filterFacts +splitMatch)
+    have hU' : a.toUSlice.size.toNat + 1 < USize.size := by rw [a₂]; lia -filterFacts +splitMatch
     obtain ⟨e₁, e₂, e₃, e₄⟩ := divRem_spec _ _ hpos hab ht hU'
     rw [a₂, hs] at e₁
     rw [hs] at e₃
     rw [a₃, hv] at e₂ e₄
-    exact ⟨e₂, e₄, by rw [e₁]; lia, by rw [e₃]; lia⟩
+    exact ⟨e₂, e₄, by rw [e₁]; lia -filterFacts +splitMatch, by rw [e₃]; lia -filterFacts +splitMatch⟩
 
 public theorem size_divModBase (a b : UInt64Array) (hb : 0 < b.toNat)
     (hU : a.size + b.size + 1 < USize.size) :
@@ -297,7 +297,7 @@ public theorem size_low (a : UInt64Array) (k : Nat) (_hU : a.size < USize.size) 
   show LimbArray.size (WordArray.loA k a) = _
   rw [WordArray.loA, WordArray.size_extract]
   show min (min k a.size) a.size - 0 = _
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem toNat_low (a : UInt64Array) (k : Nat) (_hU : a.size < USize.size) :
     (low a k).toNat = a.toNat % 2 ^ (64 * k) := by

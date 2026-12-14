@@ -44,7 +44,7 @@ public theorem divStep_spec (d c x : L) (h : LA.val c < LA.val d) :
         LA.val c * 2 ^ LA.w + LA.val x := by
   obtain ⟨h₁, h₂⟩ := R.val_div2Rem c x d h
   rw [divStep, h₁, h₂]
-  exact ⟨Nat.mod_lt _ (by lia), Nat.div_add_mod ..⟩
+  exact ⟨Nat.mod_lt _ (by lia -filterFacts +splitMatch), Nat.div_add_mod ..⟩
 
 variable (A) in
 /-- Whether `q d + r = c β + x` and `r < d`, exactly. -/
@@ -128,23 +128,23 @@ private theorem div21Ok_spec (d c x q r : L) (h : div21Ok A d c x q r = true) :
   have hP' : LA.val q * LA.val d / 2 ^ LA.w + 1 < 2 ^ LA.w := by
     have := Nat.mul_le_mul (Nat.le_pred_of_lt hq) (Nat.le_pred_of_lt hd)
     have : LA.val q * LA.val d / 2 ^ LA.w ≤ 2 ^ LA.w - 2 := by
-      rw [Nat.div_le_iff_le_mul_add_pred (by lia)]
+      rw [Nat.div_le_iff_le_mul_add_pred (by lia -filterFacts +splitMatch)]
       have e : (2 ^ LA.w).pred * (2 ^ LA.w).pred = (2 ^ LA.w - 2) * 2 ^ LA.w + 1 := by
         simp only [Nat.pred_eq_sub_one]
         generalize 2 ^ LA.w = B at *
-        obtain ⟨k, rfl⟩ : ∃ k, B = k + 2 := ⟨B - 2, by lia⟩
+        obtain ⟨k, rfl⟩ : ∃ k, B = k + 2 := ⟨B - 2, by lia -filterFacts +splitMatch⟩
         simp only [Nat.add_sub_cancel]
         grind
       simp only [Nat.pred_eq_sub_one] at e this ⊢
-      lia
-    lia
+      lia -filterFacts +splitMatch
+    lia -filterFacts +splitMatch
   generalize LA.val q * LA.val d = P at *
   generalize LA.val c = Cn at *
   generalize LA.val x = xn at *
   generalize LA.val r = rn at *
   generalize 2 ^ LA.w = B at *
-  have hc : (P % B + rn) / B ≤ 1 := carry_le (by have := Nat.mod_lt P (show 0 < B by lia); lia)
-  rw [Nat.mod_eq_of_lt (by lia)] at e₁
+  have hc : (P % B + rn) / B ≤ 1 := carry_le (by have := Nat.mod_lt P (show 0 < B by lia -filterFacts +splitMatch); lia -filterFacts +splitMatch)
+  rw [Nat.mod_eq_of_lt (by lia -filterFacts +splitMatch)] at e₁
   have hm := Nat.div_add_mod (P % B + rn) B
   rw [e₂] at hm
   generalize P / B = A' at *
@@ -163,16 +163,16 @@ private theorem div21Sel_spec (d c x q r : L) (h : LA.val (div21Sel A d c x q r)
   · exfalso
     simp only [div21Sel, hok, R.val_add, R.val_mul, R.val_sub, R.val_ofBool, R.val_one,
       Bool.false_eq_true, ↓reduceIte, Nat.mul_zero, Nat.zero_mod, Nat.zero_add, Nat.sub_zero] at h
-    rw [Nat.add_mod_right, Nat.mod_eq_of_lt (show 1 < 2 ^ LA.w by lia), Nat.mul_one,
+    rw [Nat.add_mod_right, Nat.mod_eq_of_lt (show 1 < 2 ^ LA.w by lia -filterFacts +splitMatch), Nat.mul_one,
       Nat.mod_eq_of_lt hd,
       Nat.mod_eq_of_lt hd] at h
-    lia
+    lia -filterFacts +splitMatch
   · refine ⟨rfl, ?_, ?_⟩
     · simp only [div21Sel, hok, R.val_mul, R.val_ofBool, ↓reduceIte, Nat.mul_one,
         Nat.mod_eq_of_lt hq]
     · simp only [div21Sel, hok, R.val_add, R.val_mul, R.val_sub, R.val_ofBool, R.val_one,
         ↓reduceIte, Nat.mul_one, Nat.mod_eq_of_lt hr]
-      rw [Nat.add_sub_cancel' (by lia), Nat.mod_self, Nat.mul_zero, Nat.zero_mod, Nat.add_zero,
+      rw [Nat.add_sub_cancel' (by lia -filterFacts +splitMatch), Nat.mod_self, Nat.mul_zero, Nat.zero_mod, Nat.add_zero,
         Nat.mod_eq_of_lt hr]
 
 /-- A step that leaves a remainder below `d` divided `c β + x` by `d`, from `c < d`. -/
@@ -191,7 +191,7 @@ public theorem div21_spec (v d c x : L) (h : LA.val (div21 A v d c x).2 < LA.val
   refine Nat.lt_of_not_le fun hle => ?_
   have := Nat.mul_le_mul_right (2 ^ LA.w) hle
   rw [Nat.add_mul, Nat.one_mul] at *
-  lia
+  lia -filterFacts +splitMatch
 
 /-! ## The loop -/
 
@@ -214,7 +214,7 @@ termination_by j.toNat
 decreasing_by
   have := toNat_pred' (pos_of_ne hj)
   have := USize.lt_iff_toNat_lt.1 (pos_of_ne hj)
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem divLoop_frame (step : L → L → L × L) (r : A) (ro : USize) (a : A) (ao j : USize)
     (hr : LoopBound r ro j) (ha : LoopBound a ao j) (c : L) :
@@ -229,8 +229,8 @@ public theorem divLoop_frame (step : L → L → L × L) (r : A) (ro : USize) (a
     refine ⟨by rw [i₁, R.size_uset], fun i hi => ?_⟩
     have hp := toNat_pred' hm
     have := USize.lt_iff_toNat_lt.1 hm
-    rw [i₂ i (by rw [hp]; lia), R.get_uset,
-      ite_eq_right (by rw [hr.toNat_add (pred_lt' hm), hp]; lia)]
+    rw [i₂ i (by rw [hp]; lia -filterFacts +splitMatch), R.get_uset,
+      ite_eq_right (by rw [hr.toNat_add (pred_lt' hm), hp]; lia -filterFacts +splitMatch)]
 
 /-- Under steps that keep a failure, a remainder below `d` at the end means one at the start. -/
 public theorem divLoop_mono (step : L → L → L × L) (d : L)
@@ -294,7 +294,7 @@ public theorem divLoop_spec (step : L → L → L × L) (d : L)
         LA.val c * 2 ^ LA.w + LA.val (LA.get a (ao.toNat + (j.toNat - 1))) := by
       rw [← hx]; exact hs _ _ hc hc'
     clear ih hs hk
-    obtain ⟨k, hk'⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by lia⟩
+    obtain ⟨k, hk'⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by lia -filterFacts +splitMatch⟩
     rw [hk', Nat.add_sub_cancel] at i₁ htop e
     rw [hk', LimbArray.valAt_add, LimbArray.valAt_add, LimbArray.valAt_one,
       LimbArray.valAt_one, htop, Nat.mul_succ, Nat.pow_add]
@@ -328,7 +328,7 @@ termination_by j.toNat
 decreasing_by
   have := toNat_pred' (pos_of_ne hj)
   have := USize.lt_iff_toNat_lt.1 (pos_of_ne hj)
-  lia
+  lia -filterFacts +splitMatch
 
 /-- `divLoop_mono` for `modLoop`. -/
 public theorem modLoop_mono (step : L → L → L × L) (d : L)
@@ -389,7 +389,7 @@ public theorem modLoop_spec (step : L → L → L × L) (d : L)
     generalize step c (R.uget a (ao + (j - 1)) (ha.uset_bound (pred_lt' hm))) = p at *
     rw [hx] at e
     clear ih hs hk hx hf hc'
-    obtain ⟨k, hk'⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by lia⟩
+    obtain ⟨k, hk'⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by lia -filterFacts +splitMatch⟩
     rw [hk', Nat.add_sub_cancel] at i₁ e
     rw [i₁, hk', LimbArray.valAt_add, LimbArray.valAt_one, Nat.mul_succ, Nat.pow_add]
     generalize LimbArray.valAt a ao.toNat k = X at *
@@ -402,7 +402,7 @@ public theorem modLoop_spec (step : L → L → L × L) (d : L)
       rw [Nat.mul_comm P B, ← Nat.mul_assoc, Nat.mul_comm P y]
       have := congrArg (· * P) e
       simp only [Nat.add_mul, Nat.mul_assoc] at this
-      lia
+      lia -filterFacts +splitMatch
     rw [this, Nat.add_mul_mod_self_left]
 
 /-! ## The loop in place -/
@@ -446,7 +446,7 @@ termination_by j.toNat
 decreasing_by
   have := toNat_pred' (pos_of_ne hj)
   have := USize.lt_iff_toNat_lt.1 (pos_of_ne hj)
-  lia
+  lia -filterFacts +splitMatch
 
 /-- `divLoopIn` divides, with steps that divide and keep a remainder below `d`. -/
 public theorem divLoopIn_spec (step : L → L → L × L) (d : L)
@@ -474,19 +474,19 @@ public theorem divLoopIn_spec (step : L → L → L × L) (d : L)
     obtain ⟨i₁, i₂, i₃, i₄⟩ := ih hp₁
     rw [hp] at i₂ i₃
     refine ⟨by rw [i₁, R.size_uset], fun i hi' => ?_, ?_, i₄⟩
-    · rw [i₂ i (by lia), R.get_uset, hi]
-      simp only [show ¬(ao.toNat + (j.toNat - 1) = i) by simp at hj₀; lia, ↓reduceIte]
+    · rw [i₂ i (by lia -filterFacts +splitMatch), R.get_uset, hi]
+      simp only [show ¬(ao.toNat + (j.toNat - 1) = i) by simp at hj₀; lia -filterFacts +splitMatch, ↓reduceIte]
     · have htop := i₂ (ao.toNat + (j.toNat - 1)) (.inr (Nat.le_refl _))
       rw [R.get_uset, hi] at htop
       simp only [↓reduceIte] at htop
-      rw [valAt_uset_of _ _ _ _ _ _ (by rw [hi]; lia)] at i₃
+      rw [valAt_uset_of _ _ _ _ _ _ (by rw [hi]; lia -filterFacts +splitMatch)] at i₃
       have hx : R.uget a (ao + (j - 1)) (ha.uset_bound (pred_lt' hm)) =
           LA.get a (ao.toNat + (j.toNat - 1)) := by rw [R.uget_eq, hi]
       have e : LA.val d * LA.val p.1 + LA.val p.2 =
           LA.val c * 2 ^ LA.w + LA.val (LA.get a (ao.toNat + (j.toNat - 1))) := by
         rw [← hx]; exact hp₂
       clear hp₂
-      obtain ⟨k, hk⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by simp at hj₀; lia⟩
+      obtain ⟨k, hk⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by simp at hj₀; lia -filterFacts +splitMatch⟩
       rw [hk, Nat.add_sub_cancel] at i₃ htop e
       rw [hk, LimbArray.valAt_add, LimbArray.valAt_one, LimbArray.valAt_add a ao.toNat k 1,
         LimbArray.valAt_one, htop, Nat.mul_succ, Nat.pow_add]
@@ -525,7 +525,7 @@ decreasing_by
   all_goals
     have := toNat_pred' (pos_of_ne hj)
     have := USize.lt_iff_toNat_lt.1 (pos_of_ne hj)
-    lia
+    lia -filterFacts +splitMatch
 
 public theorem divLoopInR_eq (v d : L) (a : A) (ao j : USize) (ha : LoopBound a ao j) (c : L) :
     divLoopInR A v d a ao j ha c = divLoopIn A (div21Safe A v d) a ao j ha c := by
@@ -612,7 +612,7 @@ public theorem shVal_spec (a : A) (ao : Nat) (s : L) (hs₀ : 0 < LA.val s) (hs 
           (by rw [R.val_zero]; exact Nat.two_pow_pos _)).2
     obtain ⟨e, -⟩ := shl_step (LA.get a (ao + j)) _ s hs₀ hs hcs
     rw [hc] at e
-    rw [show ao + (j + 1) - 1 = ao + j by lia]
+    rw [show ao + (j + 1) - 1 = ao + j by lia -filterFacts +splitMatch]
     simp only [shVal, shLimb, Nat.add_one_ne_zero, ↓reduceIte]
     rw [LimbArray.valAt_add, LimbArray.valAt_one, Nat.mul_succ, Nat.pow_add]
     generalize (if j = 0 then 0 else
@@ -652,7 +652,7 @@ termination_by j.toNat
 decreasing_by
   have := toNat_pred' (pos_of_ne hj)
   have := USize.lt_iff_toNat_lt.1 (pos_of_ne hj)
-  lia
+  lia -filterFacts +splitMatch
 
 public theorem divLoopSh_frame (step : L → L → L × L) (r : A) (ro : USize) (a : A) (ao : USize)
     (s sw : L) (j : USize) (hr : LoopBound r ro j) (ha : LoopBound a ao j) (c u : L) :
@@ -667,8 +667,8 @@ public theorem divLoopSh_frame (step : L → L → L × L) (r : A) (ro : USize) 
     refine ⟨by rw [i₁, R.size_uset], fun i hi => ?_⟩
     have hp := toNat_pred' hm
     have := USize.lt_iff_toNat_lt.1 hm
-    rw [i₂ i (by rw [hp]; lia), R.get_uset,
-      ite_eq_right (by rw [hr.toNat_add (pred_lt' hm), hp]; lia)]
+    rw [i₂ i (by rw [hp]; lia -filterFacts +splitMatch), R.get_uset,
+      ite_eq_right (by rw [hr.toNat_add (pred_lt' hm), hp]; lia -filterFacts +splitMatch)]
 
 /-- `divLoop_mono` for `divLoopSh`. -/
 public theorem divLoopSh_mono (step : L → L → L × L) (d : L)
@@ -714,7 +714,7 @@ public theorem divLoopSh_spec (step : L → L → L × L) (d : L)
       rw [R.uget_eq, (bound_pred ha hm').toNat_add (pred_pred_lt h₁), hp₁, hp]
       congr 1
       have : (j - 1).toNat ≠ 0 := fun e => h₁ (USize.toNat_inj.1 (by rw [e]; rfl))
-      lia
+      lia -filterFacts +splitMatch
     have i₁ := ih hl hf
     rw [hp] at i₁
     have htop := (divLoopSh_frame step (R.uset r (ro + (j - 1)) p.1 (hr.uset_bound (pred_lt' hm')))
@@ -723,7 +723,7 @@ public theorem divLoopSh_spec (step : L → L → L × L) (d : L)
     rw [R.get_uset, ite_eq_left (by rw [hr.toNat_add (pred_lt' hm'), hp])] at htop
     -- The limb divided at this step is limb `j - 1` of `a 2ˢ`.
     have hx : R.add (R.shl u s) (R.shr lower sw) = shLimb A a ao.toNat s sw (j.toNat - 1) := by
-      have e₁ : u = LA.get a (ao.toNat + (j.toNat - 1)) := by rw [hu hj]; congr 1; lia
+      have e₁ : u = LA.get a (ao.toNat + (j.toNat - 1)) := by rw [hu hj]; congr 1; lia -filterFacts +splitMatch
       have e₂ : lower =
           if j.toNat - 1 = 0 then R.zero else LA.get a (ao.toNat + (j.toNat - 1) - 1) := by
         by_cases h₀ : j.toNat - 1 = 0
@@ -738,7 +738,7 @@ public theorem divLoopSh_spec (step : L → L → L × L) (d : L)
         LA.val c * 2 ^ LA.w + LA.val (shLimb A a ao.toNat s sw (j.toNat - 1)) := by
       rw [← hx]; exact hs _ _ hc hc'
     clear ih hs hm hl hx
-    obtain ⟨k, hk'⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by lia⟩
+    obtain ⟨k, hk'⟩ : ∃ k, j.toNat = k + 1 := ⟨j.toNat - 1, by lia -filterFacts +splitMatch⟩
     rw [hk', Nat.add_sub_cancel] at i₁ htop e
     rw [hk', LimbArray.valAt_add, LimbArray.valAt_one, htop, Nat.mul_succ, Nat.pow_add, shVal]
     generalize divLoopSh A step _ ro a ao s sw (j - 1) _ _ p.2 lower = q at *
@@ -783,7 +783,7 @@ private theorem shift_checks (d s : L)
   have hle := Nat.mod_le (LA.val d * 2 ^ LA.val s) (2 ^ LA.w)
   have hge := Nat.div_mul_le_self (LA.val d * 2 ^ LA.val s % 2 ^ LA.w) (2 ^ LA.val s)
   rw [h₃] at hge
-  lia
+  lia -filterFacts +splitMatch
 
 variable (A) in
 /-- The shift `w - 1 - ⌊log₂ d⌋` that normalizes a nonzero `d`. -/
@@ -863,9 +863,9 @@ private theorem divRem1U_spec (r : A) (ro : USize) (a : A) (ao n : USize)
         LA.get a (ao.toNat + n.toNat - 1) := by
       rw [R.uget_eq, ha.toNat_add (pred_lt' h.1), toNat_pred' h.1]
       congr 1
-      simp at hn; lia
+      simp at hn; lia -filterFacts +splitMatch
     have hsv := shVal_spec a ao.toNat (normShift A d) hs₀ hs n.toNat
-    rw [ite_eq_right (by simp at hn; lia), ← htop] at hsv
+    rw [ite_eq_right (by simp at hn; lia -filterFacts +splitMatch), ← htop] at hsv
     split
     · rename_i hlt
       have hlt' := (R.ltB_iff ..).1 hlt
@@ -889,10 +889,10 @@ private theorem divRem1U_spec (r : A) (ro : USize) (a : A) (ao n : USize)
       have e : D * 2 ^ k * Q + r₂ = X * 2 ^ k := by rw [hq, ← hsv]; grind
       have hDQ : D * Q ≤ X := by
         refine Nat.le_of_mul_le_mul_right ?_ hP
-        rw [Nat.mul_right_comm]; lia
-      have hr₂ : r₂ = (X - D * Q) * 2 ^ k := by rw [Nat.sub_mul, Nat.mul_right_comm]; lia
+        rw [Nat.mul_right_comm]; lia -filterFacts +splitMatch
+      have hr₂ : r₂ = (X - D * Q) * 2 ^ k := by rw [Nat.sub_mul, Nat.mul_right_comm]; lia -filterFacts +splitMatch
       rw [hr₂, Nat.mul_div_cancel _ hP]
-      refine ⟨by lia, ?_⟩
+      refine ⟨by lia -filterFacts +splitMatch, ?_⟩
       rw [hr₂] at hlt'
       exact Nat.lt_of_mul_lt_mul_right hlt'
     · exact divRem1W_plain _ ro a ao n _ ha d hd
@@ -956,7 +956,7 @@ private theorem val_shl_of_check (d s : L)
   have hle := Nat.mod_le (LA.val d * 2 ^ LA.val s) (2 ^ LA.w)
   have hge := Nat.div_mul_le_self (LA.val d * 2 ^ LA.val s % 2 ^ LA.w) (2 ^ LA.val s)
   rw [h₃] at hge
-  lia
+  lia -filterFacts +splitMatch
 
 variable (A) in
 /--
