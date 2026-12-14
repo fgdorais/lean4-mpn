@@ -3,6 +3,36 @@
 Verified multi-precision arithmetic for Lean 4, in the style of GMP's `mpn` functions. Every
 operation is proved correct against `Nat`.
 
+## Performance
+
+On 64-bit limbs (`MPN64`), the time of each operation divided by the time of GMP's own `mpn`
+function on the same limbs (`mpn_mul`, `mpn_sqr`, `mpn_tdiv_qr`, `mpn_sqrtrem`, `mpn_gcd`,
+`mpn_get_str`, `mpn_set_str`), its hand-written assembly writing into a buffer it keeps:
+
+| operation | 64 limbs (4 Kbit) | 256 (16 Kbit) | 1024 (64 Kbit) | 4096 (256 Kbit) | 16384 (1 Mbit) |
+|---|---:|---:|---:|---:|---:|
+| product `a * b` | 2.4× | 2.5× | 2.9× | 3.6× | 3.5× |
+| square `a * a` | 2.0× | 2.1× | 2.6× | 3.6× | 3.1× |
+| division (`2n` by `n` limbs) | 1.7× | 2.3× | 2.8× | 3.2× | 2.8× |
+| square root | 6.3× | 2.5× | 2.3× | 2.6× | 3.3× |
+| gcd | 1.7× | 2.0× | 2.6× | 2.7× | 2.9× |
+| to a decimal string | 3.9× | 3.7× | 3.7× | 3.9× | 4.1× |
+| from a decimal string | 2.8× | 2.2× | 2.7× | 3.2× | 3.3× |
+
+Lean's `Nat` calls GMP for its arithmetic, but not for these, which are written in Lean; here the
+library is faster:
+
+| operation | 64 limbs | 256 | 1024 | 4096 | 16384 |
+|---|---:|---:|---:|---:|---:|
+| square root, against `Nat.sqrt` | 2.2× faster | 6.8× | 7.9× | 6.5× | 4.7× |
+| to a decimal string, against `Nat.repr` | 57× faster | 77× | 123× | 241× | 523× |
+| from a decimal string, against `String.toNat?` | 132× faster | 99× | 72× | 87× | 239× |
+
+Apple M2, macOS 27.2, Lean `v4.37.0-rc1`, the GMP that Lean links, at `2a6fb4b` on 2026-12-13:
+the fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`. The sizes are those
+of each operand (of the divisor for division). [MPN64/BENCH.md](MPN64/BENCH.md) and
+[MPN32/BENCH.md](MPN32/BENCH.md) have every operation and size, and how to run the benches.
+
 ## What is proved, and what is trusted
 
 Every public operation is proved to compute what the same operation on `Nat` does, and every
