@@ -34,6 +34,7 @@ public import MPN.Bridge
 public import MPN.Toom.Ops
 public import MPN.Toom.Mid
 public import MPN.Toom.Kernels
+public import MPN.SqrtW
 public import MPN.AddSubW
 public import MPN.Toom.Karatsuba
 public import MPN.Toom.Steps

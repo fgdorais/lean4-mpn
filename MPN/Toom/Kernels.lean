@@ -306,6 +306,34 @@ public theorem addMulIntoK_spec (d : A) (o len : Nat) (s : A) (so sl v : Nat)
     exact carry_pass d o len sl _ _ hsl _ _ _ e₁ e₂ e₄ a₁ a₂ (by rw [a₃]) hv _
   · exact fallback _ _ _ _ hw hv
 
+/-- `D + S x` in the window of `D`, for the limb `x` itself: `addMulIntoK` without the conversion. -/
+public def addMulIntoL (d : A) (o len : Nat) (s : A) (so sl : Nat) (x : L) : A :=
+  if h : winOK d o len = true ∧ winOK s so sl = true ∧ sl ≤ len then
+    have hd := winOK_spec h.1
+    have hs := winOK_spec h.2.1
+    have hsl : sl.toUSize.toNat ≤ len.toUSize.toNat := by rw [hs.2.2.1, hd.2.2.1]; exact h.2.2
+    F.foldThen sl.toUSize (addMul1Step A s so.toUSize sl.toUSize hs.2.2.2 x) d
+      o.toUSize (bound_le hd.2.2.2 hsl) 0 R.zero fun arr ha c =>
+        (FFT.incrAt arr o.toUSize len.toUSize (hd.2.2.2.of_size ha) sl.toUSize c).1
+  else writeNat d o len (valAt d o len + valAt s so sl * LA.val x)
+
+public theorem addMulIntoL_spec (d : A) (o len : Nat) (s : A) (so sl : Nat) (x : L)
+    (hw : o + len ≤ LA.size d) (hv : valAt d o len + valAt s so sl * LA.val x < 2 ^ (LA.w * len)) :
+    Writes (addMulIntoL d o len s so sl x) d o len ∧
+      valAt (addMulIntoL d o len s so sl x) o len = valAt d o len + valAt s so sl * LA.val x := by
+  unfold addMulIntoL
+  split
+  · rename_i h
+    obtain ⟨-, e₁, e₂, hd⟩ := winOK_spec h.1
+    obtain ⟨-, e₃, e₄, hs⟩ := winOK_spec h.2.1
+    have hsl := h.2.2
+    rw [F.foldThen_eq, foldUInPlaceThen]
+    obtain ⟨a₁, a₂, a₃⟩ := addMul1Fold_spec s so.toUSize sl.toUSize hs x d
+      o.toUSize (bound_le hd (by rw [e₄, e₂]; exact hsl)) 0 R.zero
+    simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, e₁, e₃, e₄, R.val_zero] at a₂ a₃
+    exact carry_pass d o len sl _ _ hsl _ _ _ e₁ e₂ e₄ a₁ a₂ (by rw [a₃]) hv _
+  · exact fallback _ _ _ _ hw hv
+
 /--
 `D - S v` for a limb `v`, with `S` the window of `sl` limbs at `so` of the same array: one pass
 of `fold2Then`, which reads `S` from the array it writes, then the borrow propagated.
@@ -543,7 +571,7 @@ public theorem shrSelf_spec (d : A) (o : USize) (b : L) (hb₀ : 0 < LA.val b) (
 
 omit F in
 /-- A shift `0 < s < w`, as `ofUSize` of its `USize`. -/
-private theorem val_ofUSize_w {s : Nat} (h : s < LA.w) : LA.val (R.ofUSize s.toUSize : L) = s := by
+public theorem val_ofUSize_w {s : Nat} (h : s < LA.w) : LA.val (R.ofUSize s.toUSize : L) = s := by
   have hwU : LA.w < USize.size := by rw [← R.toNat_wU]; exact USize.toNat_lt_size _
   rw [R.val_ofUSize, Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by lia),
     Nat.mod_eq_of_lt (by have := Nat.lt_two_pow_self (n := LA.w); lia)]
