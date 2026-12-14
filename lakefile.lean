@@ -38,6 +38,11 @@ changing the options, build once with `-R` to reconfigure.
   `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `divDC`, `divMu`,
   `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`, `sqrtZimmermann`, `sqrtBase`,
   `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
+* `gmp`: the GMP library that the bench executables link for their `mpn` column, a path such as
+  `/usr/lib/x86_64-linux-gnu/libgmp.a` or `/opt/homebrew/lib/libgmp.a`; without it they link
+  `-lgmp` from the linker's paths, which finds the GMP that the Lean toolchain ships up to
+  `v4.37`. Lean's `Nat` no longer uses GMP since lean4#16240 (nightlies from 2026-12-09), and its
+  toolchain no longer ships it.
 -/
 
 /--
@@ -129,6 +134,12 @@ def thresholdOptions64 : Array LeanOption :=
     opt `strDC (get_config? w64_strDC) ++
     opt `parseDC (get_config? w64_parseDC)
 
+/-- The GMP of the benches' `mpn` column: the `gmp` option, else `-lgmp`. -/
+def gmpLinkArgs : Array String :=
+  match get_config? gmp with
+  | some p => #[p]
+  | none => #["-lgmp"]
+
 /-- `-march=<value>` when the `march` option is given. -/
 def marchArgs : Array String :=
   match get_config? march with
@@ -192,7 +203,7 @@ lean_lib Harness where
 
 /--
 GMP's `mpn_*` kernels for the `mpn` column of the benches (`Bench/mpn.c`, `Bench.Mpn`), from the GMP
-that Lean links into every executable for `Nat`. Only the bench executables link it.
+of the `gmp` option (`gmpLinkArgs`). Only the bench executables link it.
 -/
 target mpnBench.o pkg : System.FilePath := do
   let oFile := pkg.buildDir / "c" / "mpn.o"
@@ -203,6 +214,7 @@ target mpnBench.o pkg : System.FilePath := do
 lean_exe bench32 where
   root := `Bench.W32
   moreLinkObjs := #[mpnBench.o]
+  moreLinkArgs := gmpLinkArgs
 
 /-- Measures the thresholds of `MPN.W32.Config` on this machine: `lake exe tune32`. -/
 lean_exe tune32 where
@@ -215,6 +227,7 @@ Times `MPN64` against `Nat`: `lake exe bench64 [--no-nat] [op…] [size…]`, se
 lean_exe bench64 where
   root := `Bench.W64
   moreLinkObjs := #[mpnBench.o]
+  moreLinkArgs := gmpLinkArgs
 
 /-- Measures the thresholds of `MPN.W64.Config` on this machine: `lake exe tune64 [--verbose]`. -/
 lean_exe tune64 where
