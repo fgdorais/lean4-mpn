@@ -139,6 +139,7 @@ by this promise:
 | `MPN.Generic.Barrett` | division by a reciprocal from Newton's iteration over `NatOps`, every estimate checked |
 | `MPN.Generic.DC` | divide-and-conquer division (Burnikel and Ziegler) over `NatOps`, with the instance's base case |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
+| `MPN.SqrtW` | the square root with its remainder in place on one working array, like GMP's `mpn_sqrtrem` and `mpn_dc_sqrtrem`, over `WordArray` and `ToomBase`, with its proof |
 | `MPN.Generic.HGCD` | half-gcd over `NatOps` (Schönhage, Möller), with the instance's base case |
 | `MPN.Generic.Radix` | decimal strings by divide and conquer over `NatOps` |
 | `MPN.Trim` | trimming (`trimTo k`, `isTrimmedTo k`), the limbs of a `Nat` by halves (`ofNatW`, `ofNatLen`), and comparison of windows and arrays (`ltWin`, `ltA`) on any `WordArray`, with `valAt` as their specification |

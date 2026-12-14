@@ -86,21 +86,22 @@ def sampleNat (n seed : Nat) : MPN.W64.Nat :=
   MPN.W64.Nat.ofLimbs (Limbs64.norm (sample (A := UInt64Array) n seed)) (Limbs64.isTrim_norm _)
 
 /--
-Tunes `sqrtBase`: the largest root, in limbs, that Zimmermann's recursion finishes by Newton's
-iteration, from where one level of the recursion on roots of `n` limbs, with Newton's iteration
-below, beats Newton's iteration on the whole root.
+Tunes `sqrtBase`: the largest root, in limbs, that Zimmermann's recursion finishes in place
+(`sqrtRemIn`), from where one level of the recursion on roots of `n` limbs, in place below, beats
+the root in place.
 -/
 def tuneSqrtBase (log : Bool) : IO Nat := medianOf 3 do
   match ← crossoverOn (fun x (_ : MPN.W64.Nat) => MPN.W64.Nat.sqrtWith 1 never x)
       (fun n x _ => MPN.W64.Nat.sqrtWith 1 (n - 1) x) (fun r => checkArr r.limbs)
       (fun n => (sampleNat (2 * n) 1, sampleNat (2 * n) 1))
-      [2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 128] 3 log with
+      [2, 3, 4, 6, 8, 12, 16, 24, 32, 48, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384,
+        448, 512] 3 log with
   | some n =>
     if log then IO.println s!"  found {n}"
     return n - 1
   | none =>
-    IO.eprintln "warning: one level of Zimmermann's recursion never won up to 128 limbs; using 128"
-    return 128
+    IO.eprintln "warning: one level of Zimmermann's recursion never won up to 512 limbs; using 512"
+    return 512
 
 /--
 Tunes `sqrtZimmermann`: the size of the root, in limbs, from which Zimmermann's recursion, down to
@@ -183,6 +184,9 @@ public def main (args : List String) : IO UInt32 := do
   if args.contains "parseDC" then
     IO.println s!"parseDC: {← tuneParseDC log}"
     return 0
+  if args.contains "sqrtBase" then
+    IO.println s!"sqrtBase: {← tuneSqrtBase log}"
+    return 0
   IO.println "Tuning the lean4-mpn thresholds; this takes several minutes."
   let d : Config := {}
   let m ← tuneMul (A := UInt64Array) d.toMulConfig log
@@ -194,7 +198,7 @@ public def main (args : List String) : IO UInt32 := do
   let div1Unnorm ← tuneDiv1Unnorm log
   IO.println "div32Recip: schoolbook steps with a reciprocal against the hardware divider"
   let div32Recip ← tuneDiv32Recip log
-  IO.println "sqrtBase: one level of Zimmermann's recursion against Newton's iteration"
+  IO.println "sqrtBase: one level of Zimmermann's recursion against the root in place"
   let sqrtBase ← tuneSqrtBase log
   IO.println "sqrtZimmermann: Zimmermann's recursion against Newton's iteration"
   let sqrtZimmermann ← tuneSqrtZimmermann sqrtBase log

@@ -59,8 +59,8 @@ public structure SqrtConfig where
   -/
   sqrtZimmermann : Nat
   /--
-  The size of the root, in limbs, at or below which Zimmermann's recursion finishes by Newton's
-  iteration.
+  The size of the root, in limbs, at or below which Zimmermann's recursion finishes by the width's
+  base case: Newton's iteration on 32-bit limbs, and in place on 64-bit limbs.
   -/
   sqrtBase : Nat
   deriving Repr
