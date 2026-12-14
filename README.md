@@ -12,29 +12,35 @@ Apple M2 and on an AMD Ryzen 5 5600X (M2 / Ryzen):
 
 | operation | 64 limbs (4 Kbit) | 256 (16 Kbit) | 1024 (64 Kbit) | 4096 (256 Kbit) | 16384 (1 Mbit) |
 |---|---:|---:|---:|---:|---:|
-| product `a * b` | 2.4× / 2.0× | 2.5× / 2.1× | 2.9× / 2.5× | 3.6× / 2.7× | 3.5× / 2.5× |
-| square `a * a` | 2.0× / 2.1× | 2.1× / 2.2× | 2.6× / 2.7× | 3.6× / 3.3× | 3.1× / 3.0× |
-| division (`2n` by `n` limbs) | 1.7× / 1.5× | 2.3× / 2.0× | 2.8× / 2.2× | 3.2× / 2.7× | 2.8× / 2.1× |
-| square root | 6.3× / 8.8× | 2.5× / 2.8× | 2.3× / 2.2× | 2.6× / 2.3× | 3.3× / 2.8× |
-| gcd | 1.7× / 2.0× | 2.0× / 1.9× | 2.6× / 1.5× | 2.7× / 2.0× | 2.9× / 2.3× |
-| to a decimal string | 3.9× / 4.0× | 3.7× / 3.6× | 3.7× / 3.4× | 3.9× / 3.3× | 4.1× / 3.4× |
-| from a decimal string | 2.8× / 2.5× | 2.2× / 2.2× | 2.7× / 3.1× | 3.2× / 2.8× | 3.3× / 2.8× |
+| product `a * b` | 2.7× / 2.0× | 2.6× / 2.2× | 2.9× / 2.3× | 3.7× / 2.5× | 3.4× / 2.4× |
+| square `a * a` | 2.0× / 1.7× | 2.0× / 2.1× | 2.6× / 2.5× | 3.6× / 2.4× | 3.1× / 2.3× |
+| division (`2n` by `n` limbs) | 1.7× / 1.3× | 2.3× / 1.9× | 2.8× / 2.2× | 3.1× / 2.6× | 2.8× / 1.9× |
+| square root | 2.8× / 3.4× | 1.9× / 1.7× | 2.3× / 2.0× | 2.6× / 2.2× | 3.3× / 2.6× |
+| gcd | 1.6× / 2.1× | 2.0× / 1.8× | 2.6× / 1.6× | 2.7× / 2.2× | 2.9× / 2.3× |
+| to a decimal string | 3.8× / 4.6× | 3.6× / 3.6× | 3.7× / 3.3× | 3.9× / 3.2× | 4.0× / 3.3× |
+| from a decimal string | 2.9× / 2.3× | 2.3× / 2.1× | 2.7× / 3.1× | 3.3× / 2.8× | 3.3× / 2.6× |
 
-Lean's `Nat` calls GMP for its arithmetic, but not for these, which are written in Lean; here the
-library is faster (M2 / Ryzen):
+Lean's `Nat` no longer uses GMP since lean4#16240: its arithmetic is written in Lean, on 32-bit
+digits, with Karatsuba products. Against it, the time of `Nat`'s operation divided by the
+library's (M2 / Ryzen; below 1×, `Nat` is faster):
 
 | operation | 64 limbs | 256 | 1024 | 4096 | 16384 |
 |---|---:|---:|---:|---:|---:|
-| square root, against `Nat.sqrt` | 2.2× / 1.3× faster | 6.8× / 5.4× | 7.9× / 8.7× | 6.5× / 7.6× | 4.7× / 5.8× |
-| to a decimal string, against `Nat.repr` | 57× / 38× faster | 77× / 67× | 123× / 112× | 241× / 203× | 523× / 456× |
-| from a decimal string, against `String.toNat?` | 132× / 81× faster | 99× / 72× | 72× / 55× | 87× / 97× | 239× / 218× |
+| product `a * b` | 0.9× / 1.1× | 1.0× / 1.2× | 1.3× / 1.5× | 1.7× / 2.0× | 3.4× / 3.9× |
+| square `a * a` | 1.6× / 1.9× | 1.8× / 1.9× | 1.9× / 2.2× | 2.5× / 2.9× | 5.2× / 6.0× |
+| division (quotient), against `/` | 1.6× / 1.7× | 1.7× / 1.8× | 2.2× / 2.6× | 3.0× / 3.4× | 6.0× / 6.9× |
+| square root, against `Nat.sqrt` | 11× / 9.2× | 35× / 35× | 52× / 62× | 56× / 65× | 70× / 82× |
+| gcd, against `Nat.gcd` | 21× / 19× | 23× / 25× | 26× / 34× | 54× / 53× | 110× / 110× |
+| to a decimal string, against `Nat.repr` | 2.2× / 1.3× | 2.0× / 1.4× | 1.9× / 1.6× | 2.0× / 2.0× | 2.2× / 2.4× |
+| from a decimal string, against `String.toNat?` | 3.6× / 3.5× | 3.0× / 2.7× | 2.1× / 1.7× | 1.7× / 1.9× | 2.2× / 2.5× |
 
-The fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`, Lean `v4.37.0-rc1`
-and the GMP that Lean links: on an Apple M2 under macOS 27.2 at `2a6fb4b` (the same code as
-`0854696`), and on an AMD Ryzen 5 5600X (Zen 3) under Pop!\_OS 24.04 (Linux 7.2), pinned to one
-core with `taskset`, at `0854696`, on 2026-12-13 and 2026-12-14. The sizes are those of each
-operand (of the divisor for division). [MPN64/BENCH.md](MPN64/BENCH.md) and
-[MPN32/BENCH.md](MPN32/BENCH.md) have every operation and size, and how to run the benches.
+The fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`, Lean
+`nightly-2026-12-14` (which has lean4#16240) and GMP 6.3.0 linked with the lakefile's `gmp`
+option, at `8720a4d` with its proofs ported to the nightly (the same code): on an Apple M2 under macOS 27.2 with Homebrew's GMP, and on an AMD Ryzen 5
+5600X (Zen 3) under Pop!\_OS 24.04 (Linux 7.2) with Ubuntu's, pinned to one core with `taskset`,
+on 2026-12-14. The sizes are those of each operand (of the divisor for division).
+[MPN64/BENCH.md](MPN64/BENCH.md) and [MPN32/BENCH.md](MPN32/BENCH.md) have every operation and
+size, and how to run the benches.
 
 ## What is proved, and what is trusted
 
