@@ -27,3 +27,5 @@ public import MPN64.Arch.LinComb
 public import MPN64.Gcd
 public import MPN64.Decimal
 public import MPN64.Nat
+public import MPN64.Int
+public import MPN64.Rat

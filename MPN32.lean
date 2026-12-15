@@ -29,3 +29,5 @@ public import MPN32.Div
 public import MPN32.Bits
 public import MPN32.Decimal
 public import MPN32.Nat
+public import MPN32.Int
+public import MPN32.Rat
