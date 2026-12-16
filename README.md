@@ -100,6 +100,11 @@ then `import MPN.Default` for `MPN.Nat`, or `import MPN64` / `import MPN32` for 
 thresholds of each width are options of its library, with the prefix `w32_` or `w64_`, for
 example `options = { march = "native", w64_mulKaratsuba = "48" }`; `lakefile.lean` lists them.
 
+`MPN64` computes the high words of its limbs in inline C, so it is built with `precompileModules`,
+as lean4-scalar-arrays is, and Lake loads the compiled code whenever a file that imports it runs
+`#eval` or `#guard`. This works in the editor, with `lake build` and with `lake lean`, but not with
+a bare `lake env lean`.
+
 ```
 lake build                     # the libraries and the tests
 lake test
