@@ -34,8 +34,9 @@ Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
   5–6× `mpn_sqrtrem` from 3 to 12 limbs on an Apple M2, 4–4.5× at 16 to 24, 2.7–3× at 64 and about
   2× from 128 to 512 (it was 15–21× below 16 limbs and 6× at 64). What is left at small sizes is
   the fixed cost of each kernel call (300–1000 instructions against GMP's few dozen) and the three
-  arrays it allocates; two limbs (`sqrtRem2`, on words) are still 9×. 32-bit limbs still take
-  Newton's iteration as the base of Zimmermann's recursion (6–35× `mpn_sqrtrem`, untuned).
+  arrays it allocates; two limbs (`sqrtRem2`, on words) are still 9×. 32-bit limbs take the same
+  square root in place as their base since 2026-12-17 (2–2.5× faster than Newton's iteration up to
+  64 limbs), with `sqrtBase` from one cloud runner.
 - [ ] **Decimal strings** below 256 limbs are 2.2–3.9× `mpn_set_str` to read on an Apple M2
   (2026-12-06, 3.9× at 16 limbs) and 2.5–4.1× `mpn_get_str` to write (`81dfc27`). `bofstr`, through
   `GNat.ofString?`, is still 6.2× at 16 limbs and 4.3× at 64.
