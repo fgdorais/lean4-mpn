@@ -67,6 +67,15 @@ One package, two libraries:
 | `MPN` | `MPN/` | `MPN` | the part that does not depend on the width of a limb: the classes of limb arrays (`LimbArray`, `WordArray`, …), their generic kernels, the Karatsuba, Toom and FFT products, the generic division, square root, gcd and radix conversion (`NatOps`), and `GNat` |
 | `MPN64` | `MPN64/` | `MPN.W64` | `UInt64` limbs, `MPN.W64.Nat`, with the high words of sums and products in inline C (`__uint128_t`), within a few times GMP's speed; see [MPN64/README.md](MPN64/README.md) |
 
+**Generic first.** Whatever does not need the width of a limb goes in `MPN`, over the classes
+(`LimbArray`, `WordArray`, `NatOps`, …) rather than on `UInt64`, and `MPN` builds wherever Lean
+does, with nothing but Lean and its runtime: no `@[extern]`, `extern c inline` or `implemented_by`
+of its own, no import of `MPN64`, and in its one dependency, lean4-scalar-arrays, only the
+runtime's functions of `lean.h` in standard C. `MPN64` keeps only what needs 64-bit limbs or C:
+its `Arch/` kernels, its instances of the classes and the glue between them. So limbs of another
+width, or a build without C, need new instances and kernels, not a new copy of the algorithms. CI
+checks the rule by inspection (`scripts/check_portable.py`).
+
 `MPN.Default` (the library of the same name) makes `MPN.Nat` the natural numbers on 64-bit limbs.
 CI builds the package and runs its tests on Linux x86-64 and arm64, macOS arm64 and Windows.
 

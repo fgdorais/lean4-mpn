@@ -106,6 +106,14 @@ Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
   Toom-4 by 3; on 1:2 shapes Toom-4 by 2 and Toom-3 by 2 tie (±1%) from 1024 to 3072 limbs on
   64-bit limbs, so Toom-6 by 3 looks doubtful.
 
+## Generic limbs
+
+- [ ] **Keep the algorithms generic** (the rule "Generic first" of the README), so that 32-bit or
+  C-free limbs can come back as instances: new code in `MPN` over the classes, not on `UInt64`.
+  What `MPN64` still holds that is not tied to its width or its C is a candidate to move into
+  `MPN`. The `UInt32` helpers in `MPN` (`MPN/WordH.lean`, `UInt32.log2Fast` in `MPN/Log2.lean`)
+  stay for such a width. `MPN32` in the 1.x releases is the model of a second width.
+
 ## Tuning
 
 - [ ] **Defaults for more machines**: the size crossovers were measured on one Zen 3; the choices of algorithm follow GMP's on modern platforms (`div1Recip`, `div1Unnorm`,
