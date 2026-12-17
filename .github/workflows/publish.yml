@@ -22,7 +22,7 @@ jobs:
 
       - name: Build Docs
         working-directory: docs
-        run: lake build --keep-toolchain MPN:docs MPN32:docs MPN64:docs MPN.Default:docs
+        run: lake build --keep-toolchain MPN:docs MPN64:docs MPN.Default:docs
 
       # GitHub Pages serves the `docs` branch. The generated files are ignored on `main`, hence `-f`.
       - name: Deploy Docs

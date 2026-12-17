@@ -9,7 +9,7 @@ public import MPN
 /-!
 # The tuners' harness
 
-What both widths' tuners share: pseudorandom operands on any `WordArray`, the median time of an
+What the tuners share, whatever the width: pseudorandom operands on any `WordArray`, the median time of an
 operation, and the search for the size from which one configuration beats another, like GMP's
 `tuneup`. A result is folded into a checksum by a constant-time `check`, so that the compiler
 keeps the operation and the check costs nothing next to it.

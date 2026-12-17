@@ -10,11 +10,11 @@ public import Bench.Mpn
 /-!
 # The benches' harness
 
-What both widths' benches share: the timing of an operation, the rows of the table, the command
-line, and the rows of the natural numbers of a width against `Nat` (`bigRow`), whose operations are
-the same on both widths. Each time is the median of five trials; the two columns after the ratio
-are the spread of the trials of each side, their sample standard deviation relative to their mean,
-which tells how far to trust a difference between two runs.
+What the benches share, whatever the width: the timing of an operation, the rows of the table, the
+command line, and the rows of the natural numbers of a width against `Nat` (`bigRow`). Each time
+is the median of five trials; the two columns after the ratio are the spread of the trials of each
+side, their sample standard deviation relative to their mean, which tells how far to trust a
+difference between two runs.
 
 A row with a GMP kernel for its operation has three more columns: the time of that `mpn_*`
 function (`Bench.Mpn`) on the same number in 64-bit limbs, without allocating its result, the

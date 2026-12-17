@@ -22,8 +22,8 @@ between `GNat A` and `Nat`, and equality, comparison and hashing work on the rep
 The arithmetic takes a fast path on words when both numbers are small, checking for overflow,
 and otherwise works on limbs with the operations of the instance of `NatLimbs A`, which are
 whole-number operations on trimmed arrays with their values. Every operation is proved correct
-against `Nat`. `main32` and `main64` instantiate it on their arrays of 32-bit and 64-bit limbs as
-`MPN.Nat`, and add the square root by their own algorithms; the greatest common divisor is in
+against `Nat`. `MPN64` instantiates it on its arrays of 64-bit limbs as `MPN.W64.Nat`, and adds
+the square root by its own algorithms; the greatest common divisor is in
 `MPN.NatGcd`.
 
 Lean's own `Nat` stores small values in the pointer itself; a type defined in Lean cannot, so

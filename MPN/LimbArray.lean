@@ -9,9 +9,8 @@ module
 
 `LimbArray A L` describes arrays `A` of limbs `L` of `w` bits: their size, their limbs, and the
 value of a limb. `valAt a lo n` is the natural number whose little-endian base `2ʷ` limbs are
-`a[lo], …, a[lo + n - 1]`; its lemmas hold for limbs of any width. `main32` and `main64`
-instantiate the class on their arrays of 32-bit and 64-bit limbs, and their own `valAt` is this
-one.
+`a[lo], …, a[lo + n - 1]`; its lemmas hold for limbs of any width. `MPN64` instantiates the class
+on its arrays of 64-bit limbs, and its own `valAt` is this one.
 -/
 
 namespace MPN

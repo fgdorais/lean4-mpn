@@ -23,7 +23,7 @@ jobs:
 
       - name: Build Docs
         working-directory: docs
-        run: lake build --keep-toolchain MPN:docs MPN32:docs MPN64:docs MPN.Default:docs
+        run: lake build --keep-toolchain MPN:docs MPN64:docs MPN.Default:docs
 
       - name: Compress Docs
         working-directory: docs

@@ -2,17 +2,16 @@
 Copyright © 2026 François G. Dorais. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import MPN32
 import MPN64
 
 /-!
-# Tests of the shared code, on both widths
+# Tests of the shared code
 
-The checks of `MPN`'s generic kernels, written once over any `WordArray` and run on `UInt32Array`
-and `UInt64Array`: addition and subtraction (`addW`, `subW`), the passes of the Toom methods, the
-residues modulo `2^(w n) + 1` and the transforms of the FFT. The operations of `GNat` against
-`Nat` are checked over any `NatLimbs`, on `MPN.W32.Nat` and `MPN.W64.Nat`. Arrays are built with
-`LimbArray.writeNat` and read with `LimbArray.valAt`, so the checks use nothing of a width.
+The checks of `MPN`'s generic kernels, written once over any `WordArray` and run on `UInt64Array`:
+addition and subtraction (`addW`, `subW`), the passes of the Toom methods, the residues modulo
+`2^(w n) + 1` and the transforms of the FFT. The operations of `GNat` against `Nat` are checked
+over any `NatLimbs`, on `MPN.W64.Nat`. Arrays are built with `LimbArray.writeNat` and read with
+`LimbArray.valAt`, so the checks use nothing of a width.
 -/
 
 namespace MPNTest.Kernels
@@ -188,19 +187,19 @@ def checkNat (A : Type) [NatLimbs A] [GcdLimbs A] (a b : Nat) : Bool :=
     (GNat.gcd x y).toNat == Nat.gcd a b && (GNat.lcm x y).toNat == Nat.lcm a b &&
     (x &&& y).toNat == (a &&& b) && (x ||| y).toNat == (a ||| b) && (x ^^^ y).toNat == (a ^^^ b)
 
-/-! ## Both widths -/
+/-! ## Checks -/
 
 #guard [(1, 0), (1, 1), (3, 1), (3, 2), (4, 4), (5, 0)].all fun (m, n) =>
-  checkAddSubW UInt32Array m n && checkAddSubW UInt64Array m n
+  checkAddSubW UInt64Array m n
 
-#guard [2, 3, 5, 16, 33].all fun n => checkLinear UInt32Array n && checkLinear UInt64Array n
+#guard [2, 3, 5, 16, 33].all fun n => checkLinear UInt64Array n
 
-#guard [1, 2, 3, 5].all fun n => checkFermat UInt32Array n && checkFermat UInt64Array n
+#guard [1, 2, 3, 5].all fun n => checkFermat UInt64Array n
 
 #guard [(1, 1), (1, 2), (1, 3), (2, 1), (2, 3), (2, 4), (3, 5)].all fun (n, m) =>
-  checkTransform UInt32Array n m && checkTransform UInt64Array n m
+  checkTransform UInt64Array n m
 
 #guard natValues.all fun a => natValues.all fun b =>
-  checkNat UInt32Array a b && checkNat UInt64Array a b
+  checkNat UInt64Array a b
 
 end MPNTest.Kernels

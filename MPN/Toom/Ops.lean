@@ -14,7 +14,7 @@ compute the values at their points in new arrays, changed in place by linear pas
 gives those passes, the product and the square below the thresholds, and the middle term of
 Karatsuba's method, with their specifications on `LimbArray.valAt`. A window is `len` limbs of an
 array from limb `o` on; an operation writes one window of its first array and reads windows of the
-others. `main32` and `main64` instantiate the class with their kernels on 32-bit and 64-bit limbs.
+others. `MPN64` instantiates the class with its kernels on 64-bit limbs.
 
 The specifications only assume that the window written is within its array. The kernels of the
 branches need more, such as indices that fit in a `USize`; their instances check it and otherwise

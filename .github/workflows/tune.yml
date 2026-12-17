@@ -1,6 +1,6 @@
 name: Tune
 
-# Run by hand, as a rough check of the default thresholds in `MPN32.Config` and `MPN64.Config`.
+# Run by hand, as a rough check of the default thresholds in `MPN64.Config`.
 on:
   workflow_dispatch:
 
@@ -10,10 +10,6 @@ permissions:
 jobs:
   tune:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        width: [ "32", "64" ]
     steps:
 
       - name: checkout
@@ -24,7 +20,7 @@ jobs:
         with:
           auto-config: false
           build: true
-          build-args: "tune${{ matrix.width }}"
+          build-args: "tune64"
 
       # Shared runners are noisy and their machines vary, so the thresholds found are only a rough
       # check of the defaults; with `--verbose` the log shows the timings at each size, so how clear
@@ -33,9 +29,9 @@ jobs:
         run: |
           cpu="Runner: $(nproc) cores, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
           echo "$cpu" | tee tune.txt
-          .lake/build/bin/tune${{ matrix.width }} --verbose | tee -a tune.txt
+          .lake/build/bin/tune64 --verbose | tee -a tune.txt
           {
-            echo '## Thresholds of ${{ matrix.width }}-bit limbs on the runner'
+            echo '## Thresholds of 64-bit limbs on the runner'
             echo
             echo '```'
             cat tune.txt
@@ -45,5 +41,5 @@ jobs:
       - name: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tune${{ matrix.width }}
+          name: tune64
           path: tune.txt

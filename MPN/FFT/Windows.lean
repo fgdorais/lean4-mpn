@@ -24,8 +24,8 @@ and the product of one by a power of two. The root of unity is `2^σ` with `σ 2
   `2^(-σ j) ≡ -2^(w n - σ j)`, the multiplications are by powers less than `2^(w n)`, with the
   signs swapped. It leaves `Σₚ uₚ 2^((2 w n - σ) rev p l)` at position `l`.
 
-Composed, with the pointwise products in between, the bit reversals cancel. `main32` and `main64`
-instantiate `WinOps` with their residue operations on arrays of 32-bit and 64-bit limbs.
+Composed, with the pointwise products in between, the bit reversals cancel. `MPN64` instantiates
+`WinOps` with its residue operations on arrays of 64-bit limbs.
 -/
 
 namespace MPN.FFT

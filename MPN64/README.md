@@ -3,10 +3,9 @@
 Verified multi-precision arithmetic for Lean 4 on `UInt64` limbs, in the style of GMP's `mpn`
 functions, stored in the unboxed arrays of
 [lean4-scalar-arrays](https://github.com/fgdorais/lean4-scalar-arrays). Every operation is proved
-correct against `Nat`. This is the library `MPN64` (namespace `MPN.W64`); `MPN32` is the GMP-free
-`Nat` on `UInt32` limbs with the full set of algorithms, and `MPN` is the part the two share
-(finite sums, polynomials, the kernels over `WordArray` and the base-generic algorithms of
-`MPN.Generic`), which both import. The module names below are in `MPN64/`.
+correct against `Nat`. This is the library `MPN64` (namespace `MPN.W64`); `MPN` is the part that does
+not depend on the width of a limb (finite sums, polynomials, the kernels over `WordArray` and the
+base-generic algorithms of `MPN.Generic`), which it imports. The module names below are in `MPN64/`.
 
 The high words of 64-bit sums, differences and products are inline C with `__uint128_t`, so the
 library builds only for 64-bit targets whose C compiler has that type, such as the clang that
@@ -26,7 +25,7 @@ comes with Lean.
 | `MPN64.Div.Basecase` | `divRem`: schoolbook division (Algorithm D) by `main`'s `MPN.Div.Basecase`, normalized by shifts | `mpn_tdiv_qr`, `mpn_sbpi1_div_qr` |
 | `MPN64.Num` | whole arrays as numbers: `add`, `sub`, `mul`, `sqr`, `shl`, `shr`, `low`, `lt`, `divMod`, each returning a new array | |
 | `MPN64.Div.DC` | `Num.divMod`: divide-and-conquer division (`MPN`'s `NatOps.divNorm`, Burnikel and Ziegler) from `divDC = 208` limbs, and Barrett's division with Newton's reciprocal of the top half of the divisor and wrapped remainders (`MPN`'s `NatOps.divMuT`, the products modulo `β^N - 1` by the FFT) from `divMu = 6144`; `Num.div`, the quotient alone, by Barrett's division without the last remainder (`NatOps.divQMuT`) from `divQMu = 4096` | `mpn_dcpi1_div_qr`, `mpn_mu_div_qr`, `mpn_mu_div_q` |
-| `MPN.Generic.*` | shared with `MPN32` in `MPN`: `NatOps` (whole-number operations at any base), half-gcd (`HGCD`), decimal strings by divide and conquer (`Radix`); `Ops64` is the 64-bit instance on `MPN64.Num` | `mpn_hgcd`, `mpn_get_str`, `mpn_set_str` |
+| `MPN.Generic.*` | in `MPN`: `NatOps` (whole-number operations at any base), half-gcd (`HGCD`), decimal strings by divide and conquer (`Radix`); `Ops64` is the 64-bit instance on `MPN64.Num` | `mpn_hgcd`, `mpn_get_str`, `mpn_set_str` |
 | `MPN64.Arch.LinComb`, `MPN64.Gcd` | `mulSubMul` (`a x - b y` in one pass), `mulAddMul` (`a x + b y`); `Num.gcd`: Euclid's algorithm on pairs of words (`gcd2`) up to two limbs, Lehmer's algorithm, and half-gcd (`MPN`'s `Bridge.hgcd`) with Lehmer's steps at its base | `mpn_gcd_22`, `mpn_hgcd_mul_matrix1_vector`, `mpn_hgcd_matrix_mul_1`, `mpn_gcd` |
 | `MPN64.Decimal` | `Num.toDecimal`, `Num.ofDecimal?`: chunks of 19 digits, divide and conquer on long numbers | `mpn_get_str`, `mpn_set_str` |
 | `MPN64.Sqrt` | `sqrtBase`: the base case of Zimmermann's Karatsuba square root (`MPN.Bridge.sqrtZ`), Newton's iteration on a double word (`sqrt2`) | `mpn_sqrtrem`, `mpn_dc_sqrtrem` |
