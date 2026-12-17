@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Checks the portability rule of `MPN32` and of the shared `MPN`: they must build wherever Lean does,
-with nothing but Lean and its runtime, which is the only reason for 32-bit limbs.
+Checks the portability rule of the shared `MPN`: it must build wherever Lean does, with nothing
+but Lean and its runtime, so that a library on limbs of another width, or without C, can be built
+on it again.
 
-* No `@[extern]`, `extern c inline` or `implemented_by` in `MPN.lean`, `MPN32.lean`,
-  `MPN32Base.lean`, `MPN/` or `MPN32/` (the C of lean4-scalar-arrays below them is checked separately).
-* The imports of `MPN32`, `MPN32Base` and `MPN`, transitively, reach no `MPN64` module (`MPN.Default`, a
-  library of its own, is outside the rule).
+* No `@[extern]`, `extern c inline` or `implemented_by` in `MPN.lean` or `MPN/` (the C of
+  lean4-scalar-arrays below it is checked separately).
+* The imports of `MPN`, transitively, reach no `MPN64` module (`MPN.Default`, a library of its own,
+  is outside the rule).
 * Every runtime function that lean4-scalar-arrays names in an `extern` is declared in the
   toolchain's `lean.h`, and its inline C templates use no compiler extensions.
 
@@ -18,7 +19,7 @@ import os
 import re
 import sys
 
-ROOTS = ["MPN32", "MPN32Base", "MPN"]
+ROOTS = ["MPN"]
 EXEMPT = {"MPN.Default"}
 FORBIDDEN = re.compile(r"@\[[^\]]*\b(extern|implemented_by)\b|extern\s+c\s+inline")
 SA = ".lake/packages/lean4-scalar-arrays/ScalarArray"
@@ -40,7 +41,7 @@ def strip_comments(text):
 
 
 # No foreign code in the portable sources.
-for f in ["MPN.lean", "MPN32.lean", "MPN32Base.lean", *lean_files("MPN"), *lean_files("MPN32")]:
+for f in ["MPN.lean", *lean_files("MPN")]:
     if f.replace(os.sep, "/").removesuffix(".lean").replace("/", ".") in EXEMPT:
         continue
     for i, line in enumerate(strip_comments(open(f, encoding="utf-8").read()).splitlines(), 1):
@@ -94,4 +95,4 @@ else:
 if errors:
     print("\n".join(errors))
     sys.exit(1)
-print(f"portable: {len(seen)} modules of MPN32 and MPN, no foreign code, no MPN64")
+print(f"portable: {len(seen)} modules of MPN, no foreign code, no MPN64")

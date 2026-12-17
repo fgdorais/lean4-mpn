@@ -3,19 +3,18 @@ Copyright © 2026 François G. Dorais. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import MPN.Default
-import MPN32
 
 /-!
-Every declaration of the three libraries depends on the standard axioms alone: `propext`,
+Every declaration of the libraries depends on the standard axioms alone: `propext`,
 `Classical.choice` and `Quot.sound`, so no `sorry` and no `native_decide`. It checks every
-declaration of the modules `MPN.*`, `MPN32.*` and `MPN64.*`, by the axioms each module records for
+declaration of the modules `MPN.*` and `MPN64.*`, by the axioms each module records for
 its declarations when it is compiled.
 -/
 
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
-  let ours (m : Name) : Bool := [`MPN, `MPN32, `MPN64].any (·.isPrefixOf m)
+  let ours (m : Name) : Bool := [`MPN, `MPN64].any (·.isPrefixOf m)
   let names := env.constants.map₁.fold (init := #[]) fun acc n _ =>
     match env.getModuleIdxFor? n with
     | some i => if ours env.header.moduleNames[i.toNat]! then acc.push n else acc

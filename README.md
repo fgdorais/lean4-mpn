@@ -39,13 +39,12 @@ The fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`, Lean
 option, at `8720a4d` with its proofs ported to the nightly (the same code): on an Apple M2 under macOS 27.2 with Homebrew's GMP, and on an AMD Ryzen 5
 5600X (Zen 3) under Pop!\_OS 24.04 (Linux 7.2) with Ubuntu's, pinned to one core with `taskset`,
 on 2026-12-14. The sizes are those of each operand (of the divisor for division).
-[MPN64/BENCH.md](MPN64/BENCH.md) and [MPN32/BENCH.md](MPN32/BENCH.md) have every operation and
-size, and how to run the benches.
+[MPN64/BENCH.md](MPN64/BENCH.md) has every operation and size, and how to run the benches.
 
 ## What is proved, and what is trusted
 
 Every public operation is proved to compute what the same operation on `Nat` does, and every
-declaration of the three libraries depends on Lean's standard axioms alone (`propext`,
+declaration of the libraries depends on Lean's standard axioms alone (`propext`,
 `Classical.choice`, `Quot.sound`): no `sorry`, no `native_decide`. `lake test` checks the axioms
 of all of them (`MPNTest/Axioms.lean`). The proofs are about the Lean definitions; the compiled
 code also trusts:
@@ -53,34 +52,36 @@ code also trusts:
 - Lean's compiler and runtime;
 - lean4-scalar-arrays, whose arrays' primitives are implemented in C and whose fast loops replace
   their Lean models by `implemented_by`;
-- on 64-bit limbs only, the five `extern c inline` functions of `MPN64/Arch/UInt.lean`: the high
-  words of sums, differences and products and the division of two words by one, in `__uint128_t`,
-  each next to the Lean definition it replaces.
+- the five `extern c inline` functions of `MPN64/Arch/UInt.lean`: the high words of sums,
+  differences and products and the division of two words by one, in `__uint128_t`, each next to
+  the Lean definition it replaces.
 
-`MPN32` and the shared `MPN` add nothing to that list (see the portability rule below).
+The shared `MPN` adds nothing to that list.
 
 ## Layout
 
-One package, three libraries:
+One package, two libraries:
 
 | library | directory | namespace | contents |
 |---|---|---|---|
 | `MPN` | `MPN/` | `MPN` | the part that does not depend on the width of a limb: the classes of limb arrays (`LimbArray`, `WordArray`, …), their generic kernels, the Karatsuba, Toom and FFT products, the generic division, square root, gcd and radix conversion (`NatOps`), and `GNat` |
-| `MPN32` | `MPN32/` | `MPN.W32` | a GMP-free `Nat` on `UInt32` limbs, `MPN.W32.Nat`, in pure Lean with the full set of algorithms; see [MPN32/README.md](MPN32/README.md) |
 | `MPN64` | `MPN64/` | `MPN.W64` | `UInt64` limbs, `MPN.W64.Nat`, with the high words of sums and products in inline C (`__uint128_t`), within a few times GMP's speed; see [MPN64/README.md](MPN64/README.md) |
 
-**Portability rule.** `MPN32` and the shared `MPN` build wherever Lean does, with nothing but Lean
-and its runtime: no `@[extern]`, `extern c inline` or `implemented_by` of their own, no import of
-`MPN64`, and in their one dependency, lean4-scalar-arrays, only the runtime's functions of `lean.h`
-in standard C. This is the only reason for 32-bit limbs, so a change that breaks it does not
-belong in them; anything faster that needs C goes in `MPN64`. CI checks it twice: by inspection
-(`scripts/check_portable.py`), and by building `MPN32` and running its tests on Linux arm64, macOS
-arm64 and Windows.
+**Generic first.** Whatever does not need the width of a limb goes in `MPN`, over the classes
+(`LimbArray`, `WordArray`, `NatOps`, …) rather than on `UInt64`, and `MPN` builds wherever Lean
+does, with nothing but Lean and its runtime: no `@[extern]`, `extern c inline` or `implemented_by`
+of its own, no import of `MPN64`, and in its one dependency, lean4-scalar-arrays, only the
+runtime's functions of `lean.h` in standard C. `MPN64` keeps only what needs 64-bit limbs or C:
+its `Arch/` kernels, its instances of the classes and the glue between them. So limbs of another
+width, or a build without C, need new instances and kernels, not a new copy of the algorithms. CI
+checks the rule by inspection (`scripts/check_portable.py`).
 
-`MPN.Default` (the library of the same name) makes `MPN.Nat` the natural numbers on 64-bit limbs. Both
-widths build in one environment, and the tests (`lake test`) check both. The branches `main32` and
-`main64`, which held the two widths before, are kept as the tags `archive/main32` and
-`archive/main64`.
+`MPN.Default` (the library of the same name) makes `MPN.Nat` the natural numbers on 64-bit limbs.
+CI builds the package and runs its tests on Linux x86-64 and arm64, macOS arm64 and Windows.
+
+Versions 1.x also had `MPN32`, a GMP-free `Nat` on `UInt32` limbs in pure Lean, `MPN.W32.Nat`;
+version 2.0.0 removed it. The branches `main32` and `main64`, which held the two widths before
+they shared one package, are kept as the tags `archive/main32` and `archive/main64`.
 
 ## Using it
 
@@ -96,9 +97,8 @@ git = "https://github.com/fgdorais/lean4-mpn"
 rev = "v1.1.0"
 ```
 
-then `import MPN.Default` for `MPN.Nat`, or `import MPN64` / `import MPN32` for a width. The
-thresholds of each width are options of its library, with the prefix `w32_` or `w64_`, for
-example `options = { march = "native", w64_mulKaratsuba = "48" }`; `lakefile.lean` lists them.
+then `import MPN.Default` for `MPN.Nat`, or `import MPN64` for the rest of `MPN.W64`. The
+thresholds are options of the library, with the prefix `w64_`, for example `options = { march = "native", w64_mulKaratsuba = "48" }`; `lakefile.lean` lists them.
 
 `MPN64` computes the high words of its limbs in inline C, so it is built with `precompileModules`,
 as lean4-scalar-arrays is, and Lake loads the compiled code whenever a file that imports it runs
@@ -109,7 +109,7 @@ a bare `lake env lean`.
 lake build                     # the libraries and the tests
 lake test
 lake build bench64 tune64      # the executables, which `lake build` does not build
-.lake/build/bin/bench64        # see MPN64/BENCH.md; bench32 and MPN32/BENCH.md for 32-bit limbs
+.lake/build/bin/bench64        # see MPN64/BENCH.md
 .lake/build/bin/tune64         # the thresholds for this machine
 ```
 
@@ -121,7 +121,7 @@ by this promise:
 
 - the kernels, classes and proofs behind the numbers (`MPN.Toom`, `MPN.FFT`, `MPN.Generic`,
   `MPN.Dispatch`, the `Arch/` modules, …), which are there to be shared, not used directly;
-- the fields of `MPN.W32.Config` and `MPN.W64.Config`, and so the threshold options, and their
+- the fields of `MPN.W64.Config`, and so the threshold options, and their
   default values;
 - which lemmas are `@[simp]` or `@[grind]`;
 - what changes in Lean or lean4-scalar-arrays force; the release notes say when this happens.
@@ -154,21 +154,21 @@ by this promise:
 | `MPN.Generic.HGCD` | half-gcd over `NatOps` (Schönhage, Möller), with the instance's base case |
 | `MPN.Generic.Radix` | decimal strings by divide and conquer over `NatOps` |
 | `MPN.Trim` | trimming (`trimTo k`, `isTrimmedTo k`), the limbs of a `Nat` by halves (`ofNatW`, `ofNatLen`), and comparison of windows and arrays (`ltWin`, `ltA`) on any `WordArray`, with `valAt` as their specification |
-| `MPN.Dispatch` | the products and squares of both widths, written into a window: the choice between the FFT, the Toom methods and unbalanced pieces by the thresholds of a `MulConfig`; the FFT's pointwise products and squares by the FFT itself from those thresholds, two levels deep (`mulPD`, `sqrPD`), and by the Toom methods below; the wrapped product modulo `β^N - 1` of Barrett's division (`mulModW`) |
+| `MPN.Dispatch` | the products and squares, written into a window: the choice between the FFT, the Toom methods and unbalanced pieces by the thresholds of a `MulConfig`; the FFT's pointwise products and squares by the FFT itself from those thresholds, two levels deep (`mulPD`, `sqrPD`), and by the Toom methods below; the wrapped product modulo `β^N - 1` of Barrett's division (`mulModW`) |
 | `MPN.Bridge` | `Bridge A α`, a width's `NatOps α` with the conversions from and to `GNat A`, and over it Zimmermann's square root (`sqrtZ`), half-gcd and Lehmer's step on `GNat` |
 | `MPN.Dispatch.Div` | the choice of a division of normalized operands over `NatOps` (divide and conquer, Barrett's division, the quotient alone) by the thresholds of a `DivConfig`, and of a square root over `GNat` (`SqrtConfig`) |
 
-An algorithm written and proved over `NatOps` serves both libraries with only a new instance.
-What each width keeps of its own is in its `Arch/` directory, its hand-tuned kernels (Comba's
-products, the rows of the schoolbook product and square, division by two limbs, the high words in
-C on 64-bit limbs), and in the glue between those kernels and the shared code.
+An algorithm written and proved over `NatOps` serves any width of limbs with only a new instance.
+What `MPN64` keeps of its own is in its `Arch/` directory, its hand-tuned kernels (the schoolbook
+product and square, the high words in C), and in the glue between those kernels and the shared
+code.
 
 ## Benches and tuners
 
 `Bench.Harness` and `Tune.Harness` (the library `Harness`) are the parts of the benches and tuners
-that both widths share: the timing, the rows, the command line, the rows of `MPN.W32.Nat` and
+that do not depend on the width: the timing, the rows, the command line, the rows of
 `MPN.W64.Nat` against `Nat` (`bigRow`), and the crossover search. `Tune.Shared` tunes the
-thresholds of the shared dispatchers once for any width (`tuneMul`, `tuneSqr`, `tuneDiv`). The
+thresholds of the shared dispatchers for any width (`tuneMul`, `tuneSqr`, `tuneDiv`). The
 tuners measure size crossovers; the choices of algorithm follow GMP's on modern platforms.
 
 What is left to do is in [TODO.md](TODO.md).
@@ -177,7 +177,7 @@ What is left to do is in [TODO.md](TODO.md).
 
 The documentation of the latest release is at
 [www.dorais.org/lean4-mpn/doc](https://www.dorais.org/lean4-mpn/doc/), and each release has its
-documentation attached on GitHub. `lake build MPN:docs MPN32:docs MPN64:docs MPN.Default:docs` in
+documentation attached on GitHub. `lake build MPN:docs MPN64:docs MPN.Default:docs` in
 the `docs` directory generates it locally.
 
 -----

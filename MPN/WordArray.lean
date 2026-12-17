@@ -18,8 +18,8 @@ and over one window while reading two others of the same array (`fold2Then`), wh
 exclusive once and then store without checks, and states that they are the plain loops of `uget`s
 and `uset`s (`foldUInPlaceThen`, `foldUInPlace2Then`), which the proofs are about.
 
-Code written once over these classes, with `@[expose, specialize]`, compiles in `main32` and
-`main64` to the loops on their own arrays of 32-bit and 64-bit limbs.
+Code written once over these classes, with `@[expose, specialize]`, compiles in `MPN64` to the
+loops on its own arrays of 64-bit limbs.
 -/
 
 namespace MPN

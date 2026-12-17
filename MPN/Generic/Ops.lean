@@ -11,15 +11,15 @@ module
 (`MPN.Generic`) use, each with its specification on values: numbers of `size x` limbs at a base
 `B`, with products, sums, differences, comparison, low and high parts, shifts by whole limbs,
 powers of `B`, and a slow division to fall back on. Nothing here depends on the width of a limb,
-so an algorithm written and proved over `NatOps` serves 32-bit limbs today and 64-bit limbs later
-with only a new instance.
+so an algorithm written and proved over `NatOps` serves any width of limbs with only a new
+instance.
 -/
 
 namespace MPN
 
 /-- Whole-number operations at base `B` on a representation `α`, with their values. -/
 public structure NatOps (α : Type) where
-  /-- The base, `2³²` for 32-bit limbs. -/
+  /-- The base, `2⁶⁴` for 64-bit limbs. -/
   B : Nat
   one_lt_B : 1 < B
   /-- The value of a representation. -/

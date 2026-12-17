@@ -4,9 +4,8 @@ open Lean Lake DSL
 /-!
 # Build configuration
 
-The package has three libraries: `MPN`, the code shared by both limb widths, `MPN32`, on 32-bit
-limbs, and `MPN64`, on 64-bit limbs; a project imports the one it uses (`MPN.Default` gives
-`MPN.Nat`, the 64-bit one). It can configure how they are built, which Lake otherwise does with
+The package has two libraries: `MPN`, the code that does not depend on the width of a limb, and
+`MPN64`, on 64-bit limbs, with `MPN.Default`, which gives `MPN.Nat`. It can configure how they are built, which Lake otherwise does with
 this package's own settings, by passing options with its `require`. In a `lakefile.toml`:
 
 ```toml
@@ -25,15 +24,9 @@ changing the options, build once with `-R` to reconfigure.
 * `march`: compiles the library's C code with `-march=<value>`, for example `native`, which lets
   the C compiler use the vector instructions of the machine. The binaries then run only on
   processors with those instructions.
-* The thresholds of each width, by the names of the fields of its `Config` (`MPN.W32.Config`,
-  `MPN.W64.Config`) with the prefix `w32_` or `w64_`, for example `w32_mulKaratsuba`. The keys
-  have no dots, since TOML passes a quoted key as one name.
-  On 32-bit limbs: `mulKaratsuba`, `mulToom3`, `mulToom32`, `mulToom42`, `mulToom43`, `mulToom4`,
-  `mulToom6`, `mulToom8`, `mulFFT`, `mulUnbalanced`, `mulRows`, `mulCombaW`, `sqrBasecase`,
-  `sqrRows`, `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `divDC`,
-  `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`, `sqrtZimmermann`,
-  `sqrtBase`, `gcdHalf`, `strDC`, `parseDC`.
-  On 64-bit limbs: `mulKaratsuba`, `mulToom3`, `mulToom32`, `mulToom42`, `mulToom43`, `mulToom4`,
+* The thresholds, by the names of the fields of `MPN.W64.Config` with the prefix `w64_`, for
+  example `w64_mulKaratsuba`. The keys have no dots, since TOML passes a quoted key as one name:
+  `mulKaratsuba`, `mulToom3`, `mulToom32`, `mulToom42`, `mulToom43`, `mulToom4`,
   `mulToom6`, `mulToom8`, `mulFFT`, `mulFFTUnbal`, `mulFFTMin`, `mulUnbalanced`, `mulChunkMax`,
   `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `divDC`, `divMu`,
   `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`, `sqrtZimmermann`, `sqrtBase`,
@@ -46,53 +39,9 @@ changing the options, build once with `-R` to reconfigure.
 -/
 
 /--
-The thresholds of `MPN32` given as options, as its options `mpn.w32.f`, one for each field `f` of
-`MPN.W32.Config`. The options are typed, so a value is passed as a number; one that is not a
-number is passed as a string, which the library then rejects.
--/
-def thresholdOptions32 : Array LeanOption :=
-  let opt (key : Name) (val? : Option String) : Array LeanOption :=
-    match val? with
-    | some val =>
-      #[{ name := `weak.mpn.w32 ++ key,
-          value := match val.toNat? with | some n => .ofNat n | none => .ofString val }]
-    | none => #[]
-  opt `mulKaratsuba (get_config? w32_mulKaratsuba) ++
-    opt `mulToom3 (get_config? w32_mulToom3) ++
-    opt `mulToom32 (get_config? w32_mulToom32) ++
-    opt `mulToom42 (get_config? w32_mulToom42) ++
-    opt `mulToom43 (get_config? w32_mulToom43) ++
-    opt `mulToom4 (get_config? w32_mulToom4) ++
-    opt `mulToom6 (get_config? w32_mulToom6) ++
-    opt `mulToom8 (get_config? w32_mulToom8) ++
-    opt `mulFFT (get_config? w32_mulFFT) ++
-    opt `mulUnbalanced (get_config? w32_mulUnbalanced) ++
-    opt `sqrBasecase (get_config? w32_sqrBasecase) ++
-    opt `mulRows (get_config? w32_mulRows) ++
-    opt `mulCombaW (get_config? w32_mulCombaW) ++
-    opt `sqrRows (get_config? w32_sqrRows) ++
-    opt `sqrKaratsuba (get_config? w32_sqrKaratsuba) ++
-    opt `sqrToom3 (get_config? w32_sqrToom3) ++
-    opt `sqrToom4 (get_config? w32_sqrToom4) ++
-    opt `sqrToom6 (get_config? w32_sqrToom6) ++
-    opt `sqrToom8 (get_config? w32_sqrToom8) ++
-    opt `sqrFFT (get_config? w32_sqrFFT) ++
-    opt `divDC (get_config? w32_divDC) ++
-    opt `divMu (get_config? w32_divMu) ++
-    opt `divQMu (get_config? w32_divQMu) ++
-    opt `div1Recip (get_config? w32_div1Recip) ++
-    opt `div32Recip (get_config? w32_div32Recip) ++
-    opt `div2Rows (get_config? w32_div2Rows) ++
-    opt `div1Unnorm (get_config? w32_div1Unnorm) ++
-    opt `sqrtZimmermann (get_config? w32_sqrtZimmermann) ++
-    opt `sqrtBase (get_config? w32_sqrtBase) ++
-    opt `gcdHalf (get_config? w32_gcdHalf) ++
-    opt `strDC (get_config? w32_strDC) ++
-    opt `parseDC (get_config? w32_parseDC)
-
-/--
 The thresholds of `MPN64` given as options, as its options `mpn.w64.f`, one for each field `f` of
-`MPN.W64.Config`.
+`MPN.W64.Config`. The options are typed, so a value is passed as a number; one that is not a
+number is passed as a string, which the library then rejects.
 -/
 def thresholdOptions64 : Array LeanOption :=
   let opt (key : Name) (val? : Option String) : Array LeanOption :=
@@ -153,32 +102,13 @@ package «lean4-mpn» where
 require «lean4-scalar-arrays» from git
   "https://github.com/fgdorais/lean4-scalar-arrays" @ "v2.0.0"
 
--- Loops aligned to 32 bytes in the shared code and on 32-bit limbs: at 64, the loops unrolled
+-- Loops aligned to 32 bytes in the shared code: at 64, the loops unrolled
 -- twice of `sub` and `mul1` (about 72 bytes) put most of their instructions in one 64-byte window
 -- of Zen 3's op cache, 7–14% slower; at 32 they start at most half a window in. The 64-bit
 -- library keeps 64, for its square basecase.
 @[default_target]
 lean_lib MPN where
   moreLeancArgs := marchArgs ++ #["-falign-loops=32"]
-
-@[default_target]
-lean_lib MPN32 where
-  leanOptions := thresholdOptions32
-  moreLeancArgs := marchArgs ++ #["-falign-loops=32"]
-
--- The multiplications by a limb on 32-bit limbs and the modules below them, built without
--- unrolling: unrolled twice, the loop of `addMul1` is slower on Zen 3, while the Comba basecases of
--- the rest of `MPN32` are faster unrolled. The modules below hold no hot loops of their own (their
--- folds are specialized where they are used); they are here because a library may not import the
--- library that imports it. One root (`MPN32Base`, which imports them) makes its shared library
--- a plugin for the precompiled tests. Declared after `MPN32`: Lake gives a module to the last
--- library that contains it.
-lean_lib MPN32Base where
-  roots := #[`MPN32Base]
-  globs := #[.one `MPN32Base, .one `MPN32.Mul.Limb, .one `MPN32.Basic, .one `MPN32.Arch.UInt,
-    .one `MPN32.Arch.UIntArray, .one `MPN32.FoldInPlace]
-  leanOptions := thresholdOptions32
-  moreLeancArgs := marchArgs ++ #["-falign-loops=32", "-fno-unroll-loops"]
 
 -- Precompiled, so that the interpreter can run the `extern c inline` functions of `MPN64.Arch.UInt`
 -- in downstream files, for `#eval` and `#guard`, as lean4-scalar-arrays does for its own C.
@@ -189,7 +119,7 @@ lean_lib MPN64 where
   moreLeancArgs := marchArgs ++ #["-falign-loops=64"]
 
 /--
-`MPN.Nat`, the natural numbers on 64-bit limbs, for projects that use one width. The library is
+`MPN.Nat`, the natural numbers on 64-bit limbs. The library is
 named after its one root, which makes its shared library a plugin for the precompiled tests, loaded
 after `MPN64`'s; under another name it is loaded before them, which Windows refuses (error 126).
 -/
@@ -200,7 +130,7 @@ lean_lib MPN.Default where
 lean_lib MPNTest where
   precompileModules := true
 
-/-- What both widths' benches and tuners share: their harnesses and the shared searches. -/
+/-- What the benches and tuners share: their harnesses and the shared searches. -/
 lean_lib Harness where
   roots := #[`Tune.Harness, `Tune.Shared, `Bench.Mpn, `Bench.Harness]
 
@@ -212,16 +142,6 @@ target mpnBench.o pkg : System.FilePath := do
   let oFile := pkg.buildDir / "c" / "mpn.o"
   let srcJob ← inputTextFile <| pkg.dir / "Bench" / "mpn.c"
   buildLeanO oFile srcJob #[] #["-fPIC", "-O2"]
-
-/-- Times `MPN32` against `Nat`: `lake exe bench32 [op…] [size…]`, see `MPN32/BENCH.md`. -/
-lean_exe bench32 where
-  root := `Bench.W32
-  moreLinkObjs := #[mpnBench.o]
-  moreLinkArgs := gmpLinkArgs
-
-/-- Measures the thresholds of `MPN.W32.Config` on this machine: `lake exe tune32`. -/
-lean_exe tune32 where
-  root := `Tune.W32
 
 /--
 Times `MPN64` against `Nat`: `lake exe bench64 [--no-nat] [op…] [size…]`, see

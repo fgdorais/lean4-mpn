@@ -1,4 +1,3 @@
-import MPNTest.W32
 import MPNTest.W64
 import MPNTest.Kernels
 import MPNTest.Default
