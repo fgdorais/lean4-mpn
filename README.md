@@ -65,7 +65,7 @@ One package, three libraries:
 
 | library | directory | namespace | contents |
 |---|---|---|---|
-| `MPN` | `MPN/` | `MPN` | the part that does not depend on the width of a limb: the classes of limb arrays (`LimbArray`, `WordArray`, …), their generic kernels, the Karatsuba, Toom and FFT products, the generic division, square root, gcd and radix conversion (`NatOps`), and `GNat` |
+| `MPN` | `MPN/` | `MPN` | the part that does not depend on the width of a limb: the classes of limb arrays (`LimbArray`, `WordArray`, …), their generic kernels, the Karatsuba, Toom and FFT products, the generic division, square root, gcd and radix conversion (`NatOps`), and `GNat`, `GInt` and `GRat` |
 | `MPN32` | `MPN32/` | `MPN.W32` | a GMP-free `Nat` on `UInt32` limbs, `MPN.W32.Nat`, in pure Lean with the full set of algorithms; see [MPN32/README.md](MPN32/README.md) |
 | `MPN64` | `MPN64/` | `MPN.W64` | `UInt64` limbs, `MPN.W64.Nat`, with the high words of sums and products in inline C (`__uint128_t`), within a few times GMP's speed; see [MPN64/README.md](MPN64/README.md) |
 
@@ -96,7 +96,7 @@ git = "https://github.com/fgdorais/lean4-mpn"
 rev = "v1.1.0"
 ```
 
-then `import MPN.Default` for `MPN.Nat`, or `import MPN64` / `import MPN32` for a width. The
+then `import MPN.Default` for `MPN.Nat`, `MPN.Int` and `MPN.Rat`, or `import MPN64` / `import MPN32` for a width. The
 thresholds of each width are options of its library, with the prefix `w32_` or `w64_`, for
 example `options = { march = "native", w64_mulKaratsuba = "48" }`; `lakefile.lean` lists them.
 
@@ -112,6 +112,20 @@ lake build bench64 tune64      # the executables, which `lake build` does not bu
 .lake/build/bin/bench64        # see MPN64/BENCH.md; bench32 and MPN32/BENCH.md for 32-bit limbs
 .lake/build/bin/tune64         # the thresholds for this machine
 ```
+
+## Integers and rational numbers
+
+`MPN.Int` and `MPN.Rat` (`MPN.W64.Int`, `MPN.W64.Rat`, and `MPN.W32.Int`, `MPN.W32.Rat` on 32-bit
+limbs) are the integers and rational numbers over `MPN.Nat`, like GMP's `mpz` and `mpq`, each
+operation proved correct against `Int` and `Rat` through `toInt` and `toRat`, which are bijections:
+
+- `GInt` (`MPN.Integer`) is a sign and an `MPN.Nat` magnitude, nonzero when negative. It has
+  `+`, `-`, `*`, `^`, the three divisions of `Int` (`/` and `%` as `Int.ediv` and `Int.emod`,
+  `tdiv` and `tmod`, `fdiv` and `fmod`), comparison, shifts, `gcd` and `lcm`, and `toString`.
+- `GRat` (`MPN.Rational`) is a numerator and a positive denominator with no common factor, like
+  `Rat`. It has `+`, `-`, `*`, `/`, `⁻¹`, `^` by natural numbers and integers, comparison,
+  `floor`, `ceil`, `abs` and `toString`, by `Rat`'s algorithms, which are GMP's: the greatest
+  common divisors are of the factors before multiplying, not of the products.
 
 ## Stability
 
