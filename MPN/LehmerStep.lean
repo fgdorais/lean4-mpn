@@ -13,12 +13,14 @@ public import MPN.Generic.HGCD
 
 The cofactors of a run of Euclid's steps on the leading words of two numbers `a ≥ b` give a matrix
 of words `S = [[|D|, |B|], [|C|, |A|]]` and the numbers `x = |A a + B b|` and `y = |C a + D b|`,
-each in one pass (`LinComb.mulSubMul`), with `(a, b) = S (x, y)` (`applyW`). Only words are
-checked: the instance turns the cofactors into a matrix whose entries are below `2ᶜ` and whose
-determinant is `±1` (`wmat`), and both differences must be nonnegative, which makes the relation
-exact; nothing about the cofactors needs a proof. The matrices are a structure of the instance's
-(`W`), whose fields are unboxed words: a structure over the limbs would box each entry, an
-allocation per entry and per step on 64-bit limbs, which made `gcd` 10% slower.
+with `(a, b) = S (x, y)` (`applyW`): both in one pass over the limbs of `a` and `b`
+(`LinComb.mulSubMul2`) when the instance is `fused`, otherwise one pass each
+(`LinComb.mulSubMul`). Only words are checked: the instance turns the cofactors into a matrix
+whose entries are below `2ᶜ` and whose determinant is `±1` (`wmat`), and both differences must be
+nonnegative, which makes the relation exact; nothing about the cofactors needs a proof. The
+matrices are a structure of the instance's (`W`), whose fields are unboxed words: a structure over
+the limbs would box each entry, an allocation per entry and per step on 64-bit limbs, which made
+`gcd` 10% slower.
 
 `stepW` is such a step from the instance's cofactors, `lehmerStep` its two numbers without the
 matrix, which have the same greatest common divisor as `a` and `b`, and `mulMatW` the product of a matrix of numbers by a
@@ -76,6 +78,9 @@ public class LehmerOps (A : Type) (L : outParam Type) [LA : LimbArray A L] [R : 
   cof₁ : A → A → Cofactors
   cof₂ : A → A → Cofactors
   two : Bool
+  /-- Whether `applyW` computes both numbers in one pass (`LinComb.mulSubMul2`) rather than one
+  pass each (`LinComb.mulSubMul`); it only affects speed. -/
+  fused : Bool
 
 namespace LehmerStep
 
@@ -94,6 +99,14 @@ private theorem vA_mulSubMul (x y : A) (a b : L) (ha : LA.val a < 2 ^ C.cb)
   rw [s₁]
   exact s₂ h
 
+omit F O in
+private theorem vA_mulSubMul2 (x y : A) (a b c d : L) (ha : LA.val a < 2 ^ C.cb)
+    (hb : LA.val b < 2 ^ C.cb) (hc : LA.val c < 2 ^ C.cb) (hd : LA.val d < 2 ^ C.cb)
+    (h : (LinComb.mulSubMul2 x y a b c d).2.2 = true) :
+    vA (LinComb.mulSubMul2 x y a b c d).1 + LA.val b * vA y = LA.val a * vA x ∧
+      vA (LinComb.mulSubMul2 x y a b c d).2.1 + LA.val d * vA x = LA.val c * vA y :=
+  LinComb.mulSubMul2_spec x y a b c d ha hb hc hd h
+
 omit O in
 private theorem vA_mulAddMul (x y : A) (a b : L) (ha : LA.val a < 2 ^ C.cb)
     (hb : LA.val b < 2 ^ C.cb) :
@@ -104,17 +117,24 @@ private theorem vA_mulAddMul (x y : A) (a b : L) (ha : LA.val a < 2 ^ C.cb)
   exact s₂
 
 /--
-`S⁻¹ (a, b)` when its entries are nonnegative, by `mulSubMul` in one pass each, trimmed: the
-numbers `(x, y)` with `(a, b) = S (x, y)`.
+`S⁻¹ (a, b)` when its entries are nonnegative, trimmed: the numbers `(x, y)` with
+`(a, b) = S (x, y)`, by `mulSubMul2` in one pass when the instance is `fused`, and otherwise by
+`mulSubMul` in one pass each.
 -/
 @[expose, specialize] public def applyW (S : O.W) (a b : A) : Option (A × A) :=
-  let x := if !O.neg S then LinComb.mulSubMul a b (O.s22 S) (O.s12 S)
-    else LinComb.mulSubMul b a (O.s12 S) (O.s22 S)
-  let y := if !O.neg S then LinComb.mulSubMul b a (O.s11 S) (O.s21 S)
-    else LinComb.mulSubMul a b (O.s21 S) (O.s11 S)
-  -- Taking the pairs apart first leaves the arrays unshared, so that `trim` pops in place.
-  match x, y with
-  | (xa, xn), (ya, yn) => if xn || yn then none else some (O.trim xa, O.trim ya)
+  if O.fused then
+    let r := if !O.neg S then LinComb.mulSubMul2 a b (O.s22 S) (O.s12 S) (O.s11 S) (O.s21 S)
+      else LinComb.mulSubMul2 b a (O.s12 S) (O.s22 S) (O.s21 S) (O.s11 S)
+    -- Taking the triple apart first leaves the arrays unshared, so that `trim` pops in place.
+    match r with
+    | (xa, ya, ok) => if ok then some (O.trim xa, O.trim ya) else none
+  else
+    let x := if !O.neg S then LinComb.mulSubMul a b (O.s22 S) (O.s12 S)
+      else LinComb.mulSubMul b a (O.s12 S) (O.s22 S)
+    let y := if !O.neg S then LinComb.mulSubMul b a (O.s11 S) (O.s21 S)
+      else LinComb.mulSubMul a b (O.s21 S) (O.s11 S)
+    match x, y with
+    | (xa, xn), (ya, yn) => if xn || yn then none else some (O.trim xa, O.trim ya)
 
 private theorem fwd_pos (p q r s a b X Y : Nat) (hd : p * s = q * r + 1)
     (hX : X + q * b = s * a) (hY : Y + r * a = p * b) :
@@ -132,23 +152,33 @@ private theorem fwd_applyW (S : O.W) (hS : okW S) (a b : A) (p : A × A)
       vA b = LA.val (O.s21 S) * vA p.1 + LA.val (O.s22 S) * vA p.2 := by
   obtain ⟨h₁₁, h₁₂, h₂₁, h₂₂, hp, hn⟩ := hS
   unfold applyW at h
-  cases hs : O.neg S <;>
-    simp only [hs, Bool.not_false, Bool.not_true, ↓reduceIte, Bool.false_eq_true] at h <;>
-    split at h <;> (try (cases h; done)) <;> rename_i hc <;>
-    simp only [Bool.or_eq_true, not_or, Bool.not_eq_true] at hc <;>
-    rw [Option.some.injEq] at h <;> subst h <;> dsimp only <;> rw [O.vA_trim, O.vA_trim]
-  · exact fwd_pos _ _ _ _ _ _ _ _ (hp hs) (vA_mulSubMul _ _ _ _ h₂₂ h₁₂ hc.1)
-      (vA_mulSubMul _ _ _ _ h₁₁ h₂₁ hc.2)
-  · exact fwd_neg _ _ _ _ _ _ _ _ (hn hs) (vA_mulSubMul _ _ _ _ h₁₂ h₂₂ hc.1)
-      (vA_mulSubMul _ _ _ _ h₂₁ h₁₁ hc.2)
+  split at h
+  · cases hs : O.neg S <;>
+      simp only [hs, Bool.not_false, Bool.not_true, ↓reduceIte, Bool.false_eq_true] at h <;>
+      split at h <;> (try (cases h; done)) <;> rename_i hc <;>
+      rw [Option.some.injEq] at h <;> subst h <;> dsimp only <;> rw [O.vA_trim, O.vA_trim]
+    · obtain ⟨e₁, e₂⟩ := vA_mulSubMul2 _ _ _ _ _ _ h₂₂ h₁₂ h₁₁ h₂₁ hc
+      exact fwd_pos _ _ _ _ _ _ _ _ (hp hs) e₁ e₂
+    · obtain ⟨e₁, e₂⟩ := vA_mulSubMul2 _ _ _ _ _ _ h₁₂ h₂₂ h₂₁ h₁₁ hc
+      exact fwd_neg _ _ _ _ _ _ _ _ (hn hs) e₁ e₂
+  · cases hs : O.neg S <;>
+      simp only [hs, Bool.not_false, Bool.not_true, ↓reduceIte, Bool.false_eq_true] at h <;>
+      split at h <;> (try (cases h; done)) <;> rename_i hc <;>
+      simp only [Bool.or_eq_true, not_or, Bool.not_eq_true] at hc <;>
+      rw [Option.some.injEq] at h <;> subst h <;> dsimp only <;> rw [O.vA_trim, O.vA_trim]
+    · exact fwd_pos _ _ _ _ _ _ _ _ (hp hs) (vA_mulSubMul _ _ _ _ h₂₂ h₁₂ hc.1)
+        (vA_mulSubMul _ _ _ _ h₁₁ h₂₁ hc.2)
+    · exact fwd_neg _ _ _ _ _ _ _ _ (hn hs) (vA_mulSubMul _ _ _ _ h₁₂ h₂₂ hc.1)
+        (vA_mulSubMul _ _ _ _ h₂₁ h₁₁ hc.2)
 
 private theorem trimmed_applyW (S : O.W) (a b : A) (p : A × A) (h : applyW S a b = some p) :
     O.trimmed p.1 = true ∧ O.trimmed p.2 = true := by
   unfold applyW at h
-  cases hs : O.neg S <;>
-    simp only [hs, Bool.not_false, Bool.not_true, ↓reduceIte, Bool.false_eq_true] at h <;>
-    split at h <;> (try (cases h; done)) <;>
-    rw [Option.some.injEq] at h <;> subst h <;> exact ⟨O.trimmed_trim _, O.trimmed_trim _⟩
+  split at h <;>
+  · cases hs : O.neg S <;>
+      simp only [hs, Bool.not_false, Bool.not_true, ↓reduceIte, Bool.false_eq_true] at h <;>
+      split at h <;> (try (cases h; done)) <;>
+      rw [Option.some.injEq] at h <;> subst h <;> exact ⟨O.trimmed_trim _, O.trimmed_trim _⟩
 
 /-- The matrix of the cofactors `m` and the numbers it takes to `a` and `b`, when it is valid. -/
 @[expose, specialize] public def tryCof (a b : A) (m : Cofactors) : Option (O.W × A × A) :=

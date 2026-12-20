@@ -1012,6 +1012,8 @@ public instance lehmer32 : LehmerOps UInt32Array UInt32 where
   cof₁ a b := let w := leadWords a b; lehmerSteps w.x w.y 1 0 0 1 100
   cof₂ a b := let w := leadWords a b; lehmerSteps w.x w.y 1 0 0 1 100
   two := false
+  -- One pass each: the fused pass measured 5% slower here from 512 limbs.
+  fused := false
 
 /--
 Half-gcd's base case of word matrices, for `NatOps.smallBase`: `main`'s `LehmerStep.smallSteps` on
