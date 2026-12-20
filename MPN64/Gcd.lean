@@ -19,9 +19,9 @@ The parts of the greatest common divisor that depend on 64-bit limbs, for `main`
 * the cofactors of Lehmer's step (`lehmer64`, for `main`'s `LehmerStep`): two runs of Euclid's
   steps on the leading words of the two numbers (`cofactors2`, with `lehmerSteps` in `Int64`), or
   one run when those do not apply, give cofactors of about 62 bits, which are checked on words
-  (`wmatOf`: entries below `2⁶²`, determinant `±1`); `LehmerStep` applies them to the full numbers
-  in one pass each (`mulSubMul`). Nothing about the steps on the words needs a proof: a matrix of
-  determinant `±1` keeps the greatest common divisor.
+  (`wmatOf`: entries below `2⁶²`, determinant `±1`); `LehmerStep` applies them to both full
+  numbers in one pass (`mulSubMul2`, as `fused`). Nothing about the steps on the words needs a
+  proof: a matrix of determinant `±1` keeps the greatest common divisor.
 * Half-gcd (`NatOps.hgcdReduceP`, `hgcd64`), whose base case up to `hgcdBase` limbs is the same
   steps with their matrix kept up to date in one pass per entry (`LehmerStep.smallSteps`,
   `mulAddMul`).
@@ -227,6 +227,7 @@ public instance lehmer64 : LehmerOps UInt64Array UInt64 where
   cof₁ := cofactors2
   cof₂ a b := let w := leadWords a b; lehmerSteps w.x w.y 1 0 0 1 100
   two := true
+  fused := true
 
 /--
 Half-gcd's base case of word matrices, for `NatOps.smallBase`: `main`'s `LehmerStep.smallSteps`
