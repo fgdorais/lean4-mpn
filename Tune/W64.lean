@@ -184,6 +184,11 @@ public def main (args : List String) : IO UInt32 := do
   if args.contains "parseDC" then
     IO.println s!"parseDC: {← tuneParseDC log}"
     return 0
+  if args.contains "ntt" then
+    let d : Config := {}
+    let m ← tuneNtt (A := UInt64Array) d.toMulConfig log
+    IO.println s!"mulNTT: {m.mulNTT}, sqrNTT: {m.sqrNTT}"
+    return 0
   if args.contains "sqrtBase" then
     IO.println s!"sqrtBase: {← tuneSqrtBase log}"
     return 0
@@ -191,6 +196,7 @@ public def main (args : List String) : IO UInt32 := do
   let d : Config := {}
   let m ← tuneMul (A := UInt64Array) d.toMulConfig log
   let m ← tuneSqr (A := UInt64Array) m log
+  let m ← tuneNtt (A := UInt64Array) m log
   let dv ← tuneDiv (A := UInt64Array) ops64B divBase64 id checkArr log
   IO.println "div1Recip: division by a limb with a reciprocal against the hardware divider"
   let div1Recip ← tuneDiv1Recip log
@@ -222,6 +228,7 @@ public def main (args : List String) : IO UInt32 := do
     ("mulUnbalanced", cfg.mulUnbalanced), ("mulChunkMax", cfg.mulChunkMax),
     ("sqrKaratsuba", cfg.sqrKaratsuba), ("sqrToom3", cfg.sqrToom3), ("sqrToom4", cfg.sqrToom4),
     ("sqrToom6", cfg.sqrToom6), ("sqrToom8", cfg.sqrToom8), ("sqrFFT", cfg.sqrFFT),
+    ("mulNTT", cfg.mulNTT), ("sqrNTT", cfg.sqrNTT),
     ("divDC", cfg.divDC), ("divMu", cfg.divMu), ("divQMu", cfg.divQMu),
     ("div1Recip", cfg.div1Recip), ("div1Unnorm", cfg.div1Unnorm), ("div32Recip", cfg.div32Recip),
     ("gcdHalf", cfg.gcdHalf), ("strDC", cfg.strDC), ("parseDC", cfg.parseDC),

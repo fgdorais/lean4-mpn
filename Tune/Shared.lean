@@ -29,7 +29,7 @@ namespace Tune
 public def never : Nat := 1_000_000_000
 
 variable {A L : Type} [LA : MPN.LimbArray A L] [W : MPN.WordArray A L] [F : MPN.WordFolds A L]
-  [B : MPN.Toom.ToomBase A L]
+  [B : MPN.Toom.ToomBase A L] [N : MPN.NttOps A L]
 
 /-- Pseudorandom operands of `m` and `n` limbs. -/
 def operandsW (m n : Nat) : A × A := (sample m 1, sample n 2)
@@ -83,6 +83,7 @@ The thresholds of products, from `base`, in order: Karatsuba's method, Toom-3, T
 -/
 public def tuneMul (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulConfig := do
   let c := checkA (A := A)
+  let base := { base with mulNTT := never }
   IO.println "mulKaratsuba: one Karatsuba step against the base case"
   let kar ← tune "Karatsuba"
     (karatsubaW (A := A)
@@ -176,6 +177,7 @@ The thresholds of squares, from `base`: Karatsuba's, Toom-3, Toom-4, Toom-6, Too
 -/
 public def tuneSqr (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulConfig := do
   let c := checkA (A := A)
+  let base := { base with sqrNTT := never }
   IO.println "sqrKaratsuba: one Karatsuba square against the base case"
   let kar ← tune "Karatsuba squaring"
     (sqrKaratsubaW (A := A)
@@ -221,6 +223,25 @@ public def tuneSqr (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulCon
     (scaled (A := A) 1024 8192 256)
     (confirm := 2) (log := log)
   return { b with sqrFFT := fft }
+
+/-! ## The number-theoretic transforms -/
+
+/--
+The thresholds of the number-theoretic transforms, from `base` with the thresholds of the Toom
+methods and the FFT: products and squares, against those below them.
+-/
+public def tuneNtt (base : Dispatch.MulConfig) (log : Bool) : IO Dispatch.MulConfig := do
+  let c := checkA (A := A)
+  IO.println "mulNTT: the number-theoretic transforms against the Toom methods and the FFT"
+  let m := noSplit base
+  let ntt ← tune "the transforms" (mulW (A := A) { m with mulNTT := never })
+    (fun n => mulW { m with mulNTT := n }) c (fun n => operandsW n n)
+    (scaled (A := A) 128 4096 64) (confirm := 2) (log := log)
+  IO.println "sqrNTT: the transforms against the Toom squares and the FFT"
+  let nttSqr ← tune "squaring by the transforms" (sqrW (A := A) { base with sqrNTT := never })
+    (fun n => sqrW { base with sqrNTT := n }) c (fun n => operandsW n n)
+    (scaled (A := A) 128 4096 64) (confirm := 2) (log := log)
+  return { base with mulNTT := ntt, sqrNTT := nttSqr }
 
 /-! ## Division -/
 

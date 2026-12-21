@@ -6,6 +6,7 @@ module
 
 public import MPN.Toom.Mul
 public import MPN.FFT.Kernels
+public import MPN.Ntt.Mul
 
 /-!
 # Choosing a product
@@ -16,11 +17,14 @@ and `mpn_sqr`, choosing the algorithm by the sizes with the thresholds of a `Mul
 * `mul` puts the longer operand first; `mulU` splits a longer operand that is at least twice as
   long as a shorter one of at least `mulUnbalanced` limbs into pieces of the size of the shorter
   (`mulChunked`), unless the shorter one has `mulChunkMax` limbs and the longer one is in the
-  range of the FFT for unbalanced operands; `mulBal` multiplies by the FFT (`fftMulW`) from
+  range of the FFT for unbalanced operands; `mulBal` multiplies by the number-theoretic transforms
+  of the width (`nttMulW`, `NttOps`) from `mulNTT` limbs in the smaller operand, while they suit
+  the sizes, then by the FFT (`fftMulW`) from
   `mulFFT` limbs in the larger operand, or `mulFFTUnbal` when they differ by `3 : 2` or more,
   when the smaller one has `mulFFTMin` limbs, and by the Toom methods otherwise (`Toom.mulToom`),
   which go down to Karatsuba and the base case of the width (`ToomBase`);
-* `sqr` squares by the FFT (`fftSqrW`) from `sqrFFT` limbs, and by the Toom methods otherwise.
+* `sqr` squares by the transforms from `sqrNTT` limbs, by the FFT (`fftSqrW`) from `sqrFFT` limbs,
+  and by the Toom methods otherwise.
 
 The FFT has `2ᵏ` pieces for the least `k` with `4ᵏ ≥ c T`, `T` the size of the product and `c`
 the factor `fftKFactor` of the width, and multiplies its pointwise products by the FFT itself
@@ -61,6 +65,13 @@ public structure MulConfig extends Toom.Config where
   mulChunkMax : Nat
   /-- The size from which squaring uses the FFT. -/
   sqrFFT : Nat
+  /--
+  The size of the smaller operand from which multiplication of operands of comparable sizes uses
+  the number-theoretic transforms, before the FFT.
+  -/
+  mulNTT : Nat
+  /-- The size from which squaring uses the number-theoretic transforms, before the FFT. -/
+  sqrNTT : Nat
   /-- The factor `c` of the number of pieces of the FFT: `2ᵏ` for the least `k` with `4ᵏ ≥ c T`. -/
   fftKFactor : Nat
   deriving Repr
@@ -216,6 +227,77 @@ public theorem fftSqrW_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al k
     exact ⟨⟨s₁, s₂⟩, s₃⟩
   · exact Toom.sqrToom_spec _ _ _ _ _ _ hd
 
+/-! ## The number-theoretic transforms -/
+
+omit W F B in
+/-- Two windows with the same limbs have the same value. -/
+private theorem valAt_shift' {a b : A} {lo lo' : Nat} :
+    (n : Nat) → (∀ i, i < n → LA.get a (lo + i) = LA.get b (lo' + i)) →
+      valAt a lo n = valAt b lo' n
+  | 0, _ => by simp
+  | n + 1, h => by
+    have h0 := h 0 (by lia)
+    simp only [Nat.add_zero] at h0
+    rw [valAt_succ, valAt_succ, h0, valAt_shift' (lo := lo + 1) (lo' := lo' + 1) n fun i hi => by
+      have := h (i + 1) (by lia)
+      rwa [show lo + (i + 1) = lo + 1 + i by lia, show lo' + (i + 1) = lo' + 1 + i by lia] at this]
+
+variable [N : NttOps A L]
+
+/--
+`A B` into the `al + bl` limbs of `d` from `o` on, by the number-theoretic transforms of `NttOps`
+(`Ntt.nttMul`, the square when `sq`), or `none` when they do not suit the sizes.
+-/
+@[expose] public def nttMulW (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl : Nat)
+    (sq : Bool) : Option A :=
+  if h : 0 < al ∧ 0 < bl ∧ ao + al ≤ LA.size a ∧ LA.size a * 16 + 16 < USize.size ∧ bo + bl ≤ LA.size b ∧
+      LA.size b * 16 + 16 < USize.size then
+    have ha : ao.toUSize.toNat + al.toUSize.toNat ≤ LA.size a := by
+      have := h.2.2.2.1
+      rw [USize.toNat_ofNat_of_lt' (by lia), USize.toNat_ofNat_of_lt' (by lia)]; exact h.2.2.1
+    have hb : bo.toUSize.toNat + bl.toUSize.toNat ≤ LA.size b := by
+      have := h.2.2.2.2.2
+      rw [USize.toNat_ofNat_of_lt' (by lia), USize.toNat_ofNat_of_lt' (by lia)]; exact h.2.2.2.2.1
+    match Ntt.nttMul a ao.toUSize al.toUSize ha h.2.2.2.1 b bo.toUSize bl.toUSize hb h.2.2.2.2.2 sq
+    with
+    | some r => some (W.copyIn d o r 0 (al + bl))
+    | none => none
+  else none
+
+omit F B in
+public theorem nttMulW_spec (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A) (bo bl : Nat)
+    (sq : Bool) (r : A) (hd : o + (al + bl) ≤ LA.size d)
+    (hsq : sq = true → al = bl ∧ valAt a ao al = valAt b bo bl)
+    (h : nttMulW d o a ao al b bo bl sq = some r) :
+    Writes r d o (al + bl) ∧ valAt r o (al + bl) = valAt a ao al * valAt b bo bl := by
+  unfold nttMulW at h
+  split at h
+  · rename_i hc
+    obtain ⟨h0a, h0b, hsa, hfa, hsb, hfb⟩ := hc
+    have e1 : ao.toUSize.toNat = ao := USize.toNat_ofNat_of_lt' (by lia)
+    have e2 : al.toUSize.toNat = al := USize.toNat_ofNat_of_lt' (by lia)
+    have e3 : bo.toUSize.toNat = bo := USize.toNat_ofNat_of_lt' (by lia)
+    have e4 : bl.toUSize.toNat = bl := USize.toNat_ofNat_of_lt' (by lia)
+    dsimp only at h
+    split at h
+    · rename_i res hres
+      cases h
+      obtain ⟨s₁, s₂⟩ := Ntt.nttMul_spec _ _ _ _ _ _ _ _ _ _ _ res (by rw [e2]; exact h0a)
+        (by rw [e4]; exact h0b) (fun hs => by
+          obtain ⟨q₁, q₂⟩ := hsq hs
+          refine ⟨by rw [q₁], ?_⟩
+          rw [e1, e2, e3, e4]; exact q₂) hres
+      rw [e2, e4] at s₁; rw [e1, e2, e3, e4] at s₂
+      have hs : 0 + (al + bl) ≤ LA.size res := by lia
+      refine ⟨⟨W.size_copyIn _ _ _ _ _ hd, fun i hi => ?_⟩, ?_⟩
+      · rw [W.get_copyIn _ _ _ _ _ _ hd hs, ite_eq_right (by lia)]
+      · rw [← s₂, Ntt.vall, s₁]
+        refine valAt_shift' _ fun i hi => ?_
+        rw [W.get_copyIn _ _ _ _ _ _ hd hs, ite_eq_left (by lia)]
+        congr 1; lia
+    · cases h
+  · cases h
+
 /-! ## Products of comparable sizes -/
 
 /--
@@ -225,19 +307,29 @@ when the smaller one has `mulFFTMin` limbs, and by the Toom methods otherwise.
 -/
 @[expose] public def mulBal (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl : Nat) : A :=
-  if (cfg.mulFFT ≤ max al bl ∨ cfg.mulFFTUnbal ≤ max al bl ∧ 3 * min al bl ≤ 2 * max al bl) ∧
-      cfg.mulFFTMin ≤ min al bl then
-    fftMulW cfg d o a ao al b bo bl (fftK cfg.fftKFactor (al + bl))
-  else Toom.mulToom cfg.toConfig d o a ao al b bo bl
+  let r := if cfg.mulNTT ≤ min al bl then nttMulW d o a ao al b bo bl false else none
+  match r with
+  | some r => r
+  | none =>
+    if (cfg.mulFFT ≤ max al bl ∨ cfg.mulFFTUnbal ≤ max al bl ∧ 3 * min al bl ≤ 2 * max al bl) ∧
+        cfg.mulFFTMin ≤ min al bl then
+      fftMulW cfg d o a ao al b bo bl (fftK cfg.fftKFactor (al + bl))
+    else Toom.mulToom cfg.toConfig d o a ao al b bo bl
 
 public theorem mulBal_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl : Nat) (hd : o + (al + bl) ≤ LA.size d) :
     Writes (mulBal cfg d o a ao al b bo bl) d o (al + bl) ∧
       valAt (mulBal cfg d o a ao al b bo bl) o (al + bl) = valAt a ao al * valAt b bo bl := by
   unfold mulBal
+  dsimp only
   split
-  · exact fftMulW_spec _ _ _ _ _ _ _ _ _ _ hd
-  · exact Toom.mulToom_spec _ _ _ _ _ _ _ _ _ hd
+  · rename_i r h
+    split at h
+    · exact nttMulW_spec _ _ _ _ _ _ _ _ _ _ hd (by simp) h
+    · cases h
+  · split
+    · exact fftMulW_spec _ _ _ _ _ _ _ _ _ _ hd
+    · exact Toom.mulToom_spec _ _ _ _ _ _ _ _ _ hd
 
 /-! ## Unbalanced products -/
 
@@ -390,19 +482,32 @@ public theorem mul_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al : Nat
     rw [Nat.add_comm bl al] at s₁
     exact ⟨s₁, s₂⟩
 
-/-- `A²` into the `al + al` limbs of `d` from `o` on: by the FFT from `sqrFFT` limbs. -/
+/--
+`A²` into the `al + al` limbs of `d` from `o` on: by the number-theoretic transforms from `sqrNTT`
+limbs, and by the FFT from `sqrFFT` limbs.
+-/
 @[expose] public def sqr (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al : Nat) : A :=
-  if cfg.sqrFFT ≤ al then fftSqrW cfg d o a ao al (fftK cfg.fftKFactor (al + al))
-  else Toom.sqrToom cfg.toConfig d o a ao al
+  let r := if cfg.sqrNTT ≤ al then nttMulW d o a ao al a ao al true else none
+  match r with
+  | some r => r
+  | none =>
+    if cfg.sqrFFT ≤ al then fftSqrW cfg d o a ao al (fftK cfg.fftKFactor (al + al))
+    else Toom.sqrToom cfg.toConfig d o a ao al
 
 public theorem sqr_spec (cfg : MulConfig) (d : A) (o : Nat) (a : A) (ao al : Nat)
     (hd : o + (al + al) ≤ LA.size d) :
     Writes (sqr cfg d o a ao al) d o (al + al) ∧
       valAt (sqr cfg d o a ao al) o (al + al) = valAt a ao al * valAt a ao al := by
   unfold sqr
+  dsimp only
   split
-  · exact fftSqrW_spec _ _ _ _ _ _ _ hd
-  · exact Toom.sqrToom_spec _ _ _ _ _ _ hd
+  · rename_i r h
+    split at h
+    · exact nttMulW_spec _ _ _ _ _ _ _ _ _ _ hd (fun _ => ⟨rfl, rfl⟩) h
+    · cases h
+  · split
+    · exact fftSqrW_spec _ _ _ _ _ _ _ hd
+    · exact Toom.sqrToom_spec _ _ _ _ _ _ hd
 
 /-! ## Products modulo `β^N - 1` -/
 

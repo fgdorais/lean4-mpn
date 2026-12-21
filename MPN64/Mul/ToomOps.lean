@@ -6,6 +6,7 @@ module
 
 public import MPN64.Bits
 public import MPN64.Arch.SqrBasecase
+public import MPN64.Ntt
 public import MPN.Toom.Ops
 public import MPN.Toom.Kernels
 

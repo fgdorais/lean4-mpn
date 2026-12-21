@@ -28,9 +28,9 @@ changing the options, build once with `-R` to reconfigure.
   example `w64_mulKaratsuba`. The keys have no dots, since TOML passes a quoted key as one name:
   `mulKaratsuba`, `mulToom3`, `mulToom32`, `mulToom42`, `mulToom43`, `mulToom4`,
   `mulToom6`, `mulToom8`, `mulFFT`, `mulFFTUnbal`, `mulFFTMin`, `mulUnbalanced`, `mulChunkMax`,
-  `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `divDC`, `divMu`,
-  `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`, `sqrtZimmermann`, `sqrtBase`,
-  `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
+  `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `mulNTT`, `sqrNTT`,
+  `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`,
+  `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
 * `gmp`: the GMP library that the bench executables link for their `mpn` column, a path such as
   `/usr/lib/x86_64-linux-gnu/libgmp.a` or `/opt/homebrew/lib/libgmp.a`; without it they link
   `-lgmp` from the linker's paths, which finds the GMP that the Lean toolchain ships up to
@@ -69,6 +69,8 @@ def thresholdOptions64 : Array LeanOption :=
     opt `sqrToom6 (get_config? w64_sqrToom6) ++
     opt `sqrToom8 (get_config? w64_sqrToom8) ++
     opt `sqrFFT (get_config? w64_sqrFFT) ++
+    opt `mulNTT (get_config? w64_mulNTT) ++
+    opt `sqrNTT (get_config? w64_sqrNTT) ++
     opt `divDC (get_config? w64_divDC) ++
     opt `divMu (get_config? w64_divMu) ++
     opt `divQMu (get_config? w64_divQMu) ++
