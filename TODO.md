@@ -4,7 +4,8 @@ Both libraries are verified end to end: every public operation is proved correct
 with no `sorry` and only the standard axioms. What is left is speed, sharing, tuning, more
 operations, and tooling. The timings and the history of the changes that affected them are in
 [MPN32/BENCH.md](MPN32/BENCH.md) and [MPN64/BENCH.md](MPN64/BENCH.md); what was done before the
-two widths moved into one package is in the history of `MPN32/TODO.md`.
+two widths moved into one package is in the history of `MPN32/TODO.md`. 32-bit limbs (`MPN32`)
+are legacy since `MPN64` became plain Lean: the items below about them are notes, not plans.
 
 ## Performance
 

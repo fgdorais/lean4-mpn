@@ -66,7 +66,7 @@ One package, three libraries:
 | library | directory | namespace | contents |
 |---|---|---|---|
 | `MPN` | `MPN/` | `MPN` | the part that does not depend on the width of a limb: the classes of limb arrays (`LimbArray`, `WordArray`, …), their generic kernels, the Karatsuba, Toom and FFT products, the generic division, square root, gcd and radix conversion (`NatOps`), and `GNat` |
-| `MPN32` | `MPN32/` | `MPN.W32` | a GMP-free `Nat` on `UInt32` limbs, `MPN.W32.Nat`, in pure Lean with the full set of algorithms; see [MPN32/README.md](MPN32/README.md) |
+| `MPN32` | `MPN32/` | `MPN.W32` | legacy: a GMP-free `Nat` on `UInt32` limbs, `MPN.W32.Nat`, with the full set of algorithms, kept for older setups and no longer tuned; see [MPN32/README.md](MPN32/README.md) |
 | `MPN64` | `MPN64/` | `MPN.W64` | `UInt64` limbs, `MPN.W64.Nat`, with the high words of products from core's `UInt64.mulHi` and `UInt64.divWide`, within a few times GMP's speed; see [MPN64/README.md](MPN64/README.md) |
 
 **Portability rule.** All three libraries build wherever Lean does, with nothing but Lean and its
@@ -75,6 +75,15 @@ dependency, lean4-scalar-arrays, only the runtime's functions of `lean.h` in sta
 and the shared `MPN` also import nothing of `MPN64`. CI checks it twice: by inspection
 (`scripts/check_portable.py`), and by building the whole package and running all its tests on
 Linux arm64, macOS arm64 and Windows.
+
+**Generic first.** Whatever does not need the width of a limb goes in `MPN`, over the classes
+(`LimbArray`, `WordArray`, `NatOps`, …) rather than on `UInt64`. `MPN64` keeps only what needs
+64-bit limbs: its `Arch/` kernels, its instances of the classes and the glue between them. So
+limbs of another width need new instances and kernels, not a new copy of the algorithms.
+
+**Which width.** `MPN64` (`MPN.Nat`, from `MPN.Default`) is the choice on every platform: it is
+plain Lean like the rest and faster than `MPN32`. `MPN32` stays for legacy setups
+only; it is kept building and tested, but gets no further tuning.
 
 `MPN.Default` (the library of the same name) makes `MPN.Nat` the natural numbers on 64-bit limbs. Both
 widths build in one environment, and the tests (`lake test`) check both. The branches `main32` and
@@ -95,7 +104,7 @@ git = "https://github.com/fgdorais/lean4-mpn"
 rev = "v1.1.0"
 ```
 
-then `import MPN.Default` for `MPN.Nat`, or `import MPN64` / `import MPN32` for a width. The
+then `import MPN.Default` for `MPN.Nat` (or `import MPN64`; `import MPN32` only for legacy setups). The
 thresholds of each width are options of its library, with the prefix `w32_` or `w64_`, for
 example `options = { march = "native", w64_mulKaratsuba = "48" }`; `lakefile.lean` lists them.
 
