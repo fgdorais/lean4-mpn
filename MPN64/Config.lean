@@ -67,8 +67,8 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   mulUnbalanced := 64
   mulChunkMax := 1536
   sqrFFT := 5120
-  mulNTT := 600
-  sqrNTT := 600
+  mulNTT := 640
+  sqrNTT := 896
   fftKFactor := 10
   divDC := 208
   divMu := 6144
