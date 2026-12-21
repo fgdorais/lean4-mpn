@@ -288,14 +288,13 @@ decreasing_by simp only [size_fwdQuad]; omega
       fwdBlocks p pinv a hf tw htf 1 (by simp) (by rw [← h1]; exact hmn) 0 0 (by simp) (by simp)
     else if hm : 2 < m.toNat then
       have e : (m >>> 1).toNat = m.toNat / 2 := usize_shr_toNat m 1 (by decide)
+      have e2 : (m >>> 2).toNat = m.toNat / 4 := usize_shr_toNat m 2 (by decide)
       fwdLevels p pinv (fwd4Blocks p pinv a hf tw htf (m >>> 1) (by omega) (by omega) 0 0
         (by simp) (by simp)) (fits_fwd4Blocks ..) tw htf (m >>> 2)
     else a
   else a
 termination_by m.toNat
-decreasing_by
-  rw [USize.toNat_shiftRight, Nat.shiftRight_eq_div_pow]
-  rcases System.Platform.numBits_eq with hb | hb <;> simp [hb] <;> omega
+decreasing_by omega
 
 @[simp] public theorem size_fwdLevels (p pinv : L) (a : A) (hf tw htf m) :
     LA.size (fwdLevels p pinv a hf tw htf m) = LA.size a := by

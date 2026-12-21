@@ -144,6 +144,11 @@ public theorem Sem.fp_get {q : Nat} [NeZero q] {B : Nat} {a : A} {f : Nat → Fi
     fp q (LA.val (R.uget a i hi)) = f i.toNat := by
   rw [val_uget]; exact (h _ hi).2
 
+public theorem Sem.fp_get' {q : Nat} [NeZero q] {B : Nat} {a : A} {f : Nat → Fin q}
+    (h : Sem q B a f) (i : USize) (hi : i.toNat < LA.size a) (x : Nat) (e : i.toNat = x) :
+    fp q (LA.val (R.uget a i hi)) = f x := by
+  rw [h.fp_get, e]
+
 public theorem Sem.zeros (q : Nat) [NeZero q] (B : Nat) (hB : 0 < B) (k : Nat) :
     Sem q B (R.zeros k) (fun _ => 0) := by
   intro y _
