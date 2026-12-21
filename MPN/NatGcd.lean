@@ -188,13 +188,19 @@ private theorem v2_step (ah al bh bl : UInt64) (h : ¬lt2 ah al bh bl = true) :
   rw [v2_sub _ _ _ _ hq', hm]
   exact ⟨Nat.sub_add_cancel hq, h1⟩
 
+/-- The measure of `gcd2` decreases when it swaps its arguments. -/
+private theorem swap_lt (a b : Nat) (h : a < b) :
+    (b + a + if b < a then 1 else 0) < a + b + if a < b then 1 else 0 := by
+  simp only [h, Nat.lt_asymm h, ↓reduceIte]
+  lia
+
 /--
 The greatest common divisor of `ah 2⁶⁴ + al` and `bh 2⁶⁴ + bl` by Euclid's algorithm on pairs of
 words, like GMP's `mpn_gcd_22`: steps `a - q b` with the estimate `q2` of the quotient, which is
 never too large, until `b` fits in a word, then one remainder by the instance's `rem2` and
 `wordGcd`.
 -/
-@[expose, specialize] public def gcd2 (ah al bh bl : UInt64) : GNat A :=
+@[specialize] public def gcd2 (ah al bh bl : UInt64) : GNat A :=
   if bh = 0 then
     if bl = 0 then wideOf al ah
     else small (wordGcd bl (G.rem2 ah al bl))
@@ -204,10 +210,7 @@ never too large, until `b` fits in a word, then one remainder by the instance's 
     gcd2 bh bl (sub2h ah al (mul2h A q bh bl) (q * bl)) (al - q * bl)
 termination_by v2 ah al + v2 bh bl + (if v2 ah al < v2 bh bl then 1 else 0)
 decreasing_by
-  · rw [lt2_iff] at _h
-    generalize v2 ah al = A at *
-    generalize v2 bh bl = B at *
-    split <;> (try split) <;> lia
+  · exact swap_lt _ _ ((lt2_iff ..).1 _h)
   · rename_i hb
     obtain ⟨e, h1⟩ := v2_step (A := A) ah al bh bl _h
     have hpos : 2 ^ 64 ≤ v2 bh bl := by

@@ -102,7 +102,7 @@ private theorem fold_mid (n : USize) (f : (j : USize) → j < n → L → L → 
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hri]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hZ] at ih₃
       obtain ⟨m, hm⟩ : ∃ m, n.toNat - j.toNat = m + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = m by lia, ← Nat.add_assoc] at ih₃

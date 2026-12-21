@@ -99,7 +99,7 @@ public theorem incrAt_spec (arr : A) (o len : USize) (h : LoopBound arr o len) (
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hr'] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, len.toNat - j.toNat = k + 1 := ⟨len.toNat - j.toNat - 1, by lia⟩
       rw [show len.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc] at ih₃
@@ -171,7 +171,7 @@ public theorem decrAt_spec (arr : A) (o len : USize) (h : LoopBound arr o len) (
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hr'] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, len.toNat - j.toNat = k + 1 := ⟨len.toNat - j.toNat - 1, by lia⟩
       rw [show len.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc] at ih₃
@@ -202,25 +202,25 @@ public theorem Win.of_size {arr arr' : A} {n o : USize} (h : Win arr n o)
 omit R in
 public theorem Win.succ {arr : A} {n o : USize} (h : Win arr n o) :
     (n + 1).toNat = n.toNat + 1 := by
-  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one]
+  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts), USize.toNat_one]
 
 omit R in
 public theorem Win.add {arr : A} {n o : USize} (h : Win arr n o) {k : USize}
     (hk : k.toNat ≤ n.toNat) : (o + k).toNat = o.toNat + k.toNat :=
-  USize.toNat_add_of_lt (by lia)
+  USize.toNat_add_of_lt (by lia -filterFacts)
 
 omit R in
 /-- Limbs `o` to `o + m - 1` of the window, as a loop bound. -/
 public theorem Win.lb {arr : A} {n o : USize} (h : Win arr n o) {m : USize}
     (hm : m.toNat ≤ n.toNat + 1) : LoopBound arr o m := by
-  constructor <;> lia
+  constructor <;> lia -filterFacts
 
 omit R in
 /-- Limbs `o + k` to `o + k + m - 1` of the window, as a loop bound. -/
 public theorem Win.lbAt {arr : A} {n o : USize} (h : Win arr n o) {k m : USize}
     (hk : k.toNat ≤ n.toNat) (hm : k.toNat + m.toNat ≤ n.toNat + 1) : LoopBound arr (o + k) m := by
   have := h.add hk
-  constructor <;> lia
+  constructor <;> lia -filterFacts
 
 omit R in
 /-- The value of a window: its low `n` limbs and its top limb. -/
@@ -379,8 +379,8 @@ others, and adds `1` back when that borrows.
 -/
 @[expose, specialize]
 public def normAt (arr : A) (n o : USize) (h : Win arr n o) : A :=
-  let H := R.uget arr (o + n) (by rw [h.add (Nat.le_refl _)]; lia)
-  let a := R.uset arr (o + n) R.zero (by rw [h.add (Nat.le_refl _)]; lia)
+  let H := R.uget arr (o + n) (by rw [h.add (Nat.le_refl _)]; lia -filterFacts)
+  let a := R.uset arr (o + n) R.zero (by rw [h.add (Nat.le_refl _)]; lia -filterFacts)
   let p := decrAt a o n ((h.of_size (R.size_uset ..)).lb (by lia)) 0 H
   if R.isZero p.2 then p.1
   else (incrAt p.1 o (n + 1) (((h.of_size (R.size_uset ..)).of_size (decrAt_spec ..).1).lb
@@ -393,14 +393,14 @@ public theorem normAt_spec (arr : A) (n o : USize) (h : Win arr n o) (hn : 1 ≤
         LimbArray.valAt arr o.toNat (n.toNat + 1) % fermatW LA.w n.toNat := by
   have hB4 := four_le (R := R)
   have hon := h.add (Nat.le_refl _)
-  have hidx : (o + n).toNat < LA.size arr := by rw [hon]; lia
+  have hidx : (o + n).toNat < LA.size arr := by rw [hon]; lia -filterFacts
   have hH : R.uget arr (o + n) hidx = LA.get arr (o.toNat + n.toNat) := by rw [R.uget_eq, hon]
   have ha₁ : LimbArray.valAt (R.uset arr (o + n) R.zero hidx) o.toNat n.toNat =
       LimbArray.valAt arr o.toNat n.toNat :=
     valAt_uset_of _ _ _ _ _ _ (by rw [hon]; lia)
   have ha₂ : ∀ i, i ≠ o.toNat + n.toNat →
       LA.get (R.uset arr (o + n) R.zero hidx) i = LA.get arr i := by
-    intro i hi; rw [R.get_uset]; simp only [hon]; split <;> lia
+    intro i hi; rw [R.get_uset]; simp only [hon]; split <;> lia -filterFacts
   have ha₃ : LA.get (R.uset arr (o + n) R.zero hidx) (o.toNat + n.toNat) = R.zero := by
     rw [R.get_uset]; simp [hon]
   dsimp only [normAt]
@@ -567,7 +567,7 @@ is all ones, and the residue is its other limbs plus `1`.
 public def subFix (a : A) (n d : USize) (hd : Win a n d) (c : L) : A :=
   if R.isZero c then a
   else
-    (incrAt (R.uset a (d + n) R.zero (by rw [hd.add (Nat.le_refl _)]; lia)) d (n + 1)
+    (incrAt (R.uset a (d + n) R.zero (by rw [hd.add (Nat.le_refl _)]; lia -filterFacts)) d (n + 1)
       ((hd.of_size (R.size_uset ..)).lb (by rw [hd.succ]; exact Nat.le_refl _)) 0 R.one).1
 
 omit F in
@@ -615,7 +615,7 @@ public theorem subFix_spec (a : A) (n d : USize) (hd : Win a n d) (hn : 1 ≤ n.
     have hc1 := val_eq_one hc0 hc
     rw [hc1, Nat.mul_one] at hlaw
     have hon := hd.add (Nat.le_refl _)
-    have hidx : (d + n).toNat < LA.size a := by rw [hon]; lia
+    have hidx : (d + n).toNat < LA.size a := by rw [hon]; lia -filterFacts
     have hlb' : LoopBound (R.uset a (d + n) R.zero hidx) d (n + 1) :=
       (hd.of_size (R.size_uset ..)).lb (by rw [hd.succ]; exact Nat.le_refl _)
     obtain ⟨i₁, i₂, i₃⟩ := incrAt_spec _ d (n + 1) hlb' 0 R.one
@@ -782,16 +782,16 @@ public def rotAt (arr : A) (n d t e : USize) (hd : Win arr n d) (ht : Win arr n 
   have htw : (t + (n - e / R.wU)).toNat = t.toNat + (n.toNat - (e / R.wU).toNat) := by
     rw [← hnw]; exact ht.add (by rw [hnw]; lia)
   have hlw : LoopBound arr (t + (n - e / R.wU)) (e / R.wU) :=
-    ⟨by rw [htw]; lia, by rw [htw]; lia⟩
+    ⟨by rw [htw]; lia -filterFacts, by rw [htw]; lia -filterFacts⟩
   F.fold2Then (e / R.wU) (negStep A (e / R.wU)) arr d (t + (n - e / R.wU)) (t + (n - e / R.wU))
     (hd.lb (by lia)) hlw hlw 0 R.zero fun a₁ h₁ c₁ =>
   have hlt : LoopBound a₁ t (n - e / R.wU) := (ht.of_size h₁).lb (by rw [hnw]; lia)
   F.fold2Then (n - e / R.wU) (decStep A (n - e / R.wU)) a₁ (d + e / R.wU) t t
     ((hd.of_size h₁).lbAt (by lia) (by rw [hnw]; lia)) hlt hlt 0
-    (R.add c₁ (R.uget a₁ (t + n) (by rw [(ht.of_size h₁).add (Nat.le_refl _), h₁]; lia)))
+    (R.add c₁ (R.uget a₁ (t + n) (by rw [(ht.of_size h₁).add (Nat.le_refl _), h₁]; lia -filterFacts)))
     fun a₂ h₂ c₂ =>
   have hd₂ := hd.of_size (h₂.trans h₁)
-  have hd₃ : Win (R.uset a₂ (d + n) R.zero (by rw [hd₂.add (Nat.le_refl _)]; lia)) n d :=
+  have hd₃ : Win (R.uset a₂ (d + n) R.zero (by rw [hd₂.add (Nat.le_refl _)]; lia -filterFacts)) n d :=
     hd₂.of_size (R.size_uset ..)
   have hl₃ := hd₃.lb (by rw [hd.succ]; exact Nat.le_refl _)
   (incrAt (R.uset a₂ (d + n) R.zero _) d (n + 1) hl₃ 0 c₂).1
@@ -845,7 +845,7 @@ public theorem rotAt_spec (arr : A) (n d t e : USize) (hd : Win arr n d)
   have htw : (t + (n - e / R.wU)).toNat = t.toNat + (n.toNat - (e / R.wU).toNat) := by
     rw [← hnw]; exact ht.add (by rw [hnw]; lia)
   have hdw := hd.add (k := e / R.wU) (by lia)
-  have hlw : LoopBound arr (t + (n - e / R.wU)) (e / R.wU) := ⟨by rw [htw]; lia, by rw [htw]; lia⟩
+  have hlw : LoopBound arr (t + (n - e / R.wU)) (e / R.wU) := ⟨by rw [htw]; lia -filterFacts, by rw [htw]; lia -filterFacts⟩
   have hs := hd.succ
   have htn := ht.add (Nat.le_refl _)
   have hB4 := four_le (R := R)
@@ -870,15 +870,15 @@ public theorem rotAt_spec (arr : A) (n d t e : USize) (hd : Win arr n d)
     0 0 1 0 (fun _ => True) (fun _ _ _ _ _ _ => trivial) (decStep_law _) a₁ (d + e / R.wU) t t
     ((hd.of_size h₁).lbAt (by lia) (by rw [hnw]; lia)) ((ht.of_size h₁).lb (by rw [hnw]; lia))
     ((ht.of_size h₁).lb (by rw [hnw]; lia)) (by rw [hdw, hnw]; lia) (by rw [hdw, hnw]; lia) 0
-    (R.add c₁ (R.uget a₁ (t + n) (by rw [htn, h₁]; lia))) trivial
+    (R.add c₁ (R.uget a₁ (t + n) (by rw [htn, h₁]; lia -filterFacts))) trivial
   rw [e₂] at P₂
   obtain ⟨-, -, p₂u, p₂v⟩ := P₂
   simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, hdw, hnw, Nat.zero_mul, Nat.one_mul,
     Nat.mul_zero] at p₂u p₂v
   -- The values, as `Nat`s.
-  have hidx : (d + n).toNat < LA.size a₂ := by rw [h₂, h₁, hd.add (Nat.le_refl _)]; lia
+  have hidx : (d + n).toNat < LA.size a₂ := by rw [h₂, h₁, hd.add (Nat.le_refl _)]; lia -filterFacts
   have hdn := hd.add (Nat.le_refl _)
-  have htv : LA.val (R.uget a₁ (t + n) (by rw [htn, h₁]; lia)) =
+  have htv : LA.val (R.uget a₁ (t + n) (by rw [htn, h₁]; lia -filterFacts)) =
       LA.val (LA.get arr (t.toNat + n.toNat)) := by
     rw [R.uget_eq, htn, p₁u _ (by lia)]
   have hTv : LimbArray.valAt arr t.toNat (n.toNat + 1) =
@@ -995,7 +995,7 @@ zero.
 -/
 @[expose, specialize]
 public def subTopAt (a : A) (n d j : USize) (hd : Win a n d) (D : L) : A :=
-  have hidx : (d + n).toNat < LA.size a := by rw [hd.add (Nat.le_refl _)]; lia
+  have hidx : (d + n).toNat < LA.size a := by rw [hd.add (Nat.le_refl _)]; lia -filterFacts
   have hd₃ : Win (R.uset a (d + n) R.zero hidx) n d := hd.of_size (R.size_uset ..)
   addBorrowAt (decrAt (R.uset a (d + n) R.zero hidx) d n (hd₃.lb (by lia)) j D) n d
     (hd₃.of_size (decrAt_spec ..).1)
@@ -1012,14 +1012,14 @@ public theorem subTopAt_spec (a : A) (n d j : USize) (hd : Win a n d) (D : L)
         LimbArray.valAt a d.toNat n.toNat + fermatW LA.w n.toNat * c := by
   have hB4 := four_le (R := R)
   have hon := hd.add (Nat.le_refl _)
-  have hidx : (d + n).toNat < LA.size a := by rw [hon]; lia
+  have hidx : (d + n).toNat < LA.size a := by rw [hon]; lia -filterFacts
   have hlb : LoopBound (R.uset a (d + n) R.zero hidx) d n :=
     ((hd.of_size (R.size_uset ..))).lb (by lia)
   dsimp only [subTopAt]
   obtain ⟨d₁, d₂, d₃⟩ := decrAt_spec (R.uset a (d + n) R.zero hidx) d n hlb j D
   rw [R.size_uset] at d₁
   have hu : ∀ i, i ≠ d.toNat + n.toNat → LA.get (R.uset a (d + n) R.zero hidx) i = LA.get a i := by
-    intro i hi; rw [R.get_uset]; simp only [hon]; split <;> lia
+    intro i hi; rw [R.get_uset]; simp only [hon]; split <;> lia -filterFacts
   have htop : LA.get (decrAt (R.uset a (d + n) R.zero hidx) d n hlb j D).1 (d.toNat + n.toNat) =
       R.zero := by
     rw [d₂ _ (.inr (by lia)), R.get_uset]; simp [hon]
@@ -1110,13 +1110,13 @@ public def rotShlAt (arr : A) (n d t e : USize) (hd : Win arr n d) (ht : Win arr
   F.fold2Then (n - e / R.wU) (shlStep A (n - e / R.wU) (R.ofUSize (e % R.wU))) arr (d + e / R.wU)
     t t (hd.lbAt (by lia) (by rw [hnw]; lia)) hlt hlt 0 R.zero fun a₁ h₁ c₁ =>
   have hlw : LoopBound a₁ (t + (n - e / R.wU)) (e / R.wU) :=
-    ⟨by rw [htw, h₁]; lia, by rw [htw]; lia⟩
+    ⟨by rw [htw, h₁]; lia -filterFacts, by rw [htw]; lia -filterFacts⟩
   F.fold2Then (e / R.wU) (negShlStep A (e / R.wU) (R.ofUSize (e % R.wU))) a₁ d
     (t + (n - e / R.wU)) (t + (n - e / R.wU)) ((hd.of_size h₁).lb (by lia)) hlw hlw 0 c₁
     fun a₂ h₂ c₂ =>
   have hd₂ := hd.of_size (h₂.trans h₁)
   have htn : (t + n).toNat < LA.size a₂ := by
-    rw [(ht.of_size (h₂.trans h₁)).add (Nat.le_refl _), h₂, h₁]; lia
+    rw [(ht.of_size (h₂.trans h₁)).add (Nat.le_refl _), h₂, h₁]; lia -filterFacts
   subTopAt a₂ n d (e / R.wU) hd₂
     (R.add c₂ (R.shl (R.uget a₂ (t + n) htn) (R.ofUSize (e % R.wU))))
 
@@ -1175,7 +1175,7 @@ public theorem rotShlAt_spec (arr : A) (n d t e : USize) (hd : Win arr n d)
   obtain ⟨a₂, h₂, c₂, e₂, hG⟩ := fold2Then_cases hG₁
   clear hG₁
   have hlw : LoopBound a₁ (t + (n - e / R.wU)) (e / R.wU) :=
-    ⟨by rw [htw, h₁, hq]; lia, by rw [htw, hq]; lia⟩
+    ⟨by rw [htw, h₁, hq]; lia -filterFacts, by rw [htw, hq]; lia -filterFacts⟩
   have P₂ := foldUInPlace2_spec (e / R.wU) (negShlStep A (e / R.wU) (R.ofUSize (e % R.wU)))
     (fun _ => 0) LA.val (2 ^ LA.val (R.ofUSize (e % R.wU))) 0 0 0
     (fun c => LA.val c ≤ 2 ^ LA.val (R.ofUSize (e % R.wU))) (negShlStep_inv _ _ hb₀ hb)
@@ -1188,7 +1188,7 @@ public theorem rotShlAt_spec (arr : A) (n d t e : USize) (hd : Win arr n d)
     Nat.zero_add] at p₂u p₂v i₂
   -- The rest, subtracted.
   have hd₂ : Win a₂ n d := hd.of_size (h₂.trans h₁)
-  have htn₂ : (t + n).toNat < LA.size a₂ := by rw [htn, h₂, h₁]; lia
+  have htn₂ : (t + n).toNat < LA.size a₂ := by rw [htn, h₂, h₁]; lia -filterFacts
   obtain ⟨s₁, s₂, s₃, br, s₄⟩ := subTopAt_spec a₂ n d (e / R.wU) hd₂
     (R.add c₂ (R.shl (R.uget a₂ (t + n) htn₂) (R.ofUSize (e % R.wU)))) (by rw [hq]; exact hw)
   dsimp only at hG

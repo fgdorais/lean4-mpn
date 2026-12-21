@@ -1145,7 +1145,7 @@ public theorem sqrtRemDC_spec (t t₂ : USize) (a : A) :
           rw [R.size_extract, hx, Nat.min_eq_left (by lia)]; lia
         refine ⟨hs, ?_⟩
         rw [valAt_shift (b := x) (lo' := 1) (n + 1) fun i hi => by
-            rw [R.get_extract _ _ _ _ (by rw [hs]; lia)]; lia,
+            rw [R.get_extract _ _ _ _ (by rw [hs]; lia)]; lia -filterFacts,
           show n + 2 = n + 1 + 1 by lia, valAt_succ x 0 (n + 1), Nat.zero_add,
           Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
           Nat.div_eq_of_lt (by have := valAt_lt x 0 1; rwa [valAt_one, Nat.mul_one] at this),
