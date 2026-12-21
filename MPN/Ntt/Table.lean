@@ -82,6 +82,8 @@ public class NttOps (A : Type) (L : outParam Type) [LA : LimbArray A L] [R : Wor
   p_pos : ∀ i, 0 < LA.val (P i)
   maxK_le : maxK ≤ 32
   lgMin_le : lgMin + 4 ≤ LA.w
+  /-- Limbs have at most `64` bits, so that bit positions of the operands fit a `USize`. -/
+  w_le : LA.w ≤ 64
   facts : ∀ i, i < count → PrimeFacts A maxK lgMin P Pinv R2 W Wi GQ GM i
   prod_gt : ∀ r, 3 ≤ r → r ≤ count → 2 ^ (lgProd * r - 1) < primeProd A P r
 

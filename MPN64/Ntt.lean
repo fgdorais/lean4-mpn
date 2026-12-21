@@ -78,6 +78,7 @@ public instance nttOps64 : MPN.NttOps UInt64Array UInt64 where
   p_pos i := by unfold nttP sel4; split <;> decide +kernel
   maxK_le := by decide +kernel
   lgMin_le := by decide +kernel
+  w_le := by decide +kernel
   facts i hi := by
     rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3) with rfl | rfl | rfl | rfl <;>
     exact ⟨⟨by decide +kernel, by decide +kernel, by decide +kernel⟩, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
