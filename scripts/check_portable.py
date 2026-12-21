@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-Checks the portability rule of `MPN32` and of the shared `MPN`: they must build wherever Lean does,
-with nothing but Lean and its runtime, which is the only reason for 32-bit limbs.
+Checks the portability rule: the package's libraries must build wherever Lean does, with nothing
+but Lean and its runtime.
 
 * No `@[extern]`, `extern c inline` or `implemented_by` in `MPN.lean`, `MPN32.lean`,
-  `MPN32Base.lean`, `MPN/` or `MPN32/` (the C of lean4-scalar-arrays below them is checked separately).
+  `MPN32Base.lean`, `MPN64.lean`, `MPN/`, `MPN32/` or `MPN64/` (the C of lean4-scalar-arrays below
+  them is checked separately).
 * The imports of `MPN32`, `MPN32Base` and `MPN`, transitively, reach no `MPN64` module (`MPN.Default`, a
   library of its own, is outside the rule).
 * Every runtime function that lean4-scalar-arrays names in an `extern` is declared in the
@@ -40,9 +41,8 @@ def strip_comments(text):
 
 
 # No foreign code in the portable sources.
-for f in ["MPN.lean", "MPN32.lean", "MPN32Base.lean", *lean_files("MPN"), *lean_files("MPN32")]:
-    if f.replace(os.sep, "/").removesuffix(".lean").replace("/", ".") in EXEMPT:
-        continue
+for f in ["MPN.lean", "MPN32.lean", "MPN32Base.lean", "MPN64.lean", *lean_files("MPN"),
+          *lean_files("MPN32"), *lean_files("MPN64")]:
     for i, line in enumerate(strip_comments(open(f, encoding="utf-8").read()).splitlines(), 1):
         if FORBIDDEN.search(line):
             errors.append(f"{f}:{i}: foreign code: {line.strip()}")
@@ -94,4 +94,4 @@ else:
 if errors:
     print("\n".join(errors))
     sys.exit(1)
-print(f"portable: {len(seen)} modules of MPN32 and MPN, no foreign code, no MPN64")
+print(f"portable: no foreign code; {len(seen)} modules of MPN32 and MPN, no MPN64")

@@ -57,7 +57,7 @@ code also trusts:
 None of the three libraries adds to that list: they have no C of their own. On 64-bit limbs, the
 high word of a product and the division of two words by one are core's `UInt64.mulHi` and
 `UInt64.divWide`, part of Lean's runtime, and carries and borrows are comparisons of words (see
-the portability rule below for `MPN32` and `MPN`).
+the portability rule below).
 
 ## Layout
 
@@ -69,13 +69,12 @@ One package, three libraries:
 | `MPN32` | `MPN32/` | `MPN.W32` | a GMP-free `Nat` on `UInt32` limbs, `MPN.W32.Nat`, in pure Lean with the full set of algorithms; see [MPN32/README.md](MPN32/README.md) |
 | `MPN64` | `MPN64/` | `MPN.W64` | `UInt64` limbs, `MPN.W64.Nat`, with the high words of products from core's `UInt64.mulHi` and `UInt64.divWide`, within a few times GMP's speed; see [MPN64/README.md](MPN64/README.md) |
 
-**Portability rule.** `MPN32` and the shared `MPN` build wherever Lean does, with nothing but Lean
-and its runtime: no `@[extern]`, `extern c inline` or `implemented_by` of their own, no import of
-`MPN64`, and in their one dependency, lean4-scalar-arrays, only the runtime's functions of `lean.h`
-in standard C. This is the only reason for 32-bit limbs, so a change that breaks it does not
-belong in them; anything faster that needs C goes in `MPN64`. CI checks it twice: by inspection
-(`scripts/check_portable.py`), and by building `MPN32` and running its tests on Linux arm64, macOS
-arm64 and Windows.
+**Portability rule.** All three libraries build wherever Lean does, with nothing but Lean and its
+runtime: no `@[extern]`, `extern c inline` or `implemented_by` of their own, and in their one
+dependency, lean4-scalar-arrays, only the runtime's functions of `lean.h` in standard C. `MPN32`
+and the shared `MPN` also import nothing of `MPN64`. CI checks it twice: by inspection
+(`scripts/check_portable.py`), and by building the whole package and running all its tests on
+Linux arm64, macOS arm64 and Windows.
 
 `MPN.Default` (the library of the same name) makes `MPN.Nat` the natural numbers on 64-bit limbs. Both
 widths build in one environment, and the tests (`lake test`) check both. The branches `main32` and
@@ -160,8 +159,8 @@ by this promise:
 
 An algorithm written and proved over `NatOps` serves both libraries with only a new instance.
 What each width keeps of its own is in its `Arch/` directory, its hand-tuned kernels (Comba's
-products, the rows of the schoolbook product and square, division by two limbs, the high words in
-C on 64-bit limbs), and in the glue between those kernels and the shared code.
+products, the rows of the schoolbook product and square, division by two limbs, the high words of
+64-bit limbs), and in the glue between those kernels and the shared code.
 
 ## Benches and tuners
 
