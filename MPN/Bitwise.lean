@@ -238,7 +238,7 @@ private theorem bit_spec (f : L → L → L) (a b : A) (n : USize) (arr : A) (hr
     refine ⟨ih₁, fun i hi => ?_, fun i hji hin => ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · by_cases e : i = j
       · subst e
         rw [ih₂ _ (.inl (by lia)), R.get_uset, hidx]

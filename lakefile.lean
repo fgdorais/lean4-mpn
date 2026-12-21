@@ -182,11 +182,8 @@ lean_lib MPN32Base where
   leanOptions := thresholdOptions32
   moreLeancArgs := marchArgs ++ #["-falign-loops=32", "-fno-unroll-loops"]
 
--- Precompiled, so that the interpreter can run the `extern c inline` functions of `MPN64.Arch.UInt`
--- in downstream files, for `#eval` and `#guard`, as lean4-scalar-arrays does for its own C.
 @[default_target]
 lean_lib MPN64 where
-  precompileModules := true
   leanOptions := thresholdOptions64
   moreLeancArgs := marchArgs ++ #["-falign-loops=64"]
 

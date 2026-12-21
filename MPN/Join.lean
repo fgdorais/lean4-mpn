@@ -47,7 +47,7 @@ public theorem JoinOK.hym {k : USize} {x : A} {xo xn : USize} {y : A} {yo yn : U
     (h : JoinOK k x xo xn y yo yn z) : LoopBound y yo (min k yn) := by
   have := toNat_minU k yn
   have := h.hy
-  exact ⟨by lia, by lia⟩
+  exact ⟨by lia -filterFacts, by lia -filterFacts⟩
 
 variable (A) in
 /-- `x βᵏ + y mod βᵏ`, in the `k + xn` zeros of `z`, by two copies. -/

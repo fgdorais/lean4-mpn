@@ -690,7 +690,7 @@ public theorem subMulFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hr'] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc] at ih₃
@@ -752,7 +752,7 @@ public theorem addVFold_spec (arr : A) (rs : USize) (v : A) (vs n : USize)
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hr'] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc] at ih₃
@@ -822,7 +822,7 @@ public abbrev WinB (w : A) (i n : USize) : Prop :=
 omit R in
 public theorem WinB.top {w : A} {i n : USize} (h : WinB w i n) :
     (i + n).toNat = i.toNat + n.toNat :=
-  USize.toNat_add_of_lt (by lia)
+  USize.toNat_add_of_lt (by lia -filterFacts)
 
 omit R in
 public theorem WinB.of_size {w w' : A} {i n : USize} (h : WinB w i n)
@@ -837,8 +837,8 @@ Adds `v` back to the window of `n + 1` limbs of `w` from limb `i`, decreasing `q
 public def addBack (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize) (hw : WinB w i n)
     (q b : L) : A × L :=
   if _h : ¬R.isZero b = true ∧ ¬R.isZero q = true then
-    F.foldThen n (addVStep v vs n hv) w i ⟨by lia, by lia⟩ 0 R.zero fun w' hw' c =>
-      have hi : (i + n).toNat < LA.size w' := by rw [hw', WinB.top hw]; lia
+    F.foldThen n (addVStep v vs n hv) w i ⟨by lia -filterFacts, by lia -filterFacts⟩ 0 R.zero fun w' hw' c =>
+      have hi : (i + n).toNat < LA.size w' := by rw [hw', WinB.top hw]; lia -filterFacts
       let top := R.uget w' (i + n) hi
       addBack (R.uset w' (i + n) (R.add top c) hi) v vs n hv i
         (WinB.of_size (WinB.of_size hw hw') (R.size_uset ..)) (R.sub q R.one)
@@ -876,7 +876,7 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
     generalize hG : addBack w v vs n hv i hw q b = G
     rw [addBack, dite_eq_left_of_eq_true (eq_true h)] at hG
     obtain ⟨a, f₁, c, e, hG⟩ := foldThen_cases hG
-    have hlb : LoopBound w i n := ⟨by lia, by lia⟩
+    have hlb : LoopBound w i n := ⟨by lia -filterFacts, by lia -filterFacts⟩
     obtain ⟨-, f₂, f₃⟩ := addVFold_spec w i v vs n hv hlb 0 R.zero
     rw [e] at f₂ f₃
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, R.val_zero, hV] at f₂ f₃
@@ -884,7 +884,7 @@ private theorem addBack_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i
     dsimp only at IH hG
     rw [hG] at IH
     have htop := WinB.top hw
-    have hti : (i + n).toNat < LA.size a := by rw [f₁, htop]; lia
+    have hti : (i + n).toNat < LA.size a := by rw [f₁, htop]; lia -filterFacts
     -- The top limb with the carry, and the carry out of the window.
     have hpt : LA.get a (i.toNat + n.toNat) = LA.get w (i.toNat + n.toNat) :=
       f₂ _ (.inr (Nat.le_refl _))
@@ -982,9 +982,9 @@ public abbrev WinB2 (w : A) (i n : USize) : Prop :=
 omit R in
 public theorem WinB2.top {w : A} {i n : USize} (h : WinB2 w i n) :
     (i + n).toNat = i.toNat + n.toNat ∧ (i + n + 1).toNat = i.toNat + n.toNat + 1 := by
-  have e : (i + n).toNat = i.toNat + n.toNat := USize.toNat_add_of_lt (by lia)
+  have e : (i + n).toNat = i.toNat + n.toNat := USize.toNat_add_of_lt (by lia -filterFacts)
   refine ⟨e, ?_⟩
-  rw [USize.toNat_add_of_lt (by rw [e, USize.toNat_one]; lia), e, USize.toNat_one]
+  rw [USize.toNat_add_of_lt (by rw [e, USize.toNat_one]; lia -filterFacts), e, USize.toNat_one]
 
 omit R in
 public theorem WinB2.of_size {w w' : A} {i n : USize} (h : WinB2 w i n)
@@ -999,9 +999,9 @@ Adds `v` back to the window of `n + 2` limbs of `w` from limb `i`, decreasing th
 public def addBack2 (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize)
     (hw : WinB2 w i n) (q₀ q₁ b : L) : A × L × L :=
   if _h : ¬R.isZero b = true ∧ ¬(R.isZero q₀ = true ∧ R.isZero q₁ = true) then
-    F.foldThen n (addVStep v vs n hv) w i ⟨by lia, by lia⟩ 0 R.zero fun w' hw' c =>
-      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', (WinB2.top hw).1]; lia
-      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', (WinB2.top hw).2]; lia
+    F.foldThen n (addVStep v vs n hv) w i ⟨by lia -filterFacts, by lia -filterFacts⟩ 0 R.zero fun w' hw' c =>
+      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', (WinB2.top hw).1]; lia -filterFacts
+      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', (WinB2.top hw).2]; lia -filterFacts
       let t₀ := R.uget w' (i + n) h₀
       let t₁ := R.uget w' (i + n + 1) h₁
       let k₀ := R.addh R.zero t₀ c
@@ -1064,7 +1064,7 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     generalize hG : addBack2 w v vs n hv i hw q₀ q₁ b = G
     rw [addBack2, dite_eq_left_of_eq_true (eq_true h)] at hG
     obtain ⟨a, f₁, c, e, hG⟩ := foldThen_cases hG
-    have hlb : LoopBound w i n := ⟨by lia, by lia⟩
+    have hlb : LoopBound w i n := ⟨by lia -filterFacts, by lia -filterFacts⟩
     obtain ⟨-, f₂, f₃⟩ := addVFold_spec w i v vs n hv hlb 0 R.zero
     rw [e] at f₂ f₃
     simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero, R.val_zero, hV] at f₂ f₃
@@ -1073,8 +1073,8 @@ private theorem addBack2_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) (
     simp only [dite_eq_ite] at IH hG
     rw [hG] at IH
     obtain ⟨ht₀, ht₁⟩ := WinB2.top hw
-    have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia
-    have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia
+    have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia -filterFacts
+    have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia -filterFacts
     have hp₀ : LA.get a (i.toNat + n.toNat) = LA.get w (i.toNat + n.toNat) :=
       f₂ _ (.inr (Nat.le_refl _))
     have hp₁ : LA.get a (i.toNat + n.toNat + 1) = LA.get w (i.toNat + n.toNat + 1) :=
@@ -1307,24 +1307,24 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
         LimbArray.valAt w i.toNat (n.toNat + 1) % LimbArray.valAt v vs.toNat n.toNat ∧
       LA.val (LA.get (divStepIn w v vs n hv v₁ v₂ dv i) (i.toNat + n.toNat)) =
         LimbArray.valAt w i.toNat (n.toNat + 1) / LimbArray.valAt v vs.toNat n.toNat := by
-  have ht := top3 hn₂ (show i.toNat + n.toNat < USize.size by lia)
+  have ht := top3 hn₂ (show i.toNat + n.toNat < USize.size by lia -filterFacts)
   generalize hG : divStepIn w v vs n hv v₁ v₂ dv i = G
   rw [divStepIn, dite_eq_left_of_eq_true (eq_true ⟨hk, hn₂⟩)] at hG
   dsimp only at hG
-  obtain ⟨q, hq, hG⟩ : ∃ q, q = qEstD A dv (R.uget w (i + n) (by rw [ht.1]; lia))
-      (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia)) (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia))
-      v₁ v₂ ∧ F.foldThen n (subMulStep v vs n hv q) w i ⟨by lia, by lia⟩ 0 R.b0
+  obtain ⟨q, hq, hG⟩ : ∃ q, q = qEstD A dv (R.uget w (i + n) (by rw [ht.1]; lia -filterFacts))
+      (R.uget w (i + (n - 1)) (by rw [ht.2.1]; lia -filterFacts)) (R.uget w (i + (n - 2)) (by rw [ht.2.2]; lia -filterFacts))
+      v₁ v₂ ∧ F.foldThen n (subMulStep v vs n hv q) w i ⟨by lia -filterFacts, by lia -filterFacts⟩ 0 R.b0
         (fun w' hw' h' =>
-          if R.eqB (R.unB h') (R.uget w' (i + n) (by rw [hw', ht.1]; lia)) then
-            R.uset w' (i + n) q (by rw [hw', ht.1]; lia)
+          if R.eqB (R.unB h') (R.uget w' (i + n) (by rw [hw', ht.1]; lia -filterFacts)) then
+            R.uset w' (i + n) q (by rw [hw', ht.1]; lia -filterFacts)
           else
-            R.uset (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia))
-              (R.unB h')) (by rw [hw', ht.1]; lia)) v vs n hv i
+            R.uset (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia -filterFacts))
+              (R.unB h')) (by rw [hw', ht.1]; lia -filterFacts)) v vs n hv i
               (WinB.of_size (WinB.of_size hk hw') (R.size_uset ..)) q R.one).1 (i + n)
-              (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia))
-              (R.unB h')) (by rw [hw', ht.1]; lia)) v vs n hv i
+              (addBack (R.uset w' (i + n) (R.sub (R.uget w' (i + n) (by rw [hw', ht.1]; lia -filterFacts))
+              (R.unB h')) (by rw [hw', ht.1]; lia -filterFacts)) v vs n hv i
               (WinB.of_size (WinB.of_size hk hw') (R.size_uset ..)) q R.one).2
-              (by rw [size_addBack, R.size_uset, hw', ht.1]; lia)) = G := ⟨_, rfl, hG⟩
+              (by rw [size_addBack, R.size_uset, hw', ht.1]; lia -filterFacts)) = G := ⟨_, rfl, hG⟩
   rw [R.uget_eq, R.uget_eq, R.uget_eq, ht.1, ht.2.1, ht.2.2] at hq
   generalize hV : LimbArray.valAt v vs.toNat n.toNat = V at hv₀ hW ⊢
   generalize hWv : LimbArray.valAt w i.toNat (n.toNat + 1) = W at hW ⊢
@@ -1350,7 +1350,7 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
     (est_bound hvn hwn (LimbArray.valAt_lt ..) (Nat.div_mul_le_self W V))
   rw [← hq] at hge
   -- The product subtracted from the low `n` limbs of the window.
-  have hr : LoopBound w i n := ⟨by lia, by lia⟩
+  have hr : LoopBound w i n := ⟨by lia -filterFacts, by lia -filterFacts⟩
   obtain ⟨a, f₁, h', e, hG⟩ := foldThen_cases hG
   obtain ⟨-, f₂, f₃⟩ := subMulFold_spec w i v vs n hv hr q 0 R.b0
   rw [e] at f₂ f₃
@@ -1366,7 +1366,7 @@ private theorem divStepIn_spec (w v : A) (vs n : USize) (hv : LoopBound v vs n) 
   have hdm := Nat.div_add_mod W V
   have hmod := Nat.mod_lt W hv₀
   have hqv : V * (W / V) ≤ V * LA.val q := Nat.mul_le_mul_left _ hge
-  have hti : (i + n).toNat < LA.size a := by rw [f₁, ht.1]; lia
+  have hti : (i + n).toNat < LA.size a := by rw [f₁, ht.1]; lia -filterFacts
   have hug : R.uget a (i + n) hti = LA.get w (i.toNat + n.toNat) := by rw [R.uget_eq, ht.1, htop]
   have hB4 := four_le (R := R)
   split at hG
@@ -1444,10 +1444,10 @@ quotient limbs there. Otherwise the window went negative and `addBack2` corrects
 public def divStep2Core (w v : A) (vs n : USize) (hv : LoopBound v vs n) (i : USize)
     (hk : WinB2 w i n) (q₀ q₁ : L) : A :=
   have ht := WinB2.top hk
-  F.foldThen2 n (subMul2Step v vs n hv q₀ q₁) w i ⟨by lia, by lia⟩ 0 R.zero R.zero
+  F.foldThen2 n (subMul2Step v vs n hv q₀ q₁) w i ⟨by lia -filterFacts, by lia -filterFacts⟩ 0 R.zero R.zero
     fun w' hw' c₀ c₁ =>
-      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', ht.1]; lia
-      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', ht.2]; lia
+      have h₀ : (i + n).toNat < LA.size w' := by rw [hw', ht.1]; lia -filterFacts
+      have h₁ : (i + n + 1).toNat < LA.size w' := by rw [hw', ht.2]; lia -filterFacts
       let t₀ := R.uget w' (i + n) h₀
       let t₁ := R.uget w' (i + n + 1) h₁
       if R.eqB c₀ t₀ && R.eqB c₁ t₁ then
@@ -1486,7 +1486,7 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
   rw [divStep2Core] at hG
   dsimp only at hG
   obtain ⟨a, f₁, c₀, c₁, e, hG⟩ := foldThen2_cases hG
-  have hr : LoopBound w i n := ⟨by lia, by lia⟩
+  have hr : LoopBound w i n := ⟨by lia -filterFacts, by lia -filterFacts⟩
   obtain ⟨-, f₂, f₃⟩ := subMul2Fold_spec w i v vs n hv hr q₀ q₁ (R.zero, R.zero)
   rw [e] at f₂ f₃
   simp only [Nat.add_zero, R.val_zero, Nat.mul_zero] at f₂ f₃
@@ -1497,8 +1497,8 @@ private theorem divStep2Core_spec (w v : A) (vs n : USize) (hv : LoopBound v vs 
     f₂ _ (.inr (Nat.le_refl _))
   have hp₁ : LA.get a (i.toNat + n.toNat + 1) = LA.get w (i.toNat + n.toNat + 1) :=
     f₂ _ (.inr (by lia))
-  have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia
-  have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia
+  have h₀ : (i + n).toNat < LA.size a := by rw [f₁, ht₀]; lia -filterFacts
+  have h₁ : (i + n + 1).toNat < LA.size a := by rw [f₁, ht₁]; lia -filterFacts
   have hu₀ : R.uget a (i + n) h₀ = LA.get w (i.toNat + n.toNat) := by rw [R.uget_eq, ht₀, hp₀]
   have hu₁ : R.uget a (i + n + 1) h₁ = LA.get w (i.toNat + n.toNat + 1) := by
     rw [R.uget_eq, ht₁, hp₁]
@@ -1676,7 +1676,7 @@ private theorem divStepIn_twice_spec (w v : A) (vs n : USize) (hv : LoopBound v 
         LimbArray.valAt w i.toNat (n.toNat + 2) / LimbArray.valAt v vs.toNat n.toNat := by
   generalize hV : LimbArray.valAt v vs.toNat n.toNat = V at hv₀ hW ⊢
   have hi₁ : (i + 1).toNat = i.toNat + 1 := by
-    rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one]
+    rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts), USize.toNat_one]
   have hWs : LimbArray.valAt w i.toNat (n.toNat + 2) = LA.val (LA.get w i.toNat) +
       2 ^ LA.w * LimbArray.valAt w (i.toNat + 1) (n.toNat + 1) := by
     rw [LimbArray.valAt_succ]
@@ -1688,7 +1688,7 @@ private theorem divStepIn_twice_spec (w v : A) (vs n : USize) (hv : LoopBound v 
       rw [Nat.mul_comm]
     lia
   obtain ⟨s₁, s₂, s₃, s₄⟩ := divStepIn_spec w v vs n hv v₁ v₂ dv (i + 1) hn₂
-    ⟨by rw [hi₁]; lia, by rw [hi₁]; lia⟩ (by rw [hV]; exact hv₀) hv₁ hv₂
+    ⟨by rw [hi₁]; lia -filterFacts, by rw [hi₁]; lia -filterFacts⟩ (by rw [hV]; exact hv₀) hv₁ hv₂
     (by rw [hi₁, hV]; exact hW₁)
   rw [hi₁] at s₂ s₃ s₄
   rw [hV] at s₃ s₄
@@ -1706,7 +1706,7 @@ private theorem divStepIn_twice_spec (w v : A) (vs n : USize) (hv : LoopBound v 
     rw [Nat.mul_comm V]
     lia
   obtain ⟨t₁, t₂, t₃, t₄⟩ := divStepIn_spec S₁ v vs n hv v₁ v₂ dv i hn₂
-    ⟨by rw [s₁]; lia, by lia⟩ (by rw [hV]; exact hv₀) hv₁ hv₂ (by rw [hV]; exact hW₂lt)
+    ⟨by rw [s₁]; lia -filterFacts, by lia -filterFacts⟩ (by rw [hV]; exact hv₀) hv₁ hv₂ (by rw [hV]; exact hW₂lt)
   rw [hV, hW₂] at t₃ t₄
   have htop : LA.get (divStepIn S₁ v vs n hv v₁ v₂ dv i) (i.toNat + n.toNat + 1) =
       LA.get S₁ (i.toNat + n.toNat + 1) := t₂ _ (.inr (by lia))
