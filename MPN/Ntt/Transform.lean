@@ -80,6 +80,66 @@ forms): `t[0] = one`, `t[s + j] = t[j] wL^(L / 4s)`.
 
 /-! ## The forward transform -/
 
+/-- Two forward levels on the entries `i0, i1, i2, i3` of a quarter, with the twiddle `z` of the
+block and `z0`, `z1` of its halves. -/
+@[inline, expose] public def fwdQuad (p pinv z z0 z1 : L) (a : A) (i0 i1 i2 i3 : USize)
+    (h0 : i0.toNat < LA.size a) (h1 : i1.toNat < LA.size a) (h2 : i2.toNat < LA.size a)
+    (h3 : i3.toNat < LA.size a) : A :=
+  let p2 := R.add p p
+  let u := red (A := A) p2 (R.uget a i0 h0)
+  let v := mont (A := A) p pinv (R.uget a i2 h2) z
+  let b0 := R.add u v
+  let b2 := R.add (R.sub u v) p2
+  let u' := red (A := A) p2 (R.uget a i1 h1)
+  let v' := mont (A := A) p pinv (R.uget a i3 h3) z
+  let b1 := R.add u' v'
+  let b3 := R.add (R.sub u' v') p2
+  let x := red (A := A) p2 b0
+  let y := mont (A := A) p pinv b1 z0
+  let x' := red (A := A) p2 b2
+  let y' := mont (A := A) p pinv b3 z1
+  let c₁ := R.uset a i0 (R.add x y) h0
+  let c₂ := R.uset c₁ i1 (R.add (R.sub x y) p2) (by rw [R.size_uset]; exact h1)
+  let c₃ := R.uset c₂ i2 (R.add x' y') (by rw [R.size_uset, R.size_uset]; exact h2)
+  R.uset c₃ i3 (R.add (R.sub x' y') p2) (by rw [R.size_uset, R.size_uset, R.size_uset]; exact h3)
+
+@[simp] public theorem size_fwdQuad (p pinv z z0 z1 : L) (a : A) (i0 i1 i2 i3 h0 h1 h2 h3) :
+    LA.size (fwdQuad p pinv z z0 z1 a i0 i1 i2 i3 h0 h1 h2 h3) = LA.size a := by
+  simp [fwdQuad, R.size_uset]
+
+public theorem fits_fwdQuad (p pinv z z0 z1 : L) (a : A) (hf : Fits a) (i0 i1 i2 i3 h0 h1 h2 h3) :
+    Fits (fwdQuad p pinv z z0 z1 a i0 i1 i2 i3 h0 h1 h2 h3) := by
+  unfold Fits; rw [size_fwdQuad]; exact hf
+
+/-- Undoes two levels on the entries `i0, i1, i2, i3` of a quarter. -/
+@[inline, expose] public def invQuad (p pinv z z0 z1 : L) (a : A) (i0 i1 i2 i3 : USize)
+    (h0 : i0.toNat < LA.size a) (h1 : i1.toNat < LA.size a) (h2 : i2.toNat < LA.size a)
+    (h3 : i3.toNat < LA.size a) : A :=
+  let p2 := R.add p p
+  let c0 := R.uget a i0 h0
+  let c1 := R.uget a i1 h1
+  let c2 := R.uget a i2 h2
+  let c3 := R.uget a i3 h3
+  let b0 := red (A := A) p2 (R.add c0 c1)
+  let b1 := mont (A := A) p pinv (R.add (R.sub c0 c1) p2) z0
+  let b2 := red (A := A) p2 (R.add c2 c3)
+  let b3 := mont (A := A) p pinv (R.add (R.sub c2 c3) p2) z1
+  let d₁ := R.uset a i0 (red (A := A) p2 (R.add b0 b2)) h0
+  let d₂ := R.uset d₁ i1 (red (A := A) p2 (R.add b1 b3)) (by rw [R.size_uset]; exact h1)
+  let d₃ := R.uset d₂ i2 (mont (A := A) p pinv (R.add (R.sub b0 b2) p2) z)
+    (by rw [R.size_uset, R.size_uset]; exact h2)
+  R.uset d₃ i3 (mont (A := A) p pinv (R.add (R.sub b1 b3) p2) z)
+    (by rw [R.size_uset, R.size_uset, R.size_uset]; exact h3)
+
+@[simp] public theorem size_invQuad (p pinv z z0 z1 : L) (a : A) (i0 i1 i2 i3 h0 h1 h2 h3) :
+    LA.size (invQuad p pinv z z0 z1 a i0 i1 i2 i3 h0 h1 h2 h3) = LA.size a := by
+  simp [invQuad, R.size_uset]
+
+public theorem fits_invQuad (p pinv z z0 z1 : L) (a : A) (hf : Fits a) (i0 i1 i2 i3 h0 h1 h2 h3) :
+    Fits (invQuad p pinv z z0 z1 a i0 i1 i2 i3 h0 h1 h2 h3) := by
+  unfold Fits; rw [size_invQuad]; exact hf
+
+
 /-- The butterflies `(a[t], a[t + m]) ↦ (u + ζ v, u - ζ v)` for `t < hi`. -/
 @[expose, specialize] public def fwdInner (p pinv z : L) (a : A) (hf : Fits a) (m hi : USize)
     (hm : hi.toNat + m.toNat ≤ LA.size a) (t : USize) : A :=
@@ -142,37 +202,16 @@ with the twiddle `z` of the block and `z0`, `z1` of its halves.
       rw [hf.add (by rw [e1]; omega), e1]
     have e3 : (t + h + h + h).toNat = t.toNat + h.toNat + h.toNat + h.toNat := by
       rw [hf.add (by rw [e2]; omega), e2]
-    let p2 := R.add p p
-    let a0 := R.uget a t (by omega)
-    let a1 := R.uget a (t + h) (by omega)
-    let a2 := R.uget a (t + h + h) (by omega)
-    let a3 := R.uget a (t + h + h + h) (by omega)
-    let u := red (A := A) p2 a0
-    let v := mont (A := A) p pinv a2 z
-    let b0 := R.add u v
-    let b2 := R.add (R.sub u v) p2
-    let u' := red (A := A) p2 a1
-    let v' := mont (A := A) p pinv a3 z
-    let b1 := R.add u' v'
-    let b3 := R.add (R.sub u' v') p2
-    let x := red (A := A) p2 b0
-    let y := mont (A := A) p pinv b1 z0
-    let x' := red (A := A) p2 b2
-    let y' := mont (A := A) p pinv b3 z1
-    let c₁ := R.uset a t (R.add x y) (by omega)
-    let c₂ := R.uset c₁ (t + h) (R.add (R.sub x y) p2) (by rw [R.size_uset]; omega)
-    let c₃ := R.uset c₂ (t + h + h) (R.add x' y') (by rw [R.size_uset, R.size_uset]; omega)
-    let c₄ := R.uset c₃ (t + h + h + h) (R.add (R.sub x' y') p2)
-      (by rw [R.size_uset, R.size_uset, R.size_uset]; omega)
-    fwd4Inner p pinv z z0 z1 c₄ ((((hf.uset ..).uset ..).uset ..).uset ..) h hi
-      (by rw [R.size_uset, R.size_uset, R.size_uset, R.size_uset]; omega) (t + 1)
+    fwd4Inner p pinv z z0 z1 (fwdQuad p pinv z z0 z1 a t (t + h) (t + h + h) (t + h + h + h)
+      (by omega) (by omega) (by omega) (by omega)) (fits_fwdQuad _ _ _ _ _ _ hf ..) h hi
+      (by rw [size_fwdQuad]; omega) (t + 1)
   else a
 termination_by hi.toNat - t.toNat
 decreasing_by rw [toNat_succ_of_lt ht]; omega
 
 @[simp] public theorem size_fwd4Inner (p pinv z z0 z1 : L) (a : A) (hf h hi hh t) :
     LA.size (fwd4Inner p pinv z z0 z1 a hf h hi hh t) = LA.size a := by
-  fun_induction fwd4Inner p pinv z z0 z1 a hf h hi hh t <;> simp_all +zetaDelta [R.size_uset]
+  fun_induction fwd4Inner p pinv z z0 z1 a hf h hi hh t <;> simp_all
 
 public theorem fits_fwd4Inner (p pinv z z0 z1 : L) (a : A) (hf h hi hh t) :
     Fits (fwd4Inner p pinv z z0 z1 a hf h hi hh t) := by
@@ -228,41 +267,17 @@ public theorem fits_fwd4Blocks (p pinv : L) (a : A) (hf tw htf h hh hhn base j h
     have e2 : (t + 1 + 1).toNat = t.toNat + 2 := by rw [hf.succ (by omega), e1]
     have e3 : (t + 1 + 1 + 1).toNat = t.toNat + 3 := by rw [hf.succ (by omega), e2]
     have e4 : (t + 1 + 1 + 1 + 1).toNat = t.toNat + 4 := by rw [hf.succ (by omega), e3]
-    let z := R.uget tw j (by omega)
-    let z0 := R.uget tw (j + j) (by omega)
-    let z1 := R.uget tw (j + j + 1) (by omega)
-    let p2 := R.add p p
-    let a0 := R.uget a t (by omega)
-    let a1 := R.uget a (t + 1) (by omega)
-    let a2 := R.uget a (t + 1 + 1) (by omega)
-    let a3 := R.uget a (t + 1 + 1 + 1) (by omega)
-    let u := red (A := A) p2 a0
-    let v := mont (A := A) p pinv a2 z
-    let b0 := R.add u v
-    let b2 := R.add (R.sub u v) p2
-    let u' := red (A := A) p2 a1
-    let v' := mont (A := A) p pinv a3 z
-    let b1 := R.add u' v'
-    let b3 := R.add (R.sub u' v') p2
-    let x := red (A := A) p2 b0
-    let y := mont (A := A) p pinv b1 z0
-    let x' := red (A := A) p2 b2
-    let y' := mont (A := A) p pinv b3 z1
-    let c₁ := R.uset a t (R.add x y) (by omega)
-    let c₂ := R.uset c₁ (t + 1) (R.add (R.sub x y) p2) (by rw [R.size_uset]; omega)
-    let c₃ := R.uset c₂ (t + 1 + 1) (R.add x' y') (by rw [R.size_uset, R.size_uset]; omega)
-    let c₄ := R.uset c₃ (t + 1 + 1 + 1) (R.add (R.sub x' y') p2)
-      (by rw [R.size_uset, R.size_uset, R.size_uset]; omega)
-    fwd4Last p pinv c₄ ((((hf.uset ..).uset ..).uset ..).uset ..) tw htf (t + 1 + 1 + 1 + 1)
-      (j + 1) (by rw [R.size_uset, R.size_uset, R.size_uset, R.size_uset]; omega)
-      (by rw [htf.succ (by omega)]; omega)
+    fwd4Last p pinv (fwdQuad p pinv (R.uget tw j (by omega)) (R.uget tw (j + j) (by omega))
+      (R.uget tw (j + j + 1) (by omega)) a t (t + 1) (t + 1 + 1) (t + 1 + 1 + 1) (by omega)
+      (by omega) (by omega) (by omega)) (fits_fwdQuad _ _ _ _ _ _ hf ..) tw htf (t + 1 + 1 + 1 + 1)
+      (j + 1) (by rw [size_fwdQuad]; omega) (by rw [htf.succ (by omega)]; omega)
   else a
 termination_by LA.size a - t.toNat
-decreasing_by simp only [R.size_uset]; omega
+decreasing_by simp only [size_fwdQuad]; omega
 
 @[simp] public theorem size_fwd4Last (p pinv : L) (a : A) (hf tw htf t j ht hj) :
     LA.size (fwd4Last p pinv a hf tw htf t j ht hj) = LA.size a := by
-  fun_induction fwd4Last p pinv a hf tw htf t j ht hj <;> simp_all +zetaDelta [R.size_uset]
+  fun_induction fwd4Last p pinv a hf tw htf t j ht hj <;> simp_all
 
 /-- The levels with blocks of length at most `2m`, two at a time. -/
 @[expose, specialize] public def fwdLevels (p pinv : L) (a : A) (hf : Fits a) (tw : A)
@@ -359,30 +374,16 @@ decreasing_by rw [size_invInner]; omega
       rw [hf.add (by rw [e1]; omega), e1]
     have e3 : (t + h + h + h).toNat = t.toNat + h.toNat + h.toNat + h.toNat := by
       rw [hf.add (by rw [e2]; omega), e2]
-    let p2 := R.add p p
-    let c0 := R.uget a t (by omega)
-    let c1 := R.uget a (t + h) (by omega)
-    let c2 := R.uget a (t + h + h) (by omega)
-    let c3 := R.uget a (t + h + h + h) (by omega)
-    let b0 := red (A := A) p2 (R.add c0 c1)
-    let b1 := mont (A := A) p pinv (R.add (R.sub c0 c1) p2) z0
-    let b2 := red (A := A) p2 (R.add c2 c3)
-    let b3 := mont (A := A) p pinv (R.add (R.sub c2 c3) p2) z1
-    let d₁ := R.uset a t (red (A := A) p2 (R.add b0 b2)) (by omega)
-    let d₂ := R.uset d₁ (t + h) (red (A := A) p2 (R.add b1 b3)) (by rw [R.size_uset]; omega)
-    let d₃ := R.uset d₂ (t + h + h) (mont (A := A) p pinv (R.add (R.sub b0 b2) p2) z)
-      (by rw [R.size_uset, R.size_uset]; omega)
-    let d₄ := R.uset d₃ (t + h + h + h) (mont (A := A) p pinv (R.add (R.sub b1 b3) p2) z)
-      (by rw [R.size_uset, R.size_uset, R.size_uset]; omega)
-    inv4Inner p pinv z z0 z1 d₄ ((((hf.uset ..).uset ..).uset ..).uset ..) h hi
-      (by rw [R.size_uset, R.size_uset, R.size_uset, R.size_uset]; omega) (t + 1)
+    inv4Inner p pinv z z0 z1 (invQuad p pinv z z0 z1 a t (t + h) (t + h + h) (t + h + h + h)
+      (by omega) (by omega) (by omega) (by omega)) (fits_invQuad _ _ _ _ _ _ hf ..) h hi
+      (by rw [size_invQuad]; omega) (t + 1)
   else a
 termination_by hi.toNat - t.toNat
 decreasing_by rw [toNat_succ_of_lt ht]; omega
 
 @[simp] public theorem size_inv4Inner (p pinv z z0 z1 : L) (a : A) (hf h hi hh t) :
     LA.size (inv4Inner p pinv z z0 z1 a hf h hi hh t) = LA.size a := by
-  fun_induction inv4Inner p pinv z z0 z1 a hf h hi hh t <;> simp_all +zetaDelta [R.size_uset]
+  fun_induction inv4Inner p pinv z z0 z1 a hf h hi hh t <;> simp_all
 
 public theorem fits_inv4Inner (p pinv z z0 z1 : L) (a : A) (hf h hi hh t) :
     Fits (inv4Inner p pinv z z0 z1 a hf h hi hh t) := by
@@ -438,34 +439,17 @@ public theorem fits_inv4Blocks (p pinv : L) (a : A) (hf tw htf h hh hhn base j h
     have e2 : (t + 1 + 1).toNat = t.toNat + 2 := by rw [hf.succ (by omega), e1]
     have e3 : (t + 1 + 1 + 1).toNat = t.toNat + 3 := by rw [hf.succ (by omega), e2]
     have e4 : (t + 1 + 1 + 1 + 1).toNat = t.toNat + 4 := by rw [hf.succ (by omega), e3]
-    let z := R.uget tw j (by omega)
-    let z0 := R.uget tw (j + j) (by omega)
-    let z1 := R.uget tw (j + j + 1) (by omega)
-    let p2 := R.add p p
-    let c0 := R.uget a t (by omega)
-    let c1 := R.uget a (t + 1) (by omega)
-    let c2 := R.uget a (t + 1 + 1) (by omega)
-    let c3 := R.uget a (t + 1 + 1 + 1) (by omega)
-    let b0 := red (A := A) p2 (R.add c0 c1)
-    let b1 := mont (A := A) p pinv (R.add (R.sub c0 c1) p2) z0
-    let b2 := red (A := A) p2 (R.add c2 c3)
-    let b3 := mont (A := A) p pinv (R.add (R.sub c2 c3) p2) z1
-    let d₁ := R.uset a t (red (A := A) p2 (R.add b0 b2)) (by omega)
-    let d₂ := R.uset d₁ (t + 1) (red (A := A) p2 (R.add b1 b3)) (by rw [R.size_uset]; omega)
-    let d₃ := R.uset d₂ (t + 1 + 1) (mont (A := A) p pinv (R.add (R.sub b0 b2) p2) z)
-      (by rw [R.size_uset, R.size_uset]; omega)
-    let d₄ := R.uset d₃ (t + 1 + 1 + 1) (mont (A := A) p pinv (R.add (R.sub b1 b3) p2) z)
-      (by rw [R.size_uset, R.size_uset, R.size_uset]; omega)
-    inv4First p pinv d₄ ((((hf.uset ..).uset ..).uset ..).uset ..) tw htf (t + 1 + 1 + 1 + 1)
-      (j + 1) (by rw [R.size_uset, R.size_uset, R.size_uset, R.size_uset]; omega)
-      (by rw [htf.succ (by omega)]; omega)
+    inv4First p pinv (invQuad p pinv (R.uget tw j (by omega)) (R.uget tw (j + j) (by omega))
+      (R.uget tw (j + j + 1) (by omega)) a t (t + 1) (t + 1 + 1) (t + 1 + 1 + 1) (by omega)
+      (by omega) (by omega) (by omega)) (fits_invQuad _ _ _ _ _ _ hf ..) tw htf (t + 1 + 1 + 1 + 1)
+      (j + 1) (by rw [size_invQuad]; omega) (by rw [htf.succ (by omega)]; omega)
   else a
 termination_by LA.size a - t.toNat
-decreasing_by simp only [R.size_uset]; omega
+decreasing_by simp only [size_invQuad]; omega
 
 @[simp] public theorem size_inv4First (p pinv : L) (a : A) (hf tw htf t j ht hj) :
     LA.size (inv4First p pinv a hf tw htf t j ht hj) = LA.size a := by
-  fun_induction inv4First p pinv a hf tw htf t j ht hj <;> simp_all +zetaDelta [R.size_uset]
+  fun_induction inv4First p pinv a hf tw htf t j ht hj <;> simp_all
 
 public theorem fits_inv4First (p pinv : L) (a : A) (hf tw htf t j ht hj) :
     Fits (inv4First p pinv a hf tw htf t j ht hj) := by
