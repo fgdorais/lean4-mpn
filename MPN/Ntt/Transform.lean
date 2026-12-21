@@ -476,6 +476,32 @@ decreasing_by split <;> simp only [size_inv4First, size_inv4Blocks] <;> omega
     LA.size (invLevels p pinv a hf tw htf m hm) = LA.size a := by
   fun_induction invLevels p pinv a hf tw htf m hm <;> (try split) <;> simp_all
 
+/--
+Undoes the levels with blocks of length more than `m` and at most `top`, two at a time, from
+`m = 1`.
+-/
+@[expose, specialize] public def invLevelsTo (p pinv : L) (a : A) (hf : Fits a) (tw : A)
+    (htf : Fits tw) (top : Nat) (m : USize) (hm : 0 < m.toNat) : A :=
+  if h4 : m.toNat + m.toNat + m.toNat + m.toNat ≤ LA.size a ∧
+      m.toNat + m.toNat + m.toNat + m.toNat ≤ top then
+    have e2 : (m + m).toNat = m.toNat + m.toNat := hf.add (by omega)
+    have e3 : (m + m + m).toNat = m.toNat + m.toNat + m.toNat := by
+      rw [hf.add (by rw [e2]; omega), e2]
+    have e4 : (m + m + m + m).toNat = m.toNat + m.toNat + m.toNat + m.toNat := by
+      rw [hf.add (by rw [e3]; omega), e3]
+    invLevelsTo p pinv (if m = 1 then inv4First p pinv a hf tw htf 0 0 (by simp) (by simp)
+      else inv4Blocks p pinv a hf tw htf m hm (by omega) 0 0 (by simp) (by simp))
+      (by split <;> simp [fits_inv4First, fits_inv4Blocks]) tw htf top (m + m + m + m) (by omega)
+  else if h2 : m.toNat + m.toNat ≤ LA.size a ∧ m.toNat + m.toNat ≤ top then
+    invBlocks p pinv a hf tw htf m hm (by omega) 0 0 (by simp) (by simp)
+  else a
+termination_by LA.size a - m.toNat
+decreasing_by split <;> simp only [size_inv4First, size_inv4Blocks] <;> omega
+
+@[simp] public theorem size_invLevelsTo (p pinv : L) (a : A) (hf tw htf top m hm) :
+    LA.size (invLevelsTo p pinv a hf tw htf top m hm) = LA.size a := by
+  fun_induction invLevelsTo p pinv a hf tw htf top m hm <;> (try split) <;> simp_all
+
 end Ntt
 
 end MPN
