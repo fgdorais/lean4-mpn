@@ -16,7 +16,7 @@ A width runs the base-generic algorithms of `MPN.Generic` on an instance `NatOps
 and its numbers are `GNat A`. A `Bridge A α` is that instance with the conversions: `toO` from
 the limbs of a number to `α`, and `ofO` from `α` back to a number, which trims. Over a bridge:
 
-* `sqrtZ`, the square root by Zimmermann's recursion (`NatOps.sqrtRemAux`, GMP's `mpn_sqrtrem`)
+* `sqrtZ`, the square root by Zimmermann's recursion (`NatOps.sqrtTopAux`, GMP's `mpn_sqrtrem`)
   on `x 4ᶜ` of `2 n` limbs with `β^(2n) ≤ 4 x 4ᶜ`, shifted back by `c` bits, with the base case
   `newtonBase`: a width's own for short numbers, and Newton's iteration (`GNat.sqrtNewton`) above;
 * `sqrtRem`, any square root with its remainder;
@@ -77,14 +77,15 @@ public theorem newtonBase_spec (small : α → α × α) (useSmall : α → Bool
     rw [b.o.val_sub _ _ (by rw [b.o.val_sqr, hS]; exact Nat.sqrt_le _), b.o.val_sqr, hS]
 
 /--
-`⌊√x⌋` for `x ≠ 0` by Zimmermann's recursion (`NatOps.sqrtRemAux`) on `N = x 4ᶜ` of `2 n` limbs
+`⌊√x⌋` for `x ≠ 0` by Zimmermann's recursion (`NatOps.sqrtTopAux`, without the remainder at the
+top) on `N = x 4ᶜ` of `2 n` limbs
 with `β^(2n) ≤ 4 N`, then `⌊√N⌋ / 2ᶜ`, with `base` for roots of up to `T` limbs.
 -/
 @[inline] public def sqrtZ (base : α → α × α) (T : Nat) (x : GNat A) : GNat A :=
   let L := GNat.log2 x
   let n := L / (2 * b.w) + 1
   let c := (2 * b.w * n - 1 - L) / 2
-  let S := (b.o.sqrtRemAux base T (b.toO (GNat.shiftLeft x (2 * c)).limbs) n).1
+  let S := b.o.sqrtTopAux base T (b.toO (GNat.shiftLeft x (2 * c)).limbs) n
   GNat.shiftRight (b.ofO S) c
 
 /-- `N = X 4ᶜ` has at most `2 n` limbs of `w` bits and `β^(2n) ≤ 4 N`, for the `n` and `c` of
@@ -136,7 +137,7 @@ public theorem toNat_sqrtZ (base : α → α × α) (T : Nat)
     rw [h] at h₁
     have := Nat.le_mul_of_pos_right x.toNat (Nat.two_pow_pos (2 * c))
     simp at h₁; lia
-  obtain ⟨i₃, -⟩ := b.o.sqrtRemAux_spec base T hbase hB2 n _ hn
+  have i₃ := b.o.sqrtTopAux_spec base T hbase hB2 n _ hn
     (by rw [hNv, hBn]; exact h₁) (by rw [hNv, hBn]; exact h₂)
   rw [GNat.toNat_shiftRight, b.toNat_ofO, i₃, hNv, sqrt_mul_four_pow]
 
