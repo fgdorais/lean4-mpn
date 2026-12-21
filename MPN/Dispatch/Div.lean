@@ -81,10 +81,12 @@ public def divN (c : DivConfig) (base : α → α → α × α) (U V : α) (n k 
 
 /--
 `U / V` as in `divN`: by `NatOps.divQMuT` when the divisor and the quotient both have `divQMu`
-limbs.
+limbs, by `NatOps.divMuT` from `divMu` limbs, and by `NatOps.divQNorm` otherwise.
 -/
 public def divQN (c : DivConfig) (base : α → α → α × α) (U V : α) (n k : Nat) : α :=
-  if c.divQMu ≤ min n k then o.divQMuT U V else (divN o c base U V n k).1
+  if c.divQMu ≤ min n k then o.divQMuT U V
+  else if c.divMu ≤ min n k then (o.divMuT U V).1
+  else o.divQNorm base c.divDC U V n k
 
 variable {o} {base : α → α → α × α}
 
@@ -109,7 +111,9 @@ public theorem divQN_spec (c : DivConfig)
   unfold divQN
   split
   · exact o.divQMuT_spec U V hV
-  · exact (divN_spec c hbase hV hVn hU).1
+  · split
+    · exact (o.divMuT_spec U V hV).1
+    · exact o.divQNorm_spec base hbase c.divDC n k U V hV hVn hU
 
 /-- The quotient of `a f / b f` is `a / b`, and the remainder `(a % b) f`. -/
 public theorem divN_scaled (c : DivConfig)

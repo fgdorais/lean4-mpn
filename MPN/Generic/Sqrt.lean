@@ -143,6 +143,21 @@ public theorem karatsuba_sqrt {B N' a₁ a₀ t q u : Nat} (ht : t = _root_.Nat.
     rw [Nat.sub_add_cancel (by lia)]
     lia
 
+/-- The quotient of `karatsuba_sqrt` is at most `B`. -/
+public theorem karatsuba_q_le {B N' a₁ t : Nat} (ht : t = _root_.Nat.sqrt N') (ha₁ : a₁ < B)
+    (hs : B ≤ 2 * t) : ((N' - t * t) * B + a₁) / (2 * t) ≤ B := by
+  have h₂ := Nat.lt_succ_sqrt N'
+  simp only [Nat.succ_eq_add_one] at h₂
+  have h₁ := Nat.sqrt_le N'
+  rw [← ht] at h₁ h₂
+  have hr : N' - t * t ≤ 2 * t := by
+    rw [Nat.add_mul, Nat.mul_add, Nat.mul_one, Nat.one_mul] at h₂; lia
+  have ht : 0 < 2 * t := by lia
+  apply (Nat.div_le_iff_le_mul_add_pred ht).2
+  have := Nat.mul_le_mul_right B hr
+  rw [Nat.mul_comm (2 * t) B] at this ⊢
+  lia
+
 /-- The three parts of `N` at `B²` and `B`. -/
 public theorem split3 (N B : Nat) : N = N / (B * B) * B * B + N / B % B * B + N % B := by
   have h1 := Nat.div_add_mod N B
@@ -365,6 +380,145 @@ public theorem sqrtRemAux_spec (base : α → α × α) (T : Nat)
         rw [o.val_add, hUv, hs2]
       refine ⟨by rw [hs1, ← e₁], ?_⟩
       rw [o.val_sub _ _ (by rw [hadd, hq₂v]; exact e₄), hadd, hq₂v, ← e₂, e₁]
+
+/--
+`⌊√N⌋` as `(o.sqrtRemAux base T N n).1`, without the remainder at the top: the top level splits off
+`l = ⌊(n - 1) / 2⌋ < n - l` limbs (one when `n = 2`), so that the remainder `u` of the division
+by `2 t` usually has more than `l` limbs; then `q ≤ B'` gives `q² ≤ u B' + a₀` with no square.
+-/
+public def sqrtTopAux (base : α → α × α) (T : Nat) (N : α) (n : Nat) : α :=
+  if n ≤ T ∨ n ≤ 1 then (base N).1
+  else
+    let l := if n ≤ 2 then 1 else (n - 1) / 2
+    let p := o.sqrtRemAux base T (o.hi (l + l) N) (n - l)
+    let X := o.join l p.2 (o.hi l N)
+    let d := o.divRem X (o.add p.1 p.1)
+    let s := o.add (o.shl l p.1) d.1
+    if o.le o.one (o.hi l d.2) then s
+    else if o.le (o.sqr d.1) (o.join l d.2 N) then s
+    else o.sub s o.one
+
+public theorem sqrtTopAux_spec (base : α → α × α) (T : Nat)
+    (hbase : ∀ N n, 1 ≤ n → (n ≤ T ∨ n ≤ 1) → o.val N < o.B ^ (2 * n) →
+      o.B ^ (2 * n) ≤ 4 * o.val N →
+      o.val (base N).1 = Nat.sqrt (o.val N) ∧
+        o.val (base N).2 = o.val N - Nat.sqrt (o.val N) * Nat.sqrt (o.val N))
+    (hB : 2 ∣ o.B) (n : Nat) : ∀ N : α, 1 ≤ n → o.val N < o.B ^ (2 * n) →
+      o.B ^ (2 * n) ≤ 4 * o.val N →
+      o.val (o.sqrtTopAux base T N n) = Nat.sqrt (o.val N) := by
+  have hBpos : ∀ m, 0 < o.B ^ m := fun _ => Nat.pow_pos (by have := o.one_lt_B; lia)
+  intro N hn hNlt hnorm
+  rw [sqrtTopAux]
+  split
+  · rename_i h
+    exact (hbase N n hn h hNlt hnorm).1
+  · rename_i h
+    dsimp only
+    generalize hl : (if n ≤ 2 then 1 else (n - 1) / 2) = l
+    have hl1 : 1 ≤ l := by split at hl <;> lia
+    have hln : l ≤ n - l := by split at hl <;> lia
+    generalize hh : n - l = h' at hln
+    have hnl : n = h' + l := by lia
+    subst hnl
+    -- `B' = Bˡ`, and the top part `N₁ = N / B'²` with its root `t`.
+    generalize hB' : o.B ^ l = B at *
+    have hB0 : 0 < B := by rw [← hB']; exact hBpos _
+    have hBB : o.B ^ (l + l) = B * B := by rw [Nat.pow_add, hB']
+    have hP : o.B ^ (2 * (h' + l)) = o.B ^ (2 * h') * (B * B) := by
+      rw [← hBB, ← Nat.pow_add]; congr 1; lia
+    have hN₁v : o.val (o.hi (l + l) N) = o.val N / (B * B) := by rw [o.val_hi, hBB]
+    -- `4 ∣ B^(2h')`, so the normalization passes to `N₁`.
+    have h4 : 4 ∣ o.B ^ (2 * h') := by
+      obtain ⟨c, hc⟩ := hB
+      refine ⟨c * c * o.B ^ (2 * h' - 2), ?_⟩
+      rw [show 2 * h' = 2 + (2 * h' - 2) by lia, Nat.pow_add, hc]
+      grind
+    obtain ⟨Q, hQ⟩ := h4
+    have hnorm₁ : o.B ^ (2 * h') ≤ 4 * (o.val N / (B * B)) := by
+      rw [hQ]
+      apply Nat.mul_le_mul_left
+      apply (Nat.le_div_iff_mul_le (Nat.mul_pos hB0 hB0)).2
+      rw [hP, hQ] at hnorm
+      have : 4 * (Q * (B * B)) ≤ 4 * o.val N := by rw [← Nat.mul_assoc]; exact hnorm
+      lia
+    have hN₁lt : o.val N / (B * B) < o.B ^ (2 * h') := by
+      apply (Nat.div_lt_iff_lt_mul (Nat.mul_pos hB0 hB0)).2
+      rw [← hP]; exact hNlt
+    obtain ⟨i₃, i₄⟩ := o.sqrtRemAux_spec base T hbase hB h' _ (by lia)
+      (by rw [hN₁v]; exact hN₁lt) (by rw [hN₁v]; exact hnorm₁)
+    rw [hN₁v] at i₃ i₄
+    generalize o.sqrtRemAux base T (o.hi (l + l) N) h' = p at i₃ i₄ ⊢
+    generalize hN₁ : o.val N / (B * B) = N₁ at i₃ i₄ hnorm₁ hN₁lt
+    generalize ht : Nat.sqrt N₁ = t at i₃ i₄
+    -- `B' ≤ 2 t`, from the normalization of the top part.
+    have hH : o.B ^ (2 * h') = o.B ^ h' * o.B ^ h' := by rw [← Nat.pow_add]; congr 1; lia
+    obtain ⟨c, hc⟩ := hB
+    have hHc : o.B ^ h' = 2 * (c * o.B ^ (h' - 1)) := by
+      rw [show h' = 1 + (h' - 1) by lia, Nat.pow_add, Nat.pow_one, hc]; grind
+    generalize hk : c * o.B ^ (h' - 1) = k at hHc
+    have htge : k ≤ t := by
+      rw [← ht]
+      apply le_sqrt_of
+      rw [hH, hHc] at hnorm₁
+      have : 2 * k * (2 * k) = 4 * (k * k) := by grind
+      lia
+    have hBt : B ≤ 2 * t := by
+      have : B ≤ o.B ^ h' := by rw [← hB']; exact Nat.pow_le_pow_right (by have := o.one_lt_B; lia) hln
+      lia
+    have ht0 : 0 < t := by
+      have : 0 < o.B ^ h' := hBpos _
+      lia
+    -- The parts `a₁` and `a₀`.
+    have hA₁v : o.val (o.lo l (o.hi l N)) = o.val N / B % B := by
+      rw [o.val_lo, o.val_hi, hB']
+    have hA₀v : o.val (o.lo l N) = o.val N % B := by rw [o.val_lo, hB']
+    -- `X = r' B' + a₁`, and its quotient and remainder by `2 t`.
+    have hXv : o.val (o.join l p.2 (o.hi l N)) = (N₁ - t * t) * B + o.val N / B % B := by
+      rw [o.val_join, hB', i₄, o.val_hi, hB']
+    generalize o.join l p.2 (o.hi l N) = X at hXv ⊢
+    generalize hXn : (N₁ - t * t) * B + o.val N / B % B = Xn at hXv
+    have h2t : o.val (o.add p.1 p.1) = 2 * t := by rw [o.val_add, i₃]; lia
+    obtain ⟨f₁, huv⟩ := o.val_divRem X (o.add p.1 p.1) (by rw [h2t]; lia)
+    rw [hXv, h2t] at f₁ huv
+    generalize o.divRem X (o.add p.1 p.1) = hd at f₁ huv ⊢
+    generalize hd.2 = u at huv ⊢
+    -- `s = t B' + q` and `U = u B' + a₀`.
+    have hsv : o.val (o.add (o.shl l p.1) hd.1) = t * B + Xn / (2 * t) := by
+      rw [o.val_add, o.val_shl, hB', i₃, f₁]
+    generalize o.add (o.shl l p.1) hd.1 = sv at hsv ⊢
+    have hUv : o.val (o.join l u N) = Xn % (2 * t) * B + o.val N % B := by
+      rw [o.val_join, hB', huv]
+    generalize o.join l u N = U at hUv ⊢
+    have hq₂v : o.val (o.sqr hd.1) = Xn / (2 * t) * (Xn / (2 * t)) := by
+      rw [o.val_sqr, f₁]
+    -- Zimmermann's step.
+    have hsplit := split3 (o.val N) B
+    rw [hN₁] at hsplit
+    obtain ⟨k₁, k₂⟩ := karatsuba_sqrt (B := B) (N' := N₁) (a₁ := o.val N / B % B)
+      (a₀ := o.val N % B) (t := t) (q := Xn / (2 * t)) (u := Xn % (2 * t)) ht.symm
+      (Nat.mod_lt _ hB0) (Nat.mod_lt _ hB0) hBt (by rw [hXn]) (by rw [hXn])
+    rw [← hsplit] at k₁ k₂
+    have hqB : Xn / (2 * t) ≤ B := by
+      rw [← hXn]; exact karatsuba_q_le ht.symm (Nat.mod_lt _ hB0) hBt
+    split
+    · rename_i hu
+      rw [o.le_iff, o.val_one, o.val_hi, huv, hB'] at hu
+      have hBu : B ≤ Xn % (2 * t) := by
+        have := (Nat.le_div_iff_mul_le hB0).1 hu; lia
+      have hq2 := Nat.mul_self_le_mul_self hqB
+      have := Nat.mul_le_mul_right B hBu
+      obtain ⟨e₁, -⟩ := k₁ (by lia)
+      rw [hsv, ← e₁]
+    · split
+      · rename_i _ hle
+        rw [o.le_iff, hq₂v, hUv] at hle
+        obtain ⟨e₁, -⟩ := k₁ hle
+        rw [hsv, ← e₁]
+      · rename_i _ hle
+        rw [o.le_iff, hq₂v, hUv] at hle
+        obtain ⟨e₁, -⟩ := k₂ (by lia)
+        rw [o.val_sub _ _ (by rw [o.val_one, hsv]; have := (k₂ (by lia)).2.2.1; lia), hsv,
+          o.val_one, ← e₁]
 
 end NatOps
 

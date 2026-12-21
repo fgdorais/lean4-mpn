@@ -501,7 +501,9 @@ def bigNatValues : List Nat :=
   x.log2 == a.log2 && (MPN.W64.Nat.sqrt x).toNat == Nat.sqrt a &&
   [0, 1, 2, 3, 7, 10].all (fun k => (x ^ k).toNat == a ^ k)
 
-#guard [2 ^ 64 + 1, 2 ^ 128 - 1, 3 ^ 50, randomBits 500 113, randomBits 3000 83].all
+-- Roots past `config.sqrtBase` limbs reach Zimmermann's top level (`sqrtTopAux`).
+#guard [2 ^ 64 + 1, 2 ^ 128 - 1, 3 ^ 50, randomBits 500 113, randomBits 3000 83,
+    randomBits 17000 71, randomBits 20000 73, 2 ^ 20000 - 1].all
   fun r => [r * r - 1, r * r, r * r + 1].all fun a =>
     (MPN.W64.Nat.sqrt (MPN.W64.Nat.ofNat a)).toNat == Nat.sqrt a
 

@@ -303,16 +303,19 @@ private theorem renderChunksW_eq (l : List UInt64) :
     funext s d
     exact pushDigitsW_eq s O.k d
 
-/-- The decimal digits of `a`, like `Nat.repr`, by chunks of `k` digits. -/
-@[expose, specialize] public def toDecimal (a : A) : String := renderChunksW A (chunksLoopW a [])
+/--
+The decimal digits of `a`, like `Nat.repr`, by chunks of `k` digits in a list: the fallback of
+`toDecimal`.
+-/
+@[expose, specialize] public def toDecimalL (a : A) : String := renderChunksW A (chunksLoopW a [])
 
-private theorem toDecimal_eq_nat (a : A) :
-    toDecimal a = renderChunks A (chunksLoop a []) := by
-  rw [toDecimal, renderChunksW_eq, chunksLoopW_eq]
+private theorem toDecimalL_eq_nat (a : A) :
+    toDecimalL a = renderChunks A (chunksLoop a []) := by
+  rw [toDecimalL, renderChunksW_eq, chunksLoopW_eq]
   rfl
 
-public theorem toDecimal_eq (a : A) : toDecimal a = Nat.repr (vA a) := by
-  rw [← String.toList_inj, Nat.toList_repr, toDecimal_eq_nat]
+public theorem toDecimalL_eq (a : A) : toDecimalL a = Nat.repr (vA a) := by
+  rw [← String.toList_inj, Nat.toList_repr, toDecimalL_eq_nat]
   by_cases hz : O.isZero a = true
   · rw [chunksLoop, dite_eq_left_of_eq_true (eq_true hz)]
     rw [O.isZero_iff] at hz
@@ -834,6 +837,370 @@ private theorem toList_digitString (s : String) (h : ∀ c ∈ s.toList, c.val �
     simp only [bne_iff_ne, ne_eq]
     rintro rfl
     exact hn hc
+
+/-! ## Limbs to decimal, into bytes
+
+`toDecimal` writes the chunks into one byte array from its end, the digits of each by word
+arithmetic, and makes the string of the bytes that it wrote without checking them: all bytes of
+the array are ASCII. This follows the decimal buffers of Kim Morrison's draft of big numbers for
+Lean core (`kim-em/lean4`, branch `bignum-refactor`).
+-/
+
+/-- Bytes that are all ASCII, so that any of their slices is valid UTF-8. -/
+public structure DigitBuf where
+  bytes : ByteArray
+  ascii : ∀ i (h : i < bytes.size), bytes[i].toNat < 128
+
+/-- The byte of a character, its value modulo `256`. -/
+@[expose] public def charByte (c : Char) : UInt8 := c.val.toUInt8
+
+/-- The digit byte `48 + d % 10`. -/
+@[inline, expose] public def digitByte (d : UInt64) : UInt8 := (d % 10 + 48).toUInt8
+
+private theorem charByte_digitChar : ∀ m, m < 10 → (charByte (Nat.digitChar m)).toNat = 48 + m := by
+  intro m hm
+  match m, hm with
+  | 0, _ | 1, _ | 2, _ | 3, _ | 4, _ | 5, _ | 6, _ | 7, _ | 8, _ | 9, _ => decide
+
+private theorem digitByte_eq (d : UInt64) :
+    digitByte d = charByte (Nat.digitChar (d.toNat % 10)) := by
+  apply UInt8.toNat_inj.1
+  rw [charByte_digitChar _ (Nat.mod_lt _ (by decide))]
+  have : d.toNat % 10 < 10 := Nat.mod_lt _ (by decide)
+  simp only [digitByte, UInt64.toNat_toUInt8, UInt64.toNat_add, UInt64.toNat_mod,
+    UInt64.reduceToNat]
+  lia
+
+private theorem getElem_uset_bytes (b : ByteArray) (i : USize) (v : UInt8) (h) (j : Nat)
+    (hj : j < (b.uset i v h).size) :
+    (b.uset i v h)[j] = if i.toNat = j then v else b[j]'(by
+      rcases b with ⟨arr⟩; simpa [ByteArray.uset, ByteArray.size] using hj) := by
+  rcases b with ⟨arr⟩
+  simp only [ByteArray.uset, Array.uset, ByteArray.getElem_eq_getElem_data, Array.getElem_set]
+
+private theorem size_uset_bytes (b : ByteArray) (i : USize) (v : UInt8) (h) :
+    (b.uset i v h).size = b.size := by
+  rcases b with ⟨arr⟩; simp [ByteArray.uset, Array.uset, ByteArray.size]
+
+private theorem toList_uset_bytes (b : ByteArray) (i : USize) (v : UInt8) (h) :
+    (b.uset i v h).data.toList = b.data.toList.set i.toNat v := by
+  rcases b with ⟨arr⟩; simp [ByteArray.uset, Array.uset]
+
+/-- Writes the digit byte of `d % 10` at `i`. -/
+@[inline, expose] public def DigitBuf.write (s : DigitBuf) (i : USize) (h : i.toNat < s.bytes.size)
+    (d : UInt64) : DigitBuf where
+  bytes := s.bytes.uset i (digitByte d) h
+  ascii := by
+    intro j hj
+    rw [getElem_uset_bytes]
+    split
+    · have : d.toNat % 10 < 10 := Nat.mod_lt _ (by decide)
+      simp only [digitByte, UInt64.toNat_toUInt8, UInt64.toNat_add, UInt64.toNat_mod,
+        UInt64.reduceToNat]
+      lia
+    · exact s.ascii _ _
+
+@[simp] private theorem size_write (s : DigitBuf) (i h d) :
+    (s.write i h d).bytes.size = s.bytes.size := size_uset_bytes ..
+
+/-- `b` doubled until it has at least `L` bytes, by appending it to itself: a copy each time. -/
+@[expose] public def doubleTo (b : ByteArray) (L : Nat) : ByteArray :=
+  if L ≤ b.size ∨ b.size = 0 then b else doubleTo (b ++ b) L
+termination_by L - b.size
+decreasing_by rw [ByteArray.size_append]; lia
+
+private theorem doubleTo_spec (b : ByteArray) (L : Nat) (hb : 0 < b.size)
+    (h48 : ∀ i (h : i < b.size), b[i] = 48) :
+    L ≤ (doubleTo b L).size ∧ ∀ i (h : i < (doubleTo b L).size), (doubleTo b L)[i] = 48 := by
+  induction b using doubleTo.induct (L := L) with
+  | case1 b h =>
+    rw [doubleTo, ite_eq_left h]
+    exact ⟨by rcases h with h | h <;> lia, h48⟩
+  | case2 b h ih =>
+    rw [doubleTo, ite_eq_right h]
+    apply ih (by rw [ByteArray.size_append]; lia)
+    intro i hi
+    by_cases hl : i < b.size
+    · rw [ByteArray.getElem_append_left hl, h48]
+    · rw [ByteArray.getElem_append_right (by lia), h48]
+
+/-- At least `L` bytes `'0'`, by `doubleTo` from one. -/
+@[expose] public def DigitBuf.zeros (L : Nat) : DigitBuf where
+  bytes := doubleTo ⟨#[48]⟩ L
+  ascii := by
+    intro i h
+    rw [(doubleTo_spec ⟨#[48]⟩ L (by decide) (fun i h => by
+      have : i = 0 := by simp [ByteArray.size] at h; lia
+      subst this; rfl)).2 i h]
+    decide
+
+/-- A byte array of ASCII bytes is valid UTF-8. -/
+public theorem isValidUTF8_of_ascii (b : ByteArray) (h : ∀ i (hi : i < b.size), b[i].toNat < 128) :
+    b.IsValidUTF8 := by
+  have hl : ∀ x ∈ b.data.toList, x.toNat < 128 := by
+    intro x hx
+    obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
+    have hi' : i < b.size := by rw [← ByteArray.size_data]; simpa using hi
+    have := h i hi'
+    rw [ByteArray.getElem_eq_getElem_data] at this
+    simpa using this
+  have hc : ∀ c ∈ b.data.toList.map Char.ofUInt8, c.val ≤ 127 := by
+    intro c hc
+    obtain ⟨x, hx, rfl⟩ := List.mem_map.1 hc
+    have := hl x hx
+    apply UInt32.le_iff_toNat_le.2
+    simp [Char.ofUInt8]; lia
+  refine .intro (b.data.toList.map Char.ofUInt8) ?_
+  rw [utf8Encode_ascii _ hc, List.map_map]
+  apply ByteArray.ext
+  simp only [List.data_toByteArray]
+  apply Array.ext'
+  symm
+  refine (List.map_congr_left (g := id) fun x hx => ?_).trans (List.map_id _)
+  have := hl x hx
+  simp only [Function.comp, Char.ofUInt8, id]
+  apply UInt8.toNat_inj.1
+  simp
+
+/-- The string of the bytes from `st` on. -/
+@[inline, expose] public def DigitBuf.toString (s : DigitBuf) (st : Nat) : String :=
+  String.ofByteArray (s.bytes.extract st s.bytes.size) (isValidUTF8_of_ascii _ (by
+    intro i hi
+    rw [ByteArray.getElem_extract]
+    exact s.ascii _ _))
+
+private theorem toString_eq (s : DigitBuf) (st : Nat) (l : List Char) (hl : ∀ c ∈ l, c.val ≤ 127)
+    (h : s.bytes.data.toList.drop st = l.map charByte) : s.toString st = String.ofList l := by
+  apply String.toByteArray_inj.1
+  rw [String.toByteArray_ofList, utf8Encode_ascii _ hl]
+  show s.bytes.extract st s.bytes.size = _
+  apply ByteArray.ext
+  simp only [ByteArray.data_extract, List.data_toByteArray]
+  apply Array.ext'
+  have hlen := congrArg List.length h
+  simp only [List.length_drop, Array.length_toList, ByteArray.size_data, List.length_map] at hlen
+  rw [Array.toList_extract, List.extract_eq_take_drop, h, List.toList_toArray,
+    List.take_of_length_le (by simp; lia)]
+  rfl
+
+/-- The `j` low digits of `d` written into `s`, the last one at `pos - 1`. -/
+@[expose] public def writeDigits (s : DigitBuf) (pos : USize) (hpos : pos.toNat ≤ s.bytes.size) :
+    (j : Nat) → j ≤ pos.toNat → UInt64 → DigitBuf
+  | 0, _, _ => s
+  | j + 1, hj, d =>
+    have h1 : (pos - 1).toNat = pos.toNat - 1 := by
+      rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by simp; lia))]; simp
+    writeDigits (s.write (pos - 1) (by lia) d) (pos - 1) (by rw [size_write]; lia) j (by lia)
+      (d / 10)
+
+@[simp] private theorem size_writeDigits (s pos hpos j hj d) :
+    (writeDigits s pos hpos j hj d).bytes.size = s.bytes.size := by
+  induction j generalizing s pos d with
+  | zero => rfl
+  | succ j ih => rw [writeDigits, ih, size_write]
+
+private theorem writeDigits_spec (s : DigitBuf) (pos : USize) (hpos) (j : Nat) (hj) (d : UInt64) :
+    (writeDigits s pos hpos j hj d).bytes.data.toList =
+      s.bytes.data.toList.take (pos.toNat - j) ++ (padDigits j d.toNat).map charByte ++
+        s.bytes.data.toList.drop pos.toNat := by
+  induction j generalizing s pos d with
+  | zero =>
+    simp only [writeDigits, Nat.sub_zero, padDigits, List.map_nil, List.append_nil]
+    exact (List.take_append_drop _ _).symm
+  | succ j ih =>
+    have h1 : (pos - 1).toNat = pos.toNat - 1 := by
+      rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by simp; lia))]; simp
+    rw [writeDigits, ih]
+    show (s.bytes.uset _ _ _).data.toList.take _ ++ _ ++ (s.bytes.uset _ _ _).data.toList.drop _ = _
+    rw [toList_uset_bytes, h1]
+    have hlen : s.bytes.data.toList.length = s.bytes.size := by simp
+    generalize s.bytes.data.toList = L at hlen ⊢
+    have hset : L.set (pos.toNat - 1) (digitByte d) =
+        L.take (pos.toNat - 1) ++ digitByte d :: L.drop pos.toNat := by
+      rw [List.set_eq_take_append_cons_drop, ite_eq_left (by lia),
+        show pos.toNat - 1 + 1 = pos.toNat by lia]
+    rw [hset, List.take_append_of_le_length (by simp; lia), List.take_take,
+      List.drop_left' (by simp; lia), padDigits, List.map_append, digitByte_eq]
+    simp only [Nat.min_def, show pos.toNat - 1 - j = pos.toNat - (j + 1) by lia,
+      show pos.toNat - (j + 1) ≤ pos.toNat - 1 by lia, ↓reduceIte, UInt64.toNat_div,
+      UInt64.reduceToNat, List.map_cons, List.map_nil, List.append_assoc, List.singleton_append]
+
+/-- The number of decimal digits of `d`, at least one. -/
+@[expose] public def numDigits (d : UInt64) : Nat := if d < 10 then 1 else numDigits (d / 10) + 1
+termination_by d.toNat
+decreasing_by
+  rw [UInt64.toNat_div]
+  have := UInt64.le_iff_toNat_le.1 (UInt64.not_lt.1 ‹_›)
+  simp at this ⊢; lia
+
+private theorem numDigits_eq (d : UInt64) : numDigits d = (Nat.toDigits 10 d.toNat).length := by
+  induction d using numDigits.induct with
+  | case1 d h =>
+    rw [numDigits, ite_eq_left h, Nat.toDigits_of_lt_base
+      (by have := UInt64.lt_iff_toNat_lt.1 h; simpa using this)]; rfl
+  | case2 d h ih =>
+    have e : (d / 10).toNat = d.toNat / 10 := by simp [UInt64.toNat_div]
+    have hle : 10 ≤ d.toNat := by
+      have := UInt64.le_iff_toNat_le.1 (UInt64.not_lt.1 h); simpa using this
+    rw [numDigits, ite_eq_right h, ih, e, Nat.toDigits_of_base_le (by decide) hle, List.length_append,
+      List.length_singleton]
+
+omit [DecOps A L] in
+private theorem ascii_digits (l : List Char) (h : ∀ c ∈ l, c.isDigit = true) :
+    ∀ c ∈ l, c.val ≤ 127 :=
+  fun c hc => isDigit_ascii (.inl (h c hc))
+
+private theorem isDigit_padDigits (m d : Nat) : ∀ c ∈ padDigits m d, c.isDigit = true := by
+  induction m generalizing d with
+  | zero => simp [padDigits]
+  | succ m ih =>
+    intro c hc
+    rw [padDigits, List.mem_append] at hc
+    rcases hc with hc | hc
+    · exact ih _ c hc
+    · rw [List.mem_singleton] at hc
+      subst hc
+      rw [Nat.isDigit_digitChar, decide_eq_true_eq]; exact Nat.mod_lt _ (by decide)
+
+private theorem kU_toUSize : (O.kU.toUSize).toNat = O.k := by
+  rw [UInt32.toNat_toUSize, O.toNat_kU]
+
+/--
+The digits of `a`, with those of the number that the bytes of `s` from `pos` on stand for after
+them: the chunks of `a` from the least significant one, each written with `k` digits ending at
+`pos`, and the top chunk with its own digits. A chunk that does not fit, which `toDecimal`'s room
+rules out, makes it write the digits of what is left by `toDecimalL`.
+-/
+@[expose, specialize] public def toDecLoop (a : A) (s : DigitBuf) (pos : USize)
+    (hpos : pos.toNat ≤ s.bytes.size) : String :=
+  let p := O.divRem a
+  let r := O.chunkWord p.2
+  if O.isZero p.1 = true then
+    let j := numDigits r
+    if h : j ≤ pos.toNat then (writeDigits s pos hpos j h r).toString (pos.toNat - j)
+    else toDecimalL a ++ s.toString pos.toNat
+  else if h : O.k ≤ pos.toNat then
+    toDecLoop p.1 (writeDigits s pos hpos O.k h r) (pos - O.kU.toUSize)
+      (by
+        rw [size_writeDigits, USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by
+          rw [kU_toUSize]; exact h)), kU_toUSize]; lia)
+  else toDecimalL a ++ s.toString pos.toNat
+termination_by vA a
+decreasing_by
+  have hq := (O.divRem_spec a).1
+  have hz : vA (O.divRem a).1 ≠ 0 := fun e => ‹¬DecOps.isZero _ = true› ((O.isZero_iff _).2 e)
+  rw [hq] at hz ⊢
+  exact Nat.div_lt_self (Nat.pos_of_ne_zero fun e => hz (by rw [e, Nat.zero_div]))
+    (Nat.one_lt_pow (by have := O.one_le_k; lia) (by decide))
+
+private theorem toDecLoop_spec (a : A) (s : DigitBuf) (pos : USize) (hpos) (R : Nat)
+    (ha : 0 < vA a) (hR : R < 10 ^ (s.bytes.size - pos.toNat))
+    (hs : s.bytes.data.toList.drop pos.toNat =
+      (padDigits (s.bytes.size - pos.toNat) R).map charByte) :
+    toDecLoop a s pos hpos = Nat.repr (10 ^ (s.bytes.size - pos.toNat) * vA a + R) := by
+  have hb : 0 < 10 ^ O.k := Nat.pow_pos (by decide)
+  induction a, s, pos, hpos using toDecLoop.induct (O := O) generalizing R with
+  | case1 a s pos hpos p r hz j h =>
+    rw [toDecLoop]
+    simp only [p, r, j] at hz h ⊢
+    rw [ite_eq_left hz, dite_eq_left h]
+    obtain ⟨hq, hr⟩ := O.divRem_spec a
+    rw [O.isZero_iff, hq] at hz
+    have hra : (O.chunkWord (O.divRem a).2).toNat = vA a := by
+      rw [O.toNat_chunkWord, hr, Nat.mod_eq_of_lt]
+      exact (Nat.div_eq_zero_iff_lt hb).1 hz
+    rw [toString_eq _ _ (Nat.toDigits 10 (10 ^ (s.bytes.size - pos.toNat) * vA a + R))
+      (ascii_digits _ fun c hc => Nat.isDigit_of_mem_toDigits (by decide) (by decide) hc)]
+    · rw [Nat.repr_eq_ofList_toDigits]
+    · have hlen : s.bytes.data.toList.length = s.bytes.size := by simp
+      rw [writeDigits_spec, List.append_assoc, List.drop_left' (by simp; lia), hs,
+        toDigits_pow_mul_add _ ha hR, ← List.map_append]
+      congr 1
+      rw [hra, numDigits_eq, hra, padDigits_eq _ _ Nat.length_toDigits_pos
+        ((Nat.length_toDigits_le_iff (by decide) Nat.length_toDigits_pos).1 (Nat.le_refl _)),
+        Nat.sub_self, List.replicate_zero, List.nil_append]
+  | case2 a s pos hpos p r hz j h =>
+    rw [toDecLoop]
+    simp only [p, r, j] at hz h ⊢
+    rw [ite_eq_left hz, dite_eq_right h]
+    apply String.toList_inj.1
+    rw [String.toList_append, toDecimalL_eq, Nat.toList_repr, toString_eq _ _ _
+      (ascii_digits _ (isDigit_padDigits _ _)) hs, String.toList_ofList, Nat.toList_repr,
+      toDigits_pow_mul_add _ ha hR]
+  | case3 a s pos hpos p r hz h ih =>
+    rw [toDecLoop]
+    simp only [p, r] at hz h ih ⊢
+    rw [ite_eq_right hz, dite_eq_left h]
+    obtain ⟨hq, hr⟩ := O.divRem_spec a
+    have hqpos : 0 < vA (O.divRem a).1 := by
+      have : vA (O.divRem a).1 ≠ 0 := fun e => hz ((O.isZero_iff _).2 e)
+      lia
+    have hsub : (pos - O.kU.toUSize).toNat = pos.toNat - O.k := by
+      rw [USize.toNat_sub_of_le _ _ (USize.le_iff_toNat_le.2 (by rw [kU_toUSize]; exact h)),
+        kU_toUSize]
+    have hm : s.bytes.size - (pos.toNat - O.k) = O.k + (s.bytes.size - pos.toNat) := by lia
+    have hrk : (O.chunkWord (O.divRem a).2).toNat < 10 ^ O.k := by
+      rw [O.toNat_chunkWord, hr]; exact Nat.mod_lt _ hb
+    rw [ih ((O.chunkWord (O.divRem a).2).toNat * 10 ^ (s.bytes.size - pos.toNat) + R) hqpos]
+    · rw [size_writeDigits, hsub, hm, Nat.pow_add, hq, O.toNat_chunkWord, hr]
+      congr 1
+      have := Nat.div_add_mod (vA a) (10 ^ O.k)
+      generalize vA a / 10 ^ O.k = q at *
+      generalize vA a % 10 ^ O.k = c at *
+      generalize 10 ^ O.k = K at *
+      generalize 10 ^ (s.bytes.size - pos.toNat) = P at *
+      rw [← this, Nat.mul_comm K P, Nat.mul_assoc, Nat.mul_comm c P, Nat.mul_add, Nat.add_assoc]
+    · rw [size_writeDigits, hsub, hm, Nat.pow_add]
+      calc _ < (_ + 1) * 10 ^ (s.bytes.size - pos.toNat) :=
+            by rw [Nat.add_mul, Nat.one_mul]; exact Nat.add_lt_add_left hR _
+        _ ≤ 10 ^ O.k * 10 ^ (s.bytes.size - pos.toNat) := Nat.mul_le_mul_right _ hrk
+    · have hlen : s.bytes.data.toList.length = s.bytes.size := by simp
+      rw [size_writeDigits, hsub, writeDigits_spec, List.append_assoc,
+        List.drop_left' (by simp; lia), hs, hm, padDigits_add _ _ _ _ hR, List.map_append]
+  | case4 a s pos hpos p hz h =>
+    rw [toDecLoop]
+    simp only [p] at hz h ⊢
+    rw [ite_eq_right hz, dite_eq_right h]
+    apply String.toList_inj.1
+    rw [String.toList_append, toDecimalL_eq, Nat.toList_repr, toString_eq _ _ _
+      (ascii_digits _ (isDigit_padDigits _ _)) hs, String.toList_ofList, Nat.toList_repr,
+      toDigits_pow_mul_add _ ha hR]
+
+/--
+The decimal digits of `a`, like `Nat.repr`, by chunks of `k` digits (`toDecLoop`), written into
+room for `n w / ⌊k log₂ 10⌋ + 1` chunks of `a`'s `n` limbs of `w` bits.
+-/
+@[expose, specialize] public def toDecimal (a : A) : String :=
+  if O.isZero a = true then "0"
+  else
+    let s := DigitBuf.zeros (O.k * (LA.size a * LA.w / (O.k * 3321928 / 1000000) + 1))
+    if h : s.bytes.size < USize.size then
+      toDecLoop a s s.bytes.size.toUSize (by
+        rw [USize.toNat_ofNat_of_lt' h]; exact Nat.le_refl _)
+    else toDecimalL a
+
+public theorem toDecimal_eq (a : A) : toDecimal a = Nat.repr (vA a) := by
+  by_cases hz : O.isZero a = true
+  · rw [toDecimal, ite_eq_left hz]
+    rw [O.isZero_iff] at hz
+    rw [hz]
+    apply String.toList_inj.1
+    rw [Nat.toList_repr, Nat.toDigits_zero]
+    rfl
+  · rw [toDecimal, ite_eq_right hz]
+    simp only []
+    split
+    · rename_i h
+      have ha : 0 < vA a := by
+        have : vA a ≠ 0 := fun e => hz ((O.isZero_iff _).2 e); lia
+      rw [toDecLoop_spec a _ _ _ 0 ha
+        (by rw [USize.toNat_ofNat_of_lt' h, Nat.sub_self]; exact Nat.pow_pos (by decide))
+        (by rw [USize.toNat_ofNat_of_lt' h, Nat.sub_self, padDigits, List.map_nil]
+            apply List.drop_of_length_le
+            rw [Array.length_toList, ByteArray.size_data]
+            exact Nat.le_refl _)]
+      rw [USize.toNat_ofNat_of_lt' h, Nat.sub_self, Nat.pow_zero, Nat.one_mul, Nat.add_zero]
+    · exact toDecimalL_eq a
 
 /-! ## Divide and conquer
 
