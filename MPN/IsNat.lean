@@ -275,7 +275,10 @@ private theorem length_bytes (s : String) : (bytes s).length = s.utf8ByteSize :=
   simp only [bytes, Array.length_toList]; rfl
 
 private theorem isDigitB_iff (b : UInt8) : b - 48 < 10 ↔ 48 ≤ b ∧ b ≤ 57 := by
-  revert b; decide
+  rw [UInt8.lt_iff_toNat_lt, UInt8.le_iff_toNat_le, UInt8.le_iff_toNat_le, UInt8.toNat_sub]
+  have := b.toNat_lt
+  simp only [UInt8.reduceToNat]
+  lia
 
 /-- The automaton on digits: state `1` from any state but `2`, when there is one. -/
 private theorem foldl_digits (l : List UInt8) (hl : ∀ b ∈ l, 48 ≤ b ∧ b ≤ 57) (q : UInt8)

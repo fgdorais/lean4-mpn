@@ -250,13 +250,13 @@ public theorem LoopBound.of_uset {arr : UInt64Array} {rs n : USize} (hr : LoopBo
 public theorem LoopBound.toNat_add {arr : UInt64Array} {rs n j : USize} (hr : LoopBound arr rs n)
     (h : j < n) : (rs + j).toNat = rs.toNat + j.toNat := by
   have := USize.lt_iff_toNat_lt.1 h
-  exact USize.toNat_add_of_lt (by lia)
+  exact USize.toNat_add_of_lt (by lia -filterFacts)
 
 public theorem LoopBound.uset_bound {arr : UInt64Array} {rs n j : USize}
     (hr : LoopBound arr rs n) (h : j < n) : (rs + j).toNat < arr.size := by
   have := USize.lt_iff_toNat_lt.1 h
   rw [hr.toNat_add h]
-  lia
+  lia -filterFacts
 
 public theorem uget_eq_getElem! (a : UInt64Array) (i : USize) (h : i.toNat < a.size) :
     a.uget i h = a[i.toNat]! := by
@@ -527,7 +527,7 @@ private theorem rangeLoop_eq {β : Type} (n : USize)
   if h : j < n then
     arr.foldlInPlaceRangeThen (rs + j) (n - j) (by
         have h₀ := USize.lt_iff_toNat_lt.1 h
-        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia) b
+        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia -filterFacts) b
       (fun k hk x b => f (j + k) (toNat_shift h hk).2 x b) g
   else g arr rfl b
 
@@ -542,7 +542,7 @@ private theorem rangeLoop_eq {β : Type} (n : USize)
   if h : j < n then
     arr.foldlInPlaceRangeWith2AccThen (rs + j) (n - j) (by
         have h₀ := USize.lt_iff_toNat_lt.1 h
-        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia) b₁ b₂
+        rw [hr.toNat_add h, USize.toNat_sub_of_le _ _ (USize.le_of_lt h)]; lia -filterFacts) b₁ b₂
       (fun k hk x c₁ c₂ => f (j + k) (toNat_shift h hk).2 x c₁ c₂) g
   else g arr rfl b₁ b₂
 
@@ -783,7 +783,7 @@ public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
   unB h := h
   b0 := 0
   addC x y c := (x + y + c, UInt64.addh (UInt64.addh 0 x y) (x + y) c)
-  subC x y c := (x - y - c, UInt64.subb (UInt64.subb 0 x y) (x - y) c)
+  subC x y c := (x - y - c, UInt64.subh (UInt64.subh 0 x y) (x - y) c)
   addDiffC v x y z c := (v + x + c - 2 - y - z, UInt64.addDiffh v x y z c)
   copyIn d o s so n := s.copySlice so d o n
   subMul2B := subMul2W
@@ -847,9 +847,9 @@ public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
     rw [decide_eq_true_iff, UInt64.lt_iff_toNat_lt]
   val_subC x y c := by
     show (x - y - c).toNat + y.toNat + c.toNat =
-      x.toNat + 2 ^ 64 * (UInt64.subb (UInt64.subb 0 x y) (x - y) c).toNat
+      x.toNat + 2 ^ 64 * (UInt64.subh (UInt64.subh 0 x y) (x - y) c).toNat
     have := x.toNat_lt; have := y.toNat_lt; have := c.toNat_lt
-    simp only [UInt64.toNat_subb, UInt64.toNat_sub, UInt64.toNat_zero]
+    simp only [UInt64.toNat_subh, UInt64.toNat_sub, UInt64.toNat_zero]
     generalize x.toNat = x at *
     generalize y.toNat = y at *
     generalize c.toNat = c at *

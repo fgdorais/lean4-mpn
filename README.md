@@ -51,12 +51,12 @@ code also trusts:
 
 - Lean's compiler and runtime;
 - lean4-scalar-arrays, whose arrays' primitives are implemented in C and whose fast loops replace
-  their Lean models by `implemented_by`;
-- the five `extern c inline` functions of `MPN64/Arch/UInt.lean`: the high words of sums,
-  differences and products and the division of two words by one, in `__uint128_t`, each next to
-  the Lean definition it replaces.
+  their Lean models by `implemented_by`.
 
-The shared `MPN` adds nothing to that list.
+None of the libraries adds to that list: they have no C of their own. On 64-bit limbs, the
+high word of a product and the division of two words by one are core's `UInt64.mulHi` and
+`UInt64.divWide`, part of Lean's runtime, and carries and borrows are comparisons of words (see
+the rule "Generic first" below).
 
 ## Layout
 
@@ -65,16 +65,16 @@ One package, two libraries:
 | library | directory | namespace | contents |
 |---|---|---|---|
 | `MPN` | `MPN/` | `MPN` | the part that does not depend on the width of a limb: the classes of limb arrays (`LimbArray`, `WordArray`, …), their generic kernels, the Karatsuba, Toom and FFT products, the generic division, square root, gcd and radix conversion (`NatOps`), and `GNat` |
-| `MPN64` | `MPN64/` | `MPN.W64` | `UInt64` limbs, `MPN.W64.Nat`, with the high words of sums and products in inline C (`__uint128_t`), within a few times GMP's speed; see [MPN64/README.md](MPN64/README.md) |
+| `MPN64` | `MPN64/` | `MPN.W64` | `UInt64` limbs, `MPN.W64.Nat`, with the high words of products from core's `UInt64.mulHi` and `UInt64.divWide`, within a few times GMP's speed; see [MPN64/README.md](MPN64/README.md) |
 
 **Generic first.** Whatever does not need the width of a limb goes in `MPN`, over the classes
 (`LimbArray`, `WordArray`, `NatOps`, …) rather than on `UInt64`, and `MPN` builds wherever Lean
 does, with nothing but Lean and its runtime: no `@[extern]`, `extern c inline` or `implemented_by`
 of its own, no import of `MPN64`, and in its one dependency, lean4-scalar-arrays, only the
-runtime's functions of `lean.h` in standard C. `MPN64` keeps only what needs 64-bit limbs or C:
-its `Arch/` kernels, its instances of the classes and the glue between them. So limbs of another
-width, or a build without C, need new instances and kernels, not a new copy of the algorithms. CI
-checks the rule by inspection (`scripts/check_portable.py`).
+runtime's functions of `lean.h` in standard C. `MPN64` keeps only what needs 64-bit limbs: its
+`Arch/` kernels, its instances of the classes and the glue between them, and it has no C of its
+own either. So limbs of another width need new instances and kernels, not a new copy of the
+algorithms. CI checks the rule by inspection (`scripts/check_portable.py`).
 
 `MPN.Default` (the library of the same name) makes `MPN.Nat` the natural numbers on 64-bit limbs.
 CI builds the package and runs its tests on Linux x86-64 and arm64, macOS arm64 and Windows.
@@ -100,10 +100,10 @@ rev = "v1.1.0"
 then `import MPN.Default` for `MPN.Nat`, or `import MPN64` for the rest of `MPN.W64`. The
 thresholds are options of the library, with the prefix `w64_`, for example `options = { march = "native", w64_mulKaratsuba = "48" }`; `lakefile.lean` lists them.
 
-`MPN64` computes the high words of its limbs in inline C, so it is built with `precompileModules`,
-as lean4-scalar-arrays is, and Lake loads the compiled code whenever a file that imports it runs
-`#eval` or `#guard`. This works in the editor, with `lake build` and with `lake lean`, but not with
-a bare `lake env lean`.
+`#eval` and `#guard` run the libraries in any file that imports them. Their only C is
+lean4-scalar-arrays', which is built with `precompileModules`, so Lake loads it for the
+interpreter: this works in the editor, with `lake build` and with `lake lean`, but not with a bare
+`lake env lean`.
 
 ```
 lake build                     # the libraries and the tests

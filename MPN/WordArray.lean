@@ -68,13 +68,13 @@ public abbrev LoopBound (arr : A) (rs n : USize) : Prop :=
 public theorem LoopBound.toNat_add {arr : A} {rs n j : USize} (hr : LoopBound arr rs n)
     (h : j < n) : (rs + j).toNat = rs.toNat + j.toNat := by
   have := USize.lt_iff_toNat_lt.1 h
-  exact USize.toNat_add_of_lt (by lia)
+  exact USize.toNat_add_of_lt (by lia -filterFacts)
 
 public theorem LoopBound.uset_bound {arr : A} {rs n j : USize} (hr : LoopBound arr rs n)
     (h : j < n) : (rs + j).toNat < LA.size arr := by
   have := USize.lt_iff_toNat_lt.1 h
   rw [hr.toNat_add h]
-  lia
+  lia -filterFacts
 
 /-- The same bounds on an array of the same size. -/
 public theorem LoopBound.of_size {arr arr' : A} {rs n : USize} (hr : LoopBound arr rs n)
@@ -538,7 +538,7 @@ public theorem foldUInPlace2_spec {β : Type} (n : USize)
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hri]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hX, hY] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc,
@@ -1352,7 +1352,7 @@ public theorem foldUInPlace3R_spec {β : Type} (n : USize)
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hri]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hX, hY, hZ] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc,

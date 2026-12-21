@@ -7,9 +7,11 @@ correct against `Nat`. This is the library `MPN64` (namespace `MPN.W64`); `MPN` 
 not depend on the width of a limb (finite sums, polynomials, the kernels over `WordArray` and the
 base-generic algorithms of `MPN.Generic`), which it imports. The module names below are in `MPN64/`.
 
-The high words of 64-bit sums, differences and products are inline C with `__uint128_t`, so the
-library builds only for 64-bit targets whose C compiler has that type, such as the clang that
-comes with Lean.
+The high word of a 64-bit product and the division of two words by one are core's `UInt64.mulHi`
+and `UInt64.divWide`, which Lean's runtime implements with `__uint128_t` where the C compiler has
+it and portably otherwise; carries and borrows are comparisons of the wrapped words, such as
+`x + y < x`, which C compilers turn into the carry flag. So the library is plain Lean, with no C of
+its own, and the interpreter runs it.
 
 ## Operations
 
@@ -58,8 +60,7 @@ width, over the class `WinOps` of residue operations.
   `@[csimp]` lemma or a continuation, to `foldUInPlaceThen` or `foldUInPlace2Then`, which `@[csimp]`
   lemmas in turn replace with lean4-scalar-arrays' in-place folds (`foldlInPlaceRangeThen`,
   `foldlInPlace2Then`). Those make the array exclusive once and then store without checks. The
-  library has no `implemented_by` of its own; the inline C of the high words in `MPN64.Arch.UInt`
-  is the only code outside Lean.
+  library has no `implemented_by` and no C of its own.
 
 ## Building
 

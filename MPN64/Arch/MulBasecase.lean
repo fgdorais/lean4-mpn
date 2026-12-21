@@ -409,20 +409,20 @@ private theorem MulBound.toNat_row {arr : UInt64Array} {rs : USize} {a b : USlic
     (hr : MulBound arr rs a.size.toNat b.size.toNat) {i : USize} (h : i < b.size) :
     (rs + i).toNat = rs.toNat + i.toNat := by
   have := USize.lt_iff_toNat_lt.1 h
-  exact USize.toNat_add_of_lt (by lia)
+  exact USize.toNat_add_of_lt (by lia -filterFacts)
 
 private theorem MulBound.toNat_top {arr : UInt64Array} {rs : USize} {a b : USlice}
     (hr : MulBound arr rs a.size.toNat b.size.toNat) {i : USize} (h : i < b.size) :
     (rs + i + a.size).toNat = rs.toNat + i.toNat + a.size.toNat := by
   have := USize.lt_iff_toNat_lt.1 h
-  rw [USize.toNat_add_of_lt (by rw [hr.toNat_row h]; lia), hr.toNat_row h]
+  rw [USize.toNat_add_of_lt (by rw [hr.toNat_row h]; lia -filterFacts), hr.toNat_row h]
 
 private theorem MulBound.row {arr : UInt64Array} {rs : USize} {a b : USlice}
     (hr : MulBound arr rs a.size.toNat b.size.toNat) {i : USize} (h : i < b.size) :
     LoopBound arr (rs + i) a.size := by
   have := USize.lt_iff_toNat_lt.1 h
   rw [LoopBound, hr.toNat_row h]
-  constructor <;> lia
+  constructor <;> lia -filterFacts
 
 public theorem size_addMul1Loop (arr : UInt64Array) (rs : USize) (a : USlice) (n : USize)
     (hn : n ≤ a.size) (hr : LoopBound arr rs n) (x : UInt64) (j : USize) (c : UInt64) :
@@ -446,7 +446,7 @@ def mulBasecaseLoop (arr : UInt64Array) (rs : USize) (a b : USlice)
     mulBasecaseLoop (p.1.uset (rs + i + a.size) p.2 (by
         rw [size_addMul1Loop, hr.toNat_top h]
         have := USize.lt_iff_toNat_lt.1 h
-        lia))
+        lia -filterFacts))
       rs a b (by simp only [MulBound, size_uset, p, size_addMul1Loop]; exact hr) (i + 1)
   else
     arr
@@ -489,7 +489,7 @@ continuation, so that it is never boxed, and the row returns the array with its 
       ⟨arr'.uset (rs + i + a.size) c (by
           rw [h', hr.toNat_top h]
           have := USize.lt_iff_toNat_lt.1 h
-          lia), by rw [size_uset, h']⟩
+          lia -filterFacts), by rw [size_uset, h']⟩
 
 private theorem mulRowK_eq (arr : UInt64Array) (rs : USize) (a b : USlice)
     (hr : MulBound arr rs a.size.toNat b.size.toNat) (i : USize) (h : i < b.size) :
@@ -500,7 +500,7 @@ private theorem mulRowK_eq (arr : UInt64Array) (rs : USize) (a b : USlice)
           b[i] 0 0).2 (by
           rw [size_addMul1Loop, hr.toNat_top h]
           have := USize.lt_iff_toNat_lt.1 h
-          lia) := by
+          lia -filterFacts) := by
   rw [mulRowK, addMul1LoopK_eq (hk := size_addMul1Loop ..)]
 
 /-! ### Two rows per pass -/
@@ -517,7 +517,7 @@ private theorem MulBound.toNat_top₂ {arr : UInt64Array} {rs : USize} {a b : US
     (rs + i + a.size + 1).toNat = rs.toNat + i.toNat + a.size.toNat + 1 := by
   have := USize.lt_iff_toNat_lt.1 h'
   rw [USize.toNat_add_one_of_lt h] at this
-  rw [USize.toNat_add_of_lt (by rw [hr.toNat_top h, USize.toNat_one]; lia), hr.toNat_top h,
+  rw [USize.toNat_add_of_lt (by rw [hr.toNat_top h, USize.toNat_one]; lia -filterFacts), hr.toNat_top h,
     USize.toNat_one]
 
 /-- The two carries of a pair of rows into the two limbs above it. -/
@@ -527,8 +527,8 @@ private theorem MulBound.toNat_top₂ {arr : UInt64Array} {rs : USize} {a b : US
     {arr'' : UInt64Array // arr''.size = arr.size} :=
   have h₁ := USize.lt_iff_toNat_lt.1 h'
   have h₀ := USize.toNat_add_one_of_lt h
-  ⟨(arr'.uset (rs + i + a.size) c₀ (by rw [hs, hr.toNat_top h]; lia)).uset (rs + i + a.size + 1) c₁
-      (by rw [size_uset, hs, hr.toNat_top₂ h h']; lia),
+  ⟨(arr'.uset (rs + i + a.size) c₀ (by rw [hs, hr.toNat_top h]; lia -filterFacts)).uset (rs + i + a.size + 1) c₁
+      (by rw [size_uset, hs, hr.toNat_top₂ h h']; lia -filterFacts),
     by rw [size_uset, size_uset, hs]⟩
 
 /--
@@ -647,9 +647,9 @@ public def mulBasecase (r a b : USlice) : UInt64Array :=
     let p := mul1Loop r.array r.start a a.size (USize.le_iff_toNat_le.2 (Nat.le_refl _))
       (r.loopBound h.2.1) (b[(0 : USize)]'h.1) 0 0
     mulBasecaseLoop2 (p.1.uset (r.start + a.size) p.2 (by
-        rw [size_mul1Loop, USize.toNat_add_of_lt (by lia)]
+        rw [size_mul1Loop, USize.toNat_add_of_lt (by lia -filterFacts)]
         have := USize.lt_iff_toNat_lt.1 h.1
-        lia))
+        lia -filterFacts))
       r.start a b (by simp only [MulBound, size_uset, p, size_mul1Loop]; exact hr) 1
   else
     r.array
@@ -686,20 +686,20 @@ private theorem mulBasecaseLoop_spec (arr : UInt64Array) (rs : USize) (a b : USl
     · rw [ih₃ (by lia)]
       -- The new row: the limbs below it, the row itself, and its carry.
       have hlow : (p.1.uset (rs + i + a.size) p.2 (by
-            rw [size_addMul1Loop, htop]; lia)).valAt rs.toNat i.toNat =
+            rw [size_addMul1Loop, htop]; lia -filterFacts)).valAt rs.toNat i.toNat =
           arr.valAt rs.toNat i.toNat :=
         UInt64Array.valAt_congr _ fun k _ hk => by
           rw [getElem!_uset, htop]
           simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia, ↓reduceIte]
           exact hp₂ k (by lia)
       have hrow' : (p.1.uset (rs + i + a.size) p.2 (by
-            rw [size_addMul1Loop, htop]; lia)).valAt (rs.toNat + i.toNat) a.size.toNat =
+            rw [size_addMul1Loop, htop]; lia -filterFacts)).valAt (rs.toNat + i.toNat) a.size.toNat =
           p.1.valAt (rs.toNat + i.toNat) a.size.toNat :=
         UInt64Array.valAt_congr _ fun k _ hk => by
           rw [getElem!_uset, htop]
           simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia, ↓reduceIte]
       have htop' : (p.1.uset (rs + i + a.size) p.2 (by
-            rw [size_addMul1Loop, htop]; lia))[rs.toNat + i.toNat + a.size.toNat]! = p.2 := by
+            rw [size_addMul1Loop, htop]; lia -filterFacts))[rs.toNat + i.toNat + a.size.toNat]! = p.2 := by
         rw [getElem!_uset, htop]
         simp
       rw [show a.size.toNat + (i.toNat + 1) = i.toNat + (a.size.toNat + 1) by lia,
@@ -860,7 +860,7 @@ public theorem getElem!_mulBasecase (r a b : USlice) (k : Nat)
   · rename_i h
     have hr := mulBound_of r a b h.2
     have ht : (r.start + a.size).toNat = r.start.toNat + a.size.toNat :=
-      USize.toNat_add_of_lt (by lia)
+      USize.toNat_add_of_lt (by lia -filterFacts)
     rw [(mulBasecaseLoop2_spec ..).2.1 k (by rw [USize.toNat_one]; lia),
       getElem!_uset, ht]
     simp only [show ¬(r.start.toNat + a.size.toNat = k) by have := USize.lt_iff_toNat_lt.1 h.1; lia,
@@ -879,7 +879,7 @@ public theorem valAt_mulBasecase (r a b : USlice) (hb : 0 < b.size)
   have hb' := USize.lt_iff_toNat_lt.1 hb
   have hm := mulBound_of r a b h.2
   have ht : (r.start + a.size).toNat = r.start.toNat + a.size.toNat :=
-    USize.toNat_add_of_lt (by lia)
+    USize.toNat_add_of_lt (by lia -filterFacts)
   rw [mulBasecase]
   simp only [h, and_self, ↓reduceDIte]
   obtain ⟨-, hp₂, hp₃⟩ := mul1Loop_spec r.array r.start a a.size
@@ -893,7 +893,7 @@ public theorem valAt_mulBasecase (r a b : USlice) (hb : 0 < b.size)
       (r.loopBound h.2.1) (b[(0 : USize)]'hb) 0 0).1.uset (r.start + a.size)
         (mul1Loop r.array r.start a a.size (USize.le_iff_toNat_le.2 (Nat.le_refl _))
           (r.loopBound h.2.1) (b[(0 : USize)]'hb) 0 0).2 (by
-        rw [size_mul1Loop, ht]; lia)).valAt r.start.toNat a.size.toNat =
+        rw [size_mul1Loop, ht]; lia -filterFacts)).valAt r.start.toNat a.size.toNat =
       (mul1Loop r.array r.start a a.size (USize.le_iff_toNat_le.2 (Nat.le_refl _))
         (r.loopBound h.2.1) (b[(0 : USize)]'hb) 0 0).1.valAt r.start.toNat a.size.toNat :=
     UInt64Array.valAt_congr _ fun k _ hk => by

@@ -157,7 +157,7 @@ private theorem lsh_spec (a : A) (ao : USize) (s : L) (hs₀ : 0 < LA.val s) (hs
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc] at ih₃
       rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, hv, ← hx, Nat.mul_succ, Nat.pow_add]
@@ -239,7 +239,7 @@ private theorem cp_spec (a : A) (ao n : USize) (ha : LoopBound a ao n) (arr : A)
     refine ⟨ih₁, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc] at ih₃
       have hv' : LA.val (LA.get (foldUInPlace n (cpStep A a ao n ha)
@@ -332,7 +332,7 @@ private theorem rsh_spec (a : A) (ao : USize) (s : L) (hs₀ : 0 < LA.val s) (hs
     refine ⟨ih₁, fun i hi => ?_, ih₃, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc] at ih₄
       rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, hv, ← hx]
@@ -386,7 +386,7 @@ omit R F in
 public theorem bound_pred {arr : A} {ro m : USize} (hr : LoopBound arr ro m) (hm : 0 < m) :
     LoopBound arr ro (m - 1) := by
   have := toNat_pred' hm
-  exact ⟨by lia, by lia⟩
+  exact ⟨by lia -filterFacts, by lia -filterFacts⟩
 
 omit R F in
 public theorem top_idx {arr : A} {ro m : USize} (hr : LoopBound arr ro m) (hm : 0 < m)

@@ -149,7 +149,7 @@ public theorem msFold_spec (x y : A) (a b : L) (ha : LA.val a < 2 ^ C.cb) (hb : 
     refine ⟨ih₁, fun i hi => ?_, ?_, ih₄⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc] at ih₃
       rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, LimbArray.valAt_succ, hv,
@@ -209,7 +209,7 @@ public theorem maFold_spec (x y : A) (a b : L) (ha : LA.val a < 2 ^ C.cb) (hb : 
     refine ⟨ih₁, fun i hi => ?_, ?_, ih₄⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hidx]
-      split <;> lia
+      split <;> lia -filterFacts
     · obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc] at ih₃
       rw [hk, LimbArray.valAt_succ, LimbArray.valAt_succ, LimbArray.valAt_succ, hv,

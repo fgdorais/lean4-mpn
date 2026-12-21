@@ -23,12 +23,16 @@ jobs:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      # The bench links GMP for its `mpn` column, which Lean's toolchain no longer ships.
+      - name: install GMP
+        run: sudo apt-get install -y libgmp-dev
+
       - name: build
         uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865 # v1.6.1
         with:
           auto-config: false
           build: true
-          build-args: "bench64"
+          build-args: "-K gmp=/usr/lib/x86_64-linux-gnu/libgmp.a bench64"
 
       # Shared runners are noisy and their machines vary, so these numbers are a sanity check, not
       # the ones in BENCH.md. The tables go into the run's summary, the raw output into the log

@@ -199,11 +199,11 @@ private theorem diag_spec (a : USlice) (n : USize) (hn : n.toNat ≤ a.size.toNa
 private theorem MulBound.toNat_add {arr : UInt64Array} {rs : USize} {n : Nat}
     (hr : MulBound arr rs n n) {i : USize} (hi : i.toNat ≤ n) :
     (rs + i).toNat = rs.toNat + i.toNat :=
-  USize.toNat_add_of_lt (by lia)
+  USize.toNat_add_of_lt (by lia -filterFacts)
 
 private theorem MulBound.toNat_one {arr : UInt64Array} {rs : USize} {n : Nat}
     (hr : MulBound arr rs n n) {i : USize} (hi : i.toNat < n) : (i + 1).toNat = i.toNat + 1 := by
-  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one]
+  rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts), USize.toNat_one]
 
 /--
 Row `i` of `sqrRowsLoop` by `addMul1LoopK`: the carry goes to its limb inside the continuation,
@@ -213,13 +213,13 @@ so that it is never boxed, and the row returns the array with its size.
     (hr : MulBound arr rs a.size.toNat a.size.toNat) (i : USize) (hi : i.toNat ≤ a.size.toNat)
     (h : i + 1 < a.size) (hi' : i.toNat < a.size.toNat) : {arr' : UInt64Array // arr'.size = arr.size} :=
   addMul1LoopK arr.size arr rfl (rs + i) a a.size (USize.le_iff_toNat_le.2 (Nat.le_refl _))
-    (by rw [LoopBound, hr.toNat_add hi]; constructor <;> lia)
+    (by rw [LoopBound, hr.toNat_add hi]; constructor <;> lia -filterFacts)
     (a[i]'(USize.lt_iff_toNat_lt.2 hi')) (i + 1) 0 fun arr' h' c =>
       ⟨arr'.uset (rs + i + a.size) c (by
-          rw [h', USize.toNat_add_of_lt (by rw [hr.toNat_add hi]; lia), hr.toNat_add hi]
+          rw [h', USize.toNat_add_of_lt (by rw [hr.toNat_add hi]; lia -filterFacts), hr.toNat_add hi]
           have := USize.lt_iff_toNat_lt.1 h
           rw [hr.toNat_one hi'] at this
-          lia), by rw [size_uset, h']⟩
+          lia -filterFacts), by rw [size_uset, h']⟩
 
 private theorem sqrRowK_eq (arr : UInt64Array) (rs : USize) (a : USlice)
     (hr : MulBound arr rs a.size.toNat a.size.toNat) (i : USize) (hi : i.toNat ≤ a.size.toNat)
@@ -242,7 +242,7 @@ def sqrRowsLoop (arr : UInt64Array) (rs : USize) (a : USlice)
   if h : i + 1 < a.size then
     have hi' : i.toNat < a.size.toNat := by
       have := USize.lt_iff_toNat_lt.1 h
-      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one] at this
+      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts), USize.toNat_one] at this
       lia
     let p := sqrRowK arr rs a hr i hi h hi'
     sqrRowsLoop p.1 rs a (by simp only [MulBound, p.2]; exact hr) (i + 1)
@@ -272,12 +272,12 @@ private theorem sqrRowsLoop_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     have hI₂ := USize.lt_iff_toNat_lt.1 h
     rw [hI₁] at hI₂
     have htop : (rs + i + a.size).toNat = rs.toNat + i.toNat + a.size.toNat := by
-      rw [USize.toNat_add_of_lt (by rw [hrow]; lia), hrow]
+      rw [USize.toNat_add_of_lt (by rw [hrow]; lia -filterFacts), hrow]
     obtain ⟨hp₁, hp₂, hp₃⟩ := addMul1Loop_spec arr (rs + i) a a.size
       (USize.le_iff_toNat_le.2 (Nat.le_refl _))
-      (by rw [LoopBound, hrow]; constructor <;> lia) (a[i]'(USize.lt_iff_toNat_lt.2 hi')) (i + 1) 0
+      (by rw [LoopBound, hrow]; constructor <;> lia -filterFacts) (a[i]'(USize.lt_iff_toNat_lt.2 hi')) (i + 1) 0
     simp only [hrow, hI₁, UInt64.toNat_zero, Nat.add_zero] at hp₂ hp₃
-    have e := sqrRowK_eq arr rs a hr i hi h hi' (by rw [LoopBound, hrow]; constructor <;> lia)
+    have e := sqrRowK_eq arr rs a hr i hi h hi' (by rw [LoopBound, hrow]; constructor <;> lia -filterFacts)
       (by rw [hp₁, htop]; lia)
     simp only [show p = sqrRowK arr rs a hr i hi h hi' from rfl] at ih
     obtain ⟨ih₁, ih₂, ih₃⟩ := ih
@@ -292,19 +292,19 @@ private theorem sqrRowsLoop_spec (arr : UInt64Array) (rs : USize) (a : USlice)
     · rw [ih₃ (by lia)]
       generalize hp : addMul1Loop arr (rs + i) a a.size _ _ _ (i + 1) 0 = p at *
       -- The new row: the limbs below it, the row itself, and its carry.
-      have hlow : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia)).valAt rs.toNat
+      have hlow : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia -filterFacts)).valAt rs.toNat
           (2 * i.toNat + 1) = arr.valAt rs.toNat (2 * i.toNat + 1) :=
         UInt64Array.valAt_congr _ fun k _ hk => by
           rw [getElem!_uset, htop]
           simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia, ↓reduceIte]
           exact hp₂ k (by lia)
-      have hrow' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia)).valAt
+      have hrow' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia -filterFacts)).valAt
           (rs.toNat + i.toNat + (i.toNat + 1)) (a.size.toNat - (i.toNat + 1)) =
           p.1.valAt (rs.toNat + i.toNat + (i.toNat + 1)) (a.size.toNat - (i.toNat + 1)) :=
         UInt64Array.valAt_congr _ fun k _ hk => by
           rw [getElem!_uset, htop]
           simp only [show ¬(rs.toNat + i.toNat + a.size.toNat = k) by lia, ↓reduceIte]
-      have htop' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia))[rs.toNat + i.toNat +
+      have htop' : (p.1.uset (rs + i + a.size) p.2 (by rw [hp₁, htop]; lia -filterFacts))[rs.toNat + i.toNat +
           a.size.toNat]! = p.2 := by
         rw [getElem!_uset, htop]
         simp
@@ -548,7 +548,7 @@ def sqrRowsLoop2 (arr : UInt64Array) (rs : USize) (a : USlice)
   if h : i + 1 < a.size then
     have hi' : i.toNat < a.size.toNat := by
       have := USize.lt_iff_toNat_lt.1 h
-      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia), USize.toNat_one] at this
+      rw [USize.toNat_add_of_lt (by rw [USize.toNat_one]; lia -filterFacts), USize.toNat_one] at this
       lia
     if h' : i + 1 + 1 < a.size then
       let p := sqrRow2K arr rs a hr i hi' h'

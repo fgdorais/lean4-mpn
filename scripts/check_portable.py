@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Checks the portability rule of the shared `MPN`: it must build wherever Lean does, with nothing
-but Lean and its runtime, so that a library on limbs of another width, or without C, can be built
-on it again.
+Checks the portability rule: the libraries must build wherever Lean does, with nothing but Lean
+and its runtime, and the shared `MPN` must not depend on `MPN64`, so that a library on limbs of
+another width can be built on it again.
 
-* No `@[extern]`, `extern c inline` or `implemented_by` in `MPN.lean` or `MPN/` (the C of
-  lean4-scalar-arrays below it is checked separately).
+* No `@[extern]`, `extern c inline` or `implemented_by` in `MPN.lean`, `MPN/`, `MPN64.lean` or
+  `MPN64/` (the C of lean4-scalar-arrays below them is checked separately).
 * The imports of `MPN`, transitively, reach no `MPN64` module (`MPN.Default`, a library of its own,
   is outside the rule).
 * Every runtime function that lean4-scalar-arrays names in an `extern` is declared in the
@@ -41,7 +41,7 @@ def strip_comments(text):
 
 
 # No foreign code in the portable sources.
-for f in ["MPN.lean", *lean_files("MPN")]:
+for f in ["MPN.lean", "MPN64.lean", *lean_files("MPN"), *lean_files("MPN64")]:
     if f.replace(os.sep, "/").removesuffix(".lean").replace("/", ".") in EXEMPT:
         continue
     for i, line in enumerate(strip_comments(open(f, encoding="utf-8").read()).splitlines(), 1):
@@ -95,4 +95,4 @@ else:
 if errors:
     print("\n".join(errors))
     sys.exit(1)
-print(f"portable: {len(seen)} modules of MPN, no foreign code, no MPN64")
+print(f"portable: {len(seen)} modules of MPN without MPN64, no foreign code in MPN or MPN64")

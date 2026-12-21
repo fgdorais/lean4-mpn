@@ -108,10 +108,9 @@ Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
 
 ## Generic limbs
 
-- [ ] **Keep the algorithms generic** (the rule "Generic first" of the README), so that 32-bit or
-  C-free limbs can come back as instances: new code in `MPN` over the classes, not on `UInt64`.
-  What `MPN64` still holds that is not tied to its width or its C is a candidate to move into
-  `MPN`. The `UInt32` helpers in `MPN` (`MPN/WordH.lean`, `UInt32.log2Fast` in `MPN/Log2.lean`)
+- [ ] **Keep the algorithms generic** (the rule "Generic first" of the README), so that 32-bit
+  limbs can come back as instances: new code in `MPN` over the classes, not on `UInt64`. What
+  `MPN64` still holds that is not tied to its width is a candidate to move into `MPN`. The `UInt32` helpers in `MPN` (`MPN/WordH.lean`, `UInt32.log2Fast` in `MPN/Log2.lean`)
   stay for such a width. `MPN32` in the 1.x releases is the model of a second width.
 
 ## Tuning
