@@ -75,6 +75,7 @@ public instance nttOps64 : MPN.NttOps UInt64Array UInt64 where
   GQ := nttGarnerQ
   GM := nttGarnerM
   count_le := by decide +kernel
+  p_pos i := by unfold nttP sel4; split <;> decide +kernel
   maxK_le := by decide +kernel
   lgMin_le := by decide +kernel
   facts i hi := by

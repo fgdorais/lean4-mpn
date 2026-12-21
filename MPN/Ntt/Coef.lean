@@ -266,7 +266,7 @@ public theorem NttPrime.subpp (o c : L) (ho : LA.val o < 2 * LA.val p)
   have := LA.val_lt o; have := LA.val_lt c
   have e : LA.val (R.add (R.add (R.sub o c) p) p) = LA.val o + 2 * LA.val p - LA.val c := by
     rw [R.val_add, R.val_add, R.val_sub]
-    simp only [Nat.mod_add_mod, Nat.add_mod_mod]
+    simp only [Nat.mod_add_mod]
     rw [show LA.val o + (2 ^ LA.w - LA.val c) + LA.val p + LA.val p =
         (LA.val o + 2 * LA.val p - LA.val c) + 2 ^ LA.w * 1 by omega,
       Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]

@@ -79,9 +79,14 @@ public class NttOps (A : Type) (L : outParam Type) [LA : LimbArray A L] [R : Wor
   GQ : Nat → L
   GM : Nat → Nat → L
   count_le : count ≤ 4
+  p_pos : ∀ i, 0 < LA.val (P i)
   maxK_le : maxK ≤ 32
   lgMin_le : lgMin + 4 ≤ LA.w
   facts : ∀ i, i < count → PrimeFacts A maxK lgMin P Pinv R2 W Wi GQ GM i
   prod_gt : ∀ r, 3 ≤ r → r ≤ count → 2 ^ (lgProd * r - 1) < primeProd A P r
+
+public instance NttOps.neZero {A L : Type} [LA : LimbArray A L] [R : WordArray A L] [N : NttOps A L]
+    (i : Nat) : NeZero (LA.val (N.P i)) :=
+  ⟨by have := N.p_pos i; omega⟩
 
 end MPN
