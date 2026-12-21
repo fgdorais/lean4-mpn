@@ -10,6 +10,7 @@ public import MPN32.Arch.SqrBasecase
 public import MPN.Toom.Ops
 public import MPN.Toom.Kernels
 public import MPN32.Arch.UIntArray
+public import MPN32.Ntt
 public import MPN32.Basic
 
 /-!
