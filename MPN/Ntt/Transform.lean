@@ -78,6 +78,10 @@ forms): `t[0] = one`, `t[s + j] = t[j] wL^(L / 4s)`.
     (by unfold Fits; rw [R.size_uset, R.size_zeros]; exact h) 1
     (by simp) 0
 
+@[simp] public theorem size_twTable (p pinv one wL : L) (k : Nat) (half : USize) (h h1) :
+    LA.size (twTable (A := A) p pinv one wL k half h h1) = half.toNat := by
+  simp [twTable, R.size_uset, R.size_zeros]
+
 /-! ## The forward transform -/
 
 /-- Two forward levels on the entries `i0, i1, i2, i3` of a quarter, with the twiddle `z` of the
