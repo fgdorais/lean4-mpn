@@ -1,5 +1,8 @@
 # MPN32: 32-bit limbs
 
+**Legacy.** `MPN64` (`MPN.Nat`, from `MPN.Default`) is now plain Lean too and is the choice on
+every platform. `MPN32` is kept building and tested for legacy setups, but gets no further tuning.
+
 Pure Lean: no C of its own and nothing of `MPN64`, so that it builds on every platform Lean
 supports (the portability rule of the [README](../README.md), checked by
 `scripts/check_portable.py` and by CI builds on Linux arm64, macOS arm64 and Windows).
