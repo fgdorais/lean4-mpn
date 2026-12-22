@@ -12,13 +12,13 @@ Apple M2 and on an AMD Ryzen 5 5600X (M2 / Ryzen):
 
 | operation | 64 limbs (4 Kbit) | 256 (16 Kbit) | 1024 (64 Kbit) | 4096 (256 Kbit) | 16384 (1 Mbit) |
 |---|---:|---:|---:|---:|---:|
-| product `a * b` | 2.7× / 2.0× | 2.6× / 2.2× | 2.9× / 2.3× | 3.7× / 2.5× | 3.4× / 2.4× |
-| square `a * a` | 2.0× / 1.7× | 2.0× / 2.1× | 2.6× / 2.5× | 3.6× / 2.4× | 3.1× / 2.3× |
-| division (`2n` by `n` limbs) | 1.7× / 1.3× | 2.3× / 1.9× | 2.8× / 2.2× | 3.1× / 2.6× | 2.8× / 1.9× |
-| square root | 2.8× / 3.4× | 1.9× / 1.7× | 2.3× / 2.0× | 2.6× / 2.2× | 3.3× / 2.6× |
-| gcd | 1.6× / 2.1× | 2.0× / 1.8× | 2.6× / 1.6× | 2.7× / 2.2× | 2.9× / 2.3× |
-| to a decimal string | 3.8× / 4.6× | 3.6× / 3.6× | 3.7× / 3.3× | 3.9× / 3.2× | 4.0× / 3.3× |
-| from a decimal string | 2.9× / 2.3× | 2.3× / 2.1× | 2.7× / 3.1× | 3.3× / 2.8× | 3.3× / 2.6× |
+| product `a * b` | 2.4× / 2.0× | 2.5× / 2.2× | 1.6× / 1.9× | 1.2× / 1.4× | 1.4× / 1.6× |
+| square `a * a` | 2.0× / 1.8× | 2.1× / 2.1× | 1.7× / 2.1× | 1.4× / 1.4× | 1.5× / 1.7× |
+| division (`2n` by `n` limbs) | 1.7× / 1.3× | 1.9× / 1.6× | 2.3× / 1.9× | 2.4× / 2.4× | 1.8× / 1.5× |
+| square root | 2.8× / 3.3× | 1.9× / 1.7× | 2.2× / 1.9× | 2.5× / 2.2× | 2.4× / 2.3× |
+| gcd | 1.6× / 2.0× | 1.6× / 1.7× | 1.8× / 1.6× | 2.4× / 2.1× | 2.2× / 2.0× |
+| to a decimal string | 3.5× / 4.3× | 3.4× / 3.4× | 3.6× / 3.2× | 3.2× / 3.0× | 3.0× / 2.9× |
+| from a decimal string | 2.8× / 2.2× | 2.2× / 2.0× | 2.8× / 2.8× | 2.6× / 2.7× | 2.0× / 2.0× |
 
 Lean's `Nat` no longer uses GMP since lean4#16240: its arithmetic is written in Lean, on 32-bit
 digits, with Karatsuba products. Against it, the time of `Nat`'s operation divided by the
@@ -26,21 +26,21 @@ library's (M2 / Ryzen; below 1×, `Nat` is faster):
 
 | operation | 64 limbs | 256 | 1024 | 4096 | 16384 |
 |---|---:|---:|---:|---:|---:|
-| product `a * b` | 0.9× / 1.1× | 1.0× / 1.2× | 1.3× / 1.5× | 1.7× / 2.0× | 3.4× / 3.9× |
-| square `a * a` | 1.6× / 1.9× | 1.8× / 1.9× | 1.9× / 2.2× | 2.5× / 2.9× | 5.2× / 6.0× |
-| division (quotient), against `/` | 1.6× / 1.7× | 1.7× / 1.8× | 2.2× / 2.6× | 3.0× / 3.4× | 6.0× / 6.9× |
-| square root, against `Nat.sqrt` | 11× / 9.2× | 35× / 35× | 52× / 62× | 56× / 65× | 70× / 82× |
-| gcd, against `Nat.gcd` | 21× / 19× | 23× / 25× | 26× / 34× | 54× / 53× | 110× / 110× |
-| to a decimal string, against `Nat.repr` | 2.2× / 1.3× | 2.0× / 1.4× | 1.9× / 1.6× | 2.0× / 2.0× | 2.2× / 2.4× |
-| from a decimal string, against `String.toNat?` | 3.6× / 3.5× | 3.0× / 2.7× | 2.1× / 1.7× | 1.7× / 1.9× | 2.2× / 2.5× |
+| product `a * b` | 1.0× / 1.1× | 1.1× / 1.3× | 2.3× / 1.9× | 4.9× / 3.5× | 8.2× / 5.9× |
+| square `a * a` | 1.6× / 1.8× | 1.7× / 2.0× | 2.9× / 2.5× | 6.5× / 4.9× | 11× / 8.3× |
+| division (quotient), against `/` | 1.6× / 1.8× | 2.1× / 2.2× | 2.6× / 3.1× | 3.8× / 3.8× | 9.2× / 8.9× |
+| square root, against `Nat.sqrt` | 11× / 9.5× | 35× / 36× | 52× / 63× | 59× / 67× | 93× / 93× |
+| gcd, against `Nat.gcd` | 21× / 20× | 28× / 25× | 36× / 35× | 60× / 54× | 146× / 124× |
+| to a decimal string, against `Nat.repr` | 2.4× / 1.4× | 2.1× / 1.4× | 2.0× / 1.7× | 2.3× / 2.2× | 2.8× / 2.8× |
+| from a decimal string, against `String.toNat?` | 3.7× / 3.6× | 2.9× / 2.8× | 2.1× / 1.8× | 2.2× / 2.0× | 3.6× / 3.1× |
 
-The fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`, Lean
-`nightly-2026-12-14` (which has lean4#16240) and GMP 6.3.0 linked with the lakefile's `gmp`
-option, at `8720a4d` with its proofs ported to the nightly (the same code): on an Apple M2 under macOS 27.2 with Homebrew's GMP, and on an AMD Ryzen 5
-5600X (Zen 3) under Pop!\_OS 24.04 (Linux 7.2) with Ubuntu's, pinned to one core with `taskset`,
-on 2026-12-14. The sizes are those of each operand (of the divisor for division).
-[MPN64/BENCH.md](MPN64/BENCH.md) and [MPN32/BENCH.md](MPN32/BENCH.md) have every operation and
-size, and how to run the benches.
+The fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`, Lean `v4.38.0-rc2`
+(whose `Nat` has lean4#16240) and GMP 6.3.0 linked with the lakefile's `gmp` option, at `977a93e`:
+on an Apple M2 under macOS 27.2 with Homebrew's GMP, and on an AMD Ryzen 5 5600X (Zen 3) under
+Pop!\_OS 24.04 (Linux 7.2) with Ubuntu's, pinned to one core with `taskset`, on 2026-12-21. The
+sizes are those of each operand (of the divisor for division).
+[MPN64/BENCH.md](MPN64/BENCH.md) has every operation and size, and how to run the benches;
+[MPN32/BENCH.md](MPN32/BENCH.md) keeps the 32-bit tables of 2026-11, when `Nat` was GMP's.
 
 ## What is proved, and what is trusted
 
@@ -116,7 +116,8 @@ interpreter: this works in the editor, with `lake build` and with `lake lean`, b
 ```
 lake build                     # the libraries and the tests
 lake test
-lake build bench64 tune64      # the executables, which `lake build` does not build
+lake build -K gmp=<libgmp.a> bench64 tune64   # the executables, which `lake build` does not build;
+                               # the benches link GMP for their `mpn` column (see lakefile.lean)
 .lake/build/bin/bench64        # see MPN64/BENCH.md; bench32 and MPN32/BENCH.md for 32-bit limbs
 .lake/build/bin/tune64         # the thresholds for this machine
 ```
