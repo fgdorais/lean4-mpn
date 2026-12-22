@@ -9,6 +9,7 @@ public import MPN.LehmerStep
 public import MPN.Generic.Sqrt
 public import MPN.Generic.HGCD
 public import MPN.Generic.GcdExt
+public import MPN.Generic.PowMod
 
 /-!
 # From `GNat` to `NatOps` and back
@@ -22,6 +23,8 @@ the limbs of a number to `α`, and `ofO` from `α` back to a number, which trims
   `newtonBase`: a width's own for short numbers, and Newton's iteration (`GNat.sqrtNewton`) above;
 * `sqrtRem`, any square root with its remainder;
 * `hgcd`, one reduction by half-gcd of the top third of the limbs (`NatOps.hgcdReduceP`);
+* `gcdExt`, the extended greatest common divisor (`NatOps.gcdExt`);
+* `powMod`, modular powers (`NatOps.powModO`);
 
 and `lehmer`, Lehmer's step (`LehmerStep.lehmerStep`) on the limbs of two numbers.
 -/
@@ -314,6 +317,24 @@ public theorem gcdExt_spec (base : Nat → α → α → Mat2 α × α × α)
     exact h'
   · rw [b.toNat_ofO, b.toNat_ofO]
     exact h
+
+/-! ## Modular powers -/
+
+/-- `xᵉ mod m`: on words by `NatOps.natPowMod`, otherwise by `NatOps.powModO`. -/
+@[inline] public def powMod (x : GNat A) (e : Nat) (m : GNat A) : GNat A :=
+  match m with
+  | .small v => GNat.ofNat (NatOps.natPowMod x.toNat e v.toNat)
+  | _ => b.ofO (b.o.powModO (b.toO x.limbs) e (b.toO m.limbs))
+
+public theorem toNat_powMod (x : GNat A) (e : Nat) (m : GNat A) (hm : 0 < m.toNat) :
+    (b.powMod x e m).toNat = x.toNat ^ e % m.toNat := by
+  unfold powMod
+  split
+  · rename_i v
+    rw [GNat.toNat_ofNat, NatOps.natPowMod_spec _ _ _ (by rwa [GNat.toNat_small] at hm),
+      GNat.toNat_small]
+  · rw [b.toNat_ofO, b.o.val_powModO _ _ _ (by rwa [b.val_toO, GNat.val_limbs]), b.val_toO,
+      b.val_toO, GNat.val_limbs, GNat.val_limbs]
 
 end Bridge
 
