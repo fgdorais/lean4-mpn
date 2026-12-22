@@ -90,11 +90,12 @@ On a shared cloud x86-64 core (noisy), time of one call against GMP 6.3's:
 | `mpz_gcd` | 90 / 110 ns | 1.1 / 0.7 µs | 5.8 / 3.7 µs | 223 / 204 µs | 20 / 14 ms |
 | `mpz_get_str` (base 10) | 30 / 50 ns | 0.44 / 0.18 µs | 1.7 / 0.9 µs | 84 / 38 µs | 6.2 / 2.6 ms |
 
-`mpz_powm` with operands of the modulus's size takes 1 µs against 0.4 µs at 64 bits, 60–80 µs
-against 2 µs at 128 bits, 1.2 ms against 0.3 ms at 1024 bits, 5 ms against 2.5 ms at 2048 bits
-and 28 ms against 16–21 ms at 4096 bits (timings on a noisy cloud machine). Odd moduli use
-Montgomery's reduction, as GMP does, but that saves only 7–9% over division here: the rest of the
-gap is in the inner multiply-add loops. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. `mpq_add` of operands with
+`mpz_powm` with operands of the modulus's size and an odd modulus takes 1 µs against 0.4 µs at
+64 bits, 10 µs against 1.8 µs at 128 bits, 86 µs against 9 µs at 256 bits, 0.24 ms against
+0.044 ms at 512 bits, 1.2 ms against 0.28 ms at 1024 bits, 7 ms against 2.6 ms at 2048 bits and
+51 ms against 16–21 ms at 4096 bits (timings on a noisy cloud machine). Odd moduli use
+Montgomery's reduction, in place below 64 limbs and in words for two limbs; even moduli reduce
+by division, 2–6 times slower than odd ones below 1024 bits. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. `mpq_add` of operands with
 numerators and denominators of 64, 1024 and 4096 bits takes 0.4, 11 and 61 µs against 0.13, 3.7
 and 21 µs, `mpq_mul` 0.4, 18 and 107 µs against 0.18, 7 and 47 µs. Small numbers pay for an
 allocation per result and the shim's calls.
