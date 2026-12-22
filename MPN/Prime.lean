@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MPN.NatGcd
+public import MPN.Generic.Lucas
 
 /-!
 # Primality tests
@@ -55,14 +56,6 @@ public def isSPRP (n a : Nat) : Bool :=
   let s := twoAdic (n - 1)
   let d := (n - 1) / 2 ^ s
   a ^ d % n == 1 || (List.range s).any fun r => a ^ (d * 2 ^ r) % n == n - 1
-
-/-- The Lucas sequences `(Uₖ, Vₖ)` of `P` and `Q`: `U₀ = 0`, `U₁ = 1`, `V₀ = 2`, `V₁ = P`, and
-`Xₖ₊₂ = P Xₖ₊₁ - Q Xₖ`. -/
-public def lucas (P Q : Int) : Nat → Int × Int
-  | 0 => (0, 2)
-  | 1 => (1, P)
-  | k + 2 => (P * (lucas P Q (k + 1)).1 - Q * (lucas P Q k).1,
-      P * (lucas P Q (k + 1)).2 - Q * (lucas P Q k).2)
 
 /-- Whether `n` is a strong Lucas probable prime for `P = 1` and `Q = (1 - D) / 4`, for odd `n`:
 `n + 1 = d 2ˢ` with `d` odd, and `U_d ≡ 0` or `V_(d 2ʳ) ≡ 0 (mod n)` for some `r < s`. -/
@@ -182,117 +175,6 @@ public theorem trialPrime_iff (n : Nat) : trialPrime n = true ↔ IsPrime n := b
       have := Nat.le_of_mul_le_mul_left this (by lia)
       lia
 
-/-! ## Lucas sequences -/
-
-section Lucas
-variable (P Q : Int)
-
-@[simp] theorem lucas_zero : lucas P Q 0 = (0, 2) := rfl
-@[simp] theorem lucas_one : lucas P Q 1 = (1, P) := rfl
-theorem lucas_fst_add_two (k : Nat) :
-    (lucas P Q (k + 2)).1 = P * (lucas P Q (k + 1)).1 - Q * (lucas P Q k).1 := rfl
-theorem lucas_snd_add_two (k : Nat) :
-    (lucas P Q (k + 2)).2 = P * (lucas P Q (k + 1)).2 - Q * (lucas P Q k).2 := rfl
-
-/-- One step: `2Uₖ₊₁ = P Uₖ + Vₖ` and `2Vₖ₊₁ = D Uₖ + P Vₖ`, with `D = P² - 4Q`. -/
-theorem lucas_succ (k : Nat) :
-    2 * (lucas P Q (k + 1)).1 = P * (lucas P Q k).1 + (lucas P Q k).2 ∧
-      2 * (lucas P Q (k + 1)).2 = (P * P - 4 * Q) * (lucas P Q k).1 + P * (lucas P Q k).2 := by
-  induction k using Nat.strongRecOn with
-  | ind k ih =>
-    match k, ih with
-    | 0, _ => simp; grind
-    | 1, _ =>
-      show 2 * (P * 1 - Q * 0) = P * 1 + P ∧ 2 * (P * P - Q * 2) = (P * P - 4 * Q) * 1 + P * P
-      constructor <;> grind
-    | k + 2, ih =>
-      obtain ⟨a₁, b₁⟩ := ih (k + 1) (by lia)
-      obtain ⟨a₀, b₀⟩ := ih k (by lia)
-      simp only [lucas_fst_add_two, lucas_snd_add_two] at a₁ b₁ ⊢
-      generalize (lucas P Q k).1 = u₀ at *
-      generalize (lucas P Q k).2 = v₀ at *
-      generalize (lucas P Q (k + 1)).1 = u₁ at *
-      generalize (lucas P Q (k + 1)).2 = v₁ at *
-      constructor <;> grind
-
-/-- `Vₖ² - D Uₖ² = 4Qᵏ`. -/
-theorem lucas_norm (k : Nat) :
-    (lucas P Q k).2 * (lucas P Q k).2 - (P * P - 4 * Q) * ((lucas P Q k).1 * (lucas P Q k).1) =
-      4 * Q ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    obtain ⟨a, b⟩ := lucas_succ P Q k
-    have h4 : (4 : Int) * ((lucas P Q (k + 1)).2 * (lucas P Q (k + 1)).2 -
-        (P * P - 4 * Q) * ((lucas P Q (k + 1)).1 * (lucas P Q (k + 1)).1)) =
-        (2 * (lucas P Q (k + 1)).2) * (2 * (lucas P Q (k + 1)).2) -
-          (P * P - 4 * Q) * ((2 * (lucas P Q (k + 1)).1) * (2 * (lucas P Q (k + 1)).1)) := by
-      grind
-    rw [a, b] at h4
-    generalize (lucas P Q (k + 1)).1 = u' at h4
-    generalize (lucas P Q (k + 1)).2 = v' at h4
-    generalize hu : (lucas P Q k).1 = u at h4 ih
-    generalize hv : (lucas P Q k).2 = v at h4 ih
-    have e : ((P * P - 4 * Q) * u + P * v) * ((P * P - 4 * Q) * u + P * v) -
-        (P * P - 4 * Q) * ((P * u + v) * (P * u + v)) =
-        4 * Q * (v * v - (P * P - 4 * Q) * (u * u)) := by grind
-    rw [e, ih] at h4
-    rw [Int.pow_succ]
-    have : (4 : Int) * (v' * v' - (P * P - 4 * Q) * (u' * u')) = 4 * (4 * (Q ^ k * Q)) := by
-      rw [h4]; grind
-    exact Int.eq_of_mul_eq_mul_left (show (4 : Int) ≠ 0 by decide) this
-
-/-- `2Uₘ₊ₙ = Uₘ Vₙ + Uₙ Vₘ` and `2Vₘ₊ₙ = Vₘ Vₙ + D Uₘ Uₙ`. -/
-theorem lucas_add (m n : Nat) :
-    2 * (lucas P Q (m + n)).1 = (lucas P Q m).1 * (lucas P Q n).2 +
-        (lucas P Q n).1 * (lucas P Q m).2 ∧
-      2 * (lucas P Q (m + n)).2 = (lucas P Q m).2 * (lucas P Q n).2 +
-        (P * P - 4 * Q) * ((lucas P Q m).1 * (lucas P Q n).1) := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    match n, ih with
-    | 0, _ => simp; grind
-    | 1, _ =>
-      obtain ⟨a, b⟩ := lucas_succ P Q m
-      simp only [lucas_one]
-      rw [a, b]; grind
-    | n + 2, ih =>
-      obtain ⟨a₁, b₁⟩ := ih (n + 1) (by lia)
-      obtain ⟨a₀, b₀⟩ := ih n (by lia)
-      rw [show m + (n + 2) = (m + n) + 2 by lia]
-      rw [show m + (n + 1) = m + n + 1 by lia] at a₁ b₁
-      simp only [lucas_fst_add_two, lucas_snd_add_two]
-      generalize (lucas P Q (m + n)).1 = x₀ at *
-      generalize (lucas P Q (m + n)).2 = y₀ at *
-      generalize (lucas P Q (m + n + 1)).1 = x₁ at *
-      generalize (lucas P Q (m + n + 1)).2 = y₁ at *
-      generalize (lucas P Q n).1 = u₀ at *
-      generalize (lucas P Q n).2 = v₀ at *
-      generalize (lucas P Q (n + 1)).1 = u₁ at *
-      generalize (lucas P Q (n + 1)).2 = v₁ at *
-      generalize (lucas P Q m).1 = um at *
-      generalize (lucas P Q m).2 = vm at *
-      constructor <;> grind
-
-/-- Doubling: `U₂ₖ = Uₖ Vₖ` and `V₂ₖ = Vₖ² - 2Qᵏ`. -/
-theorem lucas_double (k : Nat) :
-    (lucas P Q (2 * k)).1 = (lucas P Q k).1 * (lucas P Q k).2 ∧
-      (lucas P Q (2 * k)).2 = (lucas P Q k).2 * (lucas P Q k).2 - 2 * Q ^ k := by
-  obtain ⟨a, b⟩ := lucas_add P Q k k
-  have hn := lucas_norm P Q k
-  rw [show k + k = 2 * k by lia] at a b
-  constructor
-  · apply Int.eq_of_mul_eq_mul_left (show (2 : Int) ≠ 0 by decide)
-    rw [a]; grind
-  · apply Int.eq_of_mul_eq_mul_left (show (2 : Int) ≠ 0 by decide)
-    rw [b]
-    have : (lucas P Q k).2 * (lucas P Q k).2 + (P * P - 4 * Q) * ((lucas P Q k).1 * (lucas P Q k).1) =
-        2 * ((lucas P Q k).2 * (lucas P Q k).2) -
-          ((lucas P Q k).2 * (lucas P Q k).2 - (P * P - 4 * Q) * ((lucas P Q k).1 * (lucas P Q k).1))
-        := by grind
-    rw [this, hn]; grind
-
-end Lucas
 
 /-- `2 ^ twoAdic n` divides `n`. -/
 theorem pow_twoAdic_dvd (n : Nat) : 2 ^ twoAdic n ∣ n := by
@@ -455,7 +337,7 @@ theorem half_spec (n x : GNat A) (hn : n.toNat % 2 = 1) (hx : x.toNat < n.toNat)
   | v, q, k + 1 => v.isZero || lucasVLoop n ((v * v + ofNat 2 * (n - q)) % n) (q * q % n) k
 
 /-- `isSLPRP N D`, for `N = n.toNat`, with the ladder on `GNat`. -/
-@[specialize] public def slprp (n : GNat A) (N : Nat) (D : Int) : Bool :=
+@[specialize] public def slprpPlain (n : GNat A) (N : Nat) (D : Int) : Bool :=
   let Q := (1 - D) / 4
   let Qn := intMod n Q
   let Dn := intMod n (1 - 4 * Q)
@@ -580,10 +462,10 @@ theorem lucasVLoop_eq (n : GNat A) (Q : Int) (d : Nat) (hn : 0 < n.toNat) :
       simp only [Function.comp, Nat.succ_eq_add_one, show r + (j + 1) = r + 1 + j by lia]
 
 omit G in
-public theorem slprp_eq (n : GNat A) (D : Int) (hn : n.toNat % 2 = 1) (hn1 : 1 < n.toNat) :
-    slprp n n.toNat D = isSLPRP n.toNat D := by
+public theorem slprpPlain_eq (n : GNat A) (D : Int) (hn : n.toNat % 2 = 1) (hn1 : 1 < n.toNat) :
+    slprpPlain n n.toNat D = isSLPRP n.toNat D := by
   have hn0 : 0 < n.toNat := by lia
-  unfold slprp isSLPRP
+  unfold slprpPlain isSLPRP
   dsimp only
   rw [Nat.shiftRight_eq_div_pow]
   generalize hQ : (1 - D) / 4 = Q
@@ -610,6 +492,68 @@ public theorem slprp_eq (n : GNat A) (D : Int) (hn : n.toNat % 2 = 1) (hn1 : 1 <
   · rw [isZero_iff, beq_iff_eq, ← h2.1]; lia
   · rw [lucasVLoop_eq n Q d hn0 _ 0 _ (by rw [Nat.pow_zero, Nat.mul_one]; exact h2)]
     simp only [Nat.zero_add]
+
+/--
+`isSLPRP N D`, for `N = n.toNat`: with the instance's ladder on `V` in Montgomery's form, where
+`U_d ≡ 0` iff `2 V_(d+1) ≡ V_d` since `2 V_(d+1) = D U_d + V_d` and `D` is prime to `N`, and
+otherwise with `slprpPlain`.
+-/
+@[specialize] public def slprp (n : GNat A) (N : Nat) (D : Int) : Bool :=
+  let Q := (1 - D) / 4
+  let s := twoAdic (N + 1)
+  let d := (N + 1) >>> s
+  match (if Nat.gcd (1 - 4 * Q).natAbs N = 1 then G.lucasV n Q d else none) with
+  | some r => (ofNat 2 * r.2.1) % n == r.1 || lucasVLoop n r.1 r.2.2 s
+  | none => slprpPlain n N D
+
+omit G in
+/-- `N ∣ D' U` iff `N ∣ U` for `D'` prime to `N`. -/
+theorem dvd_mul_iff_of_gcd {N : Nat} {D' U : Int} (h : Nat.gcd D'.natAbs N = 1) :
+    (N : Int) ∣ D' * U ↔ (N : Int) ∣ U := by
+  rw [Int.ofNat_dvd_left, Int.ofNat_dvd_left, Int.natAbs_mul]
+  exact ⟨Nat.Coprime.dvd_of_dvd_mul_left (Nat.Coprime.symm h), fun h' => Nat.dvd_mul_left_of_dvd h' _⟩
+
+public theorem slprp_eq (n : GNat A) (D : Int) (hn : n.toNat % 2 = 1) (hn1 : 1 < n.toNat) :
+    slprp n n.toNat D = isSLPRP n.toNat D := by
+  have hn0 : 0 < n.toNat := by lia
+  unfold slprp
+  dsimp only
+  split
+  · rename_i r hr
+    split at hr
+    · rename_i hg
+      obtain ⟨e1, e2, e3⟩ := G.lucasV_spec n _ _ r hr hn
+      rw [Nat.shiftRight_eq_div_pow] at e1 e2 e3
+      unfold isSLPRP
+      dsimp only
+      generalize (1 - D) / 4 = Q at *
+      generalize (n.toNat + 1) / 2 ^ twoAdic (n.toNat + 1) = d at *
+      have b1 := Int.emod_lt_of_pos (lucas 1 Q d).2 (b := (n.toNat : Int)) (by lia)
+      have b3 := Int.emod_lt_of_pos (Q ^ d) (b := (n.toNat : Int)) (by lia)
+      have b0 := Int.emod_lt_of_pos (lucas 1 Q d).1 (b := (n.toNat : Int)) (by lia)
+      have p0 := Int.emod_nonneg (lucas 1 Q d).1 (b := (n.toNat : Int)) (by lia)
+      have hL : LRel n.toNat Q d
+          ((ofNat ((lucas 1 Q d).1 % n.toNat).toNat : GNat A), r.1, r.2.2) := by
+        refine ⟨?_, e1, e3, ?_, ?_, ?_⟩
+        · simp only [toNat_ofNat]; lia
+        · simp only [toNat_ofNat]; lia
+        · lia
+        · lia
+      rw [Bool.eq_iff_iff, Bool.or_eq_true, Bool.or_eq_true]
+      apply or_congr
+      · rw [beq_iff_eq, beq_iff_eq, ← toNat_inj, toNat_hMod, toNat_hMul, toNat_ofNat,
+          ← Int.natCast_inj, Int.natCast_emod, Int.natCast_mul, e1, e2, Int.mul_emod,
+          Int.emod_emod_of_dvd _ (Int.dvd_refl _), ← Int.mul_emod]
+        have hs := (lucas_succ 1 Q d).2
+        rw [show ((2 : Nat) : Int) = 2 from rfl, hs, Int.emod_eq_emod_iff_emod_sub_eq_zero, Int.one_mul, Int.one_mul,
+          Int.add_sub_cancel, ← Int.dvd_iff_emod_eq_zero, ← Int.dvd_iff_emod_eq_zero]
+        exact dvd_mul_iff_of_gcd hg
+      · have := lucasVLoop_eq n Q d hn0 (twoAdic (n.toNat + 1)) 0 _
+          (by rw [Nat.pow_zero, Nat.mul_one]; exact hL)
+        simp only [Nat.zero_add] at this
+        rw [this]
+    · cases hr
+  · exact slprpPlain_eq n D hn hn1
 
 /-! ## The test -/
 

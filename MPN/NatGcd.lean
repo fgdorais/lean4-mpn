@@ -7,6 +7,7 @@ module
 public import MPN.Natural
 public import MPN.WordGcd
 public import MPN.Generic.PowMod
+public import MPN.Generic.Lucas
 
 /-!
 # The greatest common divisor of natural numbers
@@ -66,6 +67,15 @@ public class GcdLimbs (A : Type) [C : NatLimbs A] where
   /-- `xᵉ mod m`, for `0 < m`. -/
   powMod : GNat A → Nat → GNat A → GNat A
   toNat_powMod : ∀ x e m, 0 < m.toNat → (powMod x e m).toNat = x.toNat ^ e % m.toNat
+  /--
+  `(V_d, V_(d+1), Qᵈ) mod n` of the Lucas sequences of `P = 1` and a small `Q`, for odd `n`; none
+  when the instance has no fast way.
+  -/
+  lucasV : GNat A → Int → Nat → Option (GNat A × GNat A × GNat A)
+  lucasV_spec : ∀ n Q d r, lucasV n Q d = some r → n.toNat % 2 = 1 →
+    (r.1.toNat : Int) = (Prime.lucas 1 Q d).2 % n.toNat ∧
+      (r.2.1.toNat : Int) = (Prime.lucas 1 Q (d + 1)).2 % n.toNat ∧
+      (r.2.2.toNat : Int) = Q ^ d % n.toNat
   /-- The size of a number, in limbs. -/
   size : GNat A → Nat
   /-- The size of the smaller number from which `gcd` reduces by half-gcd. -/
