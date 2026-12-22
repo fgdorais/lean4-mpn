@@ -1049,7 +1049,7 @@ public theorem gcdExtNat_spec (x y : MPN.W32.Nat) :
 
 /-- `xᵉ mod m` over `bridge32` (`Bridge.powMod`). -/
 public def powModNat (x : MPN.W32.Nat) (e : _root_.Nat) (m : MPN.W32.Nat) : MPN.W32.Nat :=
-  bridge32.powMod (fun m => WordArray.redcA 0 numOps32 config.mul _ _ m) x e m
+  bridge32.powMod (fun m => WordArray.montA 0 numOps32 config.mul _ _ 64 m) x e m
 
 public theorem toNat_powModNat (x : MPN.W32.Nat) (e : _root_.Nat) (m : MPN.W32.Nat)
     (hm : 0 < m.toNat) : (powModNat x e m).toNat = x.toNat ^ e % m.toNat :=

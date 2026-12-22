@@ -107,6 +107,11 @@ def exps : List Nat := [0, 1, 2, 3, 7, 64, 65, 2 ^ 70 + 12345, 3 ^ 200]
 def bigMods : List Nat :=
   [3 ^ 1300, 2 ^ 2000, 2 ^ 2047 + 2 ^ 1000 + 1, 2 ^ 64 * (2 ^ 1024 - 1), 7 ^ 2000 + 2]
 
+/-- Odd moduli of 2 to 64 limbs of 64 bits: the two-limb words and the residues in place. -/
+def smallMods : List Nat :=
+  [2 ^ 64 + 1, 3 ^ 80, 2 ^ 128 - 159, 2 ^ 127 + 2 ^ 64 + 1, 2 ^ 192 - 237, 5 ^ 150, 7 ^ 300,
+    2 ^ 1000 + 1, 3 ^ 1200, 2 ^ 4031 + 1, 2 ^ 4095 + 3]
+
 def checkPowMod {I N : Type} (ofInt : Int → I) (ofNat : Nat → N) (toNat : N → Nat)
     (powMod : I → Nat → N → N) (a : Int) (e : Nat) (m : Nat) : Bool :=
   m == 0 || (toNat (powMod (ofInt a) e (ofNat m)) : Int) == refPowMod a e m
@@ -114,6 +119,10 @@ def checkPowMod {I N : Type} (ofInt : Int → I) (ofNat : Nat → N) (toNat : N 
 #guard ints.all fun a => ints.all fun m => exps.all fun e =>
   checkPowMod MPN.Int.ofInt MPN.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m.natAbs &&
   checkPowMod MPN.W32.Int.ofInt MPN.W32.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m.natAbs
+#guard smallMods.all fun m => [0, 1, 2, -3, 2 ^ 200 + 7, -(3 ^ 300)].all fun a =>
+  [0, 1, 2, 5, 65537, 2 ^ 130 - 5, 3 ^ 100].all fun e =>
+  checkPowMod MPN.Int.ofInt MPN.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m &&
+  checkPowMod MPN.W32.Int.ofInt MPN.W32.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m
 #guard bigMods.all fun m => [3, -(2 ^ 3000 + 5), 7 ^ 900].all fun a =>
   [2 ^ 2048 - 159, 65537, 3 ^ 1500].all fun e =>
   checkPowMod MPN.Int.ofInt MPN.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m &&

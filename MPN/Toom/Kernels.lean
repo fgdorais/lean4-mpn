@@ -754,7 +754,7 @@ public def sumK (z x : A) (xo xl : Nat) (y : A) (yo yl : Nat) : A :=
   else writeNat z 0 (xl + 1) (valAt x xo xl + valAt y yo yl)
 
 public theorem sumK_spec (z x : A) (xo xl : Nat) (y : A) (yo yl : Nat) (hyl : yl ≤ xl)
-    (hzs : LA.size z = xl + 1) (hz0 : ∀ i, LA.val (LA.get z i) = 0) :
+    (hzs : LA.size z = xl + 1) (hz0 : LA.val (LA.get z xl) = 0) :
     LA.size (sumK z x xo xl y yo yl) = xl + 1 ∧
       valAt (sumK z x xo xl y yo yl) 0 (xl + 1) = valAt x xo xl + valAt y yo yl := by
   have hX := valAt_lt x xo xl
@@ -2074,7 +2074,7 @@ public instance toomOpsW [B : ToomBase A L] : ToomOps A L where
   zeroInto_spec := zeroIntoK_spec
   sum x xo xl y yo yl := sumK (R.zeros (xl + 1)) x xo xl y yo yl
   sum_spec x xo xl y yo yl hyl := sumK_spec _ x xo xl y yo yl hyl (R.size_zeros _)
-    (R.val_get_zeros _)
+    (R.val_get_zeros _ _)
   mid := B.mid
   mid_spec := B.mid_spec
   mulBase := B.mulBase
