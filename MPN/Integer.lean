@@ -627,6 +627,142 @@ public theorem blt_iff (x y : GInt A) : blt x y = true ↔ x.toInt < y.toInt := 
       Int.negSucc_ediv_ofNat_succ, Int.negSucc_eq]
     simp
 
+/-! ## Bits, in two's complement
+
+An integer is an infinite sequence of bits in two's complement, like GMP's and `Int`'s `~~~` and
+`>>>`: bit `i` of `x` is `(x >>> i) % 2`, and a negative `-m` is `~(m - 1)`, all bits of `m - 1`
+flipped. The operations work on magnitudes: `a & ~b = a ^ (a & b)`, `~a & ~b = ~(a | b)`,
+`a | ~b = ~(b ^ (b & a))`, `~a | ~b = ~(a & b)`, `a ^ ~b = ~(a ^ b)` and `~a ^ ~b = a ^ b`.
+Each operation is specified bit by bit, and `eq_of_bits` says that the bits determine an integer.
+-/
+
+/-- `~n = -n - 1`, for a magnitude `n`. -/
+@[expose, specialize] public def Internal.notN (n : GNat A) : GInt A :=
+  negative (n + 1) (by simp)
+
+/-- `~x = -x - 1`, flipping every bit. -/
+@[expose, specialize] public def not : GInt A → GInt A
+  | nonneg n => notN n
+  | negative m _ => nonneg (m - 1)
+
+/-- `x & y`, bit by bit. -/
+@[expose, specialize] public def land : GInt A → GInt A → GInt A
+  | nonneg x, nonneg y => nonneg (x.land y)
+  | nonneg x, negative y _ => nonneg (x.xor (x.land (y - 1)))
+  | negative x _, nonneg y => nonneg (y.xor (y.land (x - 1)))
+  | negative x _, negative y _ => notN ((x - 1).lor (y - 1))
+
+/-- `x | y`, bit by bit. -/
+@[expose, specialize] public def lor : GInt A → GInt A → GInt A
+  | nonneg x, nonneg y => nonneg (x.lor y)
+  | nonneg x, negative y _ => notN ((y - 1).xor ((y - 1).land x))
+  | negative x _, nonneg y => notN ((x - 1).xor ((x - 1).land y))
+  | negative x _, negative y _ => notN ((x - 1).land (y - 1))
+
+/-- `x ^ y`, bit by bit. -/
+@[expose, specialize] public def xor : GInt A → GInt A → GInt A
+  | nonneg x, nonneg y => nonneg (x.xor y)
+  | nonneg x, negative y _ => notN (x.xor (y - 1))
+  | negative x _, nonneg y => notN ((x - 1).xor y)
+  | negative x _, negative y _ => nonneg ((x - 1).xor (y - 1))
+
+/-- Bit `i` of `x`, in two's complement, like GMP's `mpz_tstbit`. -/
+@[expose, specialize] public def testBit (x : GInt A) (i : Nat) : Bool :=
+  match x with
+  | nonneg m => !(GNat.land (GNat.shiftRight m i) (GNat.ofNat 1)).isZero
+  | negative m _ => (GNat.land (GNat.shiftRight (m - 1) i) (GNat.ofNat 1)).isZero
+
+/-- Bit `i` of an integer, in two's complement. -/
+private theorem bit_ofNat (n i : Nat) : ((n : Int) >>> i) % 2 = 1 ↔ n.testBit i = true := by
+  rw [Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff, ← Int.natCast_shiftRight, Nat.shiftRight_eq_div_pow]
+  lia
+
+private theorem bit_negSucc (n i : Nat) : (Int.negSucc n >>> i) % 2 = 1 ↔ n.testBit i = false := by
+  rw [Int.negSucc_shiftRight, Nat.testBit_eq_decide_div_mod_eq, decide_eq_false_iff_not,
+    Nat.shiftRight_eq_div_pow, Int.negSucc_eq]
+  lia
+
+/-- Two integers with the same bits are equal. -/
+public theorem eq_of_bits {x y : Int} (h : ∀ i : Nat, (x >>> i) % 2 = 1 ↔ (y >>> i) % 2 = 1) : x = y := by
+  have big : ∀ n i : Nat, n < i → n.testBit i = false := fun n i hi =>
+    Nat.testBit_lt_two_pow (Nat.lt_trans hi (Nat.lt_two_pow_self))
+  cases x with
+  | ofNat a =>
+    cases y with
+    | ofNat b =>
+      congr 1; apply Nat.eq_of_testBit_eq; intro i
+      have := h i; rw [Int.ofNat_eq_natCast, Int.ofNat_eq_natCast, bit_ofNat, bit_ofNat] at this
+      cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
+    | negSucc b =>
+      have := h (a + b + 1)
+      rw [Int.ofNat_eq_natCast, bit_ofNat, bit_negSucc, big a (a + b + 1) (by lia), big b (a + b + 1) (by lia)] at this
+      simp at this
+  | negSucc a =>
+    cases y with
+    | ofNat b =>
+      have := h (a + b + 1)
+      rw [Int.ofNat_eq_natCast, bit_ofNat, bit_negSucc, big a (a + b + 1) (by lia), big b (a + b + 1) (by lia)] at this
+      simp at this
+    | negSucc b =>
+      congr 1; apply Nat.eq_of_testBit_eq; intro i
+      have := h i; rw [bit_negSucc, bit_negSucc] at this
+      cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
+
+private theorem toInt_negative_eq (m : GNat A) (h : m.toNat ≠ 0) :
+    (negative m h).toInt = Int.negSucc (m - 1).toNat := by
+  rw [toInt_negative, GNat.toNat_hSub, GNat.toNat_ofNat', Int.negSucc_eq]; lia
+
+private theorem toInt_notN (n : GNat A) : (notN n).toInt = Int.negSucc n.toNat := by
+  rw [notN, toInt_negative, GNat.toNat_hAdd, GNat.toNat_ofNat', Int.negSucc_eq]; lia
+
+/-- The bits of `x`, through the magnitudes. -/
+private theorem bit_toInt (x : GInt A) (i : Nat) : (x.toInt >>> i) % 2 = 1 ↔
+    match x with
+    | nonneg m => m.toNat.testBit i = true
+    | negative m _ => (m - 1).toNat.testBit i = false := by
+  cases x with
+  | nonneg m => rw [toInt_nonneg, bit_ofNat]
+  | negative m h => rw [toInt_negative_eq, bit_negSucc]
+
+@[simp] public theorem toInt_not (x : GInt A) : (not x).toInt = ~~~x.toInt := by
+  cases x with
+  | nonneg n => rw [not, toInt_notN, toInt_nonneg, Int.not_eq_neg_sub_one, Int.negSucc_eq]; lia
+  | negative m h =>
+    rw [not, toInt_nonneg, toInt_negative_eq, Int.not_eq_neg_sub_one, Int.negSucc_eq]; lia
+
+public theorem bit_land (x y : GInt A) (i : Nat) : ((land x y).toInt >>> i) % 2 = 1 ↔
+    (x.toInt >>> i) % 2 = 1 ∧ (y.toInt >>> i) % 2 = 1 := by
+  cases x <;> cases y <;>
+    simp only [land, bit_toInt, toInt_notN, bit_negSucc, GNat.toNat_land, GNat.toNat_lor,
+      GNat.toNat_xor, Nat.testBit_and, Nat.testBit_or, Nat.testBit_xor] <;>
+    grind
+
+public theorem bit_lor (x y : GInt A) (i : Nat) : ((lor x y).toInt >>> i) % 2 = 1 ↔
+    (x.toInt >>> i) % 2 = 1 ∨ (y.toInt >>> i) % 2 = 1 := by
+  cases x <;> cases y <;>
+    simp only [lor, bit_toInt, toInt_notN, bit_negSucc, GNat.toNat_land, GNat.toNat_lor,
+      GNat.toNat_xor, Nat.testBit_and, Nat.testBit_or, Nat.testBit_xor] <;>
+    grind
+
+public theorem bit_xor (x y : GInt A) (i : Nat) : ((xor x y).toInt >>> i) % 2 = 1 ↔
+    ¬((x.toInt >>> i) % 2 = 1 ↔ (y.toInt >>> i) % 2 = 1) := by
+  cases x <;> cases y <;>
+    simp only [xor, bit_toInt, toInt_notN, bit_negSucc, GNat.toNat_xor, Nat.testBit_xor] <;>
+    grind
+
+public theorem testBit_iff (x : GInt A) (i : Nat) : x.testBit i = true ↔ (x.toInt >>> i) % 2 = 1 := by
+  rw [bit_toInt]
+  cases x with
+  | nonneg m =>
+    simp only [testBit, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, GNat.isZero_iff,
+      GNat.toNat_land, GNat.toNat_shiftRight, GNat.toNat_ofNat, Nat.and_one_is_mod,
+      Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_eq]
+    lia
+  | negative m h =>
+    simp only [testBit, GNat.isZero_iff, GNat.toNat_land, GNat.toNat_shiftRight, GNat.toNat_ofNat,
+      Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq, decide_eq_false_iff_not]
+    lia
+
 /-! ## Greatest common divisor -/
 
 section Gcd
@@ -797,6 +933,10 @@ public instance (x y : GInt A) : Decidable (x ≤ y) :=
 public instance : Ord (GInt A) := ⟨fun x y => compareOfLessAndEq x y⟩
 public instance : HShiftLeft (GInt A) Nat (GInt A) := ⟨shiftLeft⟩
 public instance : HShiftRight (GInt A) Nat (GInt A) := ⟨shiftRight⟩
+public instance : Complement (GInt A) := ⟨not⟩
+public instance : AndOp (GInt A) := ⟨land⟩
+public instance : OrOp (GInt A) := ⟨lor⟩
+public instance : XorOp (GInt A) := ⟨xor⟩
 public instance (n : Nat) : OfNat (GInt A) n := ⟨ofNat n⟩
 public instance : IntCast (GInt A) := ⟨ofInt⟩
 public instance : NatCast (GInt A) := ⟨ofNat⟩

@@ -56,6 +56,25 @@ end
   (MPN.GInt.gcd (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toNat == a.gcd b &&
     (MPN.GInt.lcm (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toNat == a.lcm b
 
+/-- Bit `i` of `a`, in two's complement, from `Int`'s `>>>`. -/
+def bitRef (a : Int) (i : Nat) : Bool := (a >>> i) % 2 == 1
+
+/-- `&`, `|`, `^`, `~` and bits on `I`, bit by bit against `bitRef`, up to bit 320. -/
+def checkBits {I : Type} [AndOp I] [OrOp I] [XorOp I] [Complement I] (ofInt : Int → I)
+    (toInt : I → Int) (testBit : I → Nat → Bool) : Bool :=
+  ints.all fun a => ints.all fun b =>
+    let x := ofInt a
+    let y := ofInt b
+    toInt (~~~x) == -a - 1 &&
+    (List.range 321).all fun i =>
+      bitRef (toInt (x &&& y)) i == (bitRef a i && bitRef b i) &&
+      bitRef (toInt (x ||| y)) i == (bitRef a i || bitRef b i) &&
+      bitRef (toInt (x ^^^ y)) i == (bitRef a i ^^ bitRef b i) &&
+      testBit x i == bitRef a i
+
+#guard checkBits MPN.Int.ofInt (·.toInt) MPN.GInt.testBit
+#guard checkBits MPN.W32.Int.ofInt (·.toInt) MPN.GInt.testBit
+
 /--
 `gcdExt` on `I` gives `g = gcd(a, b)` and `s a + t b = g`, with `s` normalized like GMP's
 `mpz_gcdext`: `2 |s| g ≤ |b|` unless `b = 0`, where `s = sgn a`.
