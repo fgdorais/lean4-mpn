@@ -8,6 +8,7 @@ public import MPN.Natural
 public import MPN.LehmerStep
 public import MPN.Generic.Sqrt
 public import MPN.Generic.HGCD
+public import MPN.Generic.GcdExt
 
 /-!
 # From `GNat` to `NatOps` and back
@@ -278,6 +279,41 @@ public theorem gcd_hgcd (base : Nat → α → α → Mat2 α × α × α)
       _root_.Nat.gcd x.toNat y.toNat := by
   simp only [hgcd, b.toNat_ofO]
   rw [b.o.gcd_hgcdReduceP base hbase T, b.val_toO, b.val_toO, GNat.val_limbs, GNat.val_limbs]
+
+/--
+`(g, s, neg)` with `g = gcd(x, y)` and `±s x ≡ g (mod y)`, the sign `-` when `neg`
+(`NatOps.gcdExt`), with `base` up to `T` limbs and `natTail` on one limb; on words directly, by
+`NatOps.natGcdExt`.
+-/
+@[inline] public def gcdExt (base : Nat → α → α → Mat2 α × α × α) (T : Nat) (x y : GNat A) :
+    GNat A × GNat A × Bool :=
+  match x, y with
+  | .small u, .small v =>
+    let r := NatOps.natGcdExt u.toNat v.toNat
+    (GNat.ofNat r.1, GNat.ofNat r.2.1, r.2.2)
+  | _, _ =>
+    let r := b.o.gcdExt base T (b.o.natTail (fun n => b.toO (GNat.ofNat n).limbs)
+      (fun a => (b.ofO a).toNat)) (b.toO x.limbs) (b.toO y.limbs)
+    (b.ofO r.1, b.ofO r.2.1, r.2.2)
+
+public theorem gcdExt_spec (base : Nat → α → α → Mat2 α × α × α)
+    (hbase : ∀ s a b', b.o.HgcdOK a b' (base s a b')) (T : Nat) (x y : GNat A) :
+    (b.gcdExt base T x y).1.toNat = _root_.Nat.gcd x.toNat y.toNat ∧
+      ((y.toNat : Int) ∣ ((b.gcdExt base T x y).1.toNat : Int) -
+        (if (b.gcdExt base T x y).2.2 then -1 else 1) * (b.gcdExt base T x y).2.1.toNat *
+          x.toNat) := by
+  have h := b.o.gcdExt_spec base hbase T _
+    (b.o.natTail_ok _ (fun n => by rw [b.val_toO, GNat.val_limbs, GNat.toNat_ofNat])
+      _ (fun a => b.toNat_ofO a)) (b.toO x.limbs) (b.toO y.limbs)
+  simp only [b.val_toO, GNat.val_limbs] at h
+  unfold gcdExt
+  split
+  · rename_i u v
+    have h' := NatOps.natGcdExt_spec u.toNat v.toNat
+    simp only [GNat.toNat_ofNat, GNat.toNat_small]
+    exact h'
+  · rw [b.toNat_ofO, b.toNat_ofO]
+    exact h
 
 end Bridge
 
