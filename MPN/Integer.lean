@@ -18,10 +18,35 @@ Every operation works on the magnitudes with the operations of `GNat`, and is pr
 against `Int`. The three divisions are those of `Int`: `/` and `%` round the quotient down for a
 positive divisor and make the remainder nonnegative (`Int.ediv`, `Int.emod`), `tdiv` and `tmod`
 round toward zero (`Int.tdiv`, `Int.tmod`, GMP's `mpz_tdiv_q` and `mpz_tdiv_r`), and `fdiv` and
-`fmod` round down (`Int.fdiv`, `Int.fmod`, GMP's `mpz_fdiv_q` and `mpz_fdiv_r`).
+`fmod` round down (`Int.fdiv`, `Int.fmod`, GMP's `mpz_fdiv_q` and `mpz_fdiv_r`). GMP's rounding up,
+`mpz_cdiv_q` and `mpz_cdiv_r`, which `Int` lacks, is `cdiv` and `cmod`.
 -/
 
 namespace MPN
+
+namespace GNat
+
+variable {A : Type} [C : NatLimbs A]
+
+/-- Whether a `GNat` is one. -/
+@[inline, expose] public def isOne : GNat A → Bool
+  | .small w => w == 1
+  | .large _ _ => false
+
+public theorem isOne_iff (n : GNat A) : isOne n = true ↔ n.toNat = 1 := by
+  cases n with
+  | small w =>
+    simp only [isOne, beq_iff_eq, toNat_small]
+    constructor
+    · intro h; subst h; rfl
+    · intro h; exact UInt64.toNat_inj.1 (by simpa using h)
+  | large a h =>
+    simp only [isOne, Bool.false_eq_true, false_iff]
+    have := h.2
+    simp only [toNat]
+    lia
+
+end GNat
 
 /-- An integer: a sign and a magnitude, the magnitude of a negative integer being nonzero. -/
 public inductive GInt (A : Type) [NatLimbs A] where
@@ -40,10 +65,12 @@ variable {A : Type} [C : NatLimbs A]
   | negative n _ => -(n.toNat : Int)
 
 /-- `-n` if `s`, else `n`. -/
-@[expose] public def signed (s : Bool) (n : Nat) : Int := if s then -(n : Int) else n
+@[expose] public def Internal.signed (s : Bool) (n : Nat) : Int := if s then -(n : Int) else n
 
-@[simp] public theorem signed_false (n : Nat) : signed false n = n := rfl
-@[simp] public theorem signed_true (n : Nat) : signed true n = -(n : Int) := rfl
+open Internal
+
+@[simp] public theorem Internal.signed_false (n : Nat) : signed false n = n := rfl
+@[simp] public theorem Internal.signed_true (n : Nat) : signed true n = -(n : Int) := rfl
 
 /-- Whether the integer is negative. -/
 @[expose, specialize] public def isNeg : GInt A → Bool
@@ -55,7 +82,7 @@ variable {A : Type} [C : NatLimbs A]
   | nonneg n => n
   | negative n _ => n
 
-public theorem toInt_eq_signed (x : GInt A) : x.toInt = signed x.isNeg x.natAbs.toNat := by
+public theorem Internal.toInt_eq_signed (x : GInt A) : x.toInt = signed x.isNeg x.natAbs.toNat := by
   cases x <;> rfl
 
 @[simp] public theorem toNat_natAbs (x : GInt A) : x.natAbs.toNat = x.toInt.natAbs := by
@@ -82,31 +109,13 @@ public theorem toInt_inj {x y : GInt A} : x.toInt = y.toInt ↔ x = y := by
       subst this
       rfl
 
-/-- Whether a `GNat` is zero. -/
-@[inline, expose] public def isZeroN : GNat A → Bool
-  | .small w => w == 0
-  | .large _ _ => false
-
-public theorem isZeroN_iff (n : GNat A) : isZeroN n = true ↔ n.toNat = 0 := by
-  cases n with
-  | small w =>
-    simp only [isZeroN, beq_iff_eq, GNat.toNat_small]
-    constructor
-    · intro h; subst h; rfl
-    · intro h; exact UInt64.toNat_inj.1 (by simpa using h)
-  | large a h =>
-    simp only [isZeroN, Bool.false_eq_true, false_iff]
-    have := h.2
-    simp only [GNat.toNat]
-    lia
-
 /-- The integer `-n` if `s`, else `n`. -/
-@[expose, specialize] public def ofSign (s : Bool) (n : GNat A) : GInt A :=
+@[expose, specialize] public def Internal.ofSign (s : Bool) (n : GNat A) : GInt A :=
   if s then
-    if h : isZeroN n then nonneg n else negative n (fun e => h ((isZeroN_iff n).2 e))
+    if h : GNat.isZero n then nonneg n else negative n (fun e => h ((GNat.isZero_iff n).2 e))
   else nonneg n
 
-@[simp] public theorem toInt_ofSign (s : Bool) (n : GNat A) :
+@[simp] public theorem Internal.toInt_ofSign (s : Bool) (n : GNat A) :
     (ofSign s n).toInt = signed s n.toNat := by
   unfold ofSign
   cases s with
@@ -115,11 +124,11 @@ public theorem isZeroN_iff (n : GNat A) : isZeroN n = true ↔ n.toNat = 0 := by
     simp only [ite_true]
     split
     · rename_i h
-      rw [(isZeroN_iff n).1 h]
-      simp [toInt, (isZeroN_iff n).1 h]
+      rw [(GNat.isZero_iff n).1 h]
+      simp [toInt, (GNat.isZero_iff n).1 h]
     · rfl
 
-@[simp] public theorem ofSign_false (n : GNat A) : ofSign false n = nonneg n := rfl
+@[simp] public theorem Internal.ofSign_false (n : GNat A) : ofSign false n = nonneg n := rfl
 
 /-! ## Conversions -/
 
@@ -163,13 +172,13 @@ public theorem isZeroN_iff (n : GNat A) : isZeroN n = true ↔ n.toNat = 0 := by
   simp [abs]
 
 /-- `signed sa a + signed sb b`: the sum of the magnitudes, or the difference from the larger. -/
-@[expose, specialize] public def addSigned (sa : Bool) (a : GNat A) (sb : Bool) (b : GNat A) :
-    GInt A :=
+@[expose, specialize] public def Internal.addSigned (sa : Bool) (a : GNat A) (sb : Bool)
+    (b : GNat A) : GInt A :=
   if sa == sb then ofSign sa (a + b)
   else if GNat.blt a b then ofSign sb (b - a)
   else ofSign sa (a - b)
 
-@[simp] public theorem toInt_addSigned (sa : Bool) (a : GNat A) (sb : Bool) (b : GNat A) :
+@[simp] public theorem Internal.toInt_addSigned (sa : Bool) (a : GNat A) (sb : Bool) (b : GNat A) :
     (addSigned sa a sb b).toInt = signed sa a.toNat + signed sb b.toNat := by
   unfold addSigned
   have hlt := GNat.blt_iff a b
@@ -245,25 +254,25 @@ public theorem isZeroN_iff (n : GNat A) : isZeroN n = true ↔ n.toNat = 0 := by
 @[simp] private theorem gnat_toNat_one : (1 : GNat A).toNat = 1 := GNat.toNat_ofNat 1
 @[simp] private theorem gnat_toNat_zero : (0 : GNat A).toNat = 0 := GNat.toNat_ofNat 0
 
-private theorem ne_zero_of_isZeroN {n : GNat A} (h : isZeroN n = false) : n.toNat ≠ 0 :=
-  fun e => by rw [(isZeroN_iff n).2 e] at h; contradiction
+private theorem ne_zero_of_isZero {n : GNat A} (h : GNat.isZero n = false) : n.toNat ≠ 0 :=
+  fun e => by rw [(GNat.isZero_iff n).2 e] at h; contradiction
 
 /--
 `⌈m / n⌉` for `n ≠ 0`, the magnitude of the quotient of `-m` by `n` rounded down, from `m / n` and
 whether `m % n = 0`.
 -/
-@[inline, expose] public def ceilDiv (m n : GNat A) : GNat A :=
-  bif isZeroN (m % n) then m / n else m / n + 1
+@[inline, expose] public def Internal.ceilDiv (m n : GNat A) : GNat A :=
+  bif GNat.isZero (m % n) then m / n else m / n + 1
 
-@[simp] public theorem toNat_ceilDiv (m n : GNat A) :
+@[simp] public theorem Internal.toNat_ceilDiv (m n : GNat A) :
     (ceilDiv m n).toNat = m.toNat / n.toNat + if n.toNat ∣ m.toNat then 0 else 1 := by
   unfold ceilDiv
   by_cases h : n.toNat ∣ m.toNat
-  · have : isZeroN (m % n) = true := by
-      rw [isZeroN_iff, GNat.toNat_hMod]; exact Nat.mod_eq_zero_of_dvd h
+  · have : GNat.isZero (m % n) = true := by
+      rw [GNat.isZero_iff, GNat.toNat_hMod]; exact Nat.mod_eq_zero_of_dvd h
     simp [this, h]
-  · have : isZeroN (m % n) = false := by
-      rw [← Bool.not_eq_true, isZeroN_iff, GNat.toNat_hMod]
+  · have : GNat.isZero (m % n) = false := by
+      rw [← Bool.not_eq_true, GNat.isZero_iff, GNat.toNat_hMod]
       exact fun e => h (Nat.dvd_of_mod_eq_zero e)
     simp [this, h, gnat_toNat_one]
 
@@ -292,7 +301,7 @@ negative one, so that the remainder is nonnegative; `x / 0 = 0`.
   match x with
   | nonneg m => ofSign y.isNeg (m / y.natAbs)
   | negative m _ =>
-    bif isZeroN y.natAbs then nonneg 0 else ofSign (!y.isNeg) (ceilDiv m y.natAbs)
+    bif GNat.isZero y.natAbs then nonneg 0 else ofSign (!y.isNeg) (ceilDiv m y.natAbs)
 
 /-- The remainder, like `Int`'s `%` (`Int.emod`): nonnegative, and `x % 0 = x`. -/
 @[expose, specialize] public def emod (x y : GInt A) : GInt A :=
@@ -300,8 +309,8 @@ negative one, so that the remainder is nonnegative; `x / 0 = 0`.
   | nonneg m => nonneg (m % y.natAbs)
   | negative m h =>
     let r := m % y.natAbs
-    bif isZeroN y.natAbs then negative m h
-    else bif isZeroN r then nonneg 0 else nonneg (y.natAbs - r)
+    bif GNat.isZero y.natAbs then negative m h
+    else bif GNat.isZero r then nonneg 0 else nonneg (y.natAbs - r)
 
 @[simp] public theorem toInt_ediv (x y : GInt A) : (ediv x y).toInt = x.toInt / y.toInt := by
   cases x with
@@ -312,30 +321,30 @@ negative one, so that the remainder is nonnegative; `x / 0 = 0`.
   | negative m hm =>
     cases y with
     | nonneg n =>
-      cases hz : isZeroN n with
-      | true => simp [ediv, natAbs, hz, (isZeroN_iff n).1 hz]
+      cases hz : GNat.isZero n with
+      | true => simp [ediv, natAbs, hz, (GNat.isZero_iff n).1 hz]
       | false =>
         dsimp only [ediv, isNeg, natAbs]
         simp only [hz, Bool.cond_false, toInt_ofSign, Bool.not_false, signed_true, toNat_ceilDiv,
-          toInt_negative, toInt_nonneg, neg_ediv_nat _ _ (ne_zero_of_isZeroN hz)]
+          toInt_negative, toInt_nonneg, neg_ediv_nat _ _ (ne_zero_of_isZero hz)]
     | negative n hn =>
-      have hz : isZeroN n = false := by
-        rw [← Bool.not_eq_true, isZeroN_iff]; exact hn
+      have hz : GNat.isZero n = false := by
+        rw [← Bool.not_eq_true, GNat.isZero_iff]; exact hn
       dsimp only [ediv, isNeg, natAbs]
       simp only [hz, Bool.cond_false, toInt_ofSign, Bool.not_true, signed_false, toNat_ceilDiv,
         toInt_negative, Int.ediv_neg, neg_ediv_nat _ _ hn, Int.neg_neg]
 
 private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
-    (bif isZeroN (m % n) then (nonneg 0 : GInt A) else nonneg (n - m % n)).toInt =
+    (bif GNat.isZero (m % n) then (nonneg 0 : GInt A) else nonneg (n - m % n)).toInt =
       -(m.toNat : Int) % n.toNat := by
   rw [neg_emod_nat _ _ hn]
   have := Nat.mod_lt m.toNat (Nat.pos_of_ne_zero hn)
   by_cases h : n.toNat ∣ m.toNat
-  · have : isZeroN (m % n) = true := by
-      rw [isZeroN_iff, GNat.toNat_hMod]; exact Nat.mod_eq_zero_of_dvd h
+  · have : GNat.isZero (m % n) = true := by
+      rw [GNat.isZero_iff, GNat.toNat_hMod]; exact Nat.mod_eq_zero_of_dvd h
     simp [this, h]
-  · have : isZeroN (m % n) = false := by
-      rw [← Bool.not_eq_true, isZeroN_iff, GNat.toNat_hMod]
+  · have : GNat.isZero (m % n) = false := by
+      rw [← Bool.not_eq_true, GNat.isZero_iff, GNat.toNat_hMod]
       exact fun e => h (Nat.dvd_of_mod_eq_zero e)
     simp [this, h]
 
@@ -348,16 +357,16 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
   | negative m hm =>
     cases y with
     | nonneg n =>
-      cases hz : isZeroN n with
-      | true => simp [emod, natAbs, hz, (isZeroN_iff n).1 hz]
+      cases hz : GNat.isZero n with
+      | true => simp [emod, natAbs, hz, (GNat.isZero_iff n).1 hz]
       | false =>
         dsimp only [emod, isNeg, natAbs]
         simp only [hz, Bool.cond_false]
-        rw [emod_key m n (ne_zero_of_isZeroN hz)]
+        rw [emod_key m n (ne_zero_of_isZero hz)]
         rfl
     | negative n hn =>
-      have hz : isZeroN n = false := by
-        rw [← Bool.not_eq_true, isZeroN_iff]; exact hn
+      have hz : GNat.isZero n = false := by
+        rw [← Bool.not_eq_true, GNat.isZero_iff]; exact hn
       dsimp only [emod, isNeg, natAbs]
       simp only [hz, Bool.cond_false]
       rw [emod_key m n hn, toInt_negative, toInt_negative, Int.emod_neg]
@@ -365,15 +374,15 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
 /-- The quotient rounded down, like `Int.fdiv`: `fdiv x 0 = 0`. -/
 @[expose, specialize] public def fdiv (x y : GInt A) : GInt A :=
   bif x.isNeg == y.isNeg then nonneg (x.natAbs / y.natAbs)
-  else bif isZeroN y.natAbs then nonneg 0
+  else bif GNat.isZero y.natAbs then nonneg 0
   else ofSign true (ceilDiv x.natAbs y.natAbs)
 
 /-- The remainder of `fdiv`, like `Int.fmod`: the sign of `y`, and `fmod x 0 = x`. -/
 @[expose, specialize] public def fmod (x y : GInt A) : GInt A :=
   let r := x.natAbs % y.natAbs
-  bif isZeroN y.natAbs then x
+  bif GNat.isZero y.natAbs then x
   else bif x.isNeg == y.isNeg then ofSign y.isNeg r
-  else bif isZeroN r then nonneg 0
+  else bif GNat.isZero r then nonneg 0
   else ofSign y.isNeg (y.natAbs - r)
 
 @[simp] public theorem toInt_fdiv (x y : GInt A) : (fdiv x y).toInt = x.toInt.fdiv y.toInt := by
@@ -383,8 +392,8 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
     cases y with
     | nonneg n => simp [fdiv, isNeg, natAbs]
     | negative n hn =>
-      have hz : isZeroN n = false := by
-        rw [← Bool.not_eq_true, isZeroN_iff]; exact hn
+      have hz : GNat.isZero n = false := by
+        rw [← Bool.not_eq_true, GNat.isZero_iff]; exact hn
       have : ¬ (0 : Int) ≤ -(n.toNat : Int) := by lia
       dsimp only [fdiv, isNeg, natAbs]
       simp only [hz, Bool.cond_false, toInt_nonneg, toInt_negative, Int.ediv_neg, this, false_or]
@@ -395,10 +404,10 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
   | negative m hm =>
     cases y with
     | nonneg n =>
-      cases hz : isZeroN n with
-      | true => simp [fdiv, isNeg, natAbs, hz, (isZeroN_iff n).1 hz]
+      cases hz : GNat.isZero n with
+      | true => simp [fdiv, isNeg, natAbs, hz, (GNat.isZero_iff n).1 hz]
       | false =>
-        have hn := ne_zero_of_isZeroN hz
+        have hn := ne_zero_of_isZero hz
         have : (0 : Int) ≤ n.toNat := by lia
         dsimp only [fdiv, isNeg, natAbs]
         simp only [hz, Bool.cond_false, toInt_nonneg, toInt_negative, this, true_or,
@@ -420,23 +429,23 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
   | nonneg m =>
     cases y with
     | nonneg n =>
-      cases hz : isZeroN n with
-      | true => simp [fmod, natAbs, hz, (isZeroN_iff n).1 hz]
+      cases hz : GNat.isZero n with
+      | true => simp [fmod, natAbs, hz, (GNat.isZero_iff n).1 hz]
       | false => simp [fmod, isNeg, natAbs, hz]
     | negative n hn =>
-      have hz : isZeroN n = false := by
-        rw [← Bool.not_eq_true, isZeroN_iff]; exact hn
+      have hz : GNat.isZero n = false := by
+        rw [← Bool.not_eq_true, GNat.isZero_iff]; exact hn
       have : ¬ (0 : Int) ≤ -(n.toNat : Int) := by lia
       have := Nat.mod_lt m.toNat (Nat.pos_of_ne_zero hn)
       dsimp only [fmod, isNeg, natAbs]
       simp only [hz, Bool.cond_false, toInt_nonneg, toInt_negative, Int.emod_neg]
       by_cases h : n.toNat ∣ m.toNat
-      · have h' : isZeroN (m % n) = true := by
-          rw [isZeroN_iff, GNat.toNat_hMod]; exact Nat.mod_eq_zero_of_dvd h
+      · have h' : GNat.isZero (m % n) = true := by
+          rw [GNat.isZero_iff, GNat.toNat_hMod]; exact Nat.mod_eq_zero_of_dvd h
         simp [h', Int.natCast_dvd_natCast.2 h,
           Int.emod_eq_zero_of_dvd (Int.natCast_dvd_natCast.2 h)]
-      · have h' : isZeroN (m % n) = false := by
-          rw [← Bool.not_eq_true, isZeroN_iff, GNat.toNat_hMod]
+      · have h' : GNat.isZero (m % n) = false := by
+          rw [← Bool.not_eq_true, GNat.isZero_iff, GNat.toNat_hMod]
           exact fun e => h (Nat.dvd_of_mod_eq_zero e)
         have : ¬ (n.toNat : Int) ∣ m.toNat := fun e => h (Int.natCast_dvd_natCast.1 e)
         simp [h', this, GNat.toNat_hSub]
@@ -444,10 +453,10 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
   | negative m hm =>
     cases y with
     | nonneg n =>
-      cases hz : isZeroN n with
-      | true => simp [fmod, natAbs, hz, (isZeroN_iff n).1 hz]
+      cases hz : GNat.isZero n with
+      | true => simp [fmod, natAbs, hz, (GNat.isZero_iff n).1 hz]
       | false =>
-        have hn := ne_zero_of_isZeroN hz
+        have hn := ne_zero_of_isZero hz
         have : (0 : Int) ≤ n.toNat := by lia
         dsimp only [fmod, isNeg, natAbs]
         simp only [hz, Bool.cond_false, toInt_nonneg, toInt_negative, this, true_or, ite_true,
@@ -455,8 +464,8 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
         rw [← emod_key m n hn]
         simp
     | negative n hn =>
-      have hz : isZeroN n = false := by
-        rw [← Bool.not_eq_true, isZeroN_iff]; exact hn
+      have hz : GNat.isZero n = false := by
+        rw [← Bool.not_eq_true, GNat.isZero_iff]; exact hn
       have : ¬ (0 : Int) ≤ -(n.toNat : Int) := by lia
       have := Nat.mod_lt m.toNat (Nat.pos_of_ne_zero hn)
       dsimp only [fmod, isNeg, natAbs]
@@ -468,68 +477,73 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
         simp [h, this]
         lia
 
+
+/-- The quotient rounded up, GMP's `mpz_cdiv_q`: `cdiv x 0 = 0`. -/
+@[inline, expose] public def cdiv (x y : GInt A) : GInt A := neg (fdiv (neg x) y)
+
+/-- The remainder of `cdiv`, GMP's `mpz_cdiv_r`: the opposite sign of `y`, and `cmod x 0 = x`. -/
+@[inline, expose] public def cmod (x y : GInt A) : GInt A := neg (fmod (neg x) y)
+
+@[simp] public theorem toInt_cdiv (x y : GInt A) :
+    (cdiv x y).toInt = -((-x.toInt).fdiv y.toInt) := by
+  simp [cdiv]
+
+@[simp] public theorem toInt_cmod (x y : GInt A) :
+    (cmod x y).toInt = -((-x.toInt).fmod y.toInt) := by
+  simp [cmod]
+
+public theorem toInt_cdiv_mul_add_cmod (x y : GInt A) :
+    y.toInt * (cdiv x y).toInt + (cmod x y).toInt = x.toInt := by
+  have := Int.mul_fdiv_add_fmod (-x.toInt) y.toInt
+  simp only [toInt_cdiv, toInt_cmod]
+  lia
+
 /-! ## Products and quotients by natural numbers -/
 
-/-- Whether a `GNat` is one. -/
-@[inline, expose] public def isOneN : GNat A → Bool
-  | .small w => w == 1
-  | .large _ _ => false
-
-public theorem isOneN_iff (n : GNat A) : isOneN n = true ↔ n.toNat = 1 := by
-  cases n with
-  | small w =>
-    simp only [isOneN, beq_iff_eq, GNat.toNat_small]
-    constructor
-    · intro h; subst h; rfl
-    · intro h; exact UInt64.toNat_inj.1 (by simpa using h)
-  | large a h =>
-    simp only [isOneN, Bool.false_eq_true, false_iff]
-    have := h.2
-    simp only [GNat.toNat]
-    lia
-
 /-- `n / g`, without dividing when `g = 1`. -/
-@[inline, expose] public def divNat (n g : GNat A) : GNat A :=
-  bif isOneN g then n else n / g
+@[inline, expose] public def divN (n g : GNat A) : GNat A :=
+  bif GNat.isOne g then n else n / g
 
-@[simp] public theorem toNat_divNat (n g : GNat A) : (divNat n g).toNat = n.toNat / g.toNat := by
-  unfold divNat
-  cases h : isOneN g
+@[simp] public theorem toNat_divN (n g : GNat A) : (divN n g).toNat = n.toNat / g.toNat := by
+  unfold divN
+  cases h : GNat.isOne g
   · simp
-  · simp [(isOneN_iff g).1 h]
+  · simp [(GNat.isOne_iff g).1 h]
 
 /-- `x n`, for a natural number `n`. -/
-@[expose, specialize] public def mulNat (x : GInt A) (n : GNat A) : GInt A :=
+@[expose, specialize] public def mulN (x : GInt A) (n : GNat A) : GInt A :=
   ofSign x.isNeg (x.natAbs * n)
 
-@[simp] public theorem toInt_mulNat (x : GInt A) (n : GNat A) :
-    (mulNat x n).toInt = x.toInt * n.toNat := by
-  rw [mulNat, toInt_ofSign, toInt_eq_signed x, GNat.toNat_hMul]
+@[simp] public theorem toInt_mulN (x : GInt A) (n : GNat A) :
+    (mulN x n).toInt = x.toInt * n.toNat := by
+  rw [mulN, toInt_ofSign, toInt_eq_signed x, GNat.toNat_hMul]
   cases x.isNeg <;> simp [Int.neg_mul]
 
-/-- `x / g` rounded toward zero, without dividing when `g = 1`: the exact quotient when `g ∣ x`. -/
-@[expose, specialize] public def divNatExact (x : GInt A) (g : GNat A) : GInt A :=
-  bif isOneN g then x else ofSign x.isNeg (x.natAbs / g)
+/--
+`x / g` rounded toward zero, without dividing when `g = 1`: the exact quotient when `g ∣ x`.
+-/
+@[expose, specialize] public def divExactN (x : GInt A) (g : GNat A) : GInt A :=
+  bif GNat.isOne g then x else ofSign x.isNeg (x.natAbs / g)
 
-@[simp] public theorem toInt_divNatExact (x : GInt A) (g : GNat A) :
-    (divNatExact x g).toInt = x.toInt.tdiv g.toNat := by
-  unfold divNatExact
-  cases h : isOneN g
+@[simp] public theorem toInt_divExactN (x : GInt A) (g : GNat A) :
+    (divExactN x g).toInt = x.toInt.tdiv g.toNat := by
+  unfold divExactN
+  cases h : GNat.isOne g
   · have h2 : tdiv x (nonneg g) = ofSign x.isNeg (x.natAbs / g) := by
       rw [tdiv]; congr 1; cases x.isNeg <;> rfl
     have := toInt_tdiv x (nonneg g)
     rw [h2, toInt_nonneg] at this
     simpa using this
-  · simp [(isOneN_iff g).1 h]
+  · simp [(GNat.isOne_iff g).1 h]
 
 /-- Whether the integer is zero. -/
 @[expose, specialize] public def isZero : GInt A → Bool
-  | nonneg n => isZeroN n
+  | nonneg n => GNat.isZero n
   | negative _ _ => false
 
 public theorem isZero_iff (x : GInt A) : x.isZero = true ↔ x.toInt = 0 := by
   cases x with
-  | nonneg n => simp [isZero, isZeroN_iff]
+  | nonneg n => simp [isZero, GNat.isZero_iff]
   | negative n h => simp only [isZero, toInt_negative, Bool.false_eq_true, false_iff]; lia
 
 /-! ## Comparison -/
@@ -563,7 +577,7 @@ public theorem blt_iff (x y : GInt A) : blt x y = true ↔ x.toInt < y.toInt := 
 
 /-- The sign, like `Int.sign`: `-1`, `0` or `1`. -/
 @[expose, specialize] public def sign : GInt A → Int
-  | nonneg n => if isZeroN n then 0 else 1
+  | nonneg n => if GNat.isZero n then 0 else 1
   | negative _ _ => -1
 
 @[simp] public theorem sign_eq (x : GInt A) : x.sign = x.toInt.sign := by
@@ -571,9 +585,9 @@ public theorem blt_iff (x y : GInt A) : blt x y = true ↔ x.toInt < y.toInt := 
   | nonneg n =>
     simp only [sign, toInt]
     split
-    · rename_i h; rw [(isZeroN_iff n).1 h]; rfl
+    · rename_i h; rw [(GNat.isZero_iff n).1 h]; rfl
     · rename_i h
-      rw [isZeroN_iff] at h
+      rw [GNat.isZero_iff] at h
       rw [Int.sign_natCast_of_ne_zero h]
   | negative n h =>
     simp only [sign, toInt]

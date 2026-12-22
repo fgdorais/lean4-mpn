@@ -45,6 +45,13 @@ end
 #guard checkInt (I := MPN.W32.Int) MPN.W32.Int.ofInt (·.toInt) MPN.GInt.tdiv MPN.GInt.tmod
   MPN.GInt.fdiv MPN.GInt.fmod MPN.GInt.blt toString
 
+-- `cdiv` rounds up and `cmod` is its remainder, as in GMP's `mpz_cdiv_q` and `mpz_cdiv_r`.
+#guard ints.all fun a => ints.all fun b =>
+  let q := (MPN.GInt.cdiv (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toInt
+  let r := (MPN.GInt.cmod (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toInt
+  b * q + r == a && (b == 0 && q == 0 ||
+    b != 0 && r.natAbs < b.natAbs && (r == 0 || (r < 0) == (b > 0)))
+
 #guard ints.all fun a => ints.all fun b =>
   (MPN.GInt.gcd (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toNat == a.gcd b &&
     (MPN.GInt.lcm (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toNat == a.lcm b

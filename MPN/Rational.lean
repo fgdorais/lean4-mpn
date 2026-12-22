@@ -33,8 +33,6 @@ public structure GRat (A : Type) [NatLimbs A] where
 
 namespace GRat
 
-open GInt (isZeroN isOneN isZeroN_iff isOneN_iff)
-
 variable {A : Type} [C : NatLimbs A]
 
 /-- The rational number that a `GRat` denotes. -/
@@ -57,15 +55,17 @@ public theorem toRat_inj {x y : GRat A} : x.toRat = y.toRat ↔ x = y := by
 The `GRat` of a numerator and a denominator that are those of some rational number, which proves
 that they have no common factor.
 -/
-@[inline, expose] public def mkOf (num : GInt A) (den : GNat A)
+@[inline, expose] public def Internal.mkOf (num : GInt A) (den : GNat A)
     (h : ∃ q : Rat, num.toInt = q.num ∧ den.toNat = q.den) : GRat A where
   num
   den
   den_nz := by obtain ⟨q, _, hd⟩ := h; rw [hd]; exact q.den_nz
   reduced := by obtain ⟨q, hn, hd⟩ := h; rw [hn, hd]; exact q.reduced
 
-public theorem toRat_mkOf {num : GInt A} {den : GNat A} {h} {q : Rat} (hn : num.toInt = q.num)
-    (hd : den.toNat = q.den) : (mkOf num den h).toRat = q :=
+open Internal
+
+public theorem Internal.toRat_mkOf {num : GInt A} {den : GNat A} {h} {q : Rat}
+    (hn : num.toInt = q.num) (hd : den.toNat = q.den) : (mkOf num den h).toRat = q :=
   Rat.ext hn hd
 
 /-! ## Conversions -/
@@ -101,10 +101,10 @@ public theorem toRat_mkOf {num : GInt A} {den : GNat A} {h} {q : Rat} (hn : num.
   rfl
 
 /-- Whether the rational number is an integer: whether its denominator is `1`. -/
-@[expose, specialize] public def isInt (x : GRat A) : Bool := isOneN x.den
+@[expose, specialize] public def isInt (x : GRat A) : Bool := GNat.isOne x.den
 
 public theorem isInt_eq (x : GRat A) : x.isInt = x.toRat.isInt := by
-  rw [isInt, Rat.isInt, Bool.eq_iff_iff, isOneN_iff, den_toRat, beq_iff_eq]
+  rw [isInt, Rat.isInt, Bool.eq_iff_iff, GNat.isOne_iff, den_toRat, beq_iff_eq]
 
 /-! ## Arithmetic -/
 
@@ -116,19 +116,19 @@ public theorem isInt_eq (x : GRat A) : x.isInt = x.toRat.isInt := by
   toRat_mkOf (by simp) rfl
 
 /-- The numerator and denominator of `x * y`, by `Rat.mul`'s algorithm. -/
-@[inline, expose] public def mulCore [GcdLimbs A] (x y : GRat A) : GInt A × GNat A :=
+@[inline, expose] public def Internal.mulCore [GcdLimbs A] (x y : GRat A) : GInt A × GNat A :=
   let g1 := GNat.gcd x.num.natAbs y.den
   let g2 := GNat.gcd y.num.natAbs x.den
-  (GInt.mul (GInt.divNatExact x.num g1) (GInt.divNatExact y.num g2),
-    GInt.divNat x.den g2 * GInt.divNat y.den g1)
+  (GInt.mul (GInt.divExactN x.num g1) (GInt.divExactN y.num g2),
+    GInt.divN x.den g2 * GInt.divN y.den g1)
 
-public theorem mulCore_spec [GcdLimbs A] (x y : GRat A) :
+public theorem Internal.mulCore_spec [GcdLimbs A] (x y : GRat A) :
     (mulCore x y).1.toInt = (x.toRat * y.toRat).num ∧
       (mulCore x y).2.toNat = (x.toRat * y.toRat).den := by
   show _ = (Rat.mul _ _).num ∧ _ = (Rat.mul _ _).den
   unfold Rat.mul
-  simp only [mulCore, GInt.toInt_mul, GInt.toInt_divNatExact, GNat.toNat_gcd, GInt.toNat_natAbs,
-    GNat.toNat_hMul, GInt.toNat_divNat, num_toRat, den_toRat, Int.divExact_eq_tdiv,
+  simp only [mulCore, GInt.toInt_mul, GInt.toInt_divExactN, GNat.toNat_gcd, GInt.toNat_natAbs,
+    GNat.toNat_hMul, GInt.toNat_divN, num_toRat, den_toRat, Int.divExact_eq_tdiv,
     Nat.divExact_eq_div, and_self]
 
 /-- `x * y`. -/
@@ -144,17 +144,17 @@ section Gcd
 variable [GcdLimbs A]
 
 /-- The numerator and denominator of `x + y`, by `Rat.add`'s algorithm. -/
-@[inline, expose] public def addCore (x y : GRat A) : GInt A × GNat A :=
+@[inline, expose] public def Internal.addCore (x y : GRat A) : GInt A × GNat A :=
   let g := GNat.gcd x.den y.den
-  bif isOneN g then (GInt.mulNat x.num y.den + GInt.mulNat y.num x.den, x.den * y.den)
+  bif GNat.isOne g then (GInt.mulN x.num y.den + GInt.mulN y.num x.den, x.den * y.den)
   else
     let xd := x.den / g
     let den := xd * y.den
-    let num := GInt.mulNat x.num (y.den / g) + GInt.mulNat y.num xd
+    let num := GInt.mulN x.num (y.den / g) + GInt.mulN y.num xd
     let g1 := GNat.gcd num.natAbs g
-    bif isOneN g1 then (num, den) else (GInt.divNatExact num g1, den / g1)
+    bif GNat.isOne g1 then (num, den) else (GInt.divExactN num g1, den / g1)
 
-public theorem addCore_spec (x y : GRat A) :
+public theorem Internal.addCore_spec (x y : GRat A) :
     (addCore x y).1.toInt = (x.toRat + y.toRat).num ∧
       (addCore x y).2.toNat = (x.toRat + y.toRat).den := by
   show _ = (Rat.add _ _).num ∧ _ = (Rat.add _ _).den
@@ -162,23 +162,23 @@ public theorem addCore_spec (x y : GRat A) :
   dsimp only
   split
   · rename_i hg
-    have : isOneN (GNat.gcd x.den y.den) = true := (isOneN_iff _).2 (by simpa using hg)
+    have : GNat.isOne (GNat.gcd x.den y.den) = true := (GNat.isOne_iff _).2 (by simpa using hg)
     simp [addCore, this]
   · rename_i hg
-    have : isOneN (GNat.gcd x.den y.den) = false := by
-      rw [← Bool.not_eq_true, isOneN_iff]; simpa using hg
+    have : GNat.isOne (GNat.gcd x.den y.den) = false := by
+      rw [← Bool.not_eq_true, GNat.isOne_iff]; simpa using hg
     unfold Rat.maybeNormalize
     split
     · rename_i hg1
-      have : isOneN (GNat.gcd (GInt.mulNat x.num (y.den / GNat.gcd x.den y.den) +
-          GInt.mulNat y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
-            true := (isOneN_iff _).2 (by simpa using hg1)
+      have : GNat.isOne (GNat.gcd (GInt.mulN x.num (y.den / GNat.gcd x.den y.den) +
+          GInt.mulN y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
+            true := (GNat.isOne_iff _).2 (by simpa using hg1)
       simp [addCore, *]
     · rename_i hg1
-      have : isOneN (GNat.gcd (GInt.mulNat x.num (y.den / GNat.gcd x.den y.den) +
-          GInt.mulNat y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
+      have : GNat.isOne (GNat.gcd (GInt.mulN x.num (y.den / GNat.gcd x.den y.den) +
+          GInt.mulN y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
             false := by
-        rw [← Bool.not_eq_true, isOneN_iff]; simpa using hg1
+        rw [← Bool.not_eq_true, GNat.isOne_iff]; simpa using hg1
       simp [addCore, *, Nat.divExact_eq_div]
       exact Int.tdiv_eq_ediv_of_dvd (Rat.normalize.dvd_num rfl)
 
@@ -190,17 +190,17 @@ public theorem addCore_spec (x y : GRat A) :
   toRat_mkOf (addCore_spec x y).1 (addCore_spec x y).2
 
 /-- The numerator and denominator of `x - y`, by `Rat.sub`'s algorithm. -/
-@[inline, expose] public def subCore (x y : GRat A) : GInt A × GNat A :=
+@[inline, expose] public def Internal.subCore (x y : GRat A) : GInt A × GNat A :=
   let g := GNat.gcd x.den y.den
-  bif isOneN g then (GInt.mulNat x.num y.den - GInt.mulNat y.num x.den, x.den * y.den)
+  bif GNat.isOne g then (GInt.mulN x.num y.den - GInt.mulN y.num x.den, x.den * y.den)
   else
     let xd := x.den / g
     let den := xd * y.den
-    let num := GInt.mulNat x.num (y.den / g) - GInt.mulNat y.num xd
+    let num := GInt.mulN x.num (y.den / g) - GInt.mulN y.num xd
     let g1 := GNat.gcd num.natAbs g
-    bif isOneN g1 then (num, den) else (GInt.divNatExact num g1, den / g1)
+    bif GNat.isOne g1 then (num, den) else (GInt.divExactN num g1, den / g1)
 
-public theorem subCore_spec (x y : GRat A) :
+public theorem Internal.subCore_spec (x y : GRat A) :
     (subCore x y).1.toInt = (x.toRat - y.toRat).num ∧
       (subCore x y).2.toNat = (x.toRat - y.toRat).den := by
   show _ = (Rat.sub _ _).num ∧ _ = (Rat.sub _ _).den
@@ -208,23 +208,23 @@ public theorem subCore_spec (x y : GRat A) :
   dsimp only
   split
   · rename_i hg
-    have : isOneN (GNat.gcd x.den y.den) = true := (isOneN_iff _).2 (by simpa using hg)
+    have : GNat.isOne (GNat.gcd x.den y.den) = true := (GNat.isOne_iff _).2 (by simpa using hg)
     simp [subCore, this]
   · rename_i hg
-    have : isOneN (GNat.gcd x.den y.den) = false := by
-      rw [← Bool.not_eq_true, isOneN_iff]; simpa using hg
+    have : GNat.isOne (GNat.gcd x.den y.den) = false := by
+      rw [← Bool.not_eq_true, GNat.isOne_iff]; simpa using hg
     unfold Rat.maybeNormalize
     split
     · rename_i hg1
-      have : isOneN (GNat.gcd (GInt.mulNat x.num (y.den / GNat.gcd x.den y.den) -
-          GInt.mulNat y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
-            true := (isOneN_iff _).2 (by simpa using hg1)
+      have : GNat.isOne (GNat.gcd (GInt.mulN x.num (y.den / GNat.gcd x.den y.den) -
+          GInt.mulN y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
+            true := (GNat.isOne_iff _).2 (by simpa using hg1)
       simp [subCore, *]
     · rename_i hg1
-      have : isOneN (GNat.gcd (GInt.mulNat x.num (y.den / GNat.gcd x.den y.den) -
-          GInt.mulNat y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
+      have : GNat.isOne (GNat.gcd (GInt.mulN x.num (y.den / GNat.gcd x.den y.den) -
+          GInt.mulN y.num (x.den / GNat.gcd x.den y.den)).natAbs (GNat.gcd x.den y.den)) =
             false := by
-        rw [← Bool.not_eq_true, isOneN_iff]; simpa using hg1
+        rw [← Bool.not_eq_true, GNat.isOne_iff]; simpa using hg1
       simp [subCore, *, Nat.divExact_eq_div]
       exact Int.tdiv_eq_ediv_of_dvd (Rat.normalize.dvd_num rfl)
 
@@ -241,10 +241,10 @@ end Gcd
 @[expose, specialize] public def inv (x : GRat A) : GRat A :=
   match h : x.num with
   | .nonneg n =>
-    if hz : isZeroN n then x
+    if hz : GNat.isZero n then x
     else
       have hx : x.num.toInt = n.toNat := by rw [h]; rfl
-      have hz : n.toNat ≠ 0 := fun e => hz ((isZeroN_iff n).2 e)
+      have hz : n.toNat ≠ 0 := fun e => hz ((GNat.isZero_iff n).2 e)
       mkOf (.nonneg x.den) n ⟨x.toRat⁻¹, by simp [hx, Int.sign_natCast_of_ne_zero hz],
         by simp [hx, hz]⟩
   | .negative n hn =>
@@ -257,14 +257,14 @@ end Gcd
   rcases x with ⟨num, den, hd, hr⟩
   cases num with
   | nonneg n =>
-    cases hz : isZeroN n with
+    cases hz : GNat.isZero n with
     | true =>
-      have h0 : n.toNat = 0 := (isZeroN_iff n).1 hz
+      have h0 : n.toNat = 0 := (GNat.isZero_iff n).1 hz
       have h1 : den.toNat = 1 := by
         simpa [h0, Nat.coprime_zero_left] using hr
       apply Rat.ext <;> simp [inv, hz, toRat, h0, h1]
     | false =>
-      have h0 : n.toNat ≠ 0 := fun e => by rw [(isZeroN_iff n).2 e] at hz; contradiction
+      have h0 : n.toNat ≠ 0 := fun e => by rw [(GNat.isZero_iff n).2 e] at hz; contradiction
       apply Rat.ext <;> simp [inv, hz, toRat, h0, Int.sign_natCast_of_ne_zero h0, mkOf]
   | negative n hn =>
     have : Int.sign (-(n.toNat : Int)) = -1 := by
@@ -319,31 +319,31 @@ end Gcd
 
 /-- `⌊x⌋`, the largest integer at most `x`, like `Rat.floor`. -/
 @[expose, specialize] public def floor (x : GRat A) : GInt A :=
-  bif isOneN x.den then x.num else GInt.ediv x.num (.nonneg x.den)
+  bif GNat.isOne x.den then x.num else GInt.ediv x.num (.nonneg x.den)
 
 @[simp] public theorem toInt_floor (x : GRat A) : (floor x).toInt = x.toRat.floor := by
   rw [Rat.floor_def, floor]
-  cases h : isOneN x.den
+  cases h : GNat.isOne x.den
   · simp
-  · simp [(isOneN_iff _).1 h]
+  · simp [(GNat.isOne_iff _).1 h]
 
 /-- `⌈x⌉`, the smallest integer at least `x`, like `Rat.ceil`. -/
 @[expose, specialize] public def ceil (x : GRat A) : GInt A :=
-  bif isOneN x.den then x.num else GInt.ediv x.num (.nonneg x.den) + 1
+  bif GNat.isOne x.den then x.num else GInt.ediv x.num (.nonneg x.den) + 1
 
 @[simp] public theorem toInt_ceil (x : GRat A) : (ceil x).toInt = x.toRat.ceil := by
   unfold ceil Rat.ceil
-  cases h : isOneN x.den
-  · have : ¬ x.den.toNat = 1 := fun e => by rw [(isOneN_iff _).2 e] at h; contradiction
+  cases h : GNat.isOne x.den
+  · have : ¬ x.den.toNat = 1 := fun e => by rw [(GNat.isOne_iff _).2 e] at h; contradiction
     simp [this]
-  · simp [(isOneN_iff _).1 h]
+  · simp [(GNat.isOne_iff _).1 h]
 
 /-! ## Comparison -/
 
 /-- Whether `x < y`: by the signs of the numerators, else `x.num y.den < y.num x.den`. -/
 @[expose, specialize] public def blt (x y : GRat A) : Bool :=
   bif x.num.isNeg != y.num.isNeg then x.num.isNeg
-  else GInt.blt (GInt.mulNat x.num y.den) (GInt.mulNat y.num x.den)
+  else GInt.blt (GInt.mulN x.num y.den) (GInt.mulN y.num x.den)
 
 public theorem blt_iff (x y : GRat A) : blt x y = true ↔ x.toRat < y.toRat := by
   rw [Rat.lt_iff, num_toRat, num_toRat, den_toRat, den_toRat, blt]
@@ -353,7 +353,7 @@ public theorem blt_iff (x y : GRat A) : blt x y = true ↔ x.toRat < y.toRat := 
   have dy : (0 : Int) < y.den.toNat := by have := y.den_nz; lia
   cases h1 : x.num.isNeg <;> cases h2 : y.num.isNeg <;>
     simp only [bne_self_eq_false, Bool.cond_false, Bool.bne_true, Bool.not_false, Bool.bne_false,
-      Bool.cond_true, GInt.blt_iff, GInt.toInt_mulNat] <;>
+      Bool.cond_true, GInt.blt_iff, GInt.toInt_mulN] <;>
     simp only [h1, h2, Bool.false_eq_true, false_iff, true_iff] at hx hy <;>
     first
     | rfl
@@ -377,16 +377,16 @@ public theorem blt_iff (x y : GRat A) : blt x y = true ↔ x.toRat < y.toRat := 
 
 /-- The numerator, and `/` and the denominator unless it is `1`, like `Rat`'s `toString`. -/
 @[expose, specialize] public def repr (x : GRat A) : String :=
-  bif isOneN x.den then x.num.repr else x.num.repr ++ "/" ++ x.den.repr
+  bif GNat.isOne x.den then x.num.repr else x.num.repr ++ "/" ++ x.den.repr
 
 public theorem repr_eq (x : GRat A) : x.repr = toString x.toRat := by
   show _ = if x.toRat.den = 1 then toString x.toRat.num else s!"{x.toRat.num}/{x.toRat.den}"
   rw [repr]
-  cases h : isOneN x.den
-  · have : ¬ x.den.toNat = 1 := fun e => by rw [(isOneN_iff _).2 e] at h; contradiction
+  cases h : GNat.isOne x.den
+  · have : ¬ x.den.toNat = 1 := fun e => by rw [(GNat.isOne_iff _).2 e] at h; contradiction
     simp [this, GInt.repr_eq, GNat.repr_eq, Int.toString_eq_repr]
     rfl
-  · simp [(isOneN_iff _).1 h, GInt.repr_eq, Int.toString_eq_repr]
+  · simp [(GNat.isOne_iff _).1 h, GInt.repr_eq, Int.toString_eq_repr]
 
 /-! ## Instances -/
 

@@ -254,7 +254,7 @@ public theorem toNat_gcd2 (ah al bh bl : UInt64) :
   | large _ _ => false
 
 omit G in
-private theorem isZero_iff (x : GNat A) : isZero x = true ↔ x.toNat = 0 := by
+public theorem isZero_iff (x : GNat A) : isZero x = true ↔ x.toNat = 0 := by
   cases x with
   | small n =>
     simp only [isZero, beq_iff_eq, toNat_small]
