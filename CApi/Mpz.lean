@@ -13,9 +13,8 @@ The functions that `CApi/c/lmpn.c` gives GMP's `mpz_*` and `mpq_*` names, each e
 C name `lmpn_z_*` or `lmpn_q_*`. Arguments marked `@&` are borrowed, every other argument and
 every result is owned.
 
-Most of them are the operations of `MPN.Int`, `MPN.Nat` and `MPN.Rat`, proved correct against
-`Int`, `Nat` and `Rat`. The others are glue, tested against GMP (`CApi/c/test.c`) but not proved: the
-two's-complement bitwise operations and `testBit`.
+They are the operations of `MPN.Int`, `MPN.Nat` and `MPN.Rat`, proved correct against `Int`, `Nat`
+and `Rat`, and tested against GMP (`CApi/c/test.c`).
 -/
 
 set_option compiler.exportBorrowAnnotation true
@@ -122,43 +121,17 @@ gives `0` and leaves the dividend as the remainder, where GMP traps.
 
 /-! ## Bits, in two's complement, like GMP's -/
 
-/-- `~n`, that is `-n - 1`. -/
-@[inline] private def notN (n : MPN.Nat) : MPN.Int := -(GInt.nonneg n) - 1
+@[export lmpn_z_com] public def com (a : @& MPN.Int) : MPN.Int := a.not
 
-@[export lmpn_z_com] public def com (a : @& MPN.Int) : MPN.Int := -a - 1
+@[export lmpn_z_and] public def land (a b : @& MPN.Int) : MPN.Int := a.land b
 
-/-
-For a negative `x = -m`, `x = ~(m - 1)`; then `a & ~b = a - (a & b)`, `~a & ~b = ~(a | b)`,
-`a | ~b = ~(b - (a & b))`, `~a | ~b = ~(a & b)`, `a ^ ~b = ~(a ^ b)` and `~a ^ ~b = a ^ b`.
--/
+@[export lmpn_z_ior] public def lor (a b : @& MPN.Int) : MPN.Int := a.lor b
 
-@[export lmpn_z_and] public def land (a b : @& MPN.Int) : MPN.Int :=
-  match a, b with
-  | .nonneg x, .nonneg y => .nonneg (x.land y)
-  | .nonneg x, .negative y _ => .nonneg (x - x.land (y - 1))
-  | .negative x _, .nonneg y => .nonneg (y - y.land (x - 1))
-  | .negative x _, .negative y _ => notN ((x - 1).lor (y - 1))
-
-@[export lmpn_z_ior] public def lor (a b : @& MPN.Int) : MPN.Int :=
-  match a, b with
-  | .nonneg x, .nonneg y => .nonneg (x.lor y)
-  | .nonneg x, .negative y _ => notN ((y - 1) - (y - 1).land x)
-  | .negative x _, .nonneg y => notN ((x - 1) - (x - 1).land y)
-  | .negative x _, .negative y _ => notN ((x - 1).land (y - 1))
-
-@[export lmpn_z_xor] public def lxor (a b : @& MPN.Int) : MPN.Int :=
-  match a, b with
-  | .nonneg x, .nonneg y => .nonneg (x.xor y)
-  | .nonneg x, .negative y _ => notN (x.xor (y - 1))
-  | .negative x _, .nonneg y => notN ((x - 1).xor y)
-  | .negative x _, .negative y _ => .nonneg ((x - 1).xor (y - 1))
+@[export lmpn_z_xor] public def lxor (a b : @& MPN.Int) : MPN.Int := a.xor b
 
 /-- Bit `n` of `a`, in two's complement. -/
 @[export lmpn_z_tstbit] public def testBit (a : @& MPN.Int) (n : UInt64) : UInt8 :=
-  let bit (m : MPN.Nat) : Bool := !((m >>> n.toNat).land 1).isZero
-  match a with
-  | .nonneg m => if bit m then 1 else 0
-  | .negative m _ => if bit (m - 1) then 0 else 1
+  if a.testBit n.toNat then 1 else 0
 
 /-! ## Modular arithmetic -/
 

@@ -63,12 +63,13 @@ that are not marked multi-threaded are not atomic.
 ## What is proved
 
 The arithmetic, divisions, shifts, square roots, gcd, lcm, the extended gcd (`gcdext` and
-`invert`), modular powers (`powm`), decimal strings and comparisons are `MPN.Int` and
-`MPN.Nat`'s operations, proved correct against `Int` and `Nat`, and the `mpq` arithmetic,
-reduction and comparisons are `MPN.Rat`'s, proved against `Rat`. The rest is glue, tested
-against GMP but not proved: the shim's C (strings in other bases, `get_d`/`set_d`,
-import/export, the `_ui` forms, `mpq`'s strings and the bookkeeping of its `MPN.Rat`), and in
-`Mpz.lean` the two's-complement logic and `tstbit`.
+`invert`), modular powers (`powm`), the two's-complement logic (`and`, `ior`, `xor`, `com`,
+`tstbit`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
+correct against `Int` and `Nat`, and the `mpq` arithmetic, reduction and comparisons are
+`MPN.Rat`'s, proved against `Rat`. The rest is glue, tested against GMP but not proved: the
+shim's C (strings in other bases, `get_d`/`set_d`, import/export, the `_ui` forms, the bit
+functions built on the logic, such as `popcount` and `setbit`, `mpq`'s strings and the
+bookkeeping of its `MPN.Rat`).
 
 ## Testing
 
