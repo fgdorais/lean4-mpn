@@ -10,6 +10,7 @@ public import MPN.Generic.Sqrt
 public import MPN.Generic.HGCD
 public import MPN.Generic.GcdExt
 public import MPN.Generic.PowMod
+public import MPN.Generic.Lucas
 
 /-!
 # From `GNat` to `NatOps` and back
@@ -356,6 +357,56 @@ public theorem toNat_powMod (mkMont : (m : α) → Option (b.o.MontMul m)) (x : 
           rw [b.o.val_one] at this; lia), hO, hO]
       · rw [Bool.cond_true, b.toNat_ofO, b.o.val_powModO _ _ _ (by rwa [hO]), hO, hO]
     · rw [b.toNat_ofO, b.o.val_powModO _ _ _ (by rwa [hO]), hO, hO]
+
+/-! ## Lucas sequences -/
+
+/-- `(V_d, V_(d+1), Qᵈ) mod n` in Montgomery's form (`NatOps.lucasV`), when `mkMont` gives
+Montgomery's multiplication modulo `n` and `n` has several limbs. -/
+@[inline] public def lucasV (mkMont : (m : α) → Option (b.o.MontMul m)) (n : GNat A) (Q : Int)
+    (d : Nat) :
+    Option (GNat A × GNat A × GNat A) :=
+  match n with
+  | .small _ => none
+  | _ =>
+    let mo := b.toO n.limbs
+    match mkMont mo with
+    | some mm =>
+      bif b.o.le mo b.o.one then none else
+        let r := b.o.lucasV mo mm Q d
+        some (b.ofO r.1, b.ofO r.2.1, b.ofO r.2.2)
+    | none => none
+
+public theorem lucasV_spec (mkMont : (m : α) → Option (b.o.MontMul m)) (n : GNat A) (Q : Int)
+    (d : Nat) (r : GNat A × GNat A × GNat A) (h : b.lucasV mkMont n Q d = some r)
+    (hn : n.toNat % 2 = 1) :
+    (r.1.toNat : Int) = (Prime.lucas 1 Q d).2 % n.toNat ∧
+      (r.2.1.toNat : Int) = (Prime.lucas 1 Q (d + 1)).2 % n.toNat ∧
+      (r.2.2.toNat : Int) = Q ^ d % n.toNat := by
+  have hO : ∀ y : GNat A, b.o.val (b.toO y.limbs) = y.toNat := fun y => by
+    rw [b.val_toO, GNat.val_limbs]
+  unfold lucasV at h
+  split at h
+  · cases h
+  · dsimp only at h
+    split at h
+    · rename_i mm _
+      cases hle : b.o.le (b.toO n.limbs) b.o.one
+      · rw [hle, Bool.cond_false] at h
+        cases h
+        have h1 : 1 < n.toNat := by
+          have : ¬ b.o.val (b.toO n.limbs) ≤ b.o.val b.o.one := fun h' => by
+            rw [← b.o.le_iff, hle] at h'; contradiction
+          rw [b.o.val_one, hO] at this; lia
+        have := b.o.val_lucasV _ mm Q d (by rw [hO]; exact h1)
+          (by
+            rw [hO, b.B_eq]
+            have h2 : Nat.Coprime 2 n.toNat := by
+              rw [Nat.Coprime, Nat.gcd_rec, hn]; rfl
+            exact Nat.Coprime.pow_left _ (Nat.Coprime.pow_left _ h2))
+        simp only [b.toNat_ofO, hO] at this ⊢
+        exact this
+      · rw [hle, Bool.cond_true] at h; cases h
+    · cases h
 
 end Bridge
 

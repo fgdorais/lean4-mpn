@@ -1087,6 +1087,8 @@ public instance gcdLimbs32 : GcdLimbs UInt32Array where
   gcdExt_spec := gcdExtNat_spec
   powMod := powModNat
   toNat_powMod := toNat_powModNat
+  lucasV n Q d := bridge32.lucasV (fun m => WordArray.montA 0 numOps32 config.mul _ _ 64 m) n Q d
+  lucasV_spec n Q d r h hn := bridge32.lucasV_spec _ n Q d r h hn
   size := sizeL
   half := config.gcdHalf
 

@@ -509,6 +509,11 @@ public theorem toNat_powMod (x : GNat UInt64Array) (e : Nat) (m : GNat UInt64Arr
     (hm : 0 < m.toNat) : (powMod x e m).toNat = x.toNat ^ e % m.toNat :=
   bridge64.toNat_powMod mont64 x e m hm
 
+/-- The Lucas sequence `V` mod odd `n`, in Montgomery's form (`Bridge.lucasV`). -/
+@[expose] public def lucasV (n : GNat UInt64Array) (Q : Int) (d : Nat) :
+    Option (GNat UInt64Array × GNat UInt64Array × GNat UInt64Array) :=
+  bridge64.lucasV mont64 n Q d
+
 /-- The high word of a number of at most two limbs. -/
 public def hi : GNat UInt64Array → UInt64
   | .small _ => 0
@@ -569,6 +574,8 @@ public instance gcdLimbs64 : GcdLimbs UInt64Array where
   gcdExt_spec := Limbs64.gcdExt_spec
   powMod := Limbs64.powMod
   toNat_powMod := Limbs64.toNat_powMod
+  lucasV := Limbs64.lucasV
+  lucasV_spec n Q d r h hn := Limbs64.bridge64.lucasV_spec Limbs64.mont64 n Q d r h hn
   size := Limbs64.size
   half := config.gcdHalf
 
