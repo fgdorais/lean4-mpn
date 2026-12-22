@@ -6,6 +6,7 @@ module
 
 public import MPN.Natural
 public import MPN.WordGcd
+public import MPN.Generic.PowMod
 
 /-!
 # The greatest common divisor of natural numbers
@@ -23,6 +24,8 @@ public import MPN.WordGcd
 The instance of `GcdLimbs A` gives the parts that depend on the width of the limbs: the high word
 of a product of words, the remainder of two words by one, the two words of a small number, and
 Lehmer's step and half-gcd with their laws, which are that they keep the greatest common divisor.
+It also gives the extended greatest common divisor and modular powers (`GNat.powMod`), which use
+its words directly when the modulus is one.
 -/
 
 namespace MPN
@@ -60,6 +63,9 @@ public class GcdLimbs (A : Type) [C : NatLimbs A] where
   gcdExt_spec : ∀ x y, (gcdExt x y).1.toNat = Nat.gcd x.toNat y.toNat ∧
     ((y.toNat : Int) ∣ ((gcdExt x y).1.toNat : Int) -
       (if (gcdExt x y).2.2 then -1 else 1) * (gcdExt x y).2.1.toNat * x.toNat)
+  /-- `xᵉ mod m`, for `0 < m`. -/
+  powMod : GNat A → Nat → GNat A → GNat A
+  toNat_powMod : ∀ x e m, 0 < m.toNat → (powMod x e m).toNat = x.toNat ^ e % m.toNat
   /-- The size of a number, in limbs. -/
   size : GNat A → Nat
   /-- The size of the smaller number from which `gcd` reduces by half-gcd. -/
@@ -408,6 +414,58 @@ decreasing_by
     rw [isZero_iff, toNat_gcd, Nat.gcd_eq_zero_iff] at h
     rw [toNat_small, UInt64.toNat_zero, h.1, Nat.lcm_zero_left]
   · rw [toNat_mul, toNat_div, toNat_gcd, Nat.lcm, Nat.div_mul_right_comm (Nat.gcd_dvd_left _ _)]
+
+/-! ## Modular powers -/
+
+variable (A) in
+/-- `x y mod m` on words. -/
+@[inline] public def mulModW (m x y : UInt64) : UInt64 := G.rem2 (G.mulh x y) (x * y) m
+
+variable (A) in
+theorem toNat_mulModW (m x y : UInt64) (hm : 0 < m.toNat) :
+    (mulModW A m x y).toNat = x.toNat * y.toNat % m.toNat := by
+  rw [mulModW, G.toNat_rem2 _ _ _ hm, G.toNat_mulh, UInt64.toNat_mul, Nat.mul_comm, Nat.div_add_mod]
+
+variable (A) in
+/-- `acc bᵉ mod m` by binary powering on words. -/
+public def powModWGo (m b : UInt64) (e : Nat) (acc : UInt64) : UInt64 :=
+  if e = 0 then acc
+  else powModWGo m (mulModW A m b b) (e / 2) (if e % 2 = 1 then mulModW A m acc b else acc)
+termination_by e
+
+variable (A) in
+theorem toNat_powModWGo (m b : UInt64) (e : Nat) (acc : UInt64) (hm : 0 < m.toNat) :
+    (powModWGo A m b e acc).toNat = NatOps.natPowModGo m.toNat b.toNat e acc.toNat := by
+  induction e using Nat.strongRecOn generalizing b acc with
+  | _ e ih =>
+  rw [powModWGo, NatOps.natPowModGo]
+  split
+  · rfl
+  · rw [ih _ (by lia), toNat_mulModW A _ _ _ hm]
+    congr 1
+    split <;> simp only [toNat_mulModW A _ _ _ hm]
+
+/--
+`xᵉ mod m`, for `0 < m`: on words by binary powering, otherwise by a window over the bits of `e`
+with the reductions of `divRem` (`NatOps.powModO`). The result for `m = 0` is unspecified.
+-/
+@[expose, specialize] public def powMod (x : GNat A) (e : Nat) (m : GNat A) : GNat A :=
+  match x, m with
+  | small u, small v => bif v == 0 then G.powMod x e m else small (powModWGo A v (u % v) e (1 % v))
+  | _, _ => G.powMod x e m
+
+public theorem toNat_powMod (x : GNat A) (e : Nat) (m : GNat A) (hm : 0 < m.toNat) :
+    (powMod x e m).toNat = x.toNat ^ e % m.toNat := by
+  unfold powMod
+  split
+  · rename_i u v
+    cases hv : v == 0
+    · have hv' : 0 < v.toNat := by rw [toNat_small] at hm; exact hm
+      rw [Bool.cond_false, toNat_small, toNat_powModWGo A _ _ _ _ hv', UInt64.toNat_mod,
+        UInt64.toNat_mod, UInt64.toNat_one, ← NatOps.natPowMod, NatOps.natPowMod_spec _ _ _ hv',
+        toNat_small, toNat_small]
+    · rw [Bool.cond_true]; exact G.toNat_powMod _ e _ hm
+  · exact G.toNat_powMod x e m hm
 
 end GNat
 
