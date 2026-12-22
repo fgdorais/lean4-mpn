@@ -199,6 +199,13 @@ lean_lib MPN.Default where
 lean_lib MPNTest where
   precompileModules := true
 
+/--
+The Lean side of the GMP-style C API (`CApi/README.md`): `MPN.Int` under C names, for the shim
+`CApi/c/mpnz.c`. Not a default target; `scripts/build_capi.sh` builds it into `libmpnz.a`.
+-/
+lean_lib CApi where
+  roots := #[`CApi.Mpz]
+
 /-- What both widths' benches and tuners share: their harnesses and the shared searches. -/
 lean_lib Harness where
   roots := #[`Tune.Harness, `Tune.Shared, `Bench.Mpn, `Bench.Harness]

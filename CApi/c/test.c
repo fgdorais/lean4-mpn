@@ -1,0 +1,254 @@
+/*
+ * Differential test of mpnz against GMP: written for <gmp.h>, it prints the results of every
+ * function of mpnz.h on pseudo-random operands of many sizes and signs. Built once against GMP and
+ * once against mpnz (scripts/test_capi.sh), the two outputs must be identical.
+ *
+ * It stays away from what GMP leaves undefined or traps on: division by zero, square roots of
+ * negative numbers, mpz_divexact of a non-multiple, mpz_powm with a zero modulus.
+ */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <limits.h>
+#include <gmp.h>
+
+static unsigned long long rng = 0x9E3779B97F4A7C15ULL;
+static unsigned long long next(void) {
+  rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17;
+  return rng;
+}
+
+/* A pseudo-random number of up to `limbs` limbs, with runs of 0 and 1 bits, negative at times. */
+static void random_z(mpz_ptr r, int limbs) {
+  int n = limbs ? (int)(next() % (unsigned)(limbs + 1)) : 0;
+  unsigned long long *w = malloc(sizeof(unsigned long long) * (size_t)(n + 1));
+  for (int i = 0; i < n; i++) {
+    switch (next() % 4) {
+      case 0: w[i] = 0; break;
+      case 1: w[i] = ~0ULL; break;
+      default: w[i] = next();
+    }
+  }
+  mpz_import(r, (size_t)n, -1, sizeof(unsigned long long), 0, 0, w);
+  free(w);
+  if (next() % 3 == 0) mpz_neg(r, r);
+}
+
+/* GMP's comparisons promise only a sign. */
+#define SG(x) (((x) > 0) - ((x) < 0))
+
+static void show(const char *what, mpz_srcptr a) {
+  char *s = mpz_get_str(NULL, 16, a);
+  printf("%s %s\n", what, s);
+  free(s);
+}
+
+static const int sizes[] = {0, 1, 2, 3, 5, 9, 17, 40, 120};
+#define NSIZES (int)(sizeof sizes / sizeof sizes[0])
+
+static void test_binary(mpz_ptr a, mpz_ptr b, mpz_ptr c, mpz_ptr d) {
+  mpz_add(c, a, b); show("add", c);
+  mpz_sub(c, a, b); show("sub", c);
+  mpz_mul(c, a, b); show("mul", c);
+  mpz_mul(c, a, a); show("sqr", c);
+  mpz_set(c, a); mpz_addmul(c, a, b); show("addmul", c);
+  mpz_set(c, b); mpz_submul(c, a, b); show("submul", c);
+  printf("cmp %d %d cmpabs %d sgn %d\n", SG(mpz_cmp(a, b)), SG(mpz_cmp(b, a)), SG(mpz_cmpabs(a, b)), mpz_sgn(a));
+  mpz_and(c, a, b); show("and", c);
+  mpz_ior(c, a, b); show("ior", c);
+  mpz_xor(c, a, b); show("xor", c);
+  mpz_gcd(c, a, b); show("gcd", c);
+  mpz_lcm(c, a, b); show("lcm", c);
+  if (mpz_sgn(b) != 0) {
+    mpz_tdiv_qr(c, d, a, b); show("tq", c); show("tr", d);
+    mpz_fdiv_qr(c, d, a, b); show("fq", c); show("fr", d);
+    mpz_cdiv_qr(c, d, a, b); show("cq", c); show("cr", d);
+    mpz_tdiv_q(c, a, b); show("tq1", c);
+    mpz_fdiv_r(c, a, b); show("fr1", c);
+    mpz_mod(c, a, b); show("mod", c);
+    mpz_mul(c, a, b); mpz_divexact(c, c, b); show("divexact", c);
+    printf("divisible %d %d\n", mpz_divisible_p(a, b), mpz_divisible_p(c, b));
+    mpz_set_ui(d, 12345); mpz_mul(c, b, d); mpz_add(c, c, a);
+    printf("congruent %d %d\n", mpz_congruent_p(c, a, b), mpz_congruent_p(c, d, b));
+    mpz_abs(d, b);
+    if (SG(mpz_cmp_ui(d, 1)) > 0) {
+      int ok = mpz_invert(c, a, b);
+      printf("invert %d", ok); if (ok) show("", c); else printf("\n");
+      mpz_set_ui(d, next() % 1000);
+      mpz_powm(c, a, d, b); show("powm", c);
+      mpz_powm_ui(c, a, next() % 1000, b); show("powm_ui", c);
+      if (ok) { mpz_neg(d, d); mpz_powm(c, a, d, b); show("powm_neg", c); }
+      if (mpz_size(a) < 20) { mpz_abs(d, a); mpz_powm(c, b, d, b); show("powm_big", c); }
+    }
+  }
+  printf("divisible0 %d\n", mpz_divisible_p(a, d));
+}
+
+static void test_unary(mpz_ptr a, mpz_ptr c, mpz_ptr d) {
+  show("a", a);
+  char *s = mpz_get_str(NULL, 10, a); printf("dec %s\n", s);
+  mpz_set_str(c, s, 10); printf("dec back %d\n", SG(mpz_cmp(c, a))); free(s);
+  static const int bases[] = {2, 3, 7, 8, 32, 36, -16, -36, 37, 62};
+  for (int i = 0; i < 10; i++) {
+    s = mpz_get_str(NULL, bases[i], a);
+    printf("base %d %s", bases[i], s);
+    int ok = mpz_set_str(c, s, bases[i] < 0 ? -bases[i] : bases[i]);
+    printf(" back %d %d\n", ok, SG(mpz_cmp(c, a)));
+    size_t len = strlen(s) - (mpz_sgn(a) < 0), sz = mpz_sizeinbase(a, bases[i] < 0 ? -bases[i] : bases[i]);
+    printf("sizeinbase ok %d\n", sz == len || sz == len + 1);
+    free(s);
+  }
+  printf("sizeinbase2 %zu 16 %zu size %zu\n", mpz_sizeinbase(a, 2), mpz_sizeinbase(a, 16), mpz_size(a));
+  printf("limbs %lx %lx %lx\n", mpz_getlimbn(a, 0), mpz_getlimbn(a, 1), mpz_getlimbn(a, 100));
+  printf("get %lu %ld %.17g\n", mpz_get_ui(a), mpz_get_si(a), mpz_get_d(a));
+  printf("fits %d %d %d %d %d %d odd %d even %d\n", mpz_fits_ulong_p(a), mpz_fits_slong_p(a),
+         mpz_fits_uint_p(a), mpz_fits_sint_p(a), mpz_fits_ushort_p(a), mpz_fits_sshort_p(a),
+         mpz_odd_p(a), mpz_even_p(a));
+  mpz_neg(c, a); show("neg", c);
+  mpz_abs(c, a); show("abs", c);
+  mpz_com(c, a); show("com", c);
+  printf("popcount %lu\n", mpz_popcount(a));
+  for (unsigned long n = 0; n < 200; n += 13) {
+    printf("bit %lu %d", n, mpz_tstbit(a, n));
+    mpz_set(c, a); mpz_setbit(c, n); show(" set", c);
+    mpz_set(c, a); mpz_clrbit(c, n); show(" clr", c);
+    mpz_set(c, a); mpz_combit(c, n); show(" com", c);
+  }
+  for (unsigned long n = 0; n < 300; n += 37) {
+    printf("2exp %lu", n);
+    mpz_mul_2exp(c, a, n); show(" mul", c);
+    mpz_tdiv_q_2exp(c, a, n); show(" tq", c);
+    mpz_tdiv_r_2exp(c, a, n); show(" tr", c);
+    mpz_fdiv_q_2exp(c, a, n); show(" fq", c);
+    mpz_fdiv_r_2exp(c, a, n); show(" fr", c);
+    mpz_cdiv_q_2exp(c, a, n); show(" cq", c);
+    mpz_cdiv_r_2exp(c, a, n); show(" cr", c);
+    printf(" divisible %d\n", mpz_divisible_2exp_p(a, n));
+  }
+  static const unsigned long us[] = {1, 2, 3, 10, 1000000007, 0xFFFFFFFFUL, ULONG_MAX, ULONG_MAX - 58};
+  for (int i = 0; i < 8; i++) {
+    unsigned long u = us[i];
+    unsigned long rt, rf, rc;
+    mpz_add_ui(c, a, u); show("add_ui", c);
+    mpz_sub_ui(c, a, u); show("sub_ui", c);
+    mpz_ui_sub(c, u, a); show("ui_sub", c);
+    mpz_mul_ui(c, a, u); show("mul_ui", c);
+    mpz_mul_si(c, a, -(long)(u >> 1)); show("mul_si", c);
+    mpz_set(c, a); mpz_addmul_ui(c, a, u); show("addmul_ui", c);
+    mpz_set(c, a); mpz_submul_ui(c, a, u); show("submul_ui", c);
+    rt = mpz_tdiv_qr_ui(c, d, a, u); printf("tdiv_ui %lu", rt); show("", c); show(" r", d);
+    rf = mpz_fdiv_qr_ui(c, d, a, u); printf("fdiv_ui %lu", rf); show("", c); show(" r", d);
+    rc = mpz_cdiv_qr_ui(c, d, a, u); printf("cdiv_ui %lu", rc); show("", c); show(" r", d);
+    printf("div_ui %lu %lu %lu\n", mpz_tdiv_ui(a, u), mpz_fdiv_ui(a, u), mpz_cdiv_ui(a, u));
+    printf("q_ui %lu", mpz_tdiv_q_ui(c, a, u)); show("", c);
+    printf("r_ui %lu", mpz_fdiv_r_ui(c, a, u)); show("", c);
+    printf("cr_ui %lu", mpz_cdiv_r_ui(c, a, u)); show("", c);
+    printf("mod_ui %lu", mpz_mod_ui(c, a, u)); show("", c);
+    mpz_mul_ui(c, a, u); mpz_divexact_ui(c, c, u); show("divexact_ui", c);
+    printf("divisible_ui %d congruent_ui %d\n", mpz_divisible_ui_p(a, u), mpz_congruent_ui_p(a, u % 7, 7));
+    printf("gcd_ui %lu", mpz_gcd_ui(c, a, u)); show("", c);
+    mpz_lcm_ui(c, a, u); show("lcm_ui", c);
+    printf("cmp_ui %d cmp_si %d %d cmpabs_ui %d\n", SG(mpz_cmp_ui(a, u)), SG(mpz_cmp_si(a, (long)u)),
+           SG(mpz_cmp_si(a, -(long)(u >> 1))), SG(mpz_cmpabs_ui(a, u)));
+  }
+  printf("cmp_si %d %d\n", SG(mpz_cmp_si(a, LONG_MIN)), SG(mpz_cmp_si(a, LONG_MAX)));
+  printf("divisible_ui0 %d\n", mpz_divisible_ui_p(a, 0));
+  printf("gcd_ui0 %lu\n", mpz_gcd_ui(NULL, a, 0));
+  if (mpz_sgn(a) >= 0) {
+    mpz_sqrtrem(c, d, a); show("sqrt", c); show("sqrtrem", d);
+    mpz_sqrt(c, a); show("sqrt1", c);
+    mpz_mul(d, c, c);
+    printf("square %d %d\n", mpz_perfect_square_p(a), mpz_perfect_square_p(d));
+  }
+  printf("square_neg %d\n", mpz_sgn(a) < 0 ? mpz_perfect_square_p(a) : 0);
+  for (unsigned long e = 0; e < 5; e++) { mpz_pow_ui(c, a, e); show("pow", c); }
+  /* export in every order, size and endianness, and import back */
+  static const size_t wsizes[] = {1, 2, 3, 8, 16};
+  for (int i = 0; i < 5; i++)
+    for (int order = -1; order <= 1; order += 2)
+      for (int endian = -1; endian <= 1; endian++) {
+        size_t count;
+        unsigned char *buf = mpz_export(NULL, &count, order, wsizes[i], endian, 0, a);
+        unsigned long h = 5381;
+        for (size_t k = 0; k < count * wsizes[i]; k++) h = h * 33 + buf[k];
+        mpz_import(c, count, order, wsizes[i], endian, 0, buf);
+        mpz_abs(d, a);
+        printf("export %zu %d %d count %zu hash %lx back %d\n", wsizes[i], order, endian, count, h, SG(mpz_cmp(c, d)));
+        free(buf);
+      }
+}
+
+int main(void) {
+  mpz_t a, b, c, d;
+  mpz_inits(a, b, c, d, NULL);
+
+  for (int i = 0; i < NSIZES; i++)
+    for (int j = 0; j < NSIZES; j++)
+      for (int k = 0; k < 3; k++) {
+        random_z(a, sizes[i]); random_z(b, sizes[j]);
+        printf("# %d %d %d\n", sizes[i], sizes[j], k);
+        show("a", a); show("b", b);
+        test_binary(a, b, c, d);
+        /* aliasing */
+        mpz_set(c, a); mpz_add(c, c, c); show("alias add", c);
+        mpz_set(c, a); mpz_mul(c, c, b); show("alias mul", c);
+        if (mpz_sgn(b)) { mpz_set(c, b); mpz_tdiv_qr(c, d, a, c); show("alias q", c); show("alias r", d); }
+      }
+  for (int i = 0; i < NSIZES; i++)
+    for (int k = 0; k < 4; k++) {
+      random_z(a, sizes[i]);
+      printf("## %d %d\n", sizes[i], k);
+      test_unary(a, c, d);
+    }
+
+  /* large operands, beyond the Toom and FFT thresholds */
+  random_z(a, 3000); random_z(b, 2500);
+  mpz_mul(c, a, b); mpz_tdiv_qr(a, d, c, b); show("big q", a); show("big r", d);
+  mpz_mul(c, a, a); mpz_sqrt(d, c); show("big sqrt", d);
+  mpz_gcd(c, a, b); show("big gcd", c);
+  char *s = mpz_get_str(NULL, 10, a); mpz_set_str(c, s, 10); printf("big dec %zu %d\n", strlen(s), SG(mpz_cmp(a, c))); free(s);
+
+  /* special values */
+  mpz_set_si(a, LONG_MIN); show("long_min", a); printf("get %ld fits %d\n", mpz_get_si(a), mpz_fits_slong_p(a));
+  mpz_sub_ui(a, a, 1); printf("long_min-1 get %ld fits %d\n", mpz_get_si(a), mpz_fits_slong_p(a));
+  mpz_set_ui(a, ULONG_MAX); show("ulong_max", a); printf("get %lu fits %d\n", mpz_get_ui(a), mpz_fits_ulong_p(a));
+  static const double ds[] = {0.0, 0.5, -0.99, 1.0, -1.5, 3.7, 1e15, -9007199254740993.0, 1.8446744073709552e19,
+                              -3.1e19, 1e100, -2.5e300, 123456789.987654321};
+  for (int i = 0; i < 13; i++) {
+    mpz_set_d(a, ds[i]); show("set_d", a);
+    printf("get_d %.17g\n", mpz_get_d(a));
+  }
+  mpz_set_str(a, "1", 10); mpz_mul_2exp(a, a, 2000); mpz_sub_ui(a, a, 1);
+  printf("get_d 2^2000-1 %g\n", mpz_get_d(a));
+  mpz_set_ui(a, 1); mpz_mul_2exp(a, a, 70); mpz_sub_ui(a, a, 1); printf("get_d 2^70-1 %.17g\n", mpz_get_d(a));
+  static const char *strs[] = {"0", "-0", "  12 34 ", "0x1F", "-0X1f", "0b101", "017", "0", "", "-", "12a",
+                               "1_000", "+5", "zz", "0x", "  -  7"};
+  static const int sbases[] = {10, 10, 10, 0, 0, 0, 0, 0, 10, 10, 10, 10, 10, 36, 0, 10};
+  for (int i = 0; i < 16; i++) {
+    mpz_set_ui(a, 99);
+    int ok = mpz_set_str(a, strs[i], sbases[i]);
+    printf("set_str \"%s\" %d -> %d", strs[i], sbases[i], ok);
+    if (ok == 0) show("", a); else printf("\n");
+  }
+  mpz_set_si(a, -255);
+  printf("out_str "); mpz_out_str(stdout, 16, a); printf(" "); mpz_out_str(stdout, -16, a);
+  printf(" "); mpz_out_str(stdout, 10, a); printf("\n");
+  mpz_ui_pow_ui(a, 3, 200); show("ui_pow_ui", a);
+  mpz_ui_pow_ui(a, 0, 0); show("0^0", a);
+  mpz_set_si(a, 3); mpz_set_si(b, -7);
+  printf("invert %d", mpz_invert(c, a, b)); show("", c);
+  mpz_set_si(b, 1); printf("invert mod 1 %d", mpz_invert(c, a, b)); show("", c);
+  mpz_set_si(a, 6); mpz_set_si(b, 9); printf("invert none %d\n", mpz_invert(c, a, b));
+  mpz_set_si(a, -2); mpz_set_si(b, 10); mpz_set_si(d, 7); mpz_powm(c, a, b, d); show("powm neg base", c);
+  mpz_set_ui(b, 0); mpz_set_ui(d, 1); mpz_powm(c, a, b, d); show("powm mod 1", c);
+  mpz_set_ui(d, 13); mpz_powm(c, a, b, d); show("powm e 0", c);
+  mpz_init2(c, 1000); mpz_realloc2(c, 10); show("realloc2", c);
+  mpz_swap(a, d); show("swap", a); show("swap", d);
+  mpz_clears(a, b, c, d, NULL);
+  mpz_init_set_str(a, "-123", 10); mpz_init_set_si(b, -4); mpz_init_set_ui(c, 5); mpz_init_set(d, a);
+  show("init_set", a); show("init_set", b); show("init_set", c); show("init_set", d);
+  mpz_clears(a, b, c, d, NULL);
+  mpz_init_set_d(a, -12.75); show("init_set_d", a); mpz_clear(a);
+  printf("done\n");
+  return 0;
+}

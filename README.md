@@ -138,6 +138,12 @@ operation proved correct against `Int` and `Rat` through `toInt` and `toRat`, wh
   `floor`, `ceil`, `abs` and `toString`, by `Rat`'s algorithms, which are GMP's: the greatest
   common divisors are of the factors before multiplying, not of the products.
 
+## From C
+
+[CApi/README.md](CApi/README.md): `libmpnz.a` (built by `scripts/build_capi.sh`) gives C and C++
+programs GMP's `mpz` interface over `MPN.Int`. Code written for GMP compiles unchanged against its
+`gmp.h` and links against it instead of `-lgmp`; `scripts/test_capi.sh` checks it against GMP.
+
 ## Stability
 
 Releases are git tags `vX.Y.Z`, with release notes on GitHub. Starting with version 1.0.0,
