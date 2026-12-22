@@ -14,7 +14,7 @@ The functions that `CApi/c/lmpn.c` gives GMP's `mpz_*` names, each exported unde
 
 Most of them are the operations of `MPN.Int` and `MPN.Nat`, proved correct against `Int` and
 `Nat`. The others are glue, tested against GMP (`CApi/c/test.c`) but not proved: the
-two's-complement bitwise operations, `testBit`, `powMod` and `invert`.
+two's-complement bitwise operations, `testBit` and `powMod`.
 -/
 
 set_option compiler.exportBorrowAnnotation true
@@ -176,21 +176,12 @@ public def powModN (b e m : MPN.Nat) : MPN.Nat := Id.run do
   return r
 
 /--
-`(g, s)` with `g = gcd(a, m)` and `s * a ≡ g (mod m)`, by Euclid's extended algorithm on the
-nonnegative `a` and `m`.
+`(g, s, t)` with `g = gcd(a, b)` and `s a + t b = g`, normalized like `mpz_gcdext`
+(`GInt.gcdExt`, proved).
 -/
-public def gcdExt (a m : MPN.Int) : MPN.Int × MPN.Int := Id.run do
-  let mut r₀ := a
-  let mut r₁ := m
-  let mut s₀ : MPN.Int := 1
-  let mut s₁ : MPN.Int := 0
-  -- `r₁` decreases strictly, so this is a bound that is never reached.
-  for _ in [0:64 * (m.natAbs.limbs.size + 1) + 2] do
-    if r₁.isZero then break
-    let q := r₀.fdiv r₁
-    (r₀, r₁) := (r₁, r₀ - q * r₁)
-    (s₀, s₁) := (s₁, s₀ - q * s₁)
-  return (r₀, s₀)
+@[export lmpn_z_gcdext] public def gcdExt (a b : @& MPN.Int) : MPN.Int × MPN.Int × MPN.Int :=
+  let r := a.gcdExt b
+  (.nonneg r.1, r.2.1, r.2.2)
 
 /--
 The inverse of `a` modulo `|m|` in `[0, |m|)`, like `mpz_invert`, or none when there is none:
@@ -199,8 +190,8 @@ when `gcd(a, m) ≠ 1`, and for `m = 0`, where GMP's behaviour is undefined.
 @[export lmpn_z_invert] public def invert (a m : @& MPN.Int) : Option MPN.Int :=
   let m := m.abs
   if m.isZero then none else
-  let (g, s) := gcdExt (a.emod m) m
-  if g == 1 then some (s.emod m) else none
+  let r := a.gcdExt m
+  if GNat.isOne r.1 then some (r.2.1.emod m) else none
 
 /--
 `b ^ e mod |m|` in `[0, |m|)`, like `mpz_powm`, with the inverse of `b` for `e < 0`, or none when

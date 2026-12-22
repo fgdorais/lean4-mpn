@@ -27,12 +27,12 @@ Supported: initialization and assignment (with `mpz_inits`, `mpz_swap`, `_d`, `_
 arithmetic with the `_ui` and `_si` forms, `addmul`, `submul` and `mul_2exp`; every division of
 GMP (`tdiv`, `fdiv`, `cdiv` with `_q`, `_r`, `_qr`, `_ui`, `_2exp`; `mod`, `divexact`,
 `divisible`, `congruent`); `pow_ui`, `ui_pow_ui`, `powm`, `powm_ui`; `sqrt`, `sqrtrem`,
-`perfect_square_p`; `gcd`, `gcd_ui`, `lcm`, `invert`; the comparisons; the two's-complement logic
-and bit functions (`and`, `ior`, `xor`, `com`, `popcount`, `setbit`, `clrbit`, `combit`,
-`tstbit`); `out_str`, `import`, `export`, `size`, `getlimbn` and `sizeinbase`. The full list is
-`c/lmpn.h`.
+`perfect_square_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the comparisons; the
+two's-complement logic and bit functions (`and`, `ior`, `xor`, `com`, `popcount`, `setbit`,
+`clrbit`, `combit`, `tstbit`); `out_str`, `import`, `export`, `size`, `getlimbn` and
+`sizeinbase`. The full list is `c/lmpn.h`.
 
-Not yet: `mpq_*` (over `MPN.Rat`), `mpf_*`, `gcdext`, `probab_prime_p` and the other number
+Not yet: `mpq_*` (over `MPN.Rat`), `mpf_*`, `probab_prime_p` and the other number
 theory functions, `root` and `rootrem`, `scan0`, `scan1` and `hamdist`, random numbers,
 `gmp_printf` and `mpz_inp_str`, custom allocation functions, and nails.
 
@@ -50,11 +50,12 @@ that are not marked multi-threaded are not atomic.
 
 ## What is proved
 
-The arithmetic, divisions, shifts, square roots, gcd, lcm, decimal strings and comparisons are
-`MPN.Int` and `MPN.Nat`'s operations, proved correct against `Int` and `Nat`. The rest is glue,
+The arithmetic, divisions, shifts, square roots, gcd, lcm, the extended gcd (`gcdext` and
+`invert`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
+correct against `Int` and `Nat`. The rest is glue,
 tested against GMP but not proved: the shim's C (strings in other bases, `get_d`/`set_d`,
-import/export, the `_ui` forms), and in `Mpz.lean` the two's-complement logic, `tstbit`, `powm`
-(binary, by squaring and reducing) and `invert` (Euclid's algorithm with cofactors).
+import/export, the `_ui` forms), and in `Mpz.lean` the two's-complement logic, `tstbit` and
+`powm` (binary, by squaring and reducing).
 
 ## Testing
 
@@ -75,6 +76,6 @@ On a shared cloud x86-64 core (noisy), time of one call against GMP 6.3's:
 | `mpz_gcd` | 90 / 110 ns | 1.1 / 0.7 µs | 5.8 / 3.7 µs | 223 / 204 µs | 20 / 14 ms |
 | `mpz_get_str` (base 10) | 30 / 50 ns | 0.44 / 0.18 µs | 1.7 / 0.9 µs | 84 / 38 µs | 6.2 / 2.6 ms |
 
-On 2048-bit operands, `mpz_powm` takes 6.0 ms against 2.4 ms and `mpz_invert` 0.9 ms against
-8 µs. Small numbers pay for an allocation per result and the shim's calls; `invert` needs a
-subquadratic extended gcd and `powm` a windowed Montgomery or Barrett exponentiation.
+On 2048-bit operands, `mpz_powm` takes 6.0 ms against 2.4 ms and `mpz_invert` 26 µs against
+9 µs. Small numbers pay for an allocation per result and the shim's calls; `powm` needs a
+windowed Montgomery or Barrett exponentiation.

@@ -62,6 +62,7 @@ extern O lmpn_z_ior(O, O);
 extern O lmpn_z_xor(O, O);
 extern uint8_t lmpn_z_tstbit(O, uint64_t);
 extern O lmpn_z_invert(O, O);
+extern O lmpn_z_gcdext(O, O);
 extern O lmpn_z_powm(O, O, O);
 
 /* ## Runtime */
@@ -572,6 +573,17 @@ unsigned long mpz_gcd_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) {
   unsigned long w = lmpn_z_size(g) <= 1 ? lmpn_z_low(g) : 0;
   if (r) put(r, g); else lean_dec(g);
   return w;
+}
+/* s and t may be NULL, like GMP's. */
+void mpz_gcdext(mpz_ptr g, mpz_ptr s, mpz_ptr t, mpz_srcptr a, mpz_srcptr b) {
+  O r = lmpn_z_gcdext(V(a), V(b));
+  O gg = lean_ctor_get(r, 0), st = lean_ctor_get(r, 1);
+  O ss = lean_ctor_get(st, 0), tt = lean_ctor_get(st, 1);
+  lean_inc(gg); lean_inc(ss); lean_inc(tt);
+  lean_dec(r);
+  if (s) put(s, ss); else lean_dec(ss);
+  if (t) put(t, tt); else lean_dec(tt);
+  put(g, gg);
 }
 void mpz_lcm_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, with_u(lmpn_z_lcm, V(a), n)); }
 

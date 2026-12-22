@@ -58,6 +58,12 @@ static void test_binary(mpz_ptr a, mpz_ptr b, mpz_ptr c, mpz_ptr d) {
   mpz_ior(c, a, b); show("ior", c);
   mpz_xor(c, a, b); show("xor", c);
   mpz_gcd(c, a, b); show("gcd", c);
+  {
+    mpz_t g, s, t; mpz_inits(g, s, t, NULL);
+    mpz_gcdext(g, s, t, a, b); show("gcdext g", g); show("gcdext s", s); show("gcdext t", t);
+    mpz_gcdext(g, s, NULL, b, a); show("gcdext g'", g); show("gcdext s'", s);
+    mpz_clears(g, s, t, NULL);
+  }
   mpz_lcm(c, a, b); show("lcm", c);
   if (mpz_sgn(b) != 0) {
     mpz_tdiv_qr(c, d, a, b); show("tq", c); show("tr", d);
@@ -206,8 +212,24 @@ int main(void) {
   mpz_mul(c, a, b); mpz_tdiv_qr(a, d, c, b); show("big q", a); show("big r", d);
   mpz_mul(c, a, a); mpz_sqrt(d, c); show("big sqrt", d);
   mpz_gcd(c, a, b); show("big gcd", c);
+  mpz_gcdext(c, d, NULL, a, b); show("big gcdext g", c); show("big gcdext s", d);
+  { mpz_t f0, f1; mpz_inits(f0, f1, NULL); mpz_set_ui(f1, 1);
+    for (int i = 0; i < 30000; i++) { mpz_add(f0, f0, f1); mpz_swap(f0, f1); }
+    mpz_gcdext(c, d, a, f1, f0); show("fib gcdext s", d); show("fib gcdext t", a);
+    mpz_neg(f0, f0); mpz_gcdext(c, d, a, f0, f1); show("fib gcdext s'", d); show("fib gcdext t'", a);
+    mpz_mul(f0, f0, b); mpz_mul(f1, f1, b);
+    mpz_gcdext(c, d, a, f1, f0); show("fib gcdext g''", c); show("fib gcdext s''", d);
+    mpz_clears(f0, f1, NULL); }
   char *s = mpz_get_str(NULL, 10, a); mpz_set_str(c, s, 10); printf("big dec %zu %d\n", strlen(s), SG(mpz_cmp(a, c))); free(s);
 
+  /* gcdext's exceptional cases: zeros, |a| = |b|, |a| = 2g, |b| = 2g */
+  { static const long ga[] = {0, 0, 5, -5, 0, 6, -6, 6, -6, 3, -3, 9, -9, 4, 1, -1, 7, 12, -12};
+    static const long gb[] = {0, 7, 0, 0, -7, 6, 6, -6, -6, 6, 6, -6, 6, 2, -1, 1, 7, 8, -8};
+    for (int i = 0; i < 19; i++) {
+      mpz_set_si(a, ga[i]); mpz_set_si(b, gb[i]);
+      mpz_gcdext(c, d, a, a, b);
+      printf("gcdext %ld %ld ->", ga[i], gb[i]); show("", c); show(" s", d); show(" t", a);
+    } }
   /* special values */
   mpz_set_si(a, LONG_MIN); show("long_min", a); printf("get %ld fits %d\n", mpz_get_si(a), mpz_fits_slong_p(a));
   mpz_sub_ui(a, a, 1); printf("long_min-1 get %ld fits %d\n", mpz_get_si(a), mpz_fits_slong_p(a));

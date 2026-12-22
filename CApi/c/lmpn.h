@@ -128,6 +128,7 @@ int mpz_perfect_square_p(mpz_srcptr);
 /* Number theory */
 void mpz_gcd(mpz_ptr, mpz_srcptr, mpz_srcptr);
 unsigned long mpz_gcd_ui(mpz_ptr, mpz_srcptr, unsigned long);
+void mpz_gcdext(mpz_ptr, mpz_ptr, mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_lcm(mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_lcm_ui(mpz_ptr, mpz_srcptr, unsigned long);
 int mpz_invert(mpz_ptr, mpz_srcptr, mpz_srcptr);
