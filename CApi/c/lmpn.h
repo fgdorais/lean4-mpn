@@ -2,16 +2,16 @@
  * Copyright © 2026 François G. Dorais. All rights reserved.
  * Released under Apache 2.0 license as described in the file LICENSE.
  *
- * mpnz: GMP's mpz interface over lean4-mpn's verified integers (MPN.Int).
+ * lmpn: GMP's mpz interface over lean4-mpn's verified integers (MPN.Int).
  *
  * Source-compatible with the part of <gmp.h> below: code written for GMP compiles unchanged
- * (include "gmp.h" from this directory, or this file) and links against libmpnz.a. It is not
+ * (include "gmp.h" from this directory, or this file) and links against liblmpn.a. It is not
  * ABI-compatible: an mpz_t holds a reference to an immutable Lean object, not limbs, so code
  * that reaches into _mp_d, _mp_size or _mp_alloc, and the mpn_* layer, are not supported.
  * See CApi/README.md for the differences from GMP.
  */
-#ifndef MPNZ_H
-#define MPNZ_H
+#ifndef LMPN_H
+#define LMPN_H
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -20,14 +20,14 @@ extern "C" {
 #endif
 
 #define __GNU_MP__ 6
-#define MPNZ_VERSION "0.1.0"
+#define LMPN_VERSION "0.1.0"
 
 typedef unsigned long mp_limb_t;   /* 64 bits on the LP64 platforms that are supported */
 typedef long mp_size_t;
 typedef long mp_exp_t;
 typedef unsigned long mp_bitcnt_t;
 
-typedef struct { void *_mpnz_obj; } __mpz_struct;   /* an MPN.Int, owned */
+typedef struct { void *_lmpn_obj; } __mpz_struct;   /* an MPN.Int, owned */
 typedef __mpz_struct mpz_t[1];
 typedef __mpz_struct *mpz_ptr;
 typedef const __mpz_struct *mpz_srcptr;
@@ -35,10 +35,10 @@ typedef const __mpz_struct *mpz_srcptr;
 /*
  * Starts Lean's runtime and the library. The library calls it by itself before main() (as a
  * constructor), so GMP code needs no change; it may be called again, and returns 0 on success.
- * Define MPNZ_NO_AUTO_INIT when building mpnz.c to call it yourself, for instance from a program
+ * Define LMPN_NO_AUTO_INIT when building lmpn.c to call it yourself, for instance from a program
  * that already starts Lean's runtime.
  */
-int mpnz_initialize(void);
+int lmpn_initialize(void);
 
 /* Initialization and assignment */
 void mpz_init(mpz_ptr);
@@ -89,7 +89,7 @@ void mpz_neg(mpz_ptr, mpz_srcptr);
 void mpz_abs(mpz_ptr, mpz_srcptr);
 
 /* Division: q rounded toward zero (tdiv), -infinity (fdiv) or +infinity (cdiv) */
-#define MPNZ_DIV_DECL(R) \
+#define LMPN_DIV_DECL(R) \
   void mpz_##R##div_q(mpz_ptr, mpz_srcptr, mpz_srcptr); \
   void mpz_##R##div_r(mpz_ptr, mpz_srcptr, mpz_srcptr); \
   void mpz_##R##div_qr(mpz_ptr, mpz_ptr, mpz_srcptr, mpz_srcptr); \
@@ -99,10 +99,10 @@ void mpz_abs(mpz_ptr, mpz_srcptr);
   unsigned long mpz_##R##div_ui(mpz_srcptr, unsigned long); \
   void mpz_##R##div_q_2exp(mpz_ptr, mpz_srcptr, mp_bitcnt_t); \
   void mpz_##R##div_r_2exp(mpz_ptr, mpz_srcptr, mp_bitcnt_t);
-MPNZ_DIV_DECL(t)
-MPNZ_DIV_DECL(f)
-MPNZ_DIV_DECL(c)
-#undef MPNZ_DIV_DECL
+LMPN_DIV_DECL(t)
+LMPN_DIV_DECL(f)
+LMPN_DIV_DECL(c)
+#undef LMPN_DIV_DECL
 void mpz_mod(mpz_ptr, mpz_srcptr, mpz_srcptr);
 unsigned long mpz_mod_ui(mpz_ptr, mpz_srcptr, unsigned long);
 void mpz_divexact(mpz_ptr, mpz_srcptr, mpz_srcptr);

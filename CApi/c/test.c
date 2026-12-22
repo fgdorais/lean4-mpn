@@ -1,7 +1,7 @@
 /*
- * Differential test of mpnz against GMP: written for <gmp.h>, it prints the results of every
- * function of mpnz.h on pseudo-random operands of many sizes and signs. Built once against GMP and
- * once against mpnz (scripts/test_capi.sh), the two outputs must be identical.
+ * Differential test of lmpn against GMP: written for <gmp.h>, it prints the results of every
+ * function of lmpn.h on pseudo-random operands of many sizes and signs. Built once against GMP and
+ * once against lmpn (scripts/test_capi.sh), the two outputs must be identical.
  *
  * It stays away from what GMP leaves undefined or traps on: division by zero, square roots of
  * negative numbers, mpz_divexact of a non-multiple, mpz_powm with a zero modulus.

@@ -12,11 +12,11 @@
 #include <stdarg.h>
 #include <stdlib.h>
 #include <string.h>
-#include "mpnz.h"
+#include "lmpn.h"
 
 typedef lean_object *O;
 
-_Static_assert(sizeof(unsigned long) == 8 && sizeof(long) == 8, "mpnz needs an LP64 platform");
+_Static_assert(sizeof(unsigned long) == 8 && sizeof(long) == 8, "lmpn needs an LP64 platform");
 
 extern O runtime_initialize_lean4_x2dmpn_CApi_Mpz(uint8_t builtin);
 extern void lean_initialize_runtime_module(void);
@@ -66,30 +66,30 @@ extern O lmpn_z_powm(O, O, O);
 
 /* ## Runtime */
 
-static int mpnz_ready = 0;
+static int lmpn_ready = 0;
 
-int mpnz_initialize(void) {
-  if (mpnz_ready) return 0;
+int lmpn_initialize(void) {
+  if (lmpn_ready) return 0;
   lean_initialize_runtime_module();
   O res = runtime_initialize_lean4_x2dmpn_CApi_Mpz(1);
   if (!lean_io_result_is_ok(res)) return -1;
   lean_dec_ref(res);
   lean_io_mark_end_initialization();
-  mpnz_ready = 1;
+  lmpn_ready = 1;
   return 0;
 }
 
-#ifndef MPNZ_NO_AUTO_INIT
-__attribute__((constructor)) static void mpnz_auto_init(void) {
-  if (mpnz_initialize()) abort();
+#ifndef LMPN_NO_AUTO_INIT
+__attribute__((constructor)) static void lmpn_auto_init(void) {
+  if (lmpn_initialize()) abort();
 }
 #endif
 
 /* ## Helpers */
 
-#define V(x) ((O)(x)->_mpnz_obj)
+#define V(x) ((O)(x)->_lmpn_obj)
 /* Store the owned n in r, dropping r's old reference. */
-static inline void put(mpz_ptr r, O n) { O old = V(r); r->_mpnz_obj = n; lean_dec(old); }
+static inline void put(mpz_ptr r, O n) { O old = V(r); r->_lmpn_obj = n; lean_dec(old); }
 static inline O u64(unsigned long n) { return lmpn_z_of_u64(n); }
 static inline O i64(long n) { return lmpn_z_of_i64((uint64_t)(int64_t)n); }
 static inline int sgn(O a) { return (int)(int32_t)lmpn_z_sgn(a); }
@@ -102,10 +102,10 @@ static inline O with_u(O (*f)(O, O), O a, unsigned long n) {
 
 /* ## Initialization and assignment */
 
-void mpz_init(mpz_ptr r) { r->_mpnz_obj = lmpn_z_zero(lean_box(0)); }
+void mpz_init(mpz_ptr r) { r->_lmpn_obj = lmpn_z_zero(lean_box(0)); }
 void mpz_init2(mpz_ptr r, mp_bitcnt_t n) { (void)n; mpz_init(r); }
 void mpz_realloc2(mpz_ptr r, mp_bitcnt_t n) { (void)n; mpz_set_ui(r, 0); }
-void mpz_clear(mpz_ptr r) { lean_dec(V(r)); r->_mpnz_obj = NULL; }
+void mpz_clear(mpz_ptr r) { lean_dec(V(r)); r->_lmpn_obj = NULL; }
 
 void mpz_inits(mpz_ptr r, ...) {
   va_list ap; va_start(ap, r);
@@ -122,7 +122,7 @@ void mpz_clears(mpz_ptr r, ...) {
 void mpz_set(mpz_ptr r, mpz_srcptr a) { lean_inc(V(a)); put(r, V(a)); }
 void mpz_set_ui(mpz_ptr r, unsigned long n) { put(r, u64(n)); }
 void mpz_set_si(mpz_ptr r, long n) { put(r, i64(n)); }
-void mpz_swap(mpz_ptr a, mpz_ptr b) { void *t = a->_mpnz_obj; a->_mpnz_obj = b->_mpnz_obj; b->_mpnz_obj = t; }
+void mpz_swap(mpz_ptr a, mpz_ptr b) { void *t = a->_lmpn_obj; a->_lmpn_obj = b->_lmpn_obj; b->_lmpn_obj = t; }
 
 /* Truncated toward zero, like GMP; NaN and infinities give 0, where GMP traps. */
 void mpz_set_d(mpz_ptr r, double d) {
@@ -140,9 +140,9 @@ void mpz_set_d(mpz_ptr r, double d) {
   put(r, z);
 }
 
-void mpz_init_set(mpz_ptr r, mpz_srcptr a) { lean_inc(V(a)); r->_mpnz_obj = V(a); }
-void mpz_init_set_ui(mpz_ptr r, unsigned long n) { r->_mpnz_obj = u64(n); }
-void mpz_init_set_si(mpz_ptr r, long n) { r->_mpnz_obj = i64(n); }
+void mpz_init_set(mpz_ptr r, mpz_srcptr a) { lean_inc(V(a)); r->_lmpn_obj = V(a); }
+void mpz_init_set_ui(mpz_ptr r, unsigned long n) { r->_lmpn_obj = u64(n); }
+void mpz_init_set_si(mpz_ptr r, long n) { r->_lmpn_obj = i64(n); }
 void mpz_init_set_d(mpz_ptr r, double d) { mpz_init(r); mpz_set_d(r, d); }
 int mpz_init_set_str(mpz_ptr r, const char *s, int base) { mpz_init(r); return mpz_set_str(r, s, base); }
 

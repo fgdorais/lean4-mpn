@@ -201,7 +201,7 @@ lean_lib MPNTest where
 
 /--
 The Lean side of the GMP-style C API (`CApi/README.md`): `MPN.Int` under C names, for the shim
-`CApi/c/mpnz.c`. Not a default target; `scripts/build_capi.sh` builds it into `libmpnz.a`.
+`CApi/c/lmpn.c`. Not a default target; `scripts/build_capi.sh` builds it into `liblmpn.a`.
 -/
 lean_lib CApi where
   roots := #[`CApi.Mpz]

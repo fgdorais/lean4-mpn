@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Differential test of the C API against GMP: builds CApi/c/test.c once against GMP and once
-# against libmpnz.a (scripts/build_capi.sh), runs both and compares their outputs, which must be
+# against liblmpn.a (scripts/build_capi.sh), runs both and compares their outputs, which must be
 # identical. Needs GMP's header and library (Debian/Ubuntu: libgmp-dev; macOS: brew install gmp);
 # set GMP_PREFIX if they are not on the default paths.
 set -euo pipefail
@@ -15,13 +15,13 @@ if [ "$(uname -s)" = Linux ]; then extra+=(-ldl -Wl,--gc-sections); else extra+=
 
 # Against GMP: a directory holding only GMP's header under the name gmp.h comes first.
 "$cc" -O1 -o "$out/test_gmp" "${gmp_flags[@]}" CApi/c/test.c -lgmp
-"$cc" -O1 -o "$out/test_mpnz" -I"$out/include" CApi/c/test.c "$out/lib/libmpnz.a" "${extra[@]}"
+"$cc" -O1 -o "$out/test_lmpn" -I"$out/include" CApi/c/test.c "$out/lib/liblmpn.a" "${extra[@]}"
 "$out/test_gmp" > "$out/test_gmp.txt"
-"$out/test_mpnz" > "$out/test_mpnz.txt"
-if cmp -s "$out/test_gmp.txt" "$out/test_mpnz.txt"; then
-  echo "C API: $(wc -l < "$out/test_mpnz.txt") lines, identical to GMP"
+"$out/test_lmpn" > "$out/test_lmpn.txt"
+if cmp -s "$out/test_gmp.txt" "$out/test_lmpn.txt"; then
+  echo "C API: $(wc -l < "$out/test_lmpn.txt") lines, identical to GMP"
 else
   echo "C API: the outputs differ from GMP's:"
-  diff "$out/test_gmp.txt" "$out/test_mpnz.txt" | head -40
+  diff "$out/test_gmp.txt" "$out/test_lmpn.txt" | head -40
   exit 1
 fi

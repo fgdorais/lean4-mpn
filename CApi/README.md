@@ -1,19 +1,19 @@
 # A GMP-style C API
 
-`libmpnz.a` gives C and C++ programs GMP's `mpz` interface over `MPN.Int`, the integers of this
+`liblmpn.a` gives C and C++ programs GMP's `mpz` interface over `MPN.Int`, the integers of this
 library. Code written for GMP compiles unchanged against its header and links against it instead
 of `-lgmp`:
 
 ```sh
 scripts/build_capi.sh                  # .lake/build/capi/{include,lib}
-cc -O2 -I.lake/build/capi/include prog.c .lake/build/capi/lib/libmpnz.a -lpthread -ldl -lm
+cc -O2 -I.lake/build/capi/include prog.c .lake/build/capi/lib/liblmpn.a -lpthread -ldl -lm
 ```
 
-The archive holds everything: the shim (`c/mpnz.c`), the Lean side (`Mpz.lean`, the library
+The archive holds everything: the shim (`c/lmpn.c`), the Lean side (`Mpz.lean`, the library
 `CApi`), `MPN`, `MPN64`, lean4-scalar-arrays, and Lean's runtime with the parts of `Init` and
 `Std` it needs. On Linux, `-Wl,--gc-sections` brings a program down to about 5 MB. The library
-starts Lean's runtime by itself before `main` (define `MPNZ_NO_AUTO_INIT` when compiling `mpnz.c`
-to call `mpnz_initialize()` yourself).
+starts Lean's runtime by itself before `main` (define `LMPN_NO_AUTO_INIT` when compiling `lmpn.c`
+to call `lmpn_initialize()` yourself).
 
 ## What it is, and is not
 
@@ -30,7 +30,7 @@ GMP (`tdiv`, `fdiv`, `cdiv` with `_q`, `_r`, `_qr`, `_ui`, `_2exp`; `mod`, `dive
 `perfect_square_p`; `gcd`, `gcd_ui`, `lcm`, `invert`; the comparisons; the two's-complement logic
 and bit functions (`and`, `ior`, `xor`, `com`, `popcount`, `setbit`, `clrbit`, `combit`,
 `tstbit`); `out_str`, `import`, `export`, `size`, `getlimbn` and `sizeinbase`. The full list is
-`c/mpnz.h`.
+`c/lmpn.h`.
 
 Not yet: `mpq_*` (over `MPN.Rat`), `mpf_*`, `gcdext`, `probab_prime_p` and the other number
 theory functions, `root` and `rootrem`, `scan0`, `scan1` and `hamdist`, random numbers,
@@ -59,7 +59,7 @@ import/export, the `_ui` forms), and in `Mpz.lean` the two's-complement logic, `
 ## Testing
 
 `scripts/test_capi.sh` builds `c/test.c`, which is written for `<gmp.h>`, once against GMP and
-once against `libmpnz.a`, and checks that the two print the same thing: every function on
+once against `liblmpn.a`, and checks that the two print the same thing: every function on
 pseudo-random operands of up to 120 limbs (and a few of thousands), of both signs, with runs of 0
 and 1 bits, about 21,000 lines. CI runs it on Linux.
 

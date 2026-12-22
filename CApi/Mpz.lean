@@ -9,7 +9,7 @@ public import MPN.Default
 /-!
 # The Lean side of the C API
 
-The functions that `CApi/c/mpnz.c` gives GMP's `mpz_*` names, each exported under a C name
+The functions that `CApi/c/lmpn.c` gives GMP's `mpz_*` names, each exported under a C name
 `lmpn_z_*`. Arguments marked `@&` are borrowed, every other argument and every result is owned.
 
 Most of them are the operations of `MPN.Int` and `MPN.Nat`, proved correct against `Int` and
