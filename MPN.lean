@@ -27,6 +27,8 @@ public import MPN.MulLimbW
 public import MPN.Div.Schoolbook
 public import MPN.LinComb
 public import MPN.Natural
+public import MPN.Integer
+public import MPN.Rational
 public import MPN.FFT.Product
 public import MPN.FFT.Kernels
 public import MPN.Dispatch
