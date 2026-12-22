@@ -142,6 +142,13 @@ operation proved correct against `Int` and `Rat` through `toInt` and `toRat`, wh
   `floor`, `ceil`, `abs` and `toString`, by `Rat`'s algorithms, which are GMP's: the greatest
   common divisors are of the factors before multiplying, not of the products.
 
+`GNat.probabPrime` (`MPN.Prime`) is GMP's `mpz_probab_prime_p`: trial division, then the
+Baillie–PSW test (a strong probable prime test to base 2 and a strong Lucas test with Selfridge's
+parameters), with GMP's answers `2`, `1` and `0`; `nextPrime` and `prevPrime` are `mpz_nextprime`
+and `mpz_prevprime`. The fast versions are proved to compute the textbook tests, stated on `Nat` and
+`Int` in `MPN.Prime`, and the answer `2` below `10⁶` is proved to mean prime. That a composite
+verdict of the Miller–Rabin or Lucas test means a composite number is not proved.
+
 ## From C
 
 [CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++

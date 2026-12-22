@@ -121,6 +121,11 @@ void mpz_powm_sec(mpz_ptr, mpz_srcptr, mpz_srcptr, mpz_srcptr);  /* NOT constant
 void mpz_pow_ui(mpz_ptr, mpz_srcptr, unsigned long);
 void mpz_ui_pow_ui(mpz_ptr, unsigned long, unsigned long);
 
+/* Primes */
+int mpz_probab_prime_p(mpz_srcptr, int);
+void mpz_nextprime(mpz_ptr, mpz_srcptr);
+int mpz_prevprime(mpz_ptr, mpz_srcptr);
+
 /* Roots */
 void mpz_sqrt(mpz_ptr, mpz_srcptr);
 void mpz_sqrtrem(mpz_ptr, mpz_ptr, mpz_srcptr);

@@ -63,6 +63,9 @@ extern O lmpn_z_xor(O, O);
 extern uint8_t lmpn_z_tstbit(O, uint64_t);
 extern O lmpn_z_invert(O, O);
 extern O lmpn_z_gcdext(O, O);
+extern uint8_t lmpn_z_probab_prime_p(O, uint32_t);
+extern O lmpn_z_nextprime(O);
+extern O lmpn_z_prevprime(O);
 extern O lmpn_z_powm(O, O, O);
 extern O lmpn_q_of(O, O);
 extern O lmpn_q_num(O);
@@ -563,6 +566,21 @@ int mpz_invert(mpz_ptr r, mpz_srcptr a, mpz_srcptr m) {
   O v = lean_ctor_get(o, 0); lean_inc(v); lean_dec(o);
   put(r, v);
   return 1;
+}
+
+/* ## Primes */
+
+int mpz_probab_prime_p(mpz_srcptr a, int reps) {
+  return lmpn_z_probab_prime_p(V(a), reps < 0 ? 0 : (uint32_t)reps);
+}
+void mpz_nextprime(mpz_ptr r, mpz_srcptr a) { put(r, lmpn_z_nextprime(V(a))); }
+/* 0 and r unchanged when there is no prime below a, else 2 or 1 as mpz_probab_prime_p(r, 25). */
+int mpz_prevprime(mpz_ptr r, mpz_srcptr a) {
+  O o = lmpn_z_prevprime(V(a));
+  if (lean_obj_tag(o) == 0) return 0;
+  O v = lean_ctor_get(o, 0); lean_inc(v); lean_dec(o);
+  put(r, v);
+  return mpz_probab_prime_p(r, 25);
 }
 
 /* For a < 0, GMP traps; here the root is that of |a|. */

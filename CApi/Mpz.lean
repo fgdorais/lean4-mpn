@@ -163,6 +163,21 @@ for `e < 0`, or none when `m = 0` or `b` has no inverse.
   let base := if e.isNeg then invert b m else some (b.emod m)
   base.map fun b => .nonneg (b.powMod e.natAbs.toNat m.natAbs)
 
+/-! ## Primes -/
+
+/-- `mpz_probab_prime_p` on `|a|`: `2` prime, `1` probably prime, `0` composite
+(`GNat.probabPrime`, proved to compute GMP's tests). -/
+@[export lmpn_z_probab_prime_p] public def probabPrime (a : @& MPN.Int) (reps : UInt32) : UInt8 :=
+  (GNat.probabPrime a.natAbs reps.toNat).toUInt8
+
+/-- `mpz_nextprime`: the first probable prime above `a`, `2` for `a < 2`. -/
+@[export lmpn_z_nextprime] public def nextPrime (a : @& MPN.Int) : MPN.Int :=
+  .nonneg (GNat.nextPrime (if a.isNeg then 0 else a.natAbs))
+
+/-- `mpz_prevprime`: the last probable prime below `a`, or none below `3`. -/
+@[export lmpn_z_prevprime] public def prevPrime (a : @& MPN.Int) : Option MPN.Int :=
+  if a.isNeg then none else (GNat.prevPrime a.natAbs).map fun p => .nonneg p.1
+
 /-! ## Rational numbers
 
 An `mpq_t` keeps its numerator and denominator as two `mpz_t`, as in GMP, and the `MPN.Rat`

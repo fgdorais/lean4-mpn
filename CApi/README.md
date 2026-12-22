@@ -42,8 +42,8 @@ operands start from it. When the numerator or the denominator changed through `m
 an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
 result anyway.
 
-Not yet: `mpf_*`, `probab_prime_p` and the other number
-theory functions, `root` and `rootrem`, `scan0`, `scan1` and `hamdist`, random numbers,
+Not yet: `mpf_*`, the number theory functions other than `gcd`, `gcdext`, `invert`, `powm`,
+`probab_prime_p`, `nextprime` and `prevprime`, `root` and `rootrem`, `scan0`, `scan1` and `hamdist`, random numbers,
 `gmp_printf` and `mpz_inp_str`, custom allocation functions, and nails.
 
 Differences from GMP, all where GMP's behaviour is undefined or traps:

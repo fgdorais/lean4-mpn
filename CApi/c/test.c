@@ -271,6 +271,23 @@ int main(void) {
     mpz_clears(f0, f1, NULL); }
   char *s = mpz_get_str(NULL, 10, a); mpz_set_str(c, s, 10); printf("big dec %zu %d\n", strlen(s), SG(mpz_cmp(a, c))); free(s);
 
+  /* primes: small numbers, both sides of 10^6, 35*2^46 and 2^64, pseudoprimes, random odd numbers */
+  { static const char *ps[] = {"0", "1", "2", "3", "4", "97", "561", "-7", "-1000003", "999983", "1000000",
+      "1194649", "3215031751", "2462906046218231", "2462906046218251", "18446744073709551557",
+      "18446744073709551617", "3825123056546413051", "318665857834031151167461",
+      "170141183460469231731687303715884105727", "3317044064679887385961981"};
+    for (int i = 0; i < 21; i++) {
+      mpz_set_str(a, ps[i], 10);
+      printf("prime %s %d %d", ps[i], mpz_probab_prime_p(a, 25), mpz_probab_prime_p(a, 40));
+      mpz_nextprime(c, a); show(" next", c);
+      mpz_set_ui(d, 77); int t = mpz_prevprime(d, a); printf("prev %d", t); show("", d);
+    }
+    for (int i = 0; i < 40; i++) {
+      random_z(a, 1 + i % 5); mpz_abs(a, a); mpz_setbit(a, 0);
+      printf("prime? %d", mpz_probab_prime_p(a, 30)); mpz_nextprime(c, a); show(" next", c);
+      mpz_prevprime(d, a); show("prev", d);
+    }
+    random_z(a, 16); mpz_abs(a, a); mpz_nextprime(c, a); show("next 1024-bit", c); }
   /* gcdext's exceptional cases: zeros, |a| = |b|, |a| = 2g, |b| = 2g */
   { static const long ga[] = {0, 0, 5, -5, 0, 6, -6, 6, -6, 3, -3, 9, -9, 4, 1, -1, 7, 12, -12};
     static const long gb[] = {0, 7, 0, 0, -7, 6, 6, -6, -6, 6, 6, -6, 6, 2, -1, 1, 7, 8, -8};
