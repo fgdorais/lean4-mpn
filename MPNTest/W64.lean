@@ -446,6 +446,24 @@ def checkMPNMul (m n : Nat) : Bool :=
   (5000, 1024)].all
   fun (m, n) => checkMPNMul m n
 
+/-- `MPN.W64.config` with the number-theoretic transforms from one limb. -/
+def nttConfig : MPN.W64.Config := { MPN.W64.config with mulNTT := 1, sqrNTT := 1 }
+
+/-- Checks `MPN.mul` and `MPN.sqr` by the transforms on an `m`-limb `a` and an `n`-limb `b`. -/
+def checkNtt (m n : Nat) : Bool :=
+  let pad : UInt64 := 0xAAAAAAAAAAAAAAAA
+  let r := UInt64Array.replicate (m + n + 2) pad
+  let q := UInt64Array.replicate (2 * m + 2) pad
+  [(randomLimbs m 1, randomLimbs n 2), (2 ^ (64 * m) - 1, 2 ^ (64 * n) - 1)].all fun (x, y) =>
+    let s := MPN.W64.mul nttConfig (inner r (m + n)) (limbs m x).toUSlice (limbs n y).toUSlice
+    let t := MPN.W64.sqr nttConfig (inner q (2 * m)) (limbs m x).toUSlice
+    window s 1 (m + n) == x * y && s[0]! == pad && s[m + n + 1]! == pad &&
+      window t 1 (2 * m) == x * x && t[0]! == pad && t[2 * m + 1]! == pad
+
+-- The transforms of length `2ᵏ` and `3 2ᵏ⁻²` with three and four primes, balanced and not.
+#guard [(1, 1), (2, 1), (3, 3), (17, 5), (100, 99), (513, 512), (1000, 300), (2000, 2000),
+  (3000, 2500)].all fun (m, n) => checkNtt m n
+
 /-- Checks `fftSqr` with `2ᵏ` pieces and `MPN.sqr` on an `n`-limb `a`. -/
 def checkMPNSqr (n k : Nat) : Bool :=
   let pad : UInt64 := 0xAAAAAAAAAAAAAAAA
@@ -501,7 +519,9 @@ def bigNatValues : List Nat :=
   x.log2 == a.log2 && (MPN.W64.Nat.sqrt x).toNat == Nat.sqrt a &&
   [0, 1, 2, 3, 7, 10].all (fun k => (x ^ k).toNat == a ^ k)
 
-#guard [2 ^ 64 + 1, 2 ^ 128 - 1, 3 ^ 50, randomBits 500 113, randomBits 3000 83].all
+-- Roots past `config.sqrtBase` limbs reach Zimmermann's top level (`sqrtTopAux`).
+#guard [2 ^ 64 + 1, 2 ^ 128 - 1, 3 ^ 50, randomBits 500 113, randomBits 3000 83,
+    randomBits 17000 71, randomBits 20000 73, 2 ^ 20000 - 1].all
   fun r => [r * r - 1, r * r, r * r + 1].all fun a =>
     (MPN.W64.Nat.sqrt (MPN.W64.Nat.ofNat a)).toNat == Nat.sqrt a
 

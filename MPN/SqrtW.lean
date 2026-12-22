@@ -7,6 +7,7 @@ module
 public import MPN.Toom.Kernels
 public import MPN.Div.Basecase
 public import MPN.WordSqrt
+public import MPN.WordSqrt4
 
 /-!
 # The square root in place, for limbs of any width
@@ -21,10 +22,15 @@ by `t` (`divW`, the schoolbook division in place of `MPN.Div.Basecase`, or `divT
 remainder (`fixW`), with the correction of `karatsuba_sqrt` when it is negative. One limb is the
 base case (`base1`, by `sqrt2W`).
 
-`sqrtRemW t t₂ a` is `mpn_sqrtrem` on the limbs of `a`: it shifts `a` left by the even number of
+`sqrtRemDC t t₂ a` is `mpn_sqrtrem` on the limbs of `a`: it shifts `a` left by the even number of
 bits that normalizes it, by half a limb more for an odd number of limbs, runs `dcW`, and shifts the
 root back and the remainder by GMP's identity `x - s² = (R + 2 S s₀ - s₀²) / 4ᵏ`, linear passes
 instead of a square. Every operation is on windows of the three arrays, with no other allocation.
+
+`sqrtRemW t t₂ a` is the entry point: for one to four limbs (with even `w`) it uses `sqrtRemSmall`,
+which works on words only (`MPN.WordArray.sqrtRemShifted`: the root of the top two limbs, one
+division by it, and a three-limb correction), like the `n = 2` case of GMP's `mpn_sqrtrem`;
+otherwise `sqrtRemDC`.
 -/
 
 namespace MPN.SqrtW
@@ -916,7 +922,7 @@ variable (A) in
 shifted back by `k` bits and the remainder `(R + 2 S s₀ - s₀²) / 4ᵏ` for `s₀ = S mod 2ᵏ`, both
 trimmed. Fewer limbs, a zero top limb or an odd width fall back to `Nat`.
 -/
-@[expose] public def sqrtRemW (t t₂ : USize) (a : A) : A × A :=
+@[expose] public def sqrtRemDC (t t₂ : USize) (a : A) : A × A :=
   let m := LA.size a
   let top := LA.get a (m - 1)
   if 1 ≤ m ∧ !R.isZero top ∧ LA.w % 2 = 0 then
@@ -940,16 +946,16 @@ trimmed. Fewer limbs, a zero top limb or an odd width fall back to `Nat`.
     let X := valAt a 0 m
     (writeNat (R.zeros m) 0 m (Nat.sqrt X), writeNat (R.zeros m) 0 m (X - Nat.sqrt X * Nat.sqrt X))
 
-public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
-    valAt (sqrtRemW A t t₂ a).1 0 (LA.size (sqrtRemW A t t₂ a).1) =
+public theorem sqrtRemDC_spec (t t₂ : USize) (a : A) :
+    valAt (sqrtRemDC A t t₂ a).1 0 (LA.size (sqrtRemDC A t t₂ a).1) =
         Nat.sqrt (valAt a 0 (LA.size a)) ∧
-      valAt (sqrtRemW A t t₂ a).2 0 (LA.size (sqrtRemW A t t₂ a).2) =
+      valAt (sqrtRemDC A t t₂ a).2 0 (LA.size (sqrtRemDC A t t₂ a).2) =
         valAt a 0 (LA.size a) - Nat.sqrt (valAt a 0 (LA.size a)) * Nat.sqrt (valAt a 0 (LA.size a)) := by
   have hB4 := four_le (R := R)
   have hw1 : 1 ≤ LA.w := by have := R.w_ge; lia
   have hsqX : ∀ x, Nat.sqrt x ≤ x := fun x =>
     Nat.le_trans (Nat.le_mul_self _) (Nat.sqrt_le x)
-  unfold sqrtRemW
+  unfold sqrtRemDC
   dsimp only
   split
   · rename_i hc
@@ -1139,7 +1145,7 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
           rw [R.size_extract, hx, Nat.min_eq_left (by lia)]; lia
         refine ⟨hs, ?_⟩
         rw [valAt_shift (b := x) (lo' := 1) (n + 1) fun i hi => by
-            rw [R.get_extract _ _ _ _ (by rw [hs]; lia)]; lia,
+            rw [R.get_extract _ _ _ _ (by rw [hs]; lia)]; lia -filterFacts,
           show n + 2 = n + 1 + 1 by lia, valAt_succ x 0 (n + 1), Nat.zero_add,
           Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
           Nat.div_eq_of_lt (by have := valAt_lt x 0 1; rwa [valAt_one, Nat.mul_one] at this),
@@ -1183,5 +1189,238 @@ public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
       valAt_writeNat _ _ _ _ (by rw [R.size_zeros]; lia), Nat.mod_eq_of_lt (by lia),
       Nat.mod_eq_of_lt (by lia)]
     exact ⟨rfl, rfl⟩
+
+/-! ## Up to four limbs -/
+
+variable (A) in
+/-- Limb `i` of `a`, or zero past its end, without reading past it. -/
+@[inline, expose] public def getZ (a : A) (i : Nat) : L :=
+  if i < LA.size a then LA.get a i else R.zero
+
+omit F TB in
+public theorem val_getZ (a : A) (i : Nat) : LA.val (getZ A a i) = LA.val (LA.get a i) := by
+  unfold getZ; split
+  · rfl
+  · rw [R.val_zero, R.val_get_ge _ _ (by lia)]
+
+-- `R.zeros 2` must not become a shared constant, which `setW` would copy.
+set_option compiler.extract_closed false in
+variable (A) in
+/-- The array of the two limbs `x₀ x₁`, low first, trimmed to at least one limb. -/
+@[inline, expose] public def arr2 (x₀ x₁ : L) : A :=
+  trimTo 1 (setW (setW (R.zeros 2) 0 x₀) 1 x₁)
+
+omit F TB in
+public theorem valAt_arr2 (x₀ x₁ : L) :
+    valAt (arr2 A x₀ x₁) 0 (LA.size (arr2 A x₀ x₁)) = LA.val x₀ + 2 ^ LA.w * LA.val x₁ := by
+  rw [arr2, valAt_trimTo]
+  obtain ⟨w₁, v₁⟩ := setW_spec (R.zeros 2) 0 x₀ (by rw [R.size_zeros]; lia)
+  obtain ⟨w₂, v₂⟩ := setW_spec (setW (R.zeros 2) 0 x₀) 1 x₁ (by rw [w₁.1, R.size_zeros]; lia)
+  rw [w₂.1, w₁.1, R.size_zeros, valAt_succ, ← valAt_one, w₂.valAt_eq (.inl (by lia)), v₁, v₂]
+
+set_option compiler.extract_closed false in
+variable (A) in
+/-- The array of the three limbs `x₀ x₁ x₂`, low first, trimmed to at least one limb. -/
+@[inline, expose] public def arr3 (x₀ x₁ x₂ : L) : A :=
+  trimTo 1 (setW (setW (setW (R.zeros 3) 0 x₀) 1 x₁) 2 x₂)
+
+omit F TB in
+public theorem valAt_arr3 (x₀ x₁ x₂ : L) :
+    valAt (arr3 A x₀ x₁ x₂) 0 (LA.size (arr3 A x₀ x₁ x₂)) =
+      LA.val x₀ + 2 ^ LA.w * LA.val x₁ + 2 ^ LA.w * 2 ^ LA.w * LA.val x₂ := by
+  rw [arr3, valAt_trimTo]
+  obtain ⟨w₁, v₁⟩ := setW_spec (R.zeros 3) 0 x₀ (by rw [R.size_zeros]; lia)
+  obtain ⟨w₂, v₂⟩ := setW_spec (setW (R.zeros 3) 0 x₀) 1 x₁ (by rw [w₁.1, R.size_zeros]; lia)
+  obtain ⟨w₃, v₃⟩ := setW_spec (setW (setW (R.zeros 3) 0 x₀) 1 x₁) 2 x₂
+    (by rw [w₂.1, w₁.1, R.size_zeros]; lia)
+  rw [w₃.1, w₂.1, w₁.1, R.size_zeros, valAt_succ, valAt_succ, ← valAt_one, ← valAt_one,
+    w₃.valAt_eq (.inl (by lia)), w₃.valAt_eq (.inl (by lia)), w₂.valAt_eq (.inl (by lia)), v₁, v₂,
+    show 1 + 1 = 2 from rfl, v₃]
+  grind
+
+private theorem top_bounds {x P g : Nat} (h : x < P) :
+    g * P ≤ x + P * g ∧ x + P * g < (g + 1) * P := by
+  rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm P g]; lia
+
+omit R F TB in
+/-- A top limb `g` of a four-limb `X`, shifted by `2 c = 2 ⌊(w - 1 - log₂ g) / 2⌋` bits, normalizes
+`X`: `β⁴ ≤ 4 X 4ᶜ < 4 β⁴`. -/
+private theorem norm4 (X g : Nat) (hg : g ≠ 0) (hgB : g < 2 ^ LA.w)
+    (hX₁ : g * (2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w) ≤ X) (hX₂ : X < (g + 1) * (2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w)) :
+    X * 2 ^ (2 * ((LA.w - 1 - g.log2) / 2)) < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w ∧
+      2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w ≤ 4 * (X * 2 ^ (2 * ((LA.w - 1 - g.log2) / 2))) := by
+  have hgL := Nat.log2_self_le hg
+  have hgL' := Nat.lt_log2_self (n := g)
+  generalize g.log2 = Lg at *
+  have hLw : Lg < LA.w := (Nat.pow_lt_pow_iff_right (by lia)).1 (Nat.lt_of_le_of_lt hgL hgB)
+  obtain ⟨hc₁, hc₂⟩ : 2 * ((LA.w - 1 - Lg) / 2) + Lg + 1 ≤ LA.w ∧
+      LA.w ≤ 2 * ((LA.w - 1 - Lg) / 2) + Lg + 2 := by lia
+  generalize (LA.w - 1 - Lg) / 2 = c at *
+  have hE₁ : 2 ^ (Lg + 1) * 2 ^ (2 * c) ≤ 2 ^ LA.w := by
+    rw [← Nat.pow_add]; exact Nat.pow_le_pow_right (by lia) (by lia)
+  have hE₂ : 2 ^ LA.w ≤ 4 * (2 ^ Lg * 2 ^ (2 * c)) := by
+    rw [show (4 : Nat) = 2 ^ 2 from rfl, ← Nat.pow_add, ← Nat.pow_add]
+    exact Nat.pow_le_pow_right (by lia) (by lia)
+  generalize 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w = P at *
+  have hP : 0 < P := by
+    rcases Nat.eq_zero_or_pos P with h | h
+    · rw [h] at hX₂; lia
+    · exact h
+  constructor
+  · have h₁ : X < 2 ^ (Lg + 1) * P := by
+      have := Nat.mul_le_mul_right P (show g + 1 ≤ 2 ^ (Lg + 1) from hgL'); lia
+    have h₂ := Nat.mul_lt_mul_of_pos_right h₁ (Nat.two_pow_pos (2 * c))
+    have h₃ := Nat.mul_le_mul_right P hE₁
+    have e : 2 ^ (Lg + 1) * P * 2 ^ (2 * c) = 2 ^ (Lg + 1) * 2 ^ (2 * c) * P := by grind
+    have e' : P * 2 ^ LA.w = 2 ^ LA.w * P := Nat.mul_comm _ _
+    lia
+  · have h₁ := Nat.mul_le_mul_right P hgL
+    have h₂ := Nat.mul_le_mul_right P hE₂
+    have h₃ := Nat.mul_le_mul_right (2 ^ (2 * c)) (show 2 ^ Lg * P ≤ X by lia)
+    have e : 4 * (2 ^ Lg * 2 ^ (2 * c)) * P = 4 * (2 ^ Lg * P * 2 ^ (2 * c)) := by grind
+    have e' : P * 2 ^ LA.w = 2 ^ LA.w * P := Nat.mul_comm _ _
+    lia
+
+variable (A) in
+/--
+`(⌊√a⌋, a - ⌊√a⌋²)` for `a` of one to four limbs with a nonzero top limb and an even width, in
+limbs (`MPN.WordArray.WordSqrt4`): `sqrt2W` up to two limbs, else the candidate of
+`X 4ᶜ` for `X = a β^(4 - m)`, normalized, shifted back by `k = c + (4 - m) w / 2` bits
+(`sqrtRemShifted`). Both are corrected and the remainder taken on the limbs of `a` (`fixRoot`).
+-/
+@[inline, expose] public def sqrtRemSmall (a : A) : A × A :=
+  let m := LA.size a
+  let a₀ := getZ A a 0
+  let a₁ := getZ A a 1
+  let a₂ := getZ A a 2
+  let p := if m ≤ 2 then fixRoot A a₂ a₁ a₀ R.zero (sqrt2W A a₁ a₀)
+    else
+      let c := (LA.w - 1 - R.log2 (LA.get a (m - 1))) / 2
+      if m = 4 then sqrtRemShifted A (LA.get a 3) a₂ a₁ a₀ c c a₂ a₁ a₀
+      else sqrtRemShifted A a₂ a₁ a₀ R.zero c (c + LA.w / 2) a₂ a₁ a₀
+  (arr2 A p.2.1 p.1, arr3 A p.2.2.1 p.2.2.2.1 p.2.2.2.2)
+
+omit F TB in
+public theorem sqrtRemSmall_spec (a : A) (_hm : 1 ≤ LA.size a) (hm4 : LA.size a ≤ 4)
+    (htop : LA.val (LA.get a (LA.size a - 1)) ≠ 0) (hwe : LA.w % 2 = 0) :
+    valAt (sqrtRemSmall A a).1 0 (LA.size (sqrtRemSmall A a).1) =
+        Nat.sqrt (valAt a 0 (LA.size a)) ∧
+      valAt (sqrtRemSmall A a).2 0 (LA.size (sqrtRemSmall A a).2) =
+        valAt a 0 (LA.size a) - Nat.sqrt (valAt a 0 (LA.size a)) * Nat.sqrt (valAt a 0 (LA.size a)) := by
+  have hB4 := four_le (R := R)
+  -- `a` as four limbs, zero past its end
+  have hva : valAt a 0 (LA.size a) = LA.val (LA.get a 0) + 2 ^ LA.w * LA.val (LA.get a 1) +
+      2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get a 2) + 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get a 3) := by
+    have e : valAt a 0 (LA.size a) = valAt a 0 4 := by
+      rw [show 4 = LA.size a + (4 - LA.size a) by lia, valAt_add,
+        valAt_eq_zero (4 - LA.size a) (fun i h _ => R.val_get_ge _ _ (by lia))]
+      simp
+    rw [e, valAt_succ, valAt_succ, valAt_succ, valAt_one]
+    grind
+  have ha₃ : valAt a 0 (LA.size a) % (2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w) =
+      LA.val (getZ A a 0) + 2 ^ LA.w * LA.val (getZ A a 1) + 2 ^ LA.w * 2 ^ LA.w * LA.val (getZ A a 2) := by
+    rw [val_getZ, val_getZ, val_getZ, hva, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt]
+    have := LA.val_lt (LA.get a 0); have := LA.val_lt (LA.get a 1); have := LA.val_lt (LA.get a 2)
+    have := Nat.mul_le_mul_left (2 ^ LA.w) (show LA.val (LA.get a 1) + 1 ≤ 2 ^ LA.w by lia)
+    have := Nat.mul_le_mul_left (2 ^ LA.w * 2 ^ LA.w) (show LA.val (LA.get a 2) + 1 ≤ 2 ^ LA.w by lia)
+    lia
+  have hlow : LA.val (LA.get a 0) + 2 ^ LA.w * LA.val (LA.get a 1) +
+      2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get a 2) < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+    have := LA.val_lt (LA.get a 0); have := LA.val_lt (LA.get a 1); have := LA.val_lt (LA.get a 2)
+    have := Nat.mul_le_mul_left (2 ^ LA.w) (show LA.val (LA.get a 1) + 1 ≤ 2 ^ LA.w by lia)
+    have := Nat.mul_le_mul_left (2 ^ LA.w * 2 ^ LA.w) (show LA.val (LA.get a 2) + 1 ≤ 2 ^ LA.w by lia)
+    lia
+  have hp : let p := (if LA.size a ≤ 2 then fixRoot A (getZ A a 2) (getZ A a 1) (getZ A a 0) R.zero
+        (sqrt2W A (getZ A a 1) (getZ A a 0))
+      else if LA.size a = 4 then sqrtRemShifted A (LA.get a 3) (getZ A a 2) (getZ A a 1) (getZ A a 0)
+          ((LA.w - 1 - R.log2 (LA.get a (LA.size a - 1))) / 2)
+          ((LA.w - 1 - R.log2 (LA.get a (LA.size a - 1))) / 2) (getZ A a 2) (getZ A a 1) (getZ A a 0)
+        else sqrtRemShifted A (getZ A a 2) (getZ A a 1) (getZ A a 0) R.zero
+          ((LA.w - 1 - R.log2 (LA.get a (LA.size a - 1))) / 2)
+          ((LA.w - 1 - R.log2 (LA.get a (LA.size a - 1))) / 2 + LA.w / 2)
+          (getZ A a 2) (getZ A a 1) (getZ A a 0))
+      LA.val p.1 * 2 ^ LA.w + LA.val p.2.1 = Nat.sqrt (valAt a 0 (LA.size a)) ∧
+        LA.val p.2.2.1 + 2 ^ LA.w * LA.val p.2.2.2.1 + 2 ^ LA.w * 2 ^ LA.w * LA.val p.2.2.2.2 =
+          valAt a 0 (LA.size a) - Nat.sqrt (valAt a 0 (LA.size a)) * Nat.sqrt (valAt a 0 (LA.size a)) := by
+    intro p
+    simp only [p]
+    have hg := LA.val_lt (LA.get a (LA.size a - 1))
+    have h₀ := LA.val_lt (LA.get a 0); have h₁ := LA.val_lt (LA.get a 1)
+    have h₂ := LA.val_lt (LA.get a 2); have h₃ := LA.val_lt (LA.get a 3)
+    split
+    · rename_i hm2
+      have e₂ : LA.val (LA.get a 2) = 0 := R.val_get_ge _ _ (by lia)
+      have e₃ : LA.val (LA.get a 3) = 0 := R.val_get_ge _ _ (by lia)
+      refine fixRoot_spec _ _ _ _ _ _ ha₃ (.inl ?_)
+      rw [R.val_zero, Nat.zero_mul, Nat.zero_add, val_sqrt2W, val_getZ, val_getZ, hva, e₂, e₃]
+      congr 1; lia
+    · rename_i hm2
+      rw [R.log2_eq]
+      split
+      · rename_i hm4
+        have hgt : LA.get a (LA.size a - 1) = LA.get a 3 := by rw [hm4]
+        rw [hgt] at htop ⊢
+        have hX : ((LA.val (LA.get a 3) * 2 ^ LA.w + LA.val (getZ A a 2)) * 2 ^ LA.w +
+            LA.val (getZ A a 1)) * 2 ^ LA.w + LA.val (getZ A a 0) = valAt a 0 (LA.size a) := by
+          rw [val_getZ, val_getZ, val_getZ, hva]; grind
+        obtain ⟨b₁, b₂⟩ := top_bounds (g := LA.val (LA.get a 3)) hlow
+        obtain ⟨n₁, n₂⟩ := norm4 (A := A) (valAt a 0 (LA.size a)) (LA.val (LA.get a 3)) htop (LA.val_lt _)
+          (by rw [hva]; exact b₁) (by rw [hva]; exact b₂)
+        refine sqrtRemShifted_spec _ _ _ _ _ _ _ _ _ _ (by lia) (by lia) (by rw [hX]; exact n₁)
+          (by rw [hX]; exact n₂) (by rw [hX]) ha₃
+      · rename_i hm4
+        have hm3 : LA.size a = 3 := by lia
+        have e₃ : LA.val (LA.get a 3) = 0 := R.val_get_ge _ _ (by lia)
+        have hgt : LA.get a (LA.size a - 1) = LA.get a 2 := by rw [hm3]
+        rw [hgt] at htop ⊢
+        have hX : ((LA.val (getZ A a 2) * 2 ^ LA.w + LA.val (getZ A a 1)) * 2 ^ LA.w +
+            LA.val (getZ A a 0)) * 2 ^ LA.w + LA.val (R.zero) = valAt a 0 (LA.size a) * 2 ^ LA.w := by
+          rw [val_getZ, val_getZ, val_getZ, hva, R.val_zero, e₃]; grind
+        have hlow' : LA.val (LA.get a 0) * 2 ^ LA.w + 2 ^ LA.w * LA.val (LA.get a 1) * 2 ^ LA.w <
+            2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+          have := LA.val_lt (LA.get a 0); have := LA.val_lt (LA.get a 1)
+          have := Nat.mul_le_mul_left (2 ^ LA.w) (show LA.val (LA.get a 1) + 1 ≤ 2 ^ LA.w by lia)
+          have := Nat.mul_le_mul_right (2 ^ LA.w)
+            (show LA.val (LA.get a 0) + 2 ^ LA.w * LA.val (LA.get a 1) + 1 ≤ 2 ^ LA.w * 2 ^ LA.w by lia)
+          grind
+        obtain ⟨b₁, b₂⟩ := top_bounds (g := LA.val (LA.get a 2)) hlow'
+        have hva' : valAt a 0 (LA.size a) * 2 ^ LA.w = LA.val (LA.get a 0) * 2 ^ LA.w +
+            2 ^ LA.w * LA.val (LA.get a 1) * 2 ^ LA.w +
+            2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get a 2) := by rw [hva, e₃]; grind
+        obtain ⟨n₁, n₂⟩ := norm4 (A := A) (valAt a 0 (LA.size a) * 2 ^ LA.w) (LA.val (LA.get a 2)) htop
+          (LA.val_lt _) (by rw [hva']; exact b₁) (by rw [hva']; exact b₂)
+        refine sqrtRemShifted_spec _ _ _ _ _ _ _ _ _ _ (by lia) (by lia) (by rw [hX]; exact n₁)
+          (by rw [hX]; exact n₂) ?_ ha₃
+        rw [hX, show 2 * ((LA.w - 1 - (LA.val (LA.get a 2)).log2) / 2 + LA.w / 2) =
+          2 * ((LA.w - 1 - (LA.val (LA.get a 2)).log2) / 2) + LA.w by lia, Nat.pow_add]
+        grind
+  simp only [sqrtRemSmall]
+  generalize (if LA.size a ≤ 2 then _ else _) = p at hp ⊢
+  obtain ⟨h₁, h₂⟩ := hp
+  rw [valAt_arr2, valAt_arr3, ← h₂, ← h₁]
+  exact ⟨by lia, rfl⟩
+
+variable (A) in
+/--
+`(⌊√X⌋, X - ⌊√X⌋²)` for the limbs `X` of `a`, like GMP's `mpn_sqrtrem`: in limbs (`sqrtRemSmall`)
+up to four limbs, else by `sqrtRemDC`.
+-/
+@[expose] public def sqrtRemW (t t₂ : USize) (a : A) : A × A :=
+  let m := LA.size a
+  if 1 ≤ m ∧ m ≤ 4 ∧ !R.isZero (LA.get a (m - 1)) ∧ LA.w % 2 = 0 then sqrtRemSmall A a
+  else sqrtRemDC A t t₂ a
+
+public theorem sqrtRemW_spec (t t₂ : USize) (a : A) :
+    valAt (sqrtRemW A t t₂ a).1 0 (LA.size (sqrtRemW A t t₂ a).1) =
+        Nat.sqrt (valAt a 0 (LA.size a)) ∧
+      valAt (sqrtRemW A t t₂ a).2 0 (LA.size (sqrtRemW A t t₂ a).2) =
+        valAt a 0 (LA.size a) - Nat.sqrt (valAt a 0 (LA.size a)) * Nat.sqrt (valAt a 0 (LA.size a)) := by
+  unfold sqrtRemW
+  dsimp only
+  split
+  · rename_i h
+    obtain ⟨h₁, h₂, h₃, h₄⟩ := h
+    exact sqrtRemSmall_spec a h₁ h₂ (fun e => by rw [(R.isZero_iff _).2 e] at h₃; cases h₃) h₄
+  · exact sqrtRemDC_spec t t₂ a
 
 end MPN.SqrtW

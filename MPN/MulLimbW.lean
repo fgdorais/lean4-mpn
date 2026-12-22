@@ -71,7 +71,7 @@ public theorem foldUInPlace_spec1 {β : Type} (n : USize) (f : (j : USize) → j
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hri]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hZ] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc] at ih₃
@@ -149,7 +149,7 @@ public theorem foldUInPlace_spec2 {β : Type} (n : USize)
     refine ⟨ih₁, ih₀, fun i hi => ?_, ?_⟩
     · rw [ih₂ i (by lia), R.get_uset]
       simp only [hri]
-      split <;> lia
+      split <;> lia -filterFacts
     · rw [hZ] at ih₃
       obtain ⟨k, hk⟩ : ∃ k, n.toNat - j.toNat = k + 1 := ⟨n.toNat - j.toNat - 1, by lia⟩
       rw [show n.toNat - (j.toNat + 1) = k by lia, ← Nat.add_assoc, ← Nat.add_assoc,

@@ -21,6 +21,7 @@ public import MPN.Div.Basecase
 public import MPN.Div.Driver
 public import MPN.Div.ByLimb
 public import MPN.WordSqrt
+public import MPN.WordSqrt4
 public import MPN.Join
 public import MPN.MulLimbW
 public import MPN.Div.Schoolbook

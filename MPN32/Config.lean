@@ -81,6 +81,9 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   /-- The size from which squaring uses the schoolbook square instead of multiplying. -/
   sqrBasecase : Nat := 2
   sqrFFT := 12288
+  -- No primes for the number-theoretic transforms on 32-bit limbs (`MPN32.Ntt`).
+  mulNTT := 1000000000
+  sqrNTT := 1000000000
   divDC := 176
   /-- Blocks of half the divisor need at least `4` limbs, so that the recursion has two. -/
   four_le_divDC : 4 ≤ divDC := by decide
@@ -101,7 +104,11 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   hardware divider: always, like GMP's `mpn_divrem_1`. -/
   div1Unnorm : Nat := 0
   sqrtZimmermann := 1
-  sqrtBase := 1
+  /--
+  The size of the root, in limbs, at or below which Zimmermann's recursion finishes in place, like
+  GMP's `mpn_dc_sqrtrem` (`main`'s `SqrtW.sqrtRemW`), whose division and square are schoolbook.
+  -/
+  sqrtBase := 256
   /-- The size of the smaller number from which the greatest common divisor uses half-gcd. -/
   gcdHalf : Nat := 1536
   /-- The size from which decimal strings are written by divide and conquer. -/

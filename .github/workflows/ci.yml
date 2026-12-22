@@ -32,19 +32,23 @@ jobs:
           build-args: "--wfail"
           test: true
 
-      # `MPN32` and the shared `MPN` must build wherever Lean does: no C of their own, no `MPN64`,
-      # and only the Lean runtime's functions in the C of their dependency.
-      - name: portability of MPN32
+      # The libraries must build wherever Lean does: no C of their own, only the Lean runtime's
+      # functions in the C of their dependency, and no `MPN64` in `MPN32` and the shared `MPN`.
+      - name: portability
         run: python3 scripts/check_portable.py
+
+      # The benches link GMP for their `mpn` column, which Lean's toolchain no longer ships.
+      - name: install GMP
+        run: sudo apt-get install -y libgmp-dev
 
       # `lake build` does not build the executables.
       - name: build tune and bench
-        run: lake build --wfail tune32 bench32 tune64 bench64
+        run: lake build -R -K gmp=/usr/lib/x86_64-linux-gnu/libgmp.a --wfail tune32 bench32 tune64 bench64
 
   # The portability rule, by building: `MPN32` and the shared `MPN` on other systems and
   # architectures, with the tests of `MPN32`, whose `#guard`s run its compiled code there. Then
-  # the whole package with all the tests, `MPN64` (`MPN.Default`) and its C included. Only on
-  # pushes to main and by hand: pull requests build on Linux only.
+  # the whole package with all the tests, `MPN64` (`MPN.Default`) included. Only on pushes to main
+  # and by hand: pull requests build on Linux only.
   portable:
     if: github.event_name != 'pull_request'
     strategy:

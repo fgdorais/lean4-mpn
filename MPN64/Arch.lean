@@ -15,8 +15,8 @@ public import MPN64.Arch.LinComb
 
 What depends on the machine words of 64-bit limbs, beyond the shared code of `MPN`:
 
-* `Arch.UInt`: the high words of 64-bit sums, differences and products, inline C with
-  `__uint128_t`;
+* `Arch.UInt`: the high words of 64-bit sums, differences and products, from comparisons of
+  words and core's `UInt64.mulHi` and `UInt64.divWide`;
 * `Arch.UIntArray`: the instances `limbArray64`, `wordArray64` and `wordFolds64` of `MPN`'s
   classes on `UInt64Array`, from which `MPN` derives the rest (`toomOpsW`, `fftOpsW`, `winOpsW`);
 * `Arch.MulBasecase`: the schoolbook product with two rows per pass (GMP's `mpn_addmul_2`);

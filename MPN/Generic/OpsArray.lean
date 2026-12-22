@@ -118,7 +118,7 @@ public theorem vA_joinA (k : Nat) (x y : A) :
     exact j₂
   · exact valAt_ofNatW ..
 
-variable [B : Toom.ToomBase A L]
+variable [B : Toom.ToomBase A L] [N : NttOps A L]
 
 /--
 `NatOps` at base `2ʷ` on arrays: the width's operations `O`, trimmed to `k` limbs, and the
