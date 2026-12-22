@@ -6,12 +6,18 @@ of `-lgmp`:
 
 ```sh
 scripts/build_capi.sh                  # .lake/build/capi/{include,lib}
-cc -O2 -I.lake/build/capi/include prog.c .lake/build/capi/lib/liblmpn.a -lpthread -ldl -lm
+# Linux
+cc -O2 -I.lake/build/capi/include prog.c .lake/build/capi/lib/liblmpn.a -lpthread -ldl -lm -Wl,--gc-sections
+# macOS
+cc -O2 -I.lake/build/capi/include prog.c .lake/build/capi/lib/liblmpn.a -lpthread -lm -lc++ -Wl,-dead_strip
 ```
 
 The archive holds everything: the shim (`c/lmpn.c`), the Lean side (`Mpz.lean`, the library
 `CApi`), `MPN`, `MPN64`, lean4-scalar-arrays, and Lean's runtime with the parts of `Init` and
-`Std` it needs. On Linux, `-Wl,--gc-sections` brings a program down to about 5 MB. The library
+`Std` it needs, but not Lean's compiler library, which a few compile-time parts of the Lean code
+(option elaborators and notation) refer to. Dropping unused code (`-Wl,--gc-sections` on Linux,
+`-Wl,-dead_strip` on macOS) removes those references: it is required on macOS and brings a program
+down to about 3–5 MB. The library
 starts Lean's runtime by itself before `main` (define `LMPN_NO_AUTO_INIT` when compiling `lmpn.c`
 to call `lmpn_initialize()` yourself).
 

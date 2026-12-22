@@ -11,7 +11,7 @@ cc=${CC:-cc}
 gmp_flags=()
 if [ -n "${GMP_PREFIX:-}" ]; then gmp_flags=(-I"$GMP_PREFIX/include" -L"$GMP_PREFIX/lib"); fi
 extra=(-lpthread -lm)
-if [ "$(uname -s)" = Linux ]; then extra+=(-ldl -Wl,--gc-sections); else extra+=(-lc++); fi
+if [ "$(uname -s)" = Linux ]; then extra+=(-ldl -Wl,--gc-sections); else extra+=(-lc++ -Wl,-dead_strip); fi
 
 # Against GMP: a directory holding only GMP's header under the name gmp.h comes first.
 "$cc" -O1 -o "$out/test_gmp" "${gmp_flags[@]}" CApi/c/test.c -lgmp

@@ -2,8 +2,8 @@
 # Builds the GMP-style C API (CApi/README.md) into .lake/build/capi:
 #   include/lmpn.h, include/gmp.h   the header, under GMP's name too
 #   lib/liblmpn.a                    the shim, lean4-mpn, scalar-arrays and Lean's runtime, in one
-# A program then links with `cc ... -I<dir>/include <dir>/lib/liblmpn.a -lpthread -lm` (-ldl too
-# on Linux); see CApi/README.md.
+# A program then links with `cc ... -I<dir>/include <dir>/lib/liblmpn.a -lpthread -lm`, plus
+# `-ldl -Wl,--gc-sections` on Linux or `-lc++ -Wl,-dead_strip` on macOS; see CApi/README.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
