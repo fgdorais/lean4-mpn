@@ -134,6 +134,7 @@ operation proved correct against `Int` and `Rat` through `toInt` and `toRat`, wh
   shifts, `gcd`, `lcm`, the extended greatest common divisor `gcdExt` (GMP's `mpz_gcdext`, with
   its normalization of the cofactors: half-gcd and Lehmer's steps, tracking one cofactor),
   modular powers `powMod` (GMP's `mpz_powm` for `e ≥ 0`: a window over the bits of the exponent,
+  in Montgomery's form for odd moduli,
   binary powering on words), and `toString`. Helpers that only serve the proofs and algorithms are
   in `GInt.Internal` and `GRat.Internal`.
 - `GRat` (`MPN.Rational`) is a numerator and a positive denominator with no common factor, like
