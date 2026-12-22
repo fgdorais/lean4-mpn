@@ -1,18 +1,18 @@
 # Benchmarks
 
-This file tracks the performance of the library against Lean's `Nat`, which is backed by GMP. The
-tables come from `lake exe bench` and are regenerated after each change that affects speed, and
+This file tracks the performance of the library against Lean's `Nat` and GMP's `mpn` kernels. The
+tables come from `bench64` and are regenerated after each change that affects speed, and
 the history at the end records what changed and by how much.
 
 ## Running
 
 ```sh
-lake build bench                      # `lake build` alone does not rebuild it
-for i in 1 2 3 4 5; do taskset -c 2 .lake/build/bin/bench; done > bench.txt
+lake build -K gmp=<path to libgmp.a> bench64   # `lake build` alone does not rebuild it
+for i in 1 2 3 4 5; do taskset -c 2 .lake/build/bin/bench64; done > bench.txt
 scripts/bench_md.py bench.txt         # the three tables below
 ```
 
-Arguments select operations and sizes, for example `bench mul kara 4 16`, and `--no-nat` skips
+Arguments select operations and sizes, for example `bench64 mul kara 4 16`, and `--no-nat` skips
 `Nat`, and the conversions of the operands to it, for a profiler. Pinning the process to one core
 with `taskset` makes the results steadier. Each time is the median of five trials, and the
 columns `±MPN` and `±Nat` are the spread of those trials (sample standard deviation over mean).
@@ -30,12 +30,14 @@ so five runs make the tables reliable. Within one run, distrust a row whose spre
 
 - **Sizes** are in 64-bit limbs, the same limbs as GMP's on this machine. A row of 16 limbs is
   1,024 bits.
-- **The `Nat` column** is Lean's `Nat`: GMP with assembly kernels, behind a wrapper that allocates
-  the result. A ratio is `MPN / Nat`, so below 1 means faster than `Nat`. For `str`, `parse` and
-  `sqrt` it is not GMP: Lean's `Nat.repr`, `String.toNat?` and `Nat.sqrt` are written in Lean.
+- **The `Nat` column** is Lean's `Nat`. Since Lean `v4.38` (lean4#16240) its arithmetic is
+  written in Lean, on 32-bit digits, with Karatsuba products, and no longer uses GMP; before that
+  it was GMP behind a wrapper that allocates the result. A ratio is `MPN / Nat`, so below 1 means
+  faster than `Nat`. For `str`, `parse` and `sqrt` it is Lean's `Nat.repr`, `String.toNat?` and
+  `Nat.sqrt`.
 - **The `mpn` column** is GMP's own kernel for the operation (`mpn_add`, `mpn_mul`, `mpn_sqr`,
   `mpn_tdiv_qr`, `mpn_divrem_1`, `mpn_mod_1`, `mpn_sqrtrem`, `mpn_gcd`, `mpn_get_str`,
-  `mpn_set_str`, …, `Bench/mpn.c`), from the GMP that Lean links into the executable, on the same
+  `mpn_set_str`, …, `Bench/mpn.c`), from the GMP of the lakefile's `gmp` option, on the same
   limbs, writing into a buffer it keeps: no allocation, no `mpz` layer. It is the yardstick for
   the algorithms and kernels, where `Nat` also counts Lean's wrapper. `div` and `divmod` compare
   with `mpn_tdiv_qr`, which computes both results; the products of every algorithm (`mul`,
@@ -289,7 +291,7 @@ Lean's `mpz` layer, so its small sizes show the library's fixed costs as much as
 ### Large sizes
 
 The tables above stop at 512 limbs, below the reach of `mulToom`. These are from
-`bench kara toom kara2 toom2 512 768 1024 1536 2048 4096`, the fastest of three runs, on
+`bench64 kara toom kara2 toom2 512 768 1024 1536 2048 4096`, the fastest of three runs, on
 2026-11-09 (`a0aeba1`). The sizes are those of the larger operand.
 
 | op | 512 | 768 | 1024 | 1536 | 2048 | 4096 |
@@ -306,7 +308,7 @@ operands at half the larger one, which needs the smaller one to be longer than t
 
 ### Large sizes, multiplication
 
-From `bench toom fft auto toom2 fft2 mulmod 1024 2048 3072 4096 8192 16384 32768 65536`, the
+From `bench64 toom fft auto toom2 fft2 mulmod 1024 2048 3072 4096 8192 16384 32768 65536`, the
 fastest of three runs, on 2026-11-09 (`a0aeba1`), with the ratios to `Nat` and to `mpn`
 (`mpn_mul`) in parentheses. `mulmod` is the product modulo `β^n - 1` of two operands of `n` limbs,
 against the whole product on the other sides.
@@ -346,7 +348,7 @@ left above 4, 6144 by 1536 (4.13), is where the FFT and the Toom methods tie.
 
 ### Large sizes, division
 
-From `bench sbdiv div sqrt 512 1024 2048 4096 8192 16384`, the fastest of three runs, on
+From `bench64 sbdiv div sqrt 512 1024 2048 4096 8192 16384`, the fastest of three runs, on
 2026-11-09 (`a0aeba1`). The sizes are those of the divisor (`div`, `sbdiv`:
 `2 n` by `n` limbs) or of the operand (`sqrt`).
 
@@ -365,7 +367,7 @@ also computes the remainder).
 
 ### Large sizes, gcd and decimal strings
 
-From `bench gcd str parse 512 1024 2048 4096 8192`, the fastest of three runs, on 2026-11-09
+From `bench64 gcd str parse 512 1024 2048 4096 8192`, the fastest of three runs, on 2026-11-09
 (`a0aeba1`), with the ratios to `Nat` and to `mpn` in parentheses. `str` and `parse` compare with
 Lean's `Nat.repr` and `String.toNat?`, which are written in Lean, and with GMP's `mpn_get_str` and
 `mpn_set_str`; `gcd` compares with `Nat.gcd`, GMP's `mpz_gcd`, and with `mpn_gcd`.
@@ -385,7 +387,7 @@ the generic layer. At 16384 limbs `gcd` takes 151 ms, 2.51 times `Nat`. `gcdh<T>
 
 ### Large sizes, squares
 
-From `bench ksqr toomsqr fftsqr autosqr 512 1024 2048 3072 4096 8192 16384 32768 65536`, the
+From `bench64 ksqr toomsqr fftsqr autosqr 512 1024 2048 3072 4096 8192 16384 32768 65536`, the
 fastest of three runs, on 2026-11-09 (`a0aeba1`), with the ratios to `Nat` and to `mpn`
 (`mpn_sqr`) in parentheses.
 

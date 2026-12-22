@@ -68,11 +68,11 @@ width, over the class `WinOps` of residue operations.
 ```sh
 lake build        # the library
 lake test         # the tests, which check every operation against Nat, compiled
-lake build bench64  # then .lake/build/bin/bench64, see BENCH.md
+lake build -K gmp=<path to libgmp.a> bench64  # then .lake/build/bin/bench64, see BENCH.md
 lake exe tune64     # the thresholds for this machine, see below
 ```
 
-The toolchain is Lean `v4.37.0`. [BENCH.md](BENCH.md) has the timings against `Nat`, how to
+The toolchain is Lean `v4.38.0-rc2`. [BENCH.md](BENCH.md) has the timings against `Nat`, how to
 run them, and a history of the changes that affected speed.
 
 ## Tuning

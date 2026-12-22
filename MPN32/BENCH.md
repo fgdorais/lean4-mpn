@@ -1,15 +1,21 @@
 # Benchmarks
 
-This file tracks the performance of the library against Lean's `Nat`, which is backed by GMP. The
-tables come from `lake exe bench` and are regenerated after each change that affects speed, and
-the history at the end records what changed and by how much.
+This file tracked the performance of the library against Lean's `Nat`, then backed by GMP, while
+`MPN32` was tuned; the history at the end records what changed and by how much.
+
+**The tables are historical.** They are from 2026-11-09, on Lean `v4.36.0-rc2`, whose `Nat` was
+GMP's. `MPN32` is now a legacy option that gets no more tuning, and its tables are not
+regenerated. Since Lean `v4.38`, `Nat` is written in Lean (lean4#16240) and the toolchain ships
+no GMP, so the `Nat` column of a new run measures something else, and the bench needs the
+lakefile's `gmp` option for its `mpn` column. [MPN64/BENCH.md](../MPN64/BENCH.md) has current
+tables on 64-bit limbs.
 
 ## Running
 
 ```sh
-lake build bench                      # `lake build` alone does not rebuild it
-taskset -c 2 .lake/build/bin/bench > bench.txt
-taskset -c 2 .lake/build/bin/bench badd bsub bmul bdiv bmod bdiv1 bmod1 bsqr bpow blcm blog2 \
+lake build -K gmp=<path to libgmp.a> bench32   # `lake build` alone does not rebuild it
+taskset -c 2 .lake/build/bin/bench32 > bench.txt
+taskset -c 2 .lake/build/bin/bench32 badd bsub bmul bdiv bmod bdiv1 bmod1 bsqr bpow blcm blog2 \
   bcmp beq bhash bgcd bshl bshr band bor bxor bsqrt btostr bofstr \
   btonat bofnat 1 2 4 8 16 32 64 128 256 512 1024 >> bench.txt
 scripts/bench_md.py bench.txt         # the three tables below

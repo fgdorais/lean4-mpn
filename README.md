@@ -116,7 +116,8 @@ interpreter: this works in the editor, with `lake build` and with `lake lean`, b
 ```
 lake build                     # the libraries and the tests
 lake test
-lake build bench64 tune64      # the executables, which `lake build` does not build
+lake build -K gmp=<libgmp.a> bench64 tune64   # the executables, which `lake build` does not build;
+                               # the benches link GMP for their `mpn` column (see lakefile.lean)
 .lake/build/bin/bench64        # see MPN64/BENCH.md; bench32 and MPN32/BENCH.md for 32-bit limbs
 .lake/build/bin/tune64         # the thresholds for this machine
 ```
