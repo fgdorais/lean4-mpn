@@ -10,10 +10,11 @@ public import MPN.Default
 # The Lean side of the C API
 
 The functions that `CApi/c/lmpn.c` gives GMP's `mpz_*` and `mpq_*` names, each exported under a
-C name `lmpn_z_*` or `lmpn_q_*`. Arguments marked `@&` are borrowed, every other argument and every result is owned.
+C name `lmpn_z_*` or `lmpn_q_*`. Arguments marked `@&` are borrowed, every other argument and
+every result is owned.
 
-Most of them are the operations of `MPN.Int` and `MPN.Nat`, proved correct against `Int` and
-`Nat`. The others are glue, tested against GMP (`CApi/c/test.c`) but not proved: the
+Most of them are the operations of `MPN.Int`, `MPN.Nat` and `MPN.Rat`, proved correct against
+`Int`, `Nat` and `Rat`. The others are glue, tested against GMP (`CApi/c/test.c`) but not proved: the
 two's-complement bitwise operations and `testBit`.
 -/
 
