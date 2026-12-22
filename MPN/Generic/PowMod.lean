@@ -14,46 +14,56 @@ modulo `m` in a table, then, from the top window of `e` down, `w` squarings and 
 entry of the table, each followed by a reduction. The width `w` grows with the exponent as in
 GMP's `mpz_powm` (`windowBits`).
 
-`powWith` takes the reduction as an argument, any `red` with `red a = a mod M`; `powModO` reduces
-by `divRem`. Single words have their own binary powering on `Nat`
-(`natPowMod`).
+`powWith` takes the squaring and the product as arguments, with a specification in terms of
+what each representation stands for. `powModO` reduces by `divRem`; `powMont` works in
+Montgomery's form, `x 2^(w n) mod m`, with any reduction `Redc` that divides exactly by
+`2^(w n)` (on limbs: `MPN.WordArray.redcA`, GMP's `mpn_redc_1`), and needs an odd `m`. Single
+words have their own binary powering on `Nat` (`natPowMod`).
 -/
 
 namespace MPN
 
 namespace NatOps
 
-variable {α : Type} (o : NatOps α)
+variable {α : Type}
 
-/-! ## The window method -/
+/-! ## The window method
 
-/-- `x ^ (2ᵏ)` modulo `M` by `k` squarings, each reduced by `red`. -/
-@[specialize o red]
-public def sqrN (red : α → α) : Nat → α → α
+The window method on any representation of residues: `sq` and `mm` square and multiply, and
+`one` is `1`. Its specification is in terms of a relation `P x v`, "`x` stands for `v`", which
+`sq` and `mm` respect: with the remainder of a division, `x` stands for `v` when it is `v mod m`;
+in Montgomery's form, when it is `v R mod m`.
+-/
+
+/-- `x ^ (2ᵏ)` by `k` squarings. -/
+@[specialize sq]
+public def sqrN (sq : α → α) : Nat → α → α
   | 0, x => x
-  | k + 1, x => sqrN red k (red (o.sqr x))
+  | k + 1, x => sqrN sq k (sq x)
 
-public theorem val_sqrN (red : α → α) (M : Nat) (hred : ∀ a, o.val (red a) = o.val a % M) :
-    ∀ k x, o.val (o.sqrN red k x) % M = o.val x ^ (2 ^ k) % M := by
+theorem sqrN_spec (sq : α → α) (P : α → Nat → Prop) (hsq : ∀ x u, P x u → P (sq x) (u * u)) :
+    ∀ k x u, P x u → P (sqrN sq k x) (u ^ (2 ^ k)) := by
   intro k
   induction k with
-  | zero => intro x; simp [sqrN]
+  | zero => intro x u h; simpa [sqrN] using h
   | succ k ih =>
-    intro x
-    rw [sqrN, ih, hred, o.val_sqr, ← Nat.pow_mod, Nat.pow_succ, Nat.pow_mul, Nat.pow_two, Nat.mul_pow]
+    intro x u h
+    rw [sqrN, Nat.pow_succ, Nat.pow_mul, Nat.pow_two, ← Nat.mul_pow]
+    exact ih _ _ (hsq x u h)
 
-/-- The powers `b⁰, …, b^(k - 1)`, each reduced by `red`. -/
-@[specialize o red]
-public def powTable (red : α → α) (b : α) : Nat → Array α
+/-- The powers `b⁰, …, b^(k - 1)`. -/
+@[specialize mm]
+public def powTable (mm : α → α → α) (one b : α) : Nat → Array α
   | 0 => #[]
-  | 1 => #[red o.one]
+  | 1 => #[one]
   | k + 2 =>
-    let T := powTable red b (k + 1)
-    T.push (red (o.mul (T.getD k o.one) b))
+    let T := powTable mm one b (k + 1)
+    T.push (mm (T.getD k one) b)
 
-public theorem powTable_spec (red : α → α) (M : Nat) (hred : ∀ a, o.val (red a) = o.val a % M)
-    (b : α) : ∀ k, (o.powTable red b k).size = k ∧
-      ∀ i < k, o.val ((o.powTable red b k).getD i o.one) = o.val b ^ i % M := by
+theorem powTable_spec (mm : α → α → α) (P : α → Nat → Prop)
+    (hmm : ∀ x y u v, P x u → P y v → P (mm x y) (u * v)) (one b : α) (v : Nat) (hone : P one 1)
+    (hb : P b v) : ∀ k, (powTable mm one b k).size = k ∧
+      ∀ i < k, P ((powTable mm one b k).getD i one) (v ^ i) := by
   intro k
   induction k with
   | zero => simp [powTable]
@@ -63,22 +73,22 @@ public theorem powTable_spec (red : α → α) (M : Nat) (hred : ∀ a, o.val (r
       refine ⟨rfl, fun i hi => ?_⟩
       have : i = 0 := by lia
       subst this
-      simp [powTable, hred, o.val_one]
+      simpa [powTable] using hone
     | succ k =>
       obtain ⟨hs, hv⟩ := ih
       rw [powTable]
       dsimp only
-      generalize o.powTable red b (k + 1) = T at hs hv
+      generalize powTable mm one b (k + 1) = T at hs hv
       refine ⟨by rw [Array.size_push, hs], fun i hi => ?_⟩
       rw [← Array.getElem_eq_getD (h := by rw [Array.size_push, hs]; lia), Array.getElem_push]
       split
-      · rename_i h
-        rw [Array.getElem_eq_getD o.one]
+      · rw [Array.getElem_eq_getD one]
         exact hv i (by lia)
       · have : i = k + 1 := by lia
         subst this
-        rw [hred, o.val_mul, ← Array.getElem_eq_getD (h := by lia), Array.getElem_eq_getD o.one,
-          hv k (by lia), Nat.mod_mul_mod, Nat.pow_succ]
+        rw [Nat.pow_succ]
+        exact hmm _ _ _ _ (by rw [← Array.getElem_eq_getD (h := by lia),
+          Array.getElem_eq_getD one]; exact hv k (by lia)) hb
 
 /-- `e >>> (w j)` from the next window up and the window itself. -/
 private theorem shr_window (e w j : Nat) :
@@ -91,18 +101,18 @@ private theorem shr_window (e w j : Nat) :
 The windows `j - 1, …, 0` of `w` bits of `e`, from `acc`: `w` squarings, then the product by the
 entry of the window.
 -/
-@[specialize o red]
-public def powLoop (red : α → α) (T : Array α) (w e : Nat) (acc : α) : Nat → α
+@[specialize sq mm]
+public def powLoop (sq : α → α) (mm : α → α → α) (one : α) (T : Array α) (w e : Nat) (acc : α) :
+    Nat → α
   | 0 => acc
   | j + 1 =>
-    let s := o.sqrN red w acc
-    powLoop red T w e (red (o.mul s (T.getD ((e >>> (w * j)) % 2 ^ w) o.one))) j
+    let s := sqrN sq w acc
+    powLoop sq mm one T w e (mm s (T.getD ((e >>> (w * j)) % 2 ^ w) one)) j
 
-public theorem val_powLoop (red : α → α) (M : Nat) (hred : ∀ a, o.val (red a) = o.val a % M)
-    (b : α) (w e : Nat) (T : Array α)
-    (hTv : ∀ i < 2 ^ w, o.val (T.getD i o.one) = o.val b ^ i % M) :
-    ∀ j (acc : α), o.val acc % M = o.val b ^ (e >>> (w * j)) % M →
-      o.val (o.powLoop red T w e acc j) % M = o.val b ^ e % M := by
+theorem powLoop_spec (sq : α → α) (mm : α → α → α) (P : α → Nat → Prop)
+    (hsq : ∀ x u, P x u → P (sq x) (u * u)) (hmm : ∀ x y u v, P x u → P y v → P (mm x y) (u * v))
+    (one : α) (v w e : Nat) (T : Array α) (hT : ∀ i < 2 ^ w, P (T.getD i one) (v ^ i)) :
+    ∀ j (acc : α), P acc (v ^ (e >>> (w * j))) → P (powLoop sq mm one T w e acc j) (v ^ e) := by
   intro j
   induction j with
   | zero => intro acc h; simpa [powLoop] using h
@@ -111,33 +121,20 @@ public theorem val_powLoop (red : α → α) (M : Nat) (hred : ∀ a, o.val (red
     rw [powLoop]
     apply ih
     have hd : (e >>> (w * j)) % 2 ^ w < 2 ^ w := Nat.mod_lt _ (Nat.two_pow_pos w)
-    rw [hred, Nat.mod_mod, o.val_mul, Nat.mul_mod, o.val_sqrN red M hred, hTv _ hd, Nat.mod_mod,
-      Nat.pow_mod (o.val acc), h, ← Nat.pow_mod, ← Nat.pow_mul, ← Nat.mul_mod, ← Nat.pow_add,
-      ← shr_window]
-
-theorem val_powLoop_lt (red : α → α) (M : Nat) (hred : ∀ a, o.val (red a) = o.val a % M)
-    (hM : 0 < M) (T : Array α) (w e : Nat) :
-    ∀ j (acc : α), o.val acc < M → o.val (o.powLoop red T w e acc j) < M := by
-  intro j
-  induction j with
-  | zero => intro acc h; simpa [powLoop] using h
-  | succ j ih => intro acc _; rw [powLoop]; exact ih _ (by rw [hred]; exact Nat.mod_lt _ hM)
+    have := hmm _ _ _ _ (sqrN_spec sq P hsq w acc _ h) (hT _ hd)
+    rwa [← Nat.pow_mul, ← Nat.pow_add, ← shr_window] at this
 
 /-- The width of the window for an exponent of `k` bits, as GMP's `mpz_powm`. -/
 @[expose] public def windowBits (k : Nat) : Nat :=
   if k ≤ 7 then 1 else if k ≤ 25 then 2 else if k ≤ 81 then 3 else if k ≤ 241 then 4
   else if k ≤ 673 then 5 else if k ≤ 1793 then 6 else 7
 
-/-- `bᵉ`, reduced by `red` after each product: the window method, with a window of `windowBits`. -/
-@[specialize o red]
-public def powWith (red : α → α) (b : α) (e : Nat) : α :=
+/-- `bᵉ` by the window method, with a window of `windowBits` bits. -/
+@[specialize sq mm]
+public def powWith (sq : α → α) (mm : α → α → α) (one b : α) (e : Nat) : α :=
   let w := windowBits (e.log2 + 1)
-  let T := o.powTable red (red b) (2 ^ w)
-  o.powLoop red T w e (red o.one) (e.log2 / w + 1)
-
-/-- `b ^ e mod m` for `m ≠ 0`: the window method, with the reductions of `divRem`. -/
-@[specialize o]
-public def powModO (b : α) (e : Nat) (m : α) : α := o.powWith (fun a => (o.divRem a m).2) b e
+  let T := powTable mm one b (2 ^ w)
+  powLoop sq mm one T w e one (e.log2 / w + 1)
 
 theorem windowBits_pos (k : Nat) : 0 < windowBits k := by
   unfold windowBits; repeat (first | decide | split)
@@ -147,22 +144,147 @@ theorem shr_top (e w : Nat) (hw : 0 < w) : e >>> (w * (e.log2 / w + 1)) = 0 := b
   exact Nat.lt_of_lt_of_le Nat.lt_log2_self
     (Nat.pow_le_pow_right (by decide) (Nat.lt_mul_div_succ _ hw))
 
-public theorem val_powWith (red : α → α) (M : Nat) (hred : ∀ a, o.val (red a) = o.val a % M)
-    (hM : 0 < M) (b : α) (e : Nat) : o.val (o.powWith red b e) = o.val b ^ e % M := by
+/-- If `one` stands for `1` and `b` for `v`, then `powWith` stands for `vᵉ`. -/
+public theorem powWith_spec (sq : α → α) (mm : α → α → α) (P : α → Nat → Prop)
+    (hsq : ∀ x u, P x u → P (sq x) (u * u)) (hmm : ∀ x y u v, P x u → P y v → P (mm x y) (u * v))
+    (one b : α) (v e : Nat) (hone : P one 1) (hb : P b v) : P (powWith sq mm one b e) (v ^ e) := by
   unfold powWith
   dsimp only
   have hw := windowBits_pos (e.log2 + 1)
   generalize windowBits (e.log2 + 1) = w at hw
-  obtain ⟨-, hTv⟩ := o.powTable_spec red M hred (red b) (2 ^ w)
-  rw [← Nat.mod_eq_of_lt (o.val_powLoop_lt red M hred hM _ _ _ _ (red o.one)
-      (by rw [hred]; exact Nat.mod_lt _ hM)),
-    o.val_powLoop red M hred (red b) w e _ hTv (e.log2 / w + 1) (red o.one)
-      (by rw [shr_top e w hw, hred, o.val_one, Nat.pow_zero, Nat.mod_mod]),
-    hred, Nat.pow_mod, Nat.mod_mod, ← Nat.pow_mod]
+  obtain ⟨-, hT⟩ := powTable_spec mm P hmm one b v hone hb (2 ^ w)
+  exact powLoop_spec sq mm P hsq hmm one v w e _ hT _ one
+    (by rw [shr_top e w hw, Nat.pow_zero]; exact hone)
+
+/-! ## Reductions by division -/
+
+variable (o : NatOps α)
+
+/-- `b ^ e mod m` for `m ≠ 0`: the window method, with the reductions of `divRem`. -/
+@[specialize o]
+public def powModO (b : α) (e : Nat) (m : α) : α :=
+  let red := fun a => (o.divRem a m).2
+  powWith (fun x => red (o.sqr x)) (fun x y => red (o.mul x y)) (red o.one) (red b) e
 
 public theorem val_powModO (b : α) (e : Nat) (m : α) (hm : 0 < o.val m) :
-    o.val (o.powModO b e m) = o.val b ^ e % o.val m :=
-  o.val_powWith _ _ (fun a => (o.val_divRem a m (by lia)).2) hm b e
+    o.val (o.powModO b e m) = o.val b ^ e % o.val m := by
+  have hred : ∀ a, o.val (o.divRem a m).2 = o.val a % o.val m :=
+    fun a => (o.val_divRem a m (by lia)).2
+  exact powWith_spec _ _ (fun x v => o.val x = v % o.val m)
+    (fun x u h => by rw [hred, o.val_sqr, h, ← Nat.mul_mod])
+    (fun x y u v hx hy => by rw [hred, o.val_mul, hx, hy, ← Nat.mul_mod])
+    _ _ _ e (by rw [hred, o.val_one]) (by rw [hred])
+
+/-! ## Montgomery's reduction -/
+
+/--
+A Montgomery reduction modulo `m` with `R = Bⁿ`: for `t < m R`, `redc t = (t + q m) / R` for some
+`q`, exactly, and less than `2 m`.
+-/
+public structure Redc (o : NatOps α) (m : α) where
+  /-- The reduction. -/
+  redc : α → α
+  /-- The limbs of `R`. -/
+  n : Nat
+  lt : o.val m < o.B ^ n
+  spec : ∀ t, o.val t < o.val m * o.B ^ n →
+    (∃ q, o.val (redc t) * o.B ^ n = o.val t + q * o.val m) ∧ o.val (redc t) < 2 * o.val m
+
+/-- `r - m` when `m ≤ r`, otherwise `r`. -/
+@[inline] public def montFix (m r : α) : α := if o.le m r then o.sub r m else r
+
+theorem montFix_spec (m r : α) (h : o.val r < 2 * o.val m) :
+    o.val (o.montFix m r) < o.val m ∧ o.val (o.montFix m r) % o.val m = o.val r % o.val m := by
+  unfold montFix
+  split
+  · rename_i hle
+    rw [o.le_iff] at hle
+    rw [o.val_sub _ _ hle]
+    refine ⟨by lia, ?_⟩
+    conv => rhs; rw [show o.val r = o.val r - o.val m + o.val m by lia]
+    rw [Nat.add_mod_right]
+  · rename_i hle
+    have : ¬ o.val m ≤ o.val r := fun h => hle ((o.le_iff _ _).2 h)
+    exact ⟨by lia, rfl⟩
+
+/-- `a ≡ c (mod M)` from `a R ≡ c R`, for an inverse `R'` of `R`. -/
+theorem mod_cancel {a c R R' M : Nat} (hR : R * R' % M = 1 % M) (h : a * R % M = c * R % M) :
+    a % M = c % M := by
+  have e : ∀ x, x % M = x * R * R' % M := fun x => by
+    rw [Nat.mul_assoc, Nat.mul_mod, hR, ← Nat.mul_mod, Nat.mul_one]
+  rw [e a, e c, Nat.mul_mod, h, ← Nat.mul_mod]
+
+/--
+`b ^ e mod m` by the window method in Montgomery's form: residues `x R mod m`, products reduced by
+`rd.redc`, and a last reduction back.
+-/
+@[specialize o]
+public def powMont (b : α) (e : Nat) (m : α) (rd : Redc o m) : α :=
+  let toM := fun x => (o.divRem (o.shl rd.n x) m).2
+  let acc := powWith (fun x => o.montFix m (rd.redc (o.sqr x)))
+    (fun x y => o.montFix m (rd.redc (o.mul x y))) (toM o.one) (toM b) e
+  o.montFix m (rd.redc acc)
+
+public theorem val_powMont (b : α) (e : Nat) (m : α) (rd : Redc o m) (hm : 1 < o.val m) :
+    o.val (o.powMont b e m rd) = o.val b ^ e % o.val m := by
+  generalize hM : o.val m = M at hm
+  generalize hR : o.B ^ rd.n = R
+  have hlt := rd.lt
+  rw [hM, hR] at hlt
+  have hspec : ∀ t, o.val t < M * R →
+      (∃ q, o.val (rd.redc t) * R = o.val t + q * M) ∧ o.val (rd.redc t) < 2 * M := by
+    intro t ht; have := rd.spec t (by rw [hM, hR]; exact ht); rwa [hM, hR] at this
+  have hR0 : 0 < R := by lia
+  -- An inverse of `R` modulo `M`, from the reduction of `1`.
+  have h1 : o.val o.one < M * R := by
+    rw [o.val_one]; exact Nat.lt_of_lt_of_le hm (Nat.le_mul_of_pos_right _ hR0)
+  obtain ⟨⟨q₁, hq₁⟩, -⟩ := hspec o.one h1
+  have hinv : R * o.val (rd.redc o.one) % M = 1 % M := by
+    rw [Nat.mul_comm, hq₁, o.val_one, Nat.add_mul_mod_self_right]
+  -- One reduction: `r R ≡ t`, `r < M`.
+  have hfix : ∀ t, o.val t < M * R → o.val (o.montFix m (rd.redc t)) < M ∧
+      o.val (o.montFix m (rd.redc t)) * R % M = o.val t % M := by
+    intro t ht
+    obtain ⟨⟨q, hq⟩, h2⟩ := hspec t ht
+    obtain ⟨f₁, f₂⟩ := o.montFix_spec m (rd.redc t) (by rw [hM]; exact h2)
+    rw [hM] at f₁ f₂
+    refine ⟨f₁, ?_⟩
+    rw [Nat.mul_mod, f₂, ← Nat.mul_mod, hq, Nat.add_mul_mod_self_right]
+  let P : α → Nat → Prop := fun x v => o.val x < M ∧ o.val x % M = v * R % M
+  have hmul : ∀ x y u v, P x u → P y v → o.val x * o.val y < M * R →
+      ∀ t, o.val t = o.val x * o.val y → P (o.montFix m (rd.redc t)) (u * v) := by
+    intro x y u v hx hy hxy t ht
+    obtain ⟨f₁, f₂⟩ := hfix t (by rw [ht]; exact hxy)
+    refine ⟨f₁, mod_cancel hinv ?_⟩
+    rw [f₂, ht, Nat.mul_mod, hx.2, hy.2, ← Nat.mul_mod]
+    congr 1
+    grind
+  have hxy : ∀ x y u v, P x u → P y v → o.val x * o.val y < M * R := fun x y u v hx hy =>
+    Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_lt_of_le hx.1 (Nat.le_of_lt hy.1) (by lia))
+      (Nat.mul_le_mul_left _ (Nat.le_of_lt hlt))
+  have htoM : ∀ x, o.val x < M → P ((o.divRem (o.shl rd.n x) m).2) (o.val x) := by
+    intro x _
+    have := (o.val_divRem (o.shl rd.n x) m (by lia)).2
+    rw [o.val_shl, hM, hR] at this
+    show o.val _ < M ∧ o.val _ % M = _
+    rw [this]
+    exact ⟨Nat.mod_lt _ (by lia), Nat.mod_mod _ _⟩
+  have hacc := powWith_spec (fun x => o.montFix m (rd.redc (o.sqr x)))
+    (fun x y => o.montFix m (rd.redc (o.mul x y))) P
+    (fun x u h => hmul x x u u h h (hxy x x u u h h) _ (o.val_sqr x))
+    (fun x y u v hx hy => hmul x y u v hx hy (hxy x y u v hx hy) _ (o.val_mul x y))
+    _ _ (o.val b % M) e (o.val_one ▸ htoM o.one (by rw [o.val_one]; exact hm))
+    (by
+      have h := (o.val_divRem (o.shl rd.n b) m (by lia)).2
+      rw [o.val_shl, hM, hR] at h
+      refine ⟨by rw [h]; exact Nat.mod_lt _ (by lia), ?_⟩
+      rw [h, Nat.mod_mod, Nat.mod_mul_mod])
+  unfold powMont
+  dsimp only
+  generalize powWith _ _ _ _ e = acc at hacc
+  obtain ⟨f₁, f₂⟩ := hfix acc (Nat.lt_of_lt_of_le hacc.1 (Nat.le_mul_of_pos_right _ hR0))
+  rw [← Nat.mod_eq_of_lt f₁, Nat.pow_mod]
+  exact mod_cancel hinv (by rw [f₂, hacc.2])
 
 /-! ## On words -/
 
