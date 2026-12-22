@@ -14,7 +14,7 @@ The functions that `CApi/c/lmpn.c` gives GMP's `mpz_*` names, each exported unde
 
 Most of them are the operations of `MPN.Int` and `MPN.Nat`, proved correct against `Int` and
 `Nat`. The others are glue, tested against GMP (`CApi/c/test.c`) but not proved: the
-two's-complement bitwise operations, `testBit` and `powMod`.
+two's-complement bitwise operations and `testBit`.
 -/
 
 set_option compiler.exportBorrowAnnotation true
@@ -161,20 +161,6 @@ For a negative `x = -m`, `x = ~(m - 1)`; then `a & ~b = a - (a & b)`, `~a & ~b =
 
 /-! ## Modular arithmetic -/
 
-/-- `b ^ e mod m` for `m ≠ 0`, by squaring and multiplying from the top bit of `e` down. -/
-public def powModN (b e m : MPN.Nat) : MPN.Nat := Id.run do
-  let b := b % m
-  if GNat.isZero e then return 1 % m
-  let es := e.limbs
-  let top := e.log2
-  let mut r : MPN.Nat := b
-  for i' in [0:top] do
-    let i := top - 1 - i'
-    r := GNat.sqr r % m
-    if (es[i / 64]! >>> (i % 64).toUInt64) &&& 1 != 0 then
-      r := r * b % m
-  return r
-
 /--
 `(g, s, t)` with `g = gcd(a, b)` and `s a + t b = g`, normalized like `mpz_gcdext`
 (`GInt.gcdExt`, proved).
@@ -194,13 +180,13 @@ when `gcd(a, m) ≠ 1`, and for `m = 0`, where GMP's behaviour is undefined.
   if GNat.isOne r.1 then some (r.2.1.emod m) else none
 
 /--
-`b ^ e mod |m|` in `[0, |m|)`, like `mpz_powm`, with the inverse of `b` for `e < 0`, or none when
-`m = 0` or `b` has no inverse.
+`b ^ e mod |m|` in `[0, |m|)`, like `mpz_powm` (`GInt.powMod`, proved), with the inverse of `b`
+for `e < 0`, or none when `m = 0` or `b` has no inverse.
 -/
 @[export lmpn_z_powm] public def powMod (b e m : @& MPN.Int) : Option MPN.Int :=
   let m := m.abs
   if m.isZero then none else
   let base := if e.isNeg then invert b m else some (b.emod m)
-  base.map fun b => .nonneg (powModN b.natAbs e.natAbs m.natAbs)
+  base.map fun b => .nonneg (b.powMod e.natAbs.toNat m.natAbs)
 
 end MPN.CApi
