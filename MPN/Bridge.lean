@@ -9,6 +9,7 @@ public import MPN.LehmerStep
 public import MPN.Generic.Sqrt
 public import MPN.Generic.HGCD
 public import MPN.Generic.GcdExt
+public import MPN.Generic.PowMod
 
 /-!
 # From `GNat` to `NatOps` and back
@@ -22,6 +23,8 @@ the limbs of a number to `α`, and `ofO` from `α` back to a number, which trims
   `newtonBase`: a width's own for short numbers, and Newton's iteration (`GNat.sqrtNewton`) above;
 * `sqrtRem`, any square root with its remainder;
 * `hgcd`, one reduction by half-gcd of the top third of the limbs (`NatOps.hgcdReduceP`);
+* `gcdExt`, the extended greatest common divisor (`NatOps.gcdExt`);
+* `powMod`, modular powers (`NatOps.powModO`);
 
 and `lehmer`, Lehmer's step (`LehmerStep.lehmerStep`) on the limbs of two numbers.
 -/
@@ -314,6 +317,45 @@ public theorem gcdExt_spec (base : Nat → α → α → Mat2 α × α × α)
     exact h'
   · rw [b.toNat_ofO, b.toNat_ofO]
     exact h
+
+/-! ## Modular powers -/
+
+/--
+`xᵉ mod m`: on words by `NatOps.natPowMod`; otherwise in Montgomery's form (`NatOps.powMont`) when
+`mkRedc` gives a reduction modulo `m`, and by `NatOps.powModO` when it does not.
+-/
+@[inline] public def powMod (mkRedc : (m : α) → Option (b.o.Redc m)) (x : GNat A) (e : Nat)
+    (m : GNat A) : GNat A :=
+  match m with
+  | .small v => GNat.ofNat (NatOps.natPowMod x.toNat e v.toNat)
+  | _ =>
+    let mo := b.toO m.limbs
+    match mkRedc mo with
+    | some rd =>
+      bif b.o.le mo b.o.one then b.ofO (b.o.powModO (b.toO x.limbs) e mo)
+      else b.ofO (b.o.powMont (b.toO x.limbs) e mo rd)
+    | none => b.ofO (b.o.powModO (b.toO x.limbs) e mo)
+
+public theorem toNat_powMod (mkRedc : (m : α) → Option (b.o.Redc m)) (x : GNat A) (e : Nat)
+    (m : GNat A) (hm : 0 < m.toNat) :
+    (b.powMod mkRedc x e m).toNat = x.toNat ^ e % m.toNat := by
+  have hO : ∀ y : GNat A, b.o.val (b.toO y.limbs) = y.toNat := fun y => by
+    rw [b.val_toO, GNat.val_limbs]
+  unfold powMod
+  split
+  · rename_i v
+    rw [GNat.toNat_ofNat, NatOps.natPowMod_spec _ _ _ (by rwa [GNat.toNat_small] at hm),
+      GNat.toNat_small]
+  · dsimp only
+    split
+    · rename_i rd _
+      cases h : b.o.le (b.toO m.limbs) b.o.one
+      · rw [Bool.cond_false, b.toNat_ofO, b.o.val_powMont _ _ _ _ (by
+          have : ¬ b.o.val (b.toO m.limbs) ≤ b.o.val b.o.one := fun h' => by
+            rw [← b.o.le_iff, h] at h'; contradiction
+          rw [b.o.val_one] at this; lia), hO, hO]
+      · rw [Bool.cond_true, b.toNat_ofO, b.o.val_powModO _ _ _ (by rwa [hO]), hO, hO]
+    · rw [b.toNat_ofO, b.o.val_powModO _ _ _ (by rwa [hO]), hO, hO]
 
 end Bridge
 

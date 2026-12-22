@@ -89,6 +89,36 @@ def bigPairs : List (Int × Int) :=
   checkGcdExt MPN.W32.Int.ofInt (·.toInt)
     (fun x y => let r := MPN.GInt.gcdExt x y; (r.1.toNat, r.2)) a b
 
+/-- `aᵉ mod m` by binary powering on `Int`, the reference for `powMod`. -/
+def refPowMod (a : Int) (e : Nat) (m : Int) : Int := Id.run do
+  let mut r : Int := 1 % m
+  let mut b := a % m
+  let mut e := e
+  while e > 0 do
+    if e % 2 = 1 then r := r * b % m
+    b := b * b % m
+    e := e / 2
+  return r
+
+/-- Exponents: small, around the word size, and of several limbs. -/
+def exps : List Nat := [0, 1, 2, 3, 7, 64, 65, 2 ^ 70 + 12345, 3 ^ 200]
+
+/-- Moduli of one to several thousand bits, odd and even, with top limbs large and small. -/
+def bigMods : List Nat :=
+  [3 ^ 1300, 2 ^ 2000, 2 ^ 2047 + 2 ^ 1000 + 1, 2 ^ 64 * (2 ^ 1024 - 1), 7 ^ 2000 + 2]
+
+def checkPowMod {I N : Type} (ofInt : Int → I) (ofNat : Nat → N) (toNat : N → Nat)
+    (powMod : I → Nat → N → N) (a : Int) (e : Nat) (m : Nat) : Bool :=
+  m == 0 || (toNat (powMod (ofInt a) e (ofNat m)) : Int) == refPowMod a e m
+
+#guard ints.all fun a => ints.all fun m => exps.all fun e =>
+  checkPowMod MPN.Int.ofInt MPN.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m.natAbs &&
+  checkPowMod MPN.W32.Int.ofInt MPN.W32.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m.natAbs
+#guard bigMods.all fun m => [3, -(2 ^ 3000 + 5), 7 ^ 900].all fun a =>
+  [2 ^ 2048 - 159, 65537, 3 ^ 1500].all fun e =>
+  checkPowMod MPN.Int.ofInt MPN.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m &&
+  checkPowMod MPN.W32.Int.ofInt MPN.W32.Nat.ofNat (·.toNat) MPN.GInt.powMod a e m
+
 /-- Rational numbers from quotients of `ints`, with a nonzero denominator. -/
 def rats : List Rat :=
   let small : List Int := [0, 1, -1, 2, -3, 7, 2 ^ 64 + 1, -(2 ^ 64), 3 ^ 50, -(5 ^ 40), 2 ^ 130]

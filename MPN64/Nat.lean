@@ -10,6 +10,7 @@ public import MPN64.Gcd
 public import MPN64.Decimal
 public import MPN64.Sqrt
 public import MPN.Bridge
+public import MPN.Redc
 public import MPN64.Div.DC
 import Std.Data.String.ToNat
 
@@ -496,6 +497,18 @@ public theorem gcdExt_spec (x y : GNat UInt64Array) :
         (if (gcdExt x y).2.2 then -1 else 1) * (gcdExt x y).2.1.toNat * x.toNat) :=
   bridge64.gcdExt_spec baseW baseW_ok hgcdBase x y
 
+/-- Montgomery's reduction modulo an odd `m` (`WordArray.redcA`). -/
+public def redc64 (m : UInt64Array) : Option (ops64.Redc m) :=
+  WordArray.redcA 1 numOps64 config.mul divRem64 _ m
+
+/-- `xᵉ mod m` on the limbs of `x` and `m` (`Bridge.powMod`), in Montgomery's form for odd `m`. -/
+public def powMod (x : GNat UInt64Array) (e : Nat) (m : GNat UInt64Array) : GNat UInt64Array :=
+  bridge64.powMod redc64 x e m
+
+public theorem toNat_powMod (x : GNat UInt64Array) (e : Nat) (m : GNat UInt64Array)
+    (hm : 0 < m.toNat) : (powMod x e m).toNat = x.toNat ^ e % m.toNat :=
+  bridge64.toNat_powMod redc64 x e m hm
+
 /-- The high word of a number of at most two limbs. -/
 public def hi : GNat UInt64Array → UInt64
   | .small _ => 0
@@ -554,6 +567,8 @@ public instance gcdLimbs64 : GcdLimbs UInt64Array where
   gcd_hgcd := Limbs64.gcd_hgcd
   gcdExt := Limbs64.gcdExt
   gcdExt_spec := Limbs64.gcdExt_spec
+  powMod := Limbs64.powMod
+  toNat_powMod := Limbs64.toNat_powMod
   size := Limbs64.size
   half := config.gcdHalf
 

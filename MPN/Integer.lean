@@ -739,6 +739,24 @@ public theorem gcdExt_spec (x y : GInt A) :
         grind
       · exact ⟨k, hk⟩
 
+private theorem pow_emod_emod (a n : Int) : ∀ e : Nat, (a % n) ^ e % n = a ^ e % n
+  | 0 => by rw [Int.pow_zero, Int.pow_zero]
+  | e + 1 => by rw [Int.pow_succ, Int.pow_succ, Int.mul_emod, pow_emod_emod a n e, Int.emod_emod,
+      ← Int.mul_emod]
+
+/--
+`xᵉ mod m`, in `[0, m)`, for `0 < m`, like GMP's `mpz_powm` with `e ≥ 0` (`GNat.powMod` on
+`x % m`). The result for `m = 0` is unspecified.
+-/
+@[expose, specialize] public def powMod (x : GInt A) (e : Nat) (m : GNat A) : GNat A :=
+  GNat.powMod (emod x (nonneg m)).natAbs e m
+
+public theorem toNat_powMod (x : GInt A) (e : Nat) (m : GNat A) (hm : 0 < m.toNat) :
+    ((powMod x e m).toNat : Int) = x.toInt ^ e % m.toNat := by
+  have hm' : (m.toNat : Int) ≠ 0 := by lia
+  rw [powMod, GNat.toNat_powMod _ _ _ hm, toNat_natAbs, toInt_emod, toInt_nonneg, Int.natCast_emod,
+    Int.natCast_pow, Int.natAbs_of_nonneg (Int.emod_nonneg _ hm'), pow_emod_emod]
+
 end GcdExt
 
 
