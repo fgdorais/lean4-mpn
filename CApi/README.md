@@ -51,11 +51,10 @@ that are not marked multi-threaded are not atomic.
 ## What is proved
 
 The arithmetic, divisions, shifts, square roots, gcd, lcm, the extended gcd (`gcdext` and
-`invert`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
+`invert`), modular powers (`powm`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
 correct against `Int` and `Nat`. The rest is glue,
 tested against GMP but not proved: the shim's C (strings in other bases, `get_d`/`set_d`,
-import/export, the `_ui` forms), and in `Mpz.lean` the two's-complement logic, `tstbit` and
-`powm` (binary, by squaring and reducing).
+import/export, the `_ui` forms), and in `Mpz.lean` the two's-complement logic and `tstbit`.
 
 ## Testing
 
@@ -76,6 +75,8 @@ On a shared cloud x86-64 core (noisy), time of one call against GMP 6.3's:
 | `mpz_gcd` | 90 / 110 ns | 1.1 / 0.7 µs | 5.8 / 3.7 µs | 223 / 204 µs | 20 / 14 ms |
 | `mpz_get_str` (base 10) | 30 / 50 ns | 0.44 / 0.18 µs | 1.7 / 0.9 µs | 84 / 38 µs | 6.2 / 2.6 ms |
 
-On 2048-bit operands, `mpz_powm` takes 6.0 ms against 2.4 ms and `mpz_invert` 26 µs against
-9 µs. Small numbers pay for an allocation per result and the shim's calls; `powm` needs a
-windowed Montgomery or Barrett exponentiation.
+`mpz_powm` with operands of the modulus's size takes 1 µs against 0.4 µs at 64 bits, 60–80 µs
+against 2 µs at 128 bits, 1.2 ms against 0.3 ms at 1024 bits, 5 ms against 2.5 ms at 2048 bits
+and 28 ms against 16–21 ms at 4096 bits; it reduces by division where GMP uses Montgomery's
+reduction. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. Small numbers pay for an
+allocation per result and the shim's calls.
