@@ -21,6 +21,7 @@ public import MPN.Generic.Radix
 public import MPN.Generic.Sqrt
 public import MPN.Natural
 public import MPN.Bridge
+public import MPN.Redc
 public import MPN.WordSqrt
 public import MPN.SqrtW
 import Std.Data.String.ToNat
@@ -1048,11 +1049,11 @@ public theorem gcdExtNat_spec (x y : MPN.W32.Nat) :
 
 /-- `xᵉ mod m` over `bridge32` (`Bridge.powMod`). -/
 public def powModNat (x : MPN.W32.Nat) (e : _root_.Nat) (m : MPN.W32.Nat) : MPN.W32.Nat :=
-  bridge32.powMod x e m
+  bridge32.powMod (fun m => WordArray.redcA 0 numOps32 config.mul _ _ m) x e m
 
 public theorem toNat_powModNat (x : MPN.W32.Nat) (e : _root_.Nat) (m : MPN.W32.Nat)
     (hm : 0 < m.toNat) : (powModNat x e m).toNat = x.toNat ^ e % m.toNat :=
-  bridge32.toNat_powMod x e m hm
+  bridge32.toNat_powMod _ x e m hm
 
 /-- Lehmer's step on the limbs of `x ≥ y` (`Bridge.lehmer`). -/
 public def lehmer (x y : MPN.W32.Nat) : Option (MPN.W32.Nat × MPN.W32.Nat) :=
