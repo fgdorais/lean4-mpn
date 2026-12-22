@@ -215,74 +215,104 @@ theorem mod_cancel {a c R R' M : Nat} (hR : R * R' % M = 1 % M) (h : a * R % M =
   rw [e a, e c, Nat.mul_mod, h, ← Nat.mul_mod]
 
 /--
-`b ^ e mod m` by the window method in Montgomery's form: residues `x R mod m`, products reduced by
-`rd.redc`, and a last reduction back.
+Montgomery's multiplication modulo `m` with `R = Bⁿ`: `mul x y` and `sqr x` are below `m` and
+congruent to `x y / R` and `x² / R` modulo `m`, for `x, y < m`; `toM x` is `x R mod m`.
+`Redc.toMont` builds one from a reduction; the word path (`MPN.WordArray.montA`) has its own.
+-/
+public structure MontMul (o : NatOps α) (m : α) where
+  /-- The limbs of `R`. -/
+  n : Nat
+  /-- `x y / R` modulo `m`. -/
+  mul : α → α → α
+  /-- `x² / R` modulo `m`. -/
+  sqr : α → α
+  /-- `x R mod m`. -/
+  toM : α → α
+  mul_spec : ∀ x y, o.val x < o.val m → o.val y < o.val m →
+    o.val (mul x y) < o.val m ∧
+      o.val (mul x y) * o.B ^ n % o.val m = o.val x * o.val y % o.val m
+  sqr_spec : ∀ x, o.val x < o.val m →
+    o.val (sqr x) < o.val m ∧ o.val (sqr x) * o.B ^ n % o.val m = o.val x * o.val x % o.val m
+  toM_spec : ∀ x, 0 < o.val m → o.val (toM x) < o.val m ∧ o.val (toM x) % o.val m = o.val x * o.B ^ n % o.val m
+
+/-- One reduction and `montFix`: below `m`, and `r R ≡ t`. -/
+theorem fix_redc {m : α} (rd : Redc o m) (t : α) (ht : o.val t < o.val m * o.B ^ rd.n) :
+    o.val (o.montFix m (rd.redc t)) < o.val m ∧
+      o.val (o.montFix m (rd.redc t)) * o.B ^ rd.n % o.val m = o.val t % o.val m := by
+  obtain ⟨⟨q, hq⟩, h2⟩ := rd.spec t ht
+  obtain ⟨f₁, f₂⟩ := o.montFix_spec m (rd.redc t) h2
+  refine ⟨f₁, ?_⟩
+  rw [Nat.mul_mod, f₂, ← Nat.mul_mod, hq, Nat.add_mul_mod_self_right]
+
+theorem prod_lt {m : α} (rd : Redc o m) (a b : Nat) (ha : a < o.val m) (hb : b < o.val m) :
+    a * b < o.val m * o.B ^ rd.n :=
+  Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_lt_of_le ha (Nat.le_of_lt hb) (by lia))
+    (Nat.mul_le_mul_left _ (Nat.le_of_lt rd.lt))
+
+/-- Montgomery's multiplication by a reduction: the product, reduced, then `montFix`. -/
+@[inline, expose] public def Redc.toMont {m : α} (rd : Redc o m) : MontMul o m where
+  n := rd.n
+  mul x y := o.montFix m (rd.redc (o.mul x y))
+  sqr x := o.montFix m (rd.redc (o.sqr x))
+  toM x := (o.divRem (o.shl rd.n x) m).2
+  mul_spec x y hx hy := by
+    have := o.fix_redc rd (o.mul x y) (by rw [o.val_mul]; exact o.prod_lt rd _ _ hx hy)
+    rwa [o.val_mul] at this
+  sqr_spec x hx := by
+    have := o.fix_redc rd (o.sqr x) (by rw [o.val_sqr]; exact o.prod_lt rd _ _ hx hx)
+    rwa [o.val_sqr] at this
+  toM_spec x hm := by
+    have := (o.val_divRem (o.shl rd.n x) m (by lia)).2
+    rw [o.val_shl] at this
+    rw [this]
+    exact ⟨Nat.mod_lt _ hm, Nat.mod_mod _ _⟩
+
+/--
+`b ^ e mod m` by the window method in Montgomery's form: residues `x R mod m`, multiplied by
+`mm.mul`, and a last multiplication by `1` back.
 -/
 @[specialize o]
-public def powMont (b : α) (e : Nat) (m : α) (rd : Redc o m) : α :=
-  let toM := fun x => (o.divRem (o.shl rd.n x) m).2
-  let acc := powWith (fun x => o.montFix m (rd.redc (o.sqr x)))
-    (fun x y => o.montFix m (rd.redc (o.mul x y))) (toM o.one) (toM b) e
-  o.montFix m (rd.redc acc)
+public def powMont (b : α) (e : Nat) (m : α) (mm : MontMul o m) : α :=
+  mm.mul (powWith mm.sqr mm.mul (mm.toM o.one) (mm.toM b) e) o.one
 
-public theorem val_powMont (b : α) (e : Nat) (m : α) (rd : Redc o m) (hm : 1 < o.val m) :
-    o.val (o.powMont b e m rd) = o.val b ^ e % o.val m := by
+public theorem val_powMont (b : α) (e : Nat) (m : α) (mm : MontMul o m) (hm : 1 < o.val m) :
+    o.val (o.powMont b e m mm) = o.val b ^ e % o.val m := by
   generalize hM : o.val m = M at hm
-  generalize hR : o.B ^ rd.n = R
-  have hlt := rd.lt
-  rw [hM, hR] at hlt
-  have hspec : ∀ t, o.val t < M * R →
-      (∃ q, o.val (rd.redc t) * R = o.val t + q * M) ∧ o.val (rd.redc t) < 2 * M := by
-    intro t ht; have := rd.spec t (by rw [hM, hR]; exact ht); rwa [hM, hR] at this
-  have hR0 : 0 < R := by lia
-  -- An inverse of `R` modulo `M`, from the reduction of `1`.
-  have h1 : o.val o.one < M * R := by
-    rw [o.val_one]; exact Nat.lt_of_lt_of_le hm (Nat.le_mul_of_pos_right _ hR0)
-  obtain ⟨⟨q₁, hq₁⟩, -⟩ := hspec o.one h1
-  have hinv : R * o.val (rd.redc o.one) % M = 1 % M := by
-    rw [Nat.mul_comm, hq₁, o.val_one, Nat.add_mul_mod_self_right]
-  -- One reduction: `r R ≡ t`, `r < M`.
-  have hfix : ∀ t, o.val t < M * R → o.val (o.montFix m (rd.redc t)) < M ∧
-      o.val (o.montFix m (rd.redc t)) * R % M = o.val t % M := by
-    intro t ht
-    obtain ⟨⟨q, hq⟩, h2⟩ := hspec t ht
-    obtain ⟨f₁, f₂⟩ := o.montFix_spec m (rd.redc t) (by rw [hM]; exact h2)
-    rw [hM] at f₁ f₂
-    refine ⟨f₁, ?_⟩
-    rw [Nat.mul_mod, f₂, ← Nat.mul_mod, hq, Nat.add_mul_mod_self_right]
+  generalize hR : o.B ^ mm.n = R
+  have hmul : ∀ x y, o.val x < M → o.val y < M →
+      o.val (mm.mul x y) < M ∧ o.val (mm.mul x y) * R % M = o.val x * o.val y % M := by
+    intro x y hx hy; have := mm.mul_spec x y (hM ▸ hx) (hM ▸ hy); rwa [hM, hR] at this
+  have h1 : o.val o.one < M := by rw [o.val_one]; exact hm
+  -- An inverse of `R` modulo `M`.
+  have hinv : R * o.val (mm.mul o.one o.one) % M = 1 % M := by
+    rw [Nat.mul_comm, (hmul _ _ h1 h1).2, o.val_one]
   let P : α → Nat → Prop := fun x v => o.val x < M ∧ o.val x % M = v * R % M
-  have hmul : ∀ x y u v, P x u → P y v → o.val x * o.val y < M * R →
-      ∀ t, o.val t = o.val x * o.val y → P (o.montFix m (rd.redc t)) (u * v) := by
-    intro x y u v hx hy hxy t ht
-    obtain ⟨f₁, f₂⟩ := hfix t (by rw [ht]; exact hxy)
+  have hP : ∀ x y u v, P x u → P y v → P (mm.mul x y) (u * v) := by
+    intro x y u v hx hy
+    obtain ⟨f₁, f₂⟩ := hmul x y hx.1 hy.1
     refine ⟨f₁, mod_cancel hinv ?_⟩
-    rw [f₂, ht, Nat.mul_mod, hx.2, hy.2, ← Nat.mul_mod]
+    rw [f₂, Nat.mul_mod, hx.2, hy.2, ← Nat.mul_mod]
     congr 1
     grind
-  have hxy : ∀ x y u v, P x u → P y v → o.val x * o.val y < M * R := fun x y u v hx hy =>
-    Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_lt_of_le hx.1 (Nat.le_of_lt hy.1) (by lia))
-      (Nat.mul_le_mul_left _ (Nat.le_of_lt hlt))
-  have htoM : ∀ x, o.val x < M → P ((o.divRem (o.shl rd.n x) m).2) (o.val x) := by
-    intro x _
-    have := (o.val_divRem (o.shl rd.n x) m (by lia)).2
-    rw [o.val_shl, hM, hR] at this
-    show o.val _ < M ∧ o.val _ % M = _
-    rw [this]
-    exact ⟨Nat.mod_lt _ (by lia), Nat.mod_mod _ _⟩
-  have hacc := powWith_spec (fun x => o.montFix m (rd.redc (o.sqr x)))
-    (fun x y => o.montFix m (rd.redc (o.mul x y))) P
-    (fun x u h => hmul x x u u h h (hxy x x u u h h) _ (o.val_sqr x))
-    (fun x y u v hx hy => hmul x y u v hx hy (hxy x y u v hx hy) _ (o.val_mul x y))
-    _ _ (o.val b % M) e (o.val_one ▸ htoM o.one (by rw [o.val_one]; exact hm))
-    (by
-      have h := (o.val_divRem (o.shl rd.n b) m (by lia)).2
-      rw [o.val_shl, hM, hR] at h
-      refine ⟨by rw [h]; exact Nat.mod_lt _ (by lia), ?_⟩
-      rw [h, Nat.mod_mod, Nat.mod_mul_mod])
+  have hS : ∀ x u, P x u → P (mm.sqr x) (u * u) := by
+    intro x u hx
+    have := mm.sqr_spec x (hM ▸ hx.1)
+    rw [hM, hR] at this
+    refine ⟨this.1, mod_cancel hinv ?_⟩
+    rw [this.2, Nat.mul_mod, hx.2, ← Nat.mul_mod]
+    congr 1
+    grind
+  have hT : ∀ x, P (mm.toM x) (o.val x % M) := by
+    intro x
+    have := mm.toM_spec x (by lia)
+    rw [hM, hR] at this
+    exact ⟨this.1, by rw [this.2, Nat.mod_mul_mod]⟩
+  have hacc := powWith_spec mm.sqr mm.mul P hS hP _ _ (o.val b % M) e
+    (by have := hT o.one; rwa [o.val_one, Nat.mod_eq_of_lt hm] at this) (hT b)
   unfold powMont
-  dsimp only
   generalize powWith _ _ _ _ e = acc at hacc
-  obtain ⟨f₁, f₂⟩ := hfix acc (Nat.lt_of_lt_of_le hacc.1 (Nat.le_mul_of_pos_right _ hR0))
+  obtain ⟨f₁, f₂⟩ := hmul acc o.one hacc.1 h1
+  rw [o.val_one, Nat.mul_one] at f₂
   rw [← Nat.mod_eq_of_lt f₁, Nat.pow_mod]
   exact mod_cancel hinv (by rw [f₂, hacc.2])
 

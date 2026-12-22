@@ -322,23 +322,23 @@ public theorem gcdExt_spec (base : Nat → α → α → Mat2 α × α × α)
 
 /--
 `xᵉ mod m`: on words by `NatOps.natPowMod`; otherwise in Montgomery's form (`NatOps.powMont`) when
-`mkRedc` gives a reduction modulo `m`, and by `NatOps.powModO` when it does not.
+`mkMont` gives Montgomery's multiplication modulo `m`, and by `NatOps.powModO` when it does not.
 -/
-@[inline] public def powMod (mkRedc : (m : α) → Option (b.o.Redc m)) (x : GNat A) (e : Nat)
+@[inline] public def powMod (mkMont : (m : α) → Option (b.o.MontMul m)) (x : GNat A) (e : Nat)
     (m : GNat A) : GNat A :=
   match m with
   | .small v => GNat.ofNat (NatOps.natPowMod x.toNat e v.toNat)
   | _ =>
     let mo := b.toO m.limbs
-    match mkRedc mo with
+    match mkMont mo with
     | some rd =>
       bif b.o.le mo b.o.one then b.ofO (b.o.powModO (b.toO x.limbs) e mo)
       else b.ofO (b.o.powMont (b.toO x.limbs) e mo rd)
     | none => b.ofO (b.o.powModO (b.toO x.limbs) e mo)
 
-public theorem toNat_powMod (mkRedc : (m : α) → Option (b.o.Redc m)) (x : GNat A) (e : Nat)
+public theorem toNat_powMod (mkMont : (m : α) → Option (b.o.MontMul m)) (x : GNat A) (e : Nat)
     (m : GNat A) (hm : 0 < m.toNat) :
-    (b.powMod mkRedc x e m).toNat = x.toNat ^ e % m.toNat := by
+    (b.powMod mkMont x e m).toNat = x.toNat ^ e % m.toNat := by
   have hO : ∀ y : GNat A, b.o.val (b.toO y.limbs) = y.toNat := fun y => by
     rw [b.val_toO, GNat.val_limbs]
   unfold powMod
