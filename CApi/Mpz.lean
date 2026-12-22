@@ -9,8 +9,8 @@ public import MPN.Default
 /-!
 # The Lean side of the C API
 
-The functions that `CApi/c/lmpn.c` gives GMP's `mpz_*` names, each exported under a C name
-`lmpn_z_*`. Arguments marked `@&` are borrowed, every other argument and every result is owned.
+The functions that `CApi/c/lmpn.c` gives GMP's `mpz_*` and `mpq_*` names, each exported under a
+C name `lmpn_z_*` or `lmpn_q_*`. Arguments marked `@&` are borrowed, every other argument and every result is owned.
 
 Most of them are the operations of `MPN.Int` and `MPN.Nat`, proved correct against `Int` and
 `Nat`. The others are glue, tested against GMP (`CApi/c/test.c`) but not proved: the
@@ -188,5 +188,45 @@ for `e < 0`, or none when `m = 0` or `b` has no inverse.
   if m.isZero then none else
   let base := if e.isNeg then invert b m else some (b.emod m)
   base.map fun b => .nonneg (b.powMod e.natAbs.toNat m.natAbs)
+
+/-! ## Rational numbers
+
+An `mpq_t` keeps its numerator and denominator as two `mpz_t`, as in GMP, and the `MPN.Rat`
+they make, while both are the objects it was made with. An operation reads that `MPN.Rat`, or
+makes one from the numerator and denominator by `ratOf` when they changed, and its result gives
+the new numerator and denominator.
+-/
+
+/-- `n / d` in lowest terms, `0` for `d = 0`. -/
+@[export lmpn_q_of] public def ratOf (n d : @& MPN.Int) : MPN.Rat :=
+  GRat.div (GRat.ofGInt n) (GRat.ofGInt d)
+
+/-- The numerator, the same object as the field of `q`. -/
+@[export lmpn_q_num] public def ratNum (q : @& MPN.Rat) : MPN.Int := q.num
+
+/-- The denominator, positive. -/
+@[export lmpn_q_den] public def ratDen (q : @& MPN.Rat) : MPN.Int := .nonneg q.den
+
+@[export lmpn_q_add] public def ratAdd (x y : @& MPN.Rat) : MPN.Rat := x + y
+@[export lmpn_q_sub] public def ratSub (x y : @& MPN.Rat) : MPN.Rat := x - y
+@[export lmpn_q_mul] public def ratMul (x y : @& MPN.Rat) : MPN.Rat := x * y
+/-- `x / y`, `0` for `y = 0`. -/
+@[export lmpn_q_div] public def ratDiv (x y : @& MPN.Rat) : MPN.Rat := x / y
+@[export lmpn_q_neg] public def ratNeg (x : @& MPN.Rat) : MPN.Rat := -x
+@[export lmpn_q_abs] public def ratAbs (x : @& MPN.Rat) : MPN.Rat := x.abs
+/-- `1 / x`, `0` for `x = 0`. -/
+@[export lmpn_q_inv] public def ratInv (x : @& MPN.Rat) : MPN.Rat := x⁻¹
+
+@[export lmpn_q_mul_2exp] public def ratMul2exp (x : @& MPN.Rat) (n : UInt64) : MPN.Rat :=
+  x * GRat.ofGInt (GInt.shiftLeft 1 n.toNat)
+
+@[export lmpn_q_div_2exp] public def ratDiv2exp (x : @& MPN.Rat) (n : UInt64) : MPN.Rat :=
+  x / GRat.ofGInt (GInt.shiftLeft 1 n.toNat)
+
+/-- `-1`, `0` or `1` as `x < y`, `x = y` or `x > y`, as a 32-bit two's complement word. -/
+@[export lmpn_q_cmp] public def ratCmp (x y : @& MPN.Rat) : UInt32 :=
+  if x.blt y then 0xFFFFFFFF else if y.blt x then 1 else 0
+
+@[export lmpn_q_equal] public def ratEqual (x y : @& MPN.Rat) : UInt8 := if x = y then 1 else 0
 
 end MPN.CApi

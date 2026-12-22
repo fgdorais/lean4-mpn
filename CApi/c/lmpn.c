@@ -64,6 +64,20 @@ extern uint8_t lmpn_z_tstbit(O, uint64_t);
 extern O lmpn_z_invert(O, O);
 extern O lmpn_z_gcdext(O, O);
 extern O lmpn_z_powm(O, O, O);
+extern O lmpn_q_of(O, O);
+extern O lmpn_q_num(O);
+extern O lmpn_q_den(O);
+extern O lmpn_q_add(O, O);
+extern O lmpn_q_sub(O, O);
+extern O lmpn_q_mul(O, O);
+extern O lmpn_q_div(O, O);
+extern O lmpn_q_neg(O);
+extern O lmpn_q_abs(O);
+extern O lmpn_q_inv(O);
+extern O lmpn_q_mul_2exp(O, uint64_t);
+extern O lmpn_q_div_2exp(O, uint64_t);
+extern uint32_t lmpn_q_cmp(O, O);
+extern uint8_t lmpn_q_equal(O, O);
 
 /* ## Runtime */
 
@@ -683,4 +697,231 @@ void *mpz_export(void *rop, size_t *countp, int order, size_t size, int endian, 
     }
   lean_dec(l);
   return rop;
+}
+
+/* ## Rational numbers */
+
+/* Drop the MPN.Rat that q keeps. */
+static inline void q_drop(mpq_ptr q) {
+  if (q->_lmpn_q) { lean_dec((O)q->_lmpn_q); lean_dec((O)q->_lmpn_qden); }
+  q->_lmpn_q = q->_lmpn_qnum = q->_lmpn_qden = NULL;
+}
+
+/* Whether q's MPN.Rat is that of its numerator and denominator. */
+static inline int q_valid(mpq_srcptr q) {
+  return q->_lmpn_q && q->_mp_num._lmpn_obj == q->_lmpn_qnum && q->_mp_den._lmpn_obj == q->_lmpn_qden;
+}
+
+/* The MPN.Rat of q: borrowed when *owned is 0, otherwise made now and owned by the caller. */
+static inline O q_get(mpq_srcptr q, int *owned) {
+  if (q_valid(q)) { *owned = 0; return (O)q->_lmpn_q; }
+  *owned = 1;
+  return lmpn_q_of(V(&q->_mp_num), V(&q->_mp_den));
+}
+
+/* Store the owned MPN.Rat x in r, with its numerator and denominator. */
+static void q_put(mpq_ptr r, O x) {
+  O n = lmpn_q_num(x), d = lmpn_q_den(x);
+  q_drop(r);
+  put(&r->_mp_num, n);
+  put(&r->_mp_den, d);
+  lean_inc(d);
+  r->_lmpn_q = x; r->_lmpn_qnum = n; r->_lmpn_qden = d;
+}
+
+void mpq_init(mpq_ptr q) {
+  q->_mp_num._lmpn_obj = u64(0);
+  q->_mp_den._lmpn_obj = u64(1);
+  q->_lmpn_q = q->_lmpn_qnum = q->_lmpn_qden = NULL;
+}
+
+void mpq_clear(mpq_ptr q) { q_drop(q); mpz_clear(&q->_mp_num); mpz_clear(&q->_mp_den); }
+
+void mpq_inits(mpq_ptr q, ...) {
+  va_list ap; va_start(ap, q);
+  for (; q; q = va_arg(ap, mpq_ptr)) mpq_init(q);
+  va_end(ap);
+}
+
+void mpq_clears(mpq_ptr q, ...) {
+  va_list ap; va_start(ap, q);
+  for (; q; q = va_arg(ap, mpq_ptr)) mpq_clear(q);
+  va_end(ap);
+}
+
+void mpq_set(mpq_ptr r, mpq_srcptr a) {
+  if (r == a) return;
+  if (q_valid(a)) { lean_inc((O)a->_lmpn_q); q_put(r, (O)a->_lmpn_q); return; }
+  q_drop(r);
+  mpz_set(&r->_mp_num, &a->_mp_num);
+  mpz_set(&r->_mp_den, &a->_mp_den);
+}
+
+void mpq_set_z(mpq_ptr r, mpz_srcptr a) {
+  q_drop(r); mpz_set(&r->_mp_num, a); mpz_set_ui(&r->_mp_den, 1);
+}
+
+void mpq_set_ui(mpq_ptr r, unsigned long n, unsigned long d) {
+  q_drop(r); mpz_set_ui(&r->_mp_num, n); mpz_set_ui(&r->_mp_den, d);
+}
+
+void mpq_set_si(mpq_ptr r, long n, unsigned long d) {
+  q_drop(r); mpz_set_si(&r->_mp_num, n); mpz_set_ui(&r->_mp_den, d);
+}
+
+void mpq_swap(mpq_ptr a, mpq_ptr b) { __mpq_struct t = *a; *a = *b; *b = t; }
+
+void mpq_canonicalize(mpq_ptr q) {
+  int owned; O x = q_get(q, &owned);
+  if (owned) q_put(q, x);
+}
+
+void mpq_get_num(mpz_ptr r, mpq_srcptr q) { mpz_set(r, &q->_mp_num); }
+void mpq_get_den(mpz_ptr r, mpq_srcptr q) { mpz_set(r, &q->_mp_den); }
+void mpq_set_num(mpq_ptr q, mpz_srcptr a) { mpz_set(&q->_mp_num, a); }
+void mpq_set_den(mpq_ptr q, mpz_srcptr a) { mpz_set(&q->_mp_den, a); }
+
+/* Truncated toward zero, like GMP. */
+void mpz_set_q(mpz_ptr r, mpq_srcptr q) { mpz_tdiv_q(r, &q->_mp_num, &q->_mp_den); }
+
+static void q_un(O (*f)(O), mpq_ptr r, mpq_srcptr a) {
+  int oa; O x = q_get(a, &oa);
+  O z = f(x);
+  if (oa) lean_dec(x);
+  q_put(r, z);
+}
+
+static void q_bin(O (*f)(O, O), mpq_ptr r, mpq_srcptr a, mpq_srcptr b) {
+  int oa, ob; O x = q_get(a, &oa), y = q_get(b, &ob);
+  O z = f(x, y);
+  if (oa) lean_dec(x);
+  if (ob) lean_dec(y);
+  q_put(r, z);
+}
+
+void mpq_add(mpq_ptr r, mpq_srcptr a, mpq_srcptr b) { q_bin(lmpn_q_add, r, a, b); }
+void mpq_sub(mpq_ptr r, mpq_srcptr a, mpq_srcptr b) { q_bin(lmpn_q_sub, r, a, b); }
+void mpq_mul(mpq_ptr r, mpq_srcptr a, mpq_srcptr b) { q_bin(lmpn_q_mul, r, a, b); }
+void mpq_div(mpq_ptr r, mpq_srcptr a, mpq_srcptr b) { q_bin(lmpn_q_div, r, a, b); }
+void mpq_neg(mpq_ptr r, mpq_srcptr a) { q_un(lmpn_q_neg, r, a); }
+void mpq_abs(mpq_ptr r, mpq_srcptr a) { q_un(lmpn_q_abs, r, a); }
+void mpq_inv(mpq_ptr r, mpq_srcptr a) { q_un(lmpn_q_inv, r, a); }
+
+void mpq_mul_2exp(mpq_ptr r, mpq_srcptr a, mp_bitcnt_t n) {
+  int oa; O x = q_get(a, &oa);
+  O z = lmpn_q_mul_2exp(x, n);
+  if (oa) lean_dec(x);
+  q_put(r, z);
+}
+
+void mpq_div_2exp(mpq_ptr r, mpq_srcptr a, mp_bitcnt_t n) {
+  int oa; O x = q_get(a, &oa);
+  O z = lmpn_q_div_2exp(x, n);
+  if (oa) lean_dec(x);
+  q_put(r, z);
+}
+
+static int q_cmp_obj(mpq_srcptr a, O y) {
+  int oa; O x = q_get(a, &oa);
+  int c = (int)(int32_t)lmpn_q_cmp(x, y);
+  if (oa) lean_dec(x);
+  return c;
+}
+
+int mpq_cmp(mpq_srcptr a, mpq_srcptr b) {
+  int ob; O y = q_get(b, &ob);
+  int c = q_cmp_obj(a, y);
+  if (ob) lean_dec(y);
+  return c;
+}
+
+static int q_cmp_nd(mpq_srcptr a, O n, O d) {
+  O y = lmpn_q_of(n, d);
+  int c = q_cmp_obj(a, y);
+  lean_dec(y); lean_dec(n); lean_dec(d);
+  return c;
+}
+
+int mpq_cmp_z(mpq_srcptr a, mpz_srcptr b) { lean_inc(V(b)); return q_cmp_nd(a, V(b), u64(1)); }
+int mpq_cmp_ui(mpq_srcptr a, unsigned long n, unsigned long d) { return q_cmp_nd(a, u64(n), u64(d)); }
+int mpq_cmp_si(mpq_srcptr a, long n, unsigned long d) { return q_cmp_nd(a, i64(n), u64(d)); }
+
+int mpq_equal(mpq_srcptr a, mpq_srcptr b) {
+  int oa, ob; O x = q_get(a, &oa), y = q_get(b, &ob);
+  int e = lmpn_q_equal(x, y);
+  if (oa) lean_dec(x);
+  if (ob) lean_dec(y);
+  return e;
+}
+
+/* Exact, like GMP; NaN and infinities give 0, where GMP traps. */
+void mpq_set_d(mpq_ptr r, double d) {
+  q_drop(r);
+  mpz_set_ui(&r->_mp_den, 1);
+  if (!isfinite(d) || d == 0.0) { mpz_set_ui(&r->_mp_num, 0); return; }
+  int e;
+  double m = frexp(fabs(d), &e);   /* |d| = m 2^e, 1/2 <= m < 1 */
+  uint64_t w = (uint64_t)ldexp(m, 53);
+  e -= 53;
+  int tz = __builtin_ctzll(w);
+  w >>= tz; e += tz;
+  mpz_set_ui(&r->_mp_num, w);
+  if (e > 0) mpz_mul_2exp(&r->_mp_num, &r->_mp_num, (mp_bitcnt_t)e);
+  else if (e < 0) mpz_mul_2exp(&r->_mp_den, &r->_mp_den, (mp_bitcnt_t)-e);
+  if (d < 0) mpz_neg(&r->_mp_num, &r->_mp_num);
+}
+
+/* Truncated toward zero, like GMP: the quotient to 54 bits or more, then mpz_get_d. */
+double mpq_get_d(mpq_srcptr q) {
+  if (mpz_sgn(&q->_mp_num) == 0 || mpz_sgn(&q->_mp_den) == 0) return 0.0;
+  mpz_t n, d;
+  mpz_init(n); mpz_init(d);
+  mpz_abs(n, &q->_mp_num);
+  mpz_abs(d, &q->_mp_den);
+  long k = 54 - ((long)mpz_sizeinbase(n, 2) - (long)mpz_sizeinbase(d, 2));
+  if (k > 0) mpz_mul_2exp(n, n, (mp_bitcnt_t)k);
+  else if (k < 0) mpz_mul_2exp(d, d, (mp_bitcnt_t)-k);
+  mpz_tdiv_q(n, n, d);
+  double r = ldexp(mpz_get_d(n), (int)-k);
+  if ((mpz_sgn(&q->_mp_num) < 0) != (mpz_sgn(&q->_mp_den) < 0)) r = -r;
+  mpz_clear(n); mpz_clear(d);
+  return r;
+}
+
+/* num/den as they are, or num alone when den is 1, like GMP. */
+char *mpq_get_str(char *buf, int base, mpq_srcptr q) {
+  char *n = mpz_get_str(NULL, base, &q->_mp_num);
+  if (!n) return NULL;
+  char *d = mpz_cmp_ui(&q->_mp_den, 1) == 0 ? NULL : mpz_get_str(NULL, base, &q->_mp_den);
+  size_t ln = strlen(n), ld = d ? strlen(d) : 0;
+  if (!buf) buf = malloc(ln + (d ? ld + 1 : 0) + 1);
+  memcpy(buf, n, ln);
+  if (d) { buf[ln] = '/'; memcpy(buf + ln + 1, d, ld); ln += ld + 1; }
+  buf[ln] = 0;
+  free(n); free(d);
+  return buf;
+}
+
+size_t mpq_out_str(FILE *f, int base, mpq_srcptr q) {
+  if (!f) f = stdout;
+  char *s = mpq_get_str(NULL, base, q);
+  if (!s) return 0;
+  size_t n = strlen(s);
+  size_t w = fwrite(s, 1, n, f);
+  free(s);
+  return w == n ? n : 0;
+}
+
+/* Like GMP: num, or num/den, each read by mpz_set_str; not reduced. */
+int mpq_set_str(mpq_ptr r, const char *s, int base) {
+  q_drop(r);
+  const char *slash = strchr(s, '/');
+  if (!slash) { mpz_set_ui(&r->_mp_den, 1); return mpz_set_str(&r->_mp_num, s, base); }
+  size_t ln = (size_t)(slash - s);
+  char *n = malloc(ln + 1);
+  memcpy(n, s, ln); n[ln] = 0;
+  int rc = mpz_set_str(&r->_mp_num, n, base);
+  free(n);
+  if (rc) return -1;
+  return mpz_set_str(&r->_mp_den, slash + 1, base);
 }

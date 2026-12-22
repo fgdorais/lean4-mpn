@@ -1,7 +1,7 @@
 # A GMP-style C API
 
-`liblmpn.a` gives C and C++ programs GMP's `mpz` interface over `MPN.Int`, the integers of this
-library. Code written for GMP compiles unchanged against its header and links against it instead
+`liblmpn.a` gives C and C++ programs GMP's `mpz` and `mpq` interfaces over `MPN.Int` and
+`MPN.Rat`, the integers and rational numbers of this library. Code written for GMP compiles unchanged against its header and links against it instead
 of `-lgmp`:
 
 ```sh
@@ -30,9 +30,19 @@ GMP (`tdiv`, `fdiv`, `cdiv` with `_q`, `_r`, `_qr`, `_ui`, `_2exp`; `mod`, `dive
 `perfect_square_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the comparisons; the
 two's-complement logic and bit functions (`and`, `ior`, `xor`, `com`, `popcount`, `setbit`,
 `clrbit`, `combit`, `tstbit`); `out_str`, `import`, `export`, `size`, `getlimbn` and
-`sizeinbase`. The full list is `c/lmpn.h`.
+`sizeinbase`. For rational numbers: `mpq_init`, `inits`, `clear`, `clears`, `set`, `set_z`,
+`set_ui`, `set_si`, `set_str`, `set_d`, `swap`, `canonicalize`, `get_d`, `get_str`, `out_str`,
+`mpz_set_q`, `numref`, `denref`, `get_num`, `get_den`, `set_num`, `set_den`, `add`, `sub`, `mul`,
+`div`, `mul_2exp`, `div_2exp`, `neg`, `abs`, `inv`, `cmp`, `cmp_z`, `cmp_ui`, `cmp_si`, `sgn` and
+`equal`. The full list is `c/lmpn.h`.
 
-Not yet: `mpq_*` (over `MPN.Rat`), `mpf_*`, `probab_prime_p` and the other number
+An `mpq_t` is a numerator and a denominator, each an `mpz_t`, as in GMP, so `mpq_numref` and
+`mpq_denref` work as there; it also keeps the `MPN.Rat` they make, so operations on reduced
+operands start from it. When the numerator or the denominator changed through `mpz` functions,
+an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
+result anyway.
+
+Not yet: `mpf_*`, `probab_prime_p` and the other number
 theory functions, `root` and `rootrem`, `scan0`, `scan1` and `hamdist`, random numbers,
 `gmp_printf` and `mpz_inp_str`, custom allocation functions, and nails.
 
@@ -41,7 +51,9 @@ Differences from GMP, all where GMP's behaviour is undefined or traps:
 - Division by zero gives a zero quotient and the dividend as remainder; `mpz_powm` with a zero
   modulus, or a negative exponent and no inverse, gives 0.
 - `mpz_sqrt` of a negative number is the root of its absolute value.
-- `mpz_set_d` of NaN or an infinity gives 0.
+- `mpz_set_d` and `mpq_set_d` of NaN or an infinity give 0.
+- `mpq_div` by zero and `mpq_inv` of zero give 0, and operations read a zero denominator as 0.
+- `mpq_t` operands that are not in lowest terms are reduced (see above).
 - `mpz_powm_sec` is `mpz_powm`, which is **not** constant-time.
 
 Other limits: LP64 platforms only (Linux and macOS; `unsigned long` must be 64 bits), and one
@@ -51,17 +63,20 @@ that are not marked multi-threaded are not atomic.
 ## What is proved
 
 The arithmetic, divisions, shifts, square roots, gcd, lcm, the extended gcd (`gcdext` and
-`invert`), modular powers (`powm`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
-correct against `Int` and `Nat`. The rest is glue,
-tested against GMP but not proved: the shim's C (strings in other bases, `get_d`/`set_d`,
-import/export, the `_ui` forms), and in `Mpz.lean` the two's-complement logic and `tstbit`.
+`invert`), modular powers (`powm`), decimal strings and comparisons are `MPN.Int` and
+`MPN.Nat`'s operations, proved correct against `Int` and `Nat`, and the `mpq` arithmetic,
+reduction and comparisons are `MPN.Rat`'s, proved against `Rat`. The rest is glue, tested
+against GMP but not proved: the shim's C (strings in other bases, `get_d`/`set_d`,
+import/export, the `_ui` forms, `mpq`'s strings and the bookkeeping of its `MPN.Rat`), and in
+`Mpz.lean` the two's-complement logic and `tstbit`.
 
 ## Testing
 
 `scripts/test_capi.sh` builds `c/test.c`, which is written for `<gmp.h>`, once against GMP and
 once against `liblmpn.a`, and checks that the two print the same thing: every function on
 pseudo-random operands of up to 120 limbs (and a few of thousands), of both signs, with runs of 0
-and 1 bits, about 21,000 lines. CI runs it on Linux.
+and 1 bits, and rational numbers of up to 60 limbs over up to 60 limbs, about 25,000 lines. CI
+runs it on Linux.
 
 ## Speed
 
@@ -78,5 +93,7 @@ On a shared cloud x86-64 core (noisy), time of one call against GMP 6.3's:
 `mpz_powm` with operands of the modulus's size takes 1 µs against 0.4 µs at 64 bits, 60–80 µs
 against 2 µs at 128 bits, 1.2 ms against 0.3 ms at 1024 bits, 5 ms against 2.5 ms at 2048 bits
 and 28 ms against 16–21 ms at 4096 bits; it reduces by division where GMP uses Montgomery's
-reduction. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. Small numbers pay for an
+reduction. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. `mpq_add` of operands with
+numerators and denominators of 64, 1024 and 4096 bits takes 0.4, 11 and 61 µs against 0.13, 3.7
+and 21 µs, `mpq_mul` 0.4, 18 and 107 µs against 0.18, 7 and 47 µs. Small numbers pay for an
 allocation per result and the shim's calls.

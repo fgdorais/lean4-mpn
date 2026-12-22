@@ -4,7 +4,8 @@
  * once against lmpn (scripts/test_capi.sh), the two outputs must be identical.
  *
  * It stays away from what GMP leaves undefined or traps on: division by zero, square roots of
- * negative numbers, mpz_divexact of a non-multiple, mpz_powm with a zero modulus.
+ * negative numbers, mpz_divexact of a non-multiple, mpz_powm with a zero modulus, and mpq_t
+ * operands that are not in lowest terms.
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -184,6 +185,54 @@ static void test_unary(mpz_ptr a, mpz_ptr c, mpz_ptr d) {
       }
 }
 
+static void showq(const char *what, mpq_srcptr a) {
+  char *s = mpq_get_str(NULL, 16, a);
+  printf("%s %s\n", what, s);
+  free(s);
+}
+
+/* A pseudo-random rational number, in lowest terms. */
+static void random_q(mpq_ptr r, int nl, int dl) {
+  random_z(mpq_numref(r), nl);
+  do random_z(mpq_denref(r), dl ? dl : 1); while (mpz_sgn(mpq_denref(r)) == 0);
+  mpz_abs(mpq_denref(r), mpq_denref(r));
+  mpq_canonicalize(r);
+}
+
+static void test_q(mpq_ptr a, mpq_ptr b, mpq_ptr c, mpz_ptr z, int small) {
+  mpq_add(c, a, b); showq("q add", c);
+  mpq_sub(c, a, b); showq("q sub", c);
+  mpq_mul(c, a, b); showq("q mul", c);
+  if (mpq_sgn(b)) { mpq_div(c, a, b); showq("q div", c); }
+  mpq_neg(c, a); showq("q neg", c);
+  mpq_abs(c, a); showq("q abs", c);
+  if (mpq_sgn(a)) { mpq_inv(c, a); showq("q inv", c); }
+  static const unsigned long sh[] = {0, 1, 63, 64, 130};
+  for (int i = 0; i < 5; i++) {
+    mpq_mul_2exp(c, a, sh[i]); showq("q mul_2exp", c);
+    mpq_div_2exp(c, a, sh[i]); showq("q div_2exp", c);
+  }
+  printf("q cmp %d %d equal %d %d sgn %d\n", SG(mpq_cmp(a, b)), SG(mpq_cmp(b, a)), mpq_equal(a, b),
+         mpq_equal(a, a), mpq_sgn(a));
+  mpz_tdiv_q(z, mpq_numref(b), mpq_denref(b));
+  printf("q cmp_z %d cmp_ui %d %d cmp_si %d %d\n", SG(mpq_cmp_z(a, z)), SG(mpq_cmp_ui(a, 3, 7)),
+         SG(mpq_cmp_ui(a, 0, 1)), SG(mpq_cmp_si(a, -5, 2)), SG(mpq_cmp_si(a, 1, 1)));
+  mpz_set_q(z, a); show("q set_q", z);
+  mpq_get_num(z, a); show("q num", z);
+  mpq_get_den(z, a); show("q den", z);
+  if (small) printf("q get_d %a\n", mpq_get_d(a));
+  char *s = mpq_get_str(NULL, 10, a); printf("q dec %s\n", s);
+  mpq_set_str(c, s, 10); printf("q dec back %d\n", mpq_equal(a, c)); free(s);
+  s = mpq_get_str(NULL, -36, a); printf("q b36 %s\n", s); free(s);
+  /* aliasing and changes through numref */
+  mpq_set(c, a); mpq_add(c, c, c); showq("q alias add", c);
+  mpq_set(c, a); mpq_mul(c, c, b); showq("q alias mul", c);
+  mpq_set(c, a); mpz_mul_ui(mpq_numref(c), mpq_numref(c), 6); mpz_mul_ui(mpq_denref(c), mpq_denref(c), 4);
+  mpq_canonicalize(c); mpq_add(c, c, b); showq("q numref add", c);
+  mpq_set(c, b); mpz_mul_ui(mpq_numref(c), mpq_numref(c), 10); mpz_mul_ui(mpq_denref(c), mpq_denref(c), 10);
+  showq("q unreduced", c); mpq_canonicalize(c); showq("q canonical", c);
+}
+
 int main(void) {
   mpz_t a, b, c, d;
   mpz_inits(a, b, c, d, NULL);
@@ -271,6 +320,44 @@ int main(void) {
   show("init_set", a); show("init_set", b); show("init_set", c); show("init_set", d);
   mpz_clears(a, b, c, d, NULL);
   mpz_init_set_d(a, -12.75); show("init_set_d", a); mpz_clear(a);
+
+  /* rational numbers */
+  {
+    mpq_t p, q, r; mpz_t z;
+    mpq_inits(p, q, r, NULL); mpz_init(z);
+    static const int qs[] = {0, 1, 2, 5, 17, 60};
+    for (int i = 0; i < 6; i++)
+      for (int j = 0; j < 6; j++)
+        for (int k = 0; k < 2; k++) {
+          random_q(p, qs[i], qs[(i + k) % 6]); random_q(q, qs[j], qs[(j + 1) % 6]);
+          printf("# q %d %d %d\n", qs[i], qs[j], k);
+          showq("p", p); showq("q", q);
+          test_q(p, q, r, z, qs[i] <= 5 && qs[(i + k) % 6] <= 5);
+        }
+    static const double qd[] = {0.0, -0.0, 0.5, -0.1, 1.0, 3.25, 1e-300, -1e300, 6.02214076e23, 1.0 / 3.0};
+    for (int i = 0; i < 10; i++) {
+      mpq_set_d(p, qd[i]); showq("q set_d", p); printf("q get_d %a\n", mpq_get_d(p));
+    }
+    for (int i = 0; i < 300; i++) {
+      random_q(p, 1 + i % 5, 1 + (i / 5) % 5);
+      printf("q get_d %a\n", mpq_get_d(p));
+    }
+    mpq_set_ui(p, 6, 4); showq("q set_ui", p); mpq_canonicalize(p); showq("q set_ui canonical", p);
+    mpq_set_si(p, -10, 15); mpq_canonicalize(p); showq("q set_si", p);
+    mpz_set_si(z, -77); mpq_set_z(p, z); showq("q set_z", p);
+    mpz_set_ui(z, 9); mpq_set_num(p, z); mpz_set_ui(z, 12); mpq_set_den(p, z); mpq_canonicalize(p); showq("q set_num/den", p);
+    static const char *qstr[] = {"3/4", "-12/18", "0x1f/0x10", "7", "  5 / 6", "1/", "/2", "a/b"};
+    static const int qb[] = {10, 10, 0, 10, 10, 10, 10, 16};
+    for (int i = 0; i < 8; i++) {
+      int rc = mpq_set_str(p, qstr[i], qb[i]);
+      printf("q set_str \"%s\" %d -> %d", qstr[i], qb[i], rc);
+      if (rc == 0) showq("", p); else printf("\n");
+    }
+    mpq_set_si(p, -7, 3);
+    printf("q out_str "); mpq_out_str(stdout, 10, p); printf(" "); mpq_out_str(stdout, -16, p); printf("\n");
+    mpq_set_ui(q, 2, 5); mpq_swap(p, q); showq("q swap", p); showq("q swap", q);
+    mpq_clears(p, q, r, NULL); mpz_clear(z);
+  }
   printf("done\n");
   return 0;
 }

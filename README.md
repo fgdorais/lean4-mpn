@@ -144,8 +144,8 @@ operation proved correct against `Int` and `Rat` through `toInt` and `toRat`, wh
 ## From C
 
 [CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++
-programs GMP's `mpz` interface over `MPN.Int`. Code written for GMP compiles unchanged against its
-`gmp.h` and links against it instead of `-lgmp`; `scripts/test_capi.sh` checks it against GMP.
+programs GMP's `mpz` and `mpq` interfaces over `MPN.Int` and `MPN.Rat`. Code written for GMP
+compiles unchanged against its `gmp.h` and links against it instead of `-lgmp`; `scripts/test_capi.sh` checks it against GMP.
 
 ## Stability
 

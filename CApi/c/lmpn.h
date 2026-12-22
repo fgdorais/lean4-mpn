@@ -2,7 +2,8 @@
  * Copyright © 2026 François G. Dorais. All rights reserved.
  * Released under Apache 2.0 license as described in the file LICENSE.
  *
- * lmpn: GMP's mpz interface over lean4-mpn's verified integers (MPN.Int).
+ * lmpn: GMP's mpz and mpq interfaces over lean4-mpn's verified integers and rational numbers
+ * (MPN.Int, MPN.Rat).
  *
  * Source-compatible with the part of <gmp.h> below: code written for GMP compiles unchanged
  * (include "gmp.h" from this directory, or this file) and links against liblmpn.a. It is not
@@ -161,6 +162,62 @@ void *mpz_export(void *, size_t *, int, size_t, int, size_t, mpz_srcptr);
 size_t mpz_size(mpz_srcptr);
 mp_limb_t mpz_getlimbn(mpz_srcptr, mp_size_t);
 size_t mpz_sizeinbase(mpz_srcptr, int);
+
+/*
+ * Rational numbers. As in GMP, an mpq_t is a numerator and a denominator, mpq_numref and
+ * mpq_denref give them as mpz_t, and the operations expect them in lowest terms with a positive
+ * denominator (mpq_canonicalize). lmpn also keeps the MPN.Rat they make; when the numerator or
+ * the denominator was changed through mpz functions, the operations reduce them first.
+ */
+typedef struct {
+  __mpz_struct _mp_num;
+  __mpz_struct _mp_den;
+  void *_lmpn_q;      /* the MPN.Rat of _mp_num / _mp_den, owned, or NULL */
+  void *_lmpn_qnum;   /* the numerator object it was made with (kept alive by _lmpn_q) */
+  void *_lmpn_qden;   /* the denominator object it was made with, owned */
+} __mpq_struct;
+typedef __mpq_struct mpq_t[1];
+typedef __mpq_struct *mpq_ptr;
+typedef const __mpq_struct *mpq_srcptr;
+
+#define mpq_numref(q) (&((q)->_mp_num))
+#define mpq_denref(q) (&((q)->_mp_den))
+#define mpq_sgn(q) mpz_sgn(mpq_numref(q))
+
+void mpq_init(mpq_ptr);
+void mpq_inits(mpq_ptr, ...);
+void mpq_clear(mpq_ptr);
+void mpq_clears(mpq_ptr, ...);
+void mpq_set(mpq_ptr, mpq_srcptr);
+void mpq_set_z(mpq_ptr, mpz_srcptr);
+void mpq_set_ui(mpq_ptr, unsigned long, unsigned long);
+void mpq_set_si(mpq_ptr, long, unsigned long);
+int  mpq_set_str(mpq_ptr, const char *, int);
+void mpq_set_d(mpq_ptr, double);
+void mpq_swap(mpq_ptr, mpq_ptr);
+void mpq_canonicalize(mpq_ptr);
+double mpq_get_d(mpq_srcptr);
+char *mpq_get_str(char *, int, mpq_srcptr);
+size_t mpq_out_str(FILE *, int, mpq_srcptr);
+void mpz_set_q(mpz_ptr, mpq_srcptr);
+void mpq_get_num(mpz_ptr, mpq_srcptr);
+void mpq_get_den(mpz_ptr, mpq_srcptr);
+void mpq_set_num(mpq_ptr, mpz_srcptr);
+void mpq_set_den(mpq_ptr, mpz_srcptr);
+void mpq_add(mpq_ptr, mpq_srcptr, mpq_srcptr);
+void mpq_sub(mpq_ptr, mpq_srcptr, mpq_srcptr);
+void mpq_mul(mpq_ptr, mpq_srcptr, mpq_srcptr);
+void mpq_div(mpq_ptr, mpq_srcptr, mpq_srcptr);
+void mpq_mul_2exp(mpq_ptr, mpq_srcptr, mp_bitcnt_t);
+void mpq_div_2exp(mpq_ptr, mpq_srcptr, mp_bitcnt_t);
+void mpq_neg(mpq_ptr, mpq_srcptr);
+void mpq_abs(mpq_ptr, mpq_srcptr);
+void mpq_inv(mpq_ptr, mpq_srcptr);
+int mpq_cmp(mpq_srcptr, mpq_srcptr);
+int mpq_cmp_z(mpq_srcptr, mpz_srcptr);
+int mpq_cmp_ui(mpq_srcptr, unsigned long, unsigned long);
+int mpq_cmp_si(mpq_srcptr, long, unsigned long);
+int mpq_equal(mpq_srcptr, mpq_srcptr);
 
 #define mpz_odd_p(z) ((int)(mpz_get_ui(z) & 1))
 #define mpz_even_p(z) (!mpz_odd_p(z))
