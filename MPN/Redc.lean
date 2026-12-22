@@ -18,6 +18,13 @@ limbs, one limb of `q` at a time, and returns the high limbs: `(t + q m) / 2^(w 
 `redcW` is the same reduction with each carry propagated through `addMulIntoL`: simpler, slower,
 and `redcF`'s fallback when its windows don't fit a `USize`.
 
+`montA` is Montgomery's multiplication (`NatOps.MontMul`) built on it. Below `lim` limbs it keeps
+residues in `n + 1` limbs and works in place: a product into `2 n` zeros (the basecase of
+`ToomBase`), the rows of `redcF`, and the sum of the halves written over the first operand
+(`montFinW`), so that a step allocates only the product. Two-limb moduli have their own product
+in words (`mont2`), with no allocation at all. Operands of other sizes go through `redcF` and the
+generic product.
+
 `negInvL` computes `minv` by Newton's iteration, unchecked: the callers check it
 (`redcOK`), and the specification assumes it.
 -/
@@ -390,29 +397,554 @@ public theorem redcF_spec (m : A) (n : Nat) (minv : L) (hmn : LA.size m = n)
     exact ⟨⟨Q, by rw [Nat.mul_comm, hV]⟩, hXY⟩
   · exact redcW_spec m n minv hmn hinv t ht
 
+/-! ## Two limbs, in words -/
+
+/-- `(x y + q m) / 2^(2w)` for two-limb `x`, `y` and odd `m`: the rows of `redcF` in words. -/
+@[inline, expose] public def mont2 (m0 m1 minv x0 x1 y0 y1 : L) : L × L × L :=
+  let p₀ := R.mulAdd2 x0 y0 R.zero R.zero
+  let p₁ := R.mulAdd2 x1 y0 p₀.2 R.zero
+  let p₂ := R.mulAdd2 x0 y1 p₁.1 R.zero
+  let p₃ := R.mulAdd2 x1 y1 p₁.2 p₂.2
+  let q₀ := R.mul p₀.1 minv
+  let s₀ := R.mulAdd2 q₀ m0 p₀.1 R.zero
+  let s₁ := R.mulAdd2 q₀ m1 p₂.1 s₀.2
+  let q₁ := R.mul s₁.1 minv
+  let u₀ := R.mulAdd2 q₁ m0 s₁.1 R.zero
+  let u₁ := R.mulAdd2 q₁ m1 p₃.1 u₀.2
+  let r₀ := R.mulAdd2 R.zero R.zero u₁.1 s₁.2
+  let r₁ := R.mulAdd2 u₁.2 R.one p₃.2 r₀.2
+  (r₀.1, r₁.1, r₁.2)
+
+omit F in
+/-- A row clears its limb: `(a + q m₀) mod 2ʷ = 0` for `q = a minv mod 2ʷ`. -/
+private theorem row_zero (a m0 minv z k : L)
+    (hinv : (LA.val m0 * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (h : LA.val z + 2 ^ LA.w * LA.val k = LA.val (R.mul a minv) * LA.val m0 + LA.val a) :
+    LA.val z = 0 := by
+  have hz := LA.val_lt z
+  have e : (LA.val a + LA.val m0 * (LA.val a * LA.val minv % 2 ^ LA.w)) % 2 ^ LA.w = 0 :=
+    step_dvd _ _ _ _ _ _ hinv (Nat.mod_eq_of_lt (LA.val_lt _)) (Nat.mod_eq_of_lt (LA.val_lt _))
+  rw [R.val_mul] at h
+  have : LA.val z = (LA.val a + LA.val m0 * (LA.val a * LA.val minv % 2 ^ LA.w)) % 2 ^ LA.w := by
+    rw [show LA.val a + LA.val m0 * (LA.val a * LA.val minv % 2 ^ LA.w) =
+      LA.val z + 2 ^ LA.w * LA.val k by rw [h]; grind, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt hz]
+  rw [this, e]
+
+private theorem prod2 (B X0 X1 Y0 Y1 a0 c0 a1 a2 b1 d b2 a3 : Nat)
+    (e0 : a0 + B * c0 = X0 * Y0) (e1 : a1 + B * a2 = X1 * Y0 + c0)
+    (e2 : b1 + B * d = X0 * Y1 + a1) (e3 : b2 + B * a3 = X1 * Y1 + a2 + d) :
+    (X0 + B * X1) * (Y0 + B * Y1) = a0 + B * b1 + B * B * b2 + B * B * B * a3 := by
+  grind
+
+private theorem fin2 (B T a0 b1 b2 a3 Q0 Q1 M0 M1 k0 w1 c1 k1 w2 c2 r0 k2 r1 r2 : Nat)
+    (hT : T = a0 + B * b1 + B * B * b2 + B * B * B * a3)
+    (f0 : B * k0 = Q0 * M0 + a0) (f1 : w1 + B * c1 = Q0 * M1 + b1 + k0)
+    (g0 : B * k1 = Q1 * M0 + w1) (g1 : w2 + B * c2 = Q1 * M1 + b2 + k1)
+    (h0 : r0 + B * k2 = w2 + c1) (h1 : r1 + B * r2 = c2 + a3 + k2) :
+    B * B * (r0 + B * r1 + B * B * r2) = T + (Q0 + B * Q1) * (M0 + B * M1) := by
+  subst hT
+  have i₁ : a0 + B * b1 + B * B * b2 + B * B * B * a3 + (Q0 + B * Q1) * (M0 + B * M1) =
+      (Q0 * M0 + a0) + B * (Q0 * M1 + b1) + B * (Q1 * M0) + B * B * (Q1 * M1 + b2) +
+        B * B * B * a3 := by grind
+  rw [i₁, ← f0]
+  have i₂ : B * k0 + B * (Q0 * M1 + b1) + B * (Q1 * M0) + B * B * (Q1 * M1 + b2) + B * B * B * a3
+      = B * (Q0 * M1 + b1 + k0) + B * (Q1 * M0) + B * B * (Q1 * M1 + b2) + B * B * B * a3 := by
+    grind
+  rw [i₂, ← f1]
+  have i₃ : B * (w1 + B * c1) + B * (Q1 * M0) + B * B * (Q1 * M1 + b2) + B * B * B * a3 =
+      B * (Q1 * M0 + w1) + B * B * (Q1 * M1 + b2 + c1) + B * B * B * a3 := by grind
+  rw [i₃, ← g0]
+  have i₄ : B * (B * k1) + B * B * (Q1 * M1 + b2 + c1) + B * B * B * a3 =
+      B * B * (Q1 * M1 + b2 + k1) + B * B * c1 + B * B * B * a3 := by grind
+  rw [i₄, ← g1]
+  have i₅ : B * B * (w2 + B * c2) + B * B * c1 + B * B * B * a3 =
+      B * B * (w2 + c1) + B * B * B * (c2 + a3) := by grind
+  rw [i₅, ← h0]
+  have i₆ : B * B * (r0 + B * k2) + B * B * B * (c2 + a3) =
+      B * B * r0 + B * B * B * (c2 + a3 + k2) := by grind
+  rw [i₆, ← h1]
+  grind
+
+omit F in
+public theorem mont2_spec (m0 m1 minv x0 x1 y0 y1 : L)
+    (hinv : (LA.val m0 * LA.val minv + 1) % 2 ^ LA.w = 0) :
+    ∃ Q, Q < 2 ^ LA.w * 2 ^ LA.w ∧
+      2 ^ LA.w * 2 ^ LA.w * (LA.val (mont2 (A := A) m0 m1 minv x0 x1 y0 y1).1 +
+        2 ^ LA.w * LA.val (mont2 (A := A) m0 m1 minv x0 x1 y0 y1).2.1 +
+        2 ^ LA.w * 2 ^ LA.w * LA.val (mont2 (A := A) m0 m1 minv x0 x1 y0 y1).2.2) =
+      (LA.val x0 + 2 ^ LA.w * LA.val x1) * (LA.val y0 + 2 ^ LA.w * LA.val y1) +
+        Q * (LA.val m0 + 2 ^ LA.w * LA.val m1) := by
+  unfold mont2
+  dsimp only
+  have E := fun y x z c => R.val_mulAdd2 (A := A) y x z c
+  have Z := R.val_zero (A := A)
+  have O := R.val_one (A := A)
+  generalize hp₀ : R.mulAdd2 x0 y0 R.zero R.zero = p₀
+  have e₀ := E x0 y0 R.zero R.zero; rw [hp₀] at e₀
+  generalize hp₁ : R.mulAdd2 x1 y0 p₀.2 R.zero = p₁
+  have e₁ := E x1 y0 p₀.2 R.zero; rw [hp₁] at e₁
+  generalize hp₂ : R.mulAdd2 x0 y1 p₁.1 R.zero = p₂
+  have e₂ := E x0 y1 p₁.1 R.zero; rw [hp₂] at e₂
+  generalize hp₃ : R.mulAdd2 x1 y1 p₁.2 p₂.2 = p₃
+  have e₃ := E x1 y1 p₁.2 p₂.2; rw [hp₃] at e₃
+  generalize hq₀ : R.mul p₀.1 minv = q₀
+  generalize hs₀ : R.mulAdd2 q₀ m0 p₀.1 R.zero = s₀
+  have f₀ := E q₀ m0 p₀.1 R.zero; rw [hs₀] at f₀
+  have z₀ := row_zero p₀.1 m0 minv s₀.1 s₀.2 hinv (by rw [hq₀, f₀, Z, Nat.add_zero])
+  generalize hs₁ : R.mulAdd2 q₀ m1 p₂.1 s₀.2 = s₁
+  have f₁ := E q₀ m1 p₂.1 s₀.2; rw [hs₁] at f₁
+  generalize hq₁ : R.mul s₁.1 minv = q₁
+  generalize hu₀ : R.mulAdd2 q₁ m0 s₁.1 R.zero = u₀
+  have g₀ := E q₁ m0 s₁.1 R.zero; rw [hu₀] at g₀
+  have z₁ := row_zero s₁.1 m0 minv u₀.1 u₀.2 hinv (by rw [hq₁, g₀, Z, Nat.add_zero])
+  generalize hu₁ : R.mulAdd2 q₁ m1 p₃.1 u₀.2 = u₁
+  have g₁ := E q₁ m1 p₃.1 u₀.2; rw [hu₁] at g₁
+  generalize hr₀ : R.mulAdd2 R.zero R.zero u₁.1 s₁.2 = r₀
+  have h₀ := E R.zero R.zero u₁.1 s₁.2; rw [hr₀] at h₀
+  generalize hr₁ : R.mulAdd2 u₁.2 R.one p₃.2 r₀.2 = r₁
+  have h₁ := E u₁.2 R.one p₃.2 r₀.2; rw [hr₁] at h₁
+  have hq₀B := LA.val_lt q₀
+  have hq₁B := LA.val_lt q₁
+  refine ⟨LA.val q₀ + 2 ^ LA.w * LA.val q₁, ?_, ?_⟩
+  · have : 2 ^ LA.w * LA.val q₁ + 2 ^ LA.w ≤ 2 ^ LA.w * 2 ^ LA.w := by
+      rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hq₁B
+    lia
+  · simp only [Z, O, z₀, z₁, Nat.zero_add, Nat.add_zero, Nat.mul_zero,
+      Nat.mul_one] at e₀ e₁ e₂ e₃ f₀ f₁ g₀ g₁ h₀ h₁
+    generalize 2 ^ LA.w = B at *
+    generalize LA.val p₀.1 = a0 at *
+    generalize LA.val p₀.2 = c0 at *
+    generalize LA.val p₁.1 = a1 at *
+    generalize LA.val p₁.2 = a2 at *
+    generalize LA.val p₂.1 = b1 at *
+    generalize LA.val p₂.2 = d at *
+    generalize LA.val p₃.1 = b2 at *
+    generalize LA.val p₃.2 = a3 at *
+    generalize LA.val s₀.2 = k0 at *
+    generalize LA.val s₁.1 = w1 at *
+    generalize LA.val s₁.2 = c1 at *
+    generalize LA.val u₀.2 = k1 at *
+    generalize LA.val u₁.1 = w2 at *
+    generalize LA.val u₁.2 = c2 at *
+    generalize LA.val r₀.1 = r0 at *
+    generalize LA.val r₀.2 = k2 at *
+    generalize LA.val r₁.1 = r1 at *
+    generalize LA.val r₁.2 = r2 at *
+    generalize LA.val x0 = X0 at *
+    generalize LA.val x1 = X1 at *
+    generalize LA.val y0 = Y0 at *
+    generalize LA.val y1 = Y1 at *
+    generalize LA.val m0 = M0 at *
+    generalize LA.val m1 = M1 at *
+    generalize LA.val q₀ = Q0 at *
+    generalize LA.val q₁ = Q1 at *
+    exact fin2 B _ a0 b1 b2 a3 Q0 Q1 M0 M1 k0 w1 c1 k1 w2 c2 r0 k2 r1 r2
+      (prod2 B X0 X1 Y0 Y1 a0 c0 a1 a2 b1 d b2 a3 e₀ e₁ e₂ e₃) f₀ f₁ g₀ g₁ h₀ h₁
+
+/-- `z - m` when `m ≤ z`, otherwise `z`, on the `n + 1` limbs of `z`, in place. -/
+@[inline] public def fixW (m : A) (n : Nat) (z : A) : A :=
+  if ltWin z 0 (n + 1) m 0 n then z else subIntoK z 0 (n + 1) m 0 n
+
+theorem fixW_spec (m : A) (n : Nat) (z : A) (hmn : LA.size m = n) (hz : LA.size z = n + 1)
+    (h2 : valAt z 0 (n + 1) < 2 * vA m) :
+    LA.size (fixW m n z) = n + 1 ∧ vA (fixW m n z) < vA m ∧
+      vA (fixW m n z) % vA m = valAt z 0 (n + 1) % vA m := by
+  have hmv : valAt m 0 n = vA m := by rw [vA, hmn]
+  unfold fixW
+  split
+  · rename_i hlt
+    rw [ltWin_iff, hmv] at hlt
+    exact ⟨hz, by rw [vA, hz]; exact hlt, by rw [vA, hz]⟩
+  · rename_i hlt
+    rw [ltWin_iff, hmv] at hlt
+    obtain ⟨w₁, w₂⟩ := subIntoK_spec z 0 (n + 1) m 0 n (by rw [hz]; lia) (by rw [hmv]; lia)
+    rw [hmv] at w₂
+    have e : vA (subIntoK z 0 (n + 1) m 0 n) = valAt z 0 (n + 1) - vA m := by
+      rw [vA, w₁.1, hz, w₂]
+    refine ⟨by rw [w₁.1, hz], by rw [e]; lia, ?_⟩
+    rw [e]
+    conv => rhs; rw [show valAt z 0 (n + 1) = valAt z 0 (n + 1) - vA m + vA m by lia]
+    rw [Nat.add_mod_right]
+
+/-- The three limbs of `r` over the three limbs of `x`. -/
+@[inline] public def write3 (x : A) (r : L × L × L) (hx : LA.size x = 3) : A :=
+  R.uset (R.uset (R.uset x 0 r.1 (by rw [hx]; decide)) 1 r.2.1
+    (by rw [R.size_uset, hx]; simp)) 2 r.2.2 (by rw [R.size_uset, R.size_uset, hx]; simp)
+
+omit F in
+theorem write3_spec (x : A) (r : L × L × L) (hx : LA.size x = 3) :
+    LA.size (write3 x r hx) = 3 ∧ valAt (write3 x r hx) 0 3 =
+      LA.val r.1 + 2 ^ LA.w * LA.val r.2.1 + 2 ^ LA.w * 2 ^ LA.w * LA.val r.2.2 := by
+  have hs : LA.size (write3 x r hx) = 3 := by
+    rw [write3, R.size_uset, R.size_uset, R.size_uset, hx]
+  refine ⟨hs, ?_⟩
+  rw [valAt_succ, valAt_succ, valAt_one, write3]
+  simp [R.get_uset]
+  grind
+
+/-- Whether the three limbs `r` are below the two limbs `m0`, `m1`. -/
+@[inline, expose] public def lt3 (r : L × L × L) (m0 m1 : L) : Bool :=
+  R.eqB r.2.2 R.zero && (R.ltB r.2.1 m1 || (R.eqB r.2.1 m1 && R.ltB r.1 m0))
+
+omit F in
+theorem lt3_iff (r : L × L × L) (m0 m1 : L) :
+    lt3 (A := A) r m0 m1 = true ↔ LA.val r.1 + 2 ^ LA.w * LA.val r.2.1 +
+      2 ^ LA.w * 2 ^ LA.w * LA.val r.2.2 < LA.val m0 + 2 ^ LA.w * LA.val m1 := by
+  simp only [lt3, Bool.and_eq_true, Bool.or_eq_true, R.eqB_iff, R.ltB_iff, R.val_zero]
+  have hr0 := LA.val_lt r.1
+  have hr1 := LA.val_lt r.2.1
+  have hm0 := LA.val_lt m0
+  have hm1 := LA.val_lt m1
+  generalize LA.val r.1 = r0 at *
+  generalize LA.val r.2.1 = r1 at *
+  generalize LA.val r.2.2 = r2 at *
+  generalize LA.val m0 = m0' at *
+  generalize LA.val m1 = m1' at *
+  generalize 2 ^ LA.w = B at *
+  have hM : m0' + B * m1' < B * B := by
+    have : B * m1' + B ≤ B * B := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hm1
+    lia
+  constructor
+  · rintro ⟨rfl, h | ⟨rfl, h⟩⟩
+    · have : B * r1 + B ≤ B * m1' := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ h
+      lia
+    · lia
+  · intro h
+    have hr2 : r2 = 0 := by
+      rcases Nat.eq_zero_or_pos r2 with h' | h'
+      · exact h'
+      · have : B * B ≤ B * B * r2 := Nat.le_mul_of_pos_right _ h'
+        lia
+    subst hr2
+    refine ⟨rfl, ?_⟩
+    rcases Nat.lt_trichotomy r1 m1' with h₁ | h₁ | h₁
+    · exact .inl h₁
+    · subst h₁; right; refine ⟨rfl, by lia⟩
+    · have : B * m1' + B ≤ B * r1 := by rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ h₁
+      lia
+
+/-- Montgomery's product of the two-limb residues `x` and `y`, of three limbs, over `x`. -/
+@[inline] public def montMul2 (m : A) (minv : L) (x y : A) (hx : LA.size x = 3) : A :=
+  let r := mont2 (A := A) (LA.get m 0) (LA.get m 1) minv (LA.get x 0) (LA.get x 1)
+    (LA.get y 0) (LA.get y 1)
+  let z := write3 x r hx
+  if lt3 (A := A) r (LA.get m 0) (LA.get m 1) then z else subIntoK z 0 3 m 0 2
+
+omit R F in
+private theorem val3 (x : A) (hx : LA.size x = 3) :
+    vA x = LA.val (LA.get x 0) + 2 ^ LA.w * LA.val (LA.get x 1) +
+      2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get x 2) := by
+  rw [vA, hx, valAt_succ, valAt_succ, valAt_one]; grind
+
+omit R F in
+private theorem val2 (x : A) (hx : LA.size x = 2) :
+    vA x = LA.val (LA.get x 0) + 2 ^ LA.w * LA.val (LA.get x 1) := by
+  rw [vA, hx, valAt_succ, valAt_one]
+
+omit R F in
+/-- A residue of three limbs below `m < 2^(2w)` has its top limb zero. -/
+private theorem low3 (x : A) (hx : LA.size x = 3) (h : vA x < 2 ^ LA.w * 2 ^ LA.w) :
+    vA x = LA.val (LA.get x 0) + 2 ^ LA.w * LA.val (LA.get x 1) := by
+  have e := val3 x hx
+  have : LA.val (LA.get x 2) = 0 := by
+    rcases Nat.eq_zero_or_pos (LA.val (LA.get x 2)) with h' | h'
+    · exact h'
+    · have : 2 ^ LA.w * 2 ^ LA.w ≤ 2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get x 2) :=
+        Nat.le_mul_of_pos_right _ h'
+      lia
+  rw [e, this, Nat.mul_zero, Nat.add_zero]
+
+theorem montMul2_spec (m : A) (minv : L) (x y : A) (hx : LA.size x = 3) (hy : LA.size y = 3)
+    (hm : LA.size m = 2) (hinv : (LA.val (LA.get m 0) * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (hxm : vA x < vA m) (hym : vA y < vA m) :
+    vA (montMul2 m minv x y hx) < vA m ∧
+      vA (montMul2 m minv x y hx) * (2 ^ LA.w * 2 ^ LA.w) % vA m = vA x * vA y % vA m := by
+  have hB : ∀ a b : L, LA.val a + 2 ^ LA.w * LA.val b < 2 ^ LA.w * 2 ^ LA.w := by
+    intro a b
+    have h₁ := LA.val_lt a
+    have h₂ : 2 ^ LA.w * LA.val b + 2 ^ LA.w ≤ 2 ^ LA.w * 2 ^ LA.w := by
+      rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ (LA.val_lt b)
+    lia
+  have hMB : vA m < 2 ^ LA.w * 2 ^ LA.w := by rw [val2 m hm]; exact hB _ _
+  have hxv := low3 x hx (by lia)
+  have hyv := low3 y hy (by lia)
+  obtain ⟨Q, hQ, hr⟩ := mont2_spec (A := A) (LA.get m 0) (LA.get m 1) minv (LA.get x 0)
+    (LA.get x 1) (LA.get y 0) (LA.get y 1) hinv
+  rw [← hxv, ← hyv, ← val2 m hm] at hr
+  unfold montMul2
+  dsimp only
+  generalize mont2 (A := A) (LA.get m 0) (LA.get m 1) minv (LA.get x 0) (LA.get x 1)
+    (LA.get y 0) (LA.get y 1) = r at hr
+  obtain ⟨hzs, hzv⟩ := write3_spec x r hx
+  generalize write3 x r hx = z at hzs hzv
+  have heq : (if lt3 (A := A) r (LA.get m 0) (LA.get m 1) then z else subIntoK z 0 3 m 0 2) =
+      fixW m 2 z := by
+    unfold fixW
+    have : lt3 (A := A) r (LA.get m 0) (LA.get m 1) = ltWin z 0 (2 + 1) m 0 2 := by
+      rw [Bool.eq_iff_iff, lt3_iff, ltWin_iff, show 2 + 1 = 3 from rfl, hzv, ← val2 m hm, vA, hm]
+    rw [this]
+  rw [heq]
+  rw [← hzv] at hr
+  have hV : valAt z 0 (2 + 1) < 2 * vA m := by
+    have h₁ : vA x * vA y ≤ vA m * vA m :=
+      Nat.mul_le_mul (Nat.le_of_lt hxm) (Nat.le_of_lt hym)
+    have h₂ : vA m * vA m < vA m * (2 ^ LA.w * 2 ^ LA.w) := Nat.mul_lt_mul_of_pos_left hMB (by lia)
+    have h₃ : Q * vA m ≤ (2 ^ LA.w * 2 ^ LA.w) * vA m := Nat.mul_le_mul_right _ (Nat.le_of_lt hQ)
+    have : 2 ^ LA.w * 2 ^ LA.w * valAt z 0 3 < 2 ^ LA.w * 2 ^ LA.w * (2 * vA m) := by
+      rw [hr]; grind
+    exact Nat.lt_of_mul_lt_mul_left this
+  obtain ⟨f₁, f₂, f₃⟩ := fixW_spec m 2 z hm hzs hV
+  refine ⟨f₂, ?_⟩
+  rw [Nat.mul_mod, f₃, ← Nat.mul_mod, Nat.mul_comm, hr, Nat.add_mul_mod_self_right]
+
+/-! ## Montgomery's multiplication in place
+
+Residues of `n + 1` limbs, below `m`: a product into `2 n` zeros, the rows of `redcF` on it, and
+the sum of its halves written over the first operand, less `m` when it is not below it. Only the
+product allocates.
+-/
+
+private theorem toNat_toUSize'' {n : Nat} (h : n < 4294967295) : n.toUSize.toNat = n := by
+  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by have := USize.size_eq; omega)]
+
+/-- The end of a product `t` of `2 n` limbs, in the `n + 1` limbs of `x`. -/
+@[specialize] public def montFinW (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
+    (x t : A) : A :=
+  let t := redcRows m n minv hm t 0 n
+  let z := if h : LA.size x = n + 1 ∧ n < 4294967295 then
+      R.uset x n.toUSize R.zero (by rw [toNat_toUSize'' h.2, h.1]; lia)
+    else R.zeros (n + 1)
+  let z := sumK z t n n t 0 n
+  if ltWin z 0 (n + 1) m 0 n then z else subIntoK z 0 (n + 1) m 0 n
+
+theorem montFinW_spec (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
+    (hmn : LA.size m = n) (hn2 : 2 * n < 4294967295)
+    (hinv : (LA.val (LA.get m 0) * LA.val minv + 1) % 2 ^ LA.w = 0) (x t : A)
+    (hts : LA.size t = 2 * n) (ht : valAt t 0 (2 * n) < vA m * 2 ^ (LA.w * n)) :
+    LA.size (montFinW m n minv hm x t) = n + 1 ∧
+      valAt (montFinW m n minv hm x t) 0 (n + 1) < vA m ∧
+      valAt (montFinW m n minv hm x t) 0 (n + 1) * 2 ^ (LA.w * n) % vA m =
+        valAt t 0 (2 * n) % vA m := by
+  have hmv : valAt m 0 n = vA m := by rw [vA, hmn]
+  have hMB : vA m < 2 ^ (LA.w * n) := by rw [← hmv]; exact valAt_lt m 0 n
+  obtain ⟨l₁, Q, hQ, hV⟩ := redcRows_spec m n minv hm hmn hn2 hinv _ ht n 0 t (by lia) hts
+    ⟨0, by rw [Nat.mul_zero, Nat.pow_zero]; exact Nat.one_pos, by
+      rw [Nat.mul_zero, Nat.pow_zero, Nat.one_mul, Nat.sub_zero, valAt_zero, Nat.mul_zero,
+        Nat.zero_mul]⟩
+  unfold montFinW
+  dsimp only
+  generalize redcRows m n minv hm t 0 n = d at l₁ hV
+  generalize hX : valAt d n n = X at hV
+  generalize hY : valAt d 0 n = Y at hV
+  have hXY : X + Y < 2 * vA m := by
+    have : Q * vA m ≤ vA m * 2 ^ (LA.w * n) := by
+      rw [Nat.mul_comm Q]; exact Nat.mul_le_mul_left _ (Nat.le_of_lt hQ)
+    have : 2 ^ (LA.w * n) * (X + Y) < 2 ^ (LA.w * n) * (2 * vA m) := by
+      rw [hV]; grind
+    exact Nat.lt_of_mul_lt_mul_left this
+  -- The limbs of the sum: `n + 1`, the top one zero.
+  have hz : ∀ z : A, LA.size z = n + 1 → LA.val (LA.get z n) = 0 →
+      LA.size (sumK z d n n d 0 n) = n + 1 ∧ valAt (sumK z d n n d 0 n) 0 (n + 1) = X + Y := by
+    intro z h₁ h₂
+    have := sumK_spec z d n n d 0 n (Nat.le_refl _) h₁ h₂
+    rwa [hX, hY] at this
+  obtain ⟨s₁, s₂⟩ : LA.size (sumK (if h : LA.size x = n + 1 ∧ n < 4294967295 then
+      R.uset x n.toUSize R.zero (by rw [toNat_toUSize'' h.2, h.1]; lia)
+    else R.zeros (n + 1)) d n n d 0 n) = n + 1 ∧ valAt (sumK (if h : LA.size x = n + 1 ∧
+      n < 4294967295 then R.uset x n.toUSize R.zero (by rw [toNat_toUSize'' h.2, h.1]; lia)
+    else R.zeros (n + 1)) d n n d 0 n) 0 (n + 1) = X + Y := by
+    split
+    · rename_i h
+      apply hz
+      · rw [R.size_uset, h.1]
+      · rw [R.get_uset, ite_eq_left (toNat_toUSize'' h.2), R.val_zero]
+    · exact hz _ (R.size_zeros _) (R.val_get_zeros _ _)
+  generalize sumK _ d n n d 0 n = z at s₁ s₂
+  have hcong : (X + Y) * 2 ^ (LA.w * n) % vA m = valAt t 0 (2 * n) % vA m := by
+    rw [Nat.mul_comm, hV, Nat.add_mul_mod_self_right]
+  split
+  · rename_i hlt
+    rw [ltWin_iff, s₂, hmv] at hlt
+    exact ⟨s₁, by rw [s₂]; exact hlt, by rw [s₂]; exact hcong⟩
+  · rename_i hlt
+    rw [ltWin_iff, s₂, hmv] at hlt
+    obtain ⟨w₁, w₂⟩ := subIntoK_spec z 0 (n + 1) m 0 n (by rw [s₁]; lia) (by rw [s₂, hmv]; lia)
+    rw [s₂, hmv] at w₂
+    refine ⟨by rw [w₁.1, s₁], by rw [w₂]; lia, ?_⟩
+    rw [w₂, ← hcong, Nat.sub_mul]
+    conv => rhs; rw [show (X + Y) * 2 ^ (LA.w * n) =
+      ((X + Y) * 2 ^ (LA.w * n) - vA m * 2 ^ (LA.w * n)) + 2 ^ (LA.w * n) * vA m by
+        have : vA m * 2 ^ (LA.w * n) ≤ (X + Y) * 2 ^ (LA.w * n) :=
+          Nat.mul_le_mul_right _ (by lia)
+        rw [Nat.mul_comm (2 ^ _)]; lia]
+    rw [Nat.add_mul_mod_self_right]
+
 variable [TB : Toom.ToomBase A L] [N : NttOps A L]
 
+/-- The reduction of `redcF` modulo `m` for `opsA`, for a checked `minv`, with `R = 2^(w n)`. -/
+@[specialize] public def redcOf (k : Nat) (O : ArrayOps A) (cfg : Dispatch.MulConfig)
+    (div : A → A → A × A)
+    (hdiv : ∀ x y, vA y ≠ 0 → vA (div x y).1 = vA x / vA y ∧ vA (div x y).2 = vA x % vA y)
+    (m : A) (minv : L) (h : redcOK A (LA.get m 0) minv = true) : (opsA k O cfg div hdiv).Redc m where
+  redc := redcF m (LA.size m) minv
+  n := LA.size m
+  lt := by
+    show vA m < (2 ^ LA.w) ^ LA.size m
+    rw [← Nat.pow_mul]; exact valAt_lt ..
+  spec := fun t ht => by
+    have e : (opsA k O cfg div hdiv).B ^ LA.size m = 2 ^ (LA.w * LA.size m) := by
+      show (2 ^ LA.w) ^ LA.size m = _
+      rw [Nat.pow_mul]
+    rw [e] at ht ⊢
+    exact redcF_spec m _ minv rfl h t ht
+
 /--
-Montgomery's reduction modulo `m` for `opsA`, by `redcW` with `R = 2^(w n)` for the `n` limbs of
+Montgomery's reduction modulo `m` for `opsA`, by `redcF` with `R = 2^(w n)` for the `n` limbs of
 `m`, when `m` is odd (`redcOK` of `negInvL`); none otherwise.
 -/
-@[specialize] public def redcA (k : Nat) (O : ArrayOps A) (cfg : Dispatch.MulConfig) (div : A → A → A × A)
+@[specialize] public def redcA (k : Nat) (O : ArrayOps A) (cfg : Dispatch.MulConfig)
+    (div : A → A → A × A)
     (hdiv : ∀ x y, vA y ≠ 0 → vA (div x y).1 = vA x / vA y ∧ vA (div x y).2 = vA x % vA y)
     (m : A) : Option ((opsA k O cfg div hdiv).Redc m) :=
   let minv := negInvL A (LA.get m 0)
+  if h : redcOK A (LA.get m 0) minv = true then some (redcOf k O cfg div hdiv m minv h)
+  else none
+
+end MPN.WordArray
+
+namespace MPN.WordArray
+
+open LimbArray
+
+variable {A L : Type} [LA : LimbArray A L] [R : WordArray A L] [F : WordFolds A L]
+variable [TB : Toom.ToomBase A L] [N : NttOps A L]
+
+/-- Montgomery's product of the low `n` limbs of `x` and `y`, over `x`. -/
+@[specialize] public def montMulW (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
+    (x y : A) : A :=
+  montFinW m n minv hm x (TB.mulBase (R.zeros (2 * n)) 0 x 0 n y 0 n)
+
+/-- Montgomery's square of the low `n` limbs of `x`, over `x`. -/
+@[specialize] public def montSqrW (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
+    (x : A) : A :=
+  montFinW m n minv hm x (TB.sqrBase (R.zeros (2 * n)) 0 x 0 n)
+
+omit R F TB N in
+/-- A value of `n + 1` limbs below `2^(w n)` is in its low `n` limbs. -/
+private theorem low_eq (x : A) (n : Nat) (hs : LA.size x = n + 1) (h : vA x < 2 ^ (LA.w * n)) :
+    valAt x 0 n = vA x := by
+  have e : vA x = valAt x 0 n + 2 ^ (LA.w * n) * valAt x n 1 := by
+    rw [vA, hs, valAt_add, Nat.zero_add]
+  have : valAt x n 1 = 0 := by
+    rcases Nat.eq_zero_or_pos (valAt x n 1) with h' | h'
+    · exact h'
+    · have : 2 ^ (LA.w * n) ≤ 2 ^ (LA.w * n) * valAt x n 1 := Nat.le_mul_of_pos_right _ h'
+      lia
+  rw [e, this, Nat.mul_zero, Nat.add_zero]
+
+omit F TB N in
+/-- A product into `2 n` zeros by `TB`: `2 n` limbs and the product of the low `n` limbs. -/
+private theorem prodW (p : A) (x y : A) (n : Nat)
+    (hp : Toom.Writes p (R.zeros (2 * n)) 0 (n + n) ∧ valAt p 0 (n + n) = valAt x 0 n * valAt y 0 n) :
+    LA.size p = 2 * n ∧ valAt p 0 (2 * n) = valAt x 0 n * valAt y 0 n := by
+  refine ⟨by rw [hp.1.1, R.size_zeros], by rw [show 2 * n = n + n by lia]; exact hp.2⟩
+
+omit TB N in
+theorem montW_spec (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
+    (hmn : LA.size m = n) (hn2 : 2 * n < 4294967295)
+    (hinv : (LA.val (LA.get m 0) * LA.val minv + 1) % 2 ^ LA.w = 0) (x y t : A)
+    (hx : LA.size x = n + 1) (hy : LA.size y = n + 1) (hxm : vA x < vA m) (hym : vA y < vA m)
+    (ht : LA.size t = 2 * n ∧ valAt t 0 (2 * n) = valAt x 0 n * valAt y 0 n) :
+    vA (montFinW m n minv hm x t) < vA m ∧
+      vA (montFinW m n minv hm x t) * 2 ^ (LA.w * n) % vA m = vA x * vA y % vA m := by
+  have hmv : valAt m 0 n = vA m := by rw [vA, hmn]
+  have hMB : vA m < 2 ^ (LA.w * n) := by rw [← hmv]; exact valAt_lt m 0 n
+  rw [low_eq x n hx (by lia), low_eq y n hy (by lia)] at ht
+  have hT : valAt t 0 (2 * n) < vA m * 2 ^ (LA.w * n) := by
+    rw [ht.2]
+    exact Nat.lt_of_lt_of_le (Nat.mul_lt_mul_of_lt_of_le hxm (Nat.le_of_lt hym) (by lia))
+      (Nat.mul_le_mul_left _ (Nat.le_of_lt hMB))
+  obtain ⟨f₁, f₂, f₃⟩ := montFinW_spec m n minv hm hmn hn2 hinv x t ht.1 hT
+  have e : vA (montFinW m n minv hm x t) = valAt (montFinW m n minv hm x t) 0 (n + 1) := by
+    rw [vA, f₁]
+  rw [e, f₃, ht.2]
+  exact ⟨f₂, rfl⟩
+
+/--
+Montgomery's multiplication modulo an odd `m` for `opsA`; none for an even `m`. Below `lim` limbs,
+on residues of `n + 1` limbs in place (`montMulW`, `montSqrW`); otherwise, and for operands of
+another size, by `redcOf`.
+-/
+@[specialize] public def montA (k : Nat) (O : ArrayOps A) (cfg : Dispatch.MulConfig)
+    (div : A → A → A × A)
+    (hdiv : ∀ x y, vA y ≠ 0 → vA (div x y).1 = vA x / vA y ∧ vA (div x y).2 = vA x % vA y)
+    (lim : Nat) (m : A) : Option ((opsA k O cfg div hdiv).MontMul m) :=
+  let n := LA.size m
+  let minv := negInvL A (LA.get m 0)
   if h : redcOK A (LA.get m 0) minv = true then
-    some {
-      redc := redcF m (LA.size m) minv
-      n := LA.size m
-      lt := by
-        show vA m < (2 ^ LA.w) ^ LA.size m
-        rw [← Nat.pow_mul]; exact valAt_lt ..
-      spec := fun t ht => by
-        have e : (opsA k O cfg div hdiv).B ^ LA.size m = 2 ^ (LA.w * LA.size m) := by
-          show (2 ^ LA.w) ^ LA.size m = _
-          rw [Nat.pow_mul]
-        rw [e] at ht ⊢
-        exact redcF_spec m _ minv rfl h t ht }
+    let fb := NatOps.Redc.toMont (opsA k O cfg div hdiv) (redcOf k O cfg div hdiv m minv h)
+    if hw : n < lim ∧ winOK m 0 n = true ∧ 2 * n < 4294967295 then
+      have hinv : (LA.val (LA.get m 0) * LA.val minv + 1) % 2 ^ LA.w = 0 := by
+        simp only [redcOK, beq_iff_eq, R.val_add, R.val_mul, R.val_one] at h
+        rwa [Nat.mod_add_mod] at h
+      have eB : (opsA k O cfg div hdiv).B ^ n = 2 ^ (LA.w * n) := by
+        show (2 ^ LA.w) ^ n = _
+        rw [Nat.pow_mul]
+      some {
+        n := n
+        mul := fun x y => if h2 : n = 2 ∧ LA.size x = 3 ∧ LA.size y = 3 then
+            montMul2 m minv x y h2.2.1
+          else if LA.size x = n + 1 ∧ LA.size y = n + 1 then montMulW m n minv hw.2.1 x y
+          else fb.mul x y
+        sqr := fun x => if h2 : n = 2 ∧ LA.size x = 3 then montMul2 m minv x x h2.2
+          else if LA.size x = n + 1 then montSqrW m n minv hw.2.1 x else fb.sqr x
+        toM := fun x => addIntoK (R.zeros (n + 1)) 0 (n + 1) (fb.toM x) 0 (LA.size (fb.toM x))
+        mul_spec := fun x y hx hy => by
+          split
+          · rename_i h2
+            have e2 : (opsA k O cfg div hdiv).B ^ n = 2 ^ LA.w * 2 ^ LA.w := by
+              show (2 ^ LA.w) ^ n = _; rw [h2.1, Nat.pow_two]
+            rw [e2]
+            exact montMul2_spec m minv x y h2.2.1 h2.2.2 h2.1 hinv hx hy
+          split
+          · rename_i hs
+            rw [eB]
+            exact montW_spec m n minv hw.2.1 rfl hw.2.2 hinv x y _ hs.1 hs.2 hx hy
+              (prodW _ x y n (TB.mulBase_spec _ 0 x 0 n y 0 n (by rw [R.size_zeros]; lia)))
+          · exact fb.mul_spec x y hx hy
+        sqr_spec := fun x hx => by
+          split
+          · rename_i h2
+            have e2 : (opsA k O cfg div hdiv).B ^ n = 2 ^ LA.w * 2 ^ LA.w := by
+              show (2 ^ LA.w) ^ n = _; rw [h2.1, Nat.pow_two]
+            rw [e2]
+            exact montMul2_spec m minv x x h2.2 h2.2 h2.1 hinv hx hx
+          split
+          · rename_i hs
+            rw [eB]
+            exact montW_spec m n minv hw.2.1 rfl hw.2.2 hinv x x _ hs hs hx hx
+              (prodW _ x x n (TB.sqrBase_spec _ 0 x 0 n (by rw [R.size_zeros]; lia)))
+          · exact fb.sqr_spec x hx
+        toM_spec := fun x hm => by
+          have ⟨t₁, t₂⟩ := fb.toM_spec x hm
+          have hz : valAt (R.zeros (n + 1)) 0 (n + 1) = 0 :=
+            valAt_eq_zero _ fun i _ _ => R.val_get_zeros _ _
+          have hMB : vA m < 2 ^ (LA.w * n) := by
+            have := valAt_lt m 0 n; rwa [← vA] at this
+          have hfit : vA (fb.toM x) < 2 ^ (LA.w * (n + 1)) := by
+            have : 2 ^ (LA.w * n) ≤ 2 ^ (LA.w * (n + 1)) :=
+              Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ (by lia))
+            change vA (fb.toM x) < vA m at t₁; lia
+          obtain ⟨w₁, w₂⟩ := addIntoK_spec (R.zeros (n + 1)) 0 (n + 1) (fb.toM x) 0
+            (LA.size (fb.toM x)) (by rw [R.size_zeros]; lia) (by rw [hz, Nat.zero_add]; exact hfit)
+          rw [hz, Nat.zero_add] at w₂
+          have e : vA (addIntoK (R.zeros (n + 1)) 0 (n + 1) (fb.toM x) 0
+              (LA.size (fb.toM x))) = vA (fb.toM x) := by
+            rw [vA, w₁.1, R.size_zeros, w₂]
+          change vA _ < vA m ∧ vA _ % vA m = _
+          rw [e]; exact ⟨t₁, t₂⟩ }
+    else some fb
   else none
 
 end MPN.WordArray
