@@ -92,8 +92,9 @@ On a shared cloud x86-64 core (noisy), time of one call against GMP 6.3's:
 
 `mpz_powm` with operands of the modulus's size takes 1 µs against 0.4 µs at 64 bits, 60–80 µs
 against 2 µs at 128 bits, 1.2 ms against 0.3 ms at 1024 bits, 5 ms against 2.5 ms at 2048 bits
-and 28 ms against 16–21 ms at 4096 bits; it reduces by division where GMP uses Montgomery's
-reduction. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. `mpq_add` of operands with
+and 28 ms against 16–21 ms at 4096 bits (timings on a noisy cloud machine). Odd moduli use
+Montgomery's reduction, as GMP does, but that saves only 7–9% over division here: the rest of the
+gap is in the inner multiply-add loops. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. `mpq_add` of operands with
 numerators and denominators of 64, 1024 and 4096 bits takes 0.4, 11 and 61 µs against 0.13, 3.7
 and 21 µs, `mpq_mul` 0.4, 18 and 107 µs against 0.18, 7 and 47 µs. Small numbers pay for an
 allocation per result and the shim's calls.
