@@ -56,6 +56,39 @@ end
   (MPN.GInt.gcd (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toNat == a.gcd b &&
     (MPN.GInt.lcm (MPN.Int.ofInt a) (MPN.Int.ofInt b)).toNat == a.lcm b
 
+/--
+`gcdExt` on `I` gives `g = gcd(a, b)` and `s a + t b = g`, with `s` normalized like GMP's
+`mpz_gcdext`: `2 |s| g ≤ |b|` unless `b = 0`, where `s = sgn a`.
+-/
+def checkGcdExt {I : Type} (ofInt : Int → I) (toInt : I → Int) (gcdExt : I → I → Nat × I × I)
+    (a b : Int) : Bool :=
+  let r := gcdExt (ofInt a) (ofInt b)
+  let s := toInt r.2.1
+  let t := toInt r.2.2
+  r.1 == a.gcd b && s * a + t * b == (r.1 : Int) &&
+    (if b == 0 then a == 0 || s == a.sign else 2 * s.natAbs * r.1 ≤ b.natAbs)
+
+/-- Pairs of several hundred limbs, above the half-gcd threshold: consecutive Fibonacci numbers,
+the slowest case of Euclid's algorithm, and numbers with a large common factor. -/
+def bigPairs : List (Int × Int) :=
+  let fib : Nat → Nat × Nat := fun n => n.fold (fun _ _ p => (p.2, p.1 + p.2)) (0, 1)
+  let f := fib 30000
+  let c : Int := 3 ^ 4000 + 1
+  [(f.1, f.2), (-(f.2 : Int), f.1), (c * (7 ^ 5000 + 2), -c * (5 ^ 6000 + 3)),
+    ((2 : Int) ^ 25000 - 1, 3 ^ 15000), (c * 12345, c)]
+
+#guard ints.all fun a => ints.all fun b =>
+  checkGcdExt MPN.Int.ofInt (·.toInt) (fun x y => let r := MPN.GInt.gcdExt x y; (r.1.toNat, r.2))
+    a b
+#guard ints.all fun a => ints.all fun b =>
+  checkGcdExt MPN.W32.Int.ofInt (·.toInt)
+    (fun x y => let r := MPN.GInt.gcdExt x y; (r.1.toNat, r.2)) a b
+#guard bigPairs.all fun (a, b) =>
+  checkGcdExt MPN.Int.ofInt (·.toInt) (fun x y => let r := MPN.GInt.gcdExt x y; (r.1.toNat, r.2))
+    a b &&
+  checkGcdExt MPN.W32.Int.ofInt (·.toInt)
+    (fun x y => let r := MPN.GInt.gcdExt x y; (r.1.toNat, r.2)) a b
+
 /-- Rational numbers from quotients of `ints`, with a nonzero denominator. -/
 def rats : List Rat :=
   let small : List Int := [0, 1, -1, 2, -3, 7, 2 ^ 64 + 1, -(2 ^ 64), 3 ^ 50, -(5 ^ 40), 2 ^ 130]

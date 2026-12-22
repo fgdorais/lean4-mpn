@@ -52,6 +52,14 @@ public class GcdLimbs (A : Type) [C : NatLimbs A] where
   /-- One reduction of `x ≥ y` by half-gcd. -/
   hgcd : GNat A → GNat A → GNat A × GNat A
   gcd_hgcd : ∀ x y, Nat.gcd (hgcd x y).1.toNat (hgcd x y).2.toNat = Nat.gcd x.toNat y.toNat
+  /--
+  The extended greatest common divisor: `(g, s, neg)` with `g = gcd(x, y)` and `±s x ≡ g (mod y)`,
+  the sign `-` when `neg`.
+  -/
+  gcdExt : GNat A → GNat A → GNat A × GNat A × Bool
+  gcdExt_spec : ∀ x y, (gcdExt x y).1.toNat = Nat.gcd x.toNat y.toNat ∧
+    ((y.toNat : Int) ∣ ((gcdExt x y).1.toNat : Int) -
+      (if (gcdExt x y).2.2 then -1 else 1) * (gcdExt x y).2.1.toNat * x.toNat)
   /-- The size of a number, in limbs. -/
   size : GNat A → Nat
   /-- The size of the smaller number from which `gcd` reduces by half-gcd. -/

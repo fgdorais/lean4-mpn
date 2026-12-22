@@ -649,6 +649,99 @@ variable [GcdLimbs A]
 
 end Gcd
 
+/-- Bezout's identity from a cofactor `S` of `X` modulo `|Y| / G`, with `t` by exact division. -/
+private theorem bezout_of_cong (X Y S₀ S : Int) (G : Nat) (hG : G = Nat.gcd X.natAbs Y.natAbs)
+    (hd : (Y.natAbs : Int) ∣ G - S₀ * X)
+    (hS : ∃ k : Int, S = S₀ + k * ((Y.natAbs / G : Nat) : Int)) :
+    S * X + (G - S * X).tdiv Y * Y = G := by
+  obtain ⟨k, hk⟩ := hS
+  -- `|Y| / G * X = |Y| * (X / G)`, as `G` divides both.
+  obtain ⟨u, hu⟩ : (G : Int) ∣ X := by
+    rw [hG]; exact Int.ofNat_dvd_left.2 (Nat.gcd_dvd_left _ _)
+  have hGY : Y.natAbs / G * G = Y.natAbs := by
+    rw [hG]; exact Nat.div_mul_cancel (Nat.gcd_dvd_right _ _)
+  have hBX : ((Y.natAbs / G : Nat) : Int) * X = Y.natAbs * u := by
+    rw [hu, ← Int.mul_assoc, ← Int.natCast_mul, hGY]
+  have hd' : (Y.natAbs : Int) ∣ G - S * X := by
+    have : (G : Int) - S * X = (G - S₀ * X) + Y.natAbs * (-(k * u)) := by
+      rw [hk, Int.add_mul, Int.mul_assoc, hBX]; grind
+    rw [this]
+    exact Int.dvd_add hd (Int.dvd_mul_right _ _)
+  have hY : Y ∣ G - S * X := Int.natAbs_dvd.1 hd'
+  rw [Int.tdiv_mul_cancel hY]
+  grind
+
+section GcdExt
+
+variable [G : GcdLimbs A]
+
+/--
+`(g, s, t)` with `g = gcd(x, y)` and `s x + t y = g`, normalized like GMP's `mpz_gcdext`: `s` in
+`(-|y| / 2g, |y| / 2g]`, `-1` rather than `1` at the top when `|y| = 2g` and `x < 0`, and `t` from
+it; `(0, 0, 0)` for `x = y = 0`.
+-/
+@[expose, specialize] public def gcdExt (x y : GInt A) : GNat A × GInt A × GInt A :=
+  let r := G.gcdExt x.natAbs y.natAbs
+  let g := r.1
+  if g.isZero then (g, nonneg g, nonneg g)
+  else
+    let s₀ := ofSign (r.2.2 != x.isNeg) r.2.1
+    let B : GInt A := nonneg (GNat.div y.natAbs g)
+    let s₁ := emod s₀ B
+    let s₂ := add s₁ s₁
+    let s := bif blt B s₂ || (!blt s₂ B && x.isNeg) then sub s₁ B else s₁
+    (g, s, tdiv (sub (nonneg g) (mul s x)) y)
+
+omit G in
+private theorem toInt_ofSign_mul (n : Bool) (m : GNat A) (x : GInt A) :
+    (ofSign (n != x.isNeg) m).toInt * x.toInt =
+      (if n then -1 else 1) * (m.toNat : Int) * (x.toInt.natAbs : Int) := by
+  rw [toInt_ofSign, ← toNat_natAbs, toInt_eq_signed x]
+  cases n <;> cases x.isNeg <;> simp [signed] <;> grind
+
+public theorem gcdExt_spec (x y : GInt A) :
+    (gcdExt x y).1.toNat = x.toInt.gcd y.toInt ∧
+      (gcdExt x y).2.1.toInt * x.toInt + (gcdExt x y).2.2.toInt * y.toInt =
+        (gcdExt x y).1.toNat := by
+  obtain ⟨hg, hd⟩ := G.gcdExt_spec x.natAbs y.natAbs
+  rw [toNat_natAbs, toNat_natAbs] at hg hd
+  unfold gcdExt
+  generalize G.gcdExt x.natAbs y.natAbs = r at hg hd
+  obtain ⟨g, m, n⟩ := r
+  dsimp only at hg hd ⊢
+  have hgcd : g.toNat = x.toInt.gcd y.toInt := hg
+  split
+  · rename_i h0
+    have : g.toNat = 0 := (GNat.isZero_iff g).1 h0
+    refine ⟨hgcd, ?_⟩
+    simp [toInt_nonneg, this]
+  · rename_i h0
+    have hG0 : g.toNat ≠ 0 := fun e => h0 ((GNat.isZero_iff g).2 e)
+    refine ⟨hgcd, ?_⟩
+    rw [toInt_tdiv, toInt_sub, toInt_mul, toInt_nonneg]
+    apply bezout_of_cong x.toInt y.toInt ((ofSign (n != x.isNeg) m).toInt) _ g.toNat hg
+    · rw [toInt_ofSign_mul]; exact hd
+    · -- `s ≡ s₀ (mod B)`.
+      have hB : (nonneg (GNat.div y.natAbs g) : GInt A).toInt =
+          ((y.toInt.natAbs / g.toNat : Nat) : Int) := by
+        rw [toInt_nonneg, GNat.toNat_div, toNat_natAbs]
+      have h₁ : ∃ k : Int, (emod (ofSign (n != x.isNeg) m) (nonneg (GNat.div y.natAbs g))).toInt =
+          (ofSign (n != x.isNeg) m).toInt + k * ((y.toInt.natAbs / g.toNat : Nat) : Int) := by
+        refine ⟨-((ofSign (n != x.isNeg) m).toInt / ((y.toInt.natAbs / g.toNat : Nat) : Int)), ?_⟩
+        rw [toInt_emod, hB, Int.emod_def]
+        grind
+      obtain ⟨k, hk⟩ := h₁
+      dsimp only
+      rw [Bool.cond_eq_ite]
+      split
+      · refine ⟨k - 1, ?_⟩
+        rw [toInt_sub, hk, hB]
+        grind
+      · exact ⟨k, hk⟩
+
+end GcdExt
+
+
 /-! ## Decimal strings -/
 
 /-- The decimal digits, with `-` in front of a negative integer, like `Int.repr`. -/

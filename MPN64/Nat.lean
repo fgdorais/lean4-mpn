@@ -486,6 +486,16 @@ public theorem gcd_hgcd (x y : GNat UInt64Array) :
     Nat.gcd (hgcd x y).1.toNat (hgcd x y).2.toNat = Nat.gcd x.toNat y.toNat :=
   bridge64.gcd_hgcd baseW baseW_ok hgcdBase x y
 
+/-- The extended greatest common divisor on the limbs of `x` and `y` (`Bridge.gcdExt`). -/
+public def gcdExt (x y : GNat UInt64Array) : GNat UInt64Array × GNat UInt64Array × Bool :=
+  bridge64.gcdExt baseW hgcdBase x y
+
+public theorem gcdExt_spec (x y : GNat UInt64Array) :
+    (gcdExt x y).1.toNat = Nat.gcd x.toNat y.toNat ∧
+      ((y.toNat : Int) ∣ ((gcdExt x y).1.toNat : Int) -
+        (if (gcdExt x y).2.2 then -1 else 1) * (gcdExt x y).2.1.toNat * x.toNat) :=
+  bridge64.gcdExt_spec baseW baseW_ok hgcdBase x y
+
 /-- The high word of a number of at most two limbs. -/
 public def hi : GNat UInt64Array → UInt64
   | .small _ => 0
@@ -542,6 +552,8 @@ public instance gcdLimbs64 : GcdLimbs UInt64Array where
   gcd_lehmer := Limbs64.gcd_lehmer
   hgcd := Limbs64.hgcd
   gcd_hgcd := Limbs64.gcd_hgcd
+  gcdExt := Limbs64.gcdExt
+  gcdExt_spec := Limbs64.gcdExt_spec
   size := Limbs64.size
   half := config.gcdHalf
 

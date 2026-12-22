@@ -131,7 +131,9 @@ operation proved correct against `Int` and `Rat` through `toInt` and `toRat`, wh
 - `GInt` (`MPN.Integer`) is a sign and an `MPN.Nat` magnitude, nonzero when negative. It has
   `+`, `-`, `*`, `^`, the three divisions of `Int` (`/` and `%` as `Int.ediv` and `Int.emod`,
   `tdiv` and `tmod`, `fdiv` and `fmod`), GMP's rounding up (`cdiv` and `cmod`), comparison,
-  shifts, `gcd` and `lcm`, and `toString`. Helpers that only serve the proofs and algorithms are
+  shifts, `gcd`, `lcm`, the extended greatest common divisor `gcdExt` (GMP's `mpz_gcdext`, with
+  its normalization of the cofactors: half-gcd and Lehmer's steps, tracking one cofactor), and
+  `toString`. Helpers that only serve the proofs and algorithms are
   in `GInt.Internal` and `GRat.Internal`.
 - `GRat` (`MPN.Rational`) is a numerator and a positive denominator with no common factor, like
   `Rat`. It has `+`, `-`, `*`, `/`, `⁻¹`, `^` by natural numbers and integers, comparison,
