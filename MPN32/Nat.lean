@@ -1036,6 +1036,16 @@ public theorem gcd_hgcdNat (x y : MPN.W32.Nat) :
       _root_.Nat.gcd x.toNat y.toNat :=
   bridge32.gcd_hgcd _ (ops32.smallBase_ok steps32) hgcdBase x y
 
+/-- The extended greatest common divisor over `bridge32` (`Bridge.gcdExt`). -/
+public def gcdExtNat (x y : MPN.W32.Nat) : MPN.W32.Nat × MPN.W32.Nat × Bool :=
+  bridge32.gcdExt (ops32.smallBase steps32) hgcdBase x y
+
+public theorem gcdExtNat_spec (x y : MPN.W32.Nat) :
+    (gcdExtNat x y).1.toNat = _root_.Nat.gcd x.toNat y.toNat ∧
+      ((y.toNat : Int) ∣ ((gcdExtNat x y).1.toNat : Int) -
+        (if (gcdExtNat x y).2.2 then -1 else 1) * (gcdExtNat x y).2.1.toNat * x.toNat) :=
+  bridge32.gcdExt_spec _ (ops32.smallBase_ok steps32) hgcdBase x y
+
 /-- Lehmer's step on the limbs of `x ≥ y` (`Bridge.lehmer`). -/
 public def lehmer (x y : MPN.W32.Nat) : Option (MPN.W32.Nat × MPN.W32.Nat) :=
   Bridge.lehmer (fun a h => ofLimbs a h) x y
@@ -1064,6 +1074,8 @@ public instance gcdLimbs32 : GcdLimbs UInt32Array where
   gcd_lehmer := gcd_lehmer
   hgcd := hgcdNat
   gcd_hgcd := gcd_hgcdNat
+  gcdExt := gcdExtNat
+  gcdExt_spec := gcdExtNat_spec
   size := sizeL
   half := config.gcdHalf
 
