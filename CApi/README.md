@@ -13,8 +13,8 @@ cc -O2 -I.lake/build/capi/include prog.c .lake/build/capi/lib/liblmpn.a -lpthrea
 ```
 
 The archive holds everything: the shim (`c/lmpn.c`), the Lean side (`Mpz.lean`, the library
-`CApi`), `MPN`, `MPN64`, lean4-scalar-arrays, the Mersenne Twister of Batteries, and Lean's runtime with the parts of `Init` and
-`Std` it needs, but not Lean's compiler library, which a few compile-time parts of the Lean code
+`CApi`), `MPN`, `MPN64`, lean4-scalar-arrays, the Mersenne Twister of lean4-random, and Lean's
+runtime with the parts of `Init` and `Std` it needs, but not Lean's compiler library, which a few compile-time parts of the Lean code
 (option elaborators and notation) refer to. Dropping unused code (`-Wl,--gc-sections` on Linux,
 `-Wl,-dead_strip` on macOS) removes those references: it is required on macOS and brings a program
 down to about 3–5 MB. The library
@@ -62,7 +62,7 @@ The full list is `c/lmpn.h`.
 ## Random numbers
 
 A `gmp_randstate_t` holds a Lean generator (`Random.lean`): the Mersenne Twister MT19937 of
-Batteries for `gmp_randinit_default` and `gmp_randinit_mt`, or a linear congruential generator
+lean4-random (on `UInt32` words) for `gmp_randinit_default` and `gmp_randinit_mt`, or a linear congruential generator
 `X ↦ (aX + c) mod 2ᵐ` for `gmp_randinit_lc_2exp`, of which each step gives the high half of `X`.
 The numbers are not GMP's for the same seed. GMP seeds MT19937 in its own way and fills limbs in
 its own order, documented only in its source, and its manual does not promise the same sequence
@@ -77,8 +77,9 @@ number from its low bits up, two to a limb.
 - `mpz_rrandomb` gives a number of exactly `n` bits with alternating runs of ones and zeros, from
   a run of ones at the top, each up to `2^⌊log₂ n⌋` bits long.
 - `mpz_urandomm` with a zero bound gives 0, where GMP traps.
-- Drawing is slow: MT19937 in Batteries works on `BitVec`, about 0.3 µs a 32-bit word, so
-  `mpz_urandomb` of 1024 bits takes 9 µs to GMP's 0.05, and of 10⁶ bits 9 ms to GMP's 0.05.
+- Drawing takes about 13 ns a 32-bit word on the cloud machine, about 10× GMP's time:
+  `mpz_urandomb` of 1024 bits takes 0.5 µs to GMP's 0.05, and of 10⁶ bits 0.43 ms to GMP's
+  0.05.
 
 An `mpq_t` is a numerator and a denominator, each an `mpz_t`, as in GMP, so `mpq_numref` and
 `mpq_denref` work as there; it also keeps the `MPN.Rat` they make, so operations on reduced

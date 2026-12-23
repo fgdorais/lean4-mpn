@@ -92,7 +92,7 @@ widths build in one environment, and the tests (`lake test`) check both. The bra
 
 ## Using it
 
-The package needs Lean and lean4-scalar-arrays, and Batteries for its Mersenne Twister alone,
+The package needs Lean and lean4-scalar-arrays, and lean4-random for its Mersenne Twister,
 which only the C API's random numbers (`CApi/`) import. The `main` branch follows the newest
 Lean release, including release candidates, as lean4-scalar-arrays does; each release names its
 toolchain in `lean-toolchain`. Releases are tagged `vX.Y.Z`. Add one to your `lakefile.toml`, or

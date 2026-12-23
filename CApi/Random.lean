@@ -5,8 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MPN.Default
-public import Batteries.Data.Random.MersenneTwister
-import all Batteries.Data.Random.MersenneTwister
+public import Random.MersenneTwister.MT19937
 
 /-!
 # Random numbers for the C API
@@ -15,7 +14,7 @@ The generators behind GMP's `gmp_randstate_t` (`CApi/c/lmpn.c`) and the function
 integers from them: `mpz_urandomb`, `mpz_urandomm` and `mpz_rrandomb`. Each takes a generator,
 owned so that it is updated in place, and gives back the updated one with its result.
 
-* The Mersenne Twister MT19937 (Batteries' `mt19937`), for `gmp_randinit_default` and
+* The Mersenne Twister MT19937 (`MT19937` of lean4-random, on `UInt32` words), for `gmp_randinit_default` and
   `gmp_randinit_mt`. A seed below `2³²` starts it as the reference implementation's
   `init_genrand` does, so `gmp_randseed_ui(s, n)` gives the same 32-bit words as C++'s
   `std::mt19937(n)`; a larger seed starts it as the reference `init_by_array` does, from the
@@ -33,10 +32,10 @@ set_option compiler.exportBorrowAnnotation true
 namespace MPN.CApi.Random
 
 open MPN W64
-open Batteries.Random.MersenneTwister
+open Random.MersenneTwister
 
 /-- The state of an MT19937 generator. -/
-public abbrev MT := State mt19937
+public abbrev MT := MT19937
 
 /-- A generator of `gmp_randstate_t`. -/
 public inductive Gen where
@@ -47,15 +46,15 @@ public inductive Gen where
   -/
   | lc (a c : MPN.Nat) (m : _root_.Nat) (x : MPN.Nat)
 
-public instance : Inhabited Gen := ⟨.mt (mt19937.init 5489)⟩
+public instance : Inhabited Gen := ⟨.mt (MT19937.init 5489)⟩
 
 /-! ## Seeding -/
 
 /-- The reference `init_by_array` of MT19937, from the words `key` (not empty). -/
 def initByArray (key : Array UInt32) : MT :=
   let n := 624
-  let mt0 := (mt19937.init 19650218).data.toArray
-  let mix (mt : Array (BitVec 32)) (i : _root_.Nat) (mult : BitVec 32) : BitVec 32 :=
+  let mt0 := (MT19937.init 19650218).data.toArray
+  let mix (mt : Array UInt32) (i : _root_.Nat) (mult : UInt32) : UInt32 :=
     let p := mt[i - 1]!
     mt[i]! ^^^ (p ^^^ (p >>> 30)) * mult
   -- The first loop: `max n key.size` steps, `i` from 1 wrapping to 1, `j` cycling over `key`.
@@ -64,7 +63,7 @@ def initByArray (key : Array UInt32) : MT :=
     let mut i := 1
     let mut j := 0
     for _ in [0:max n key.size] do
-      mt := mt.set! i (mix mt i 1664525 + BitVec.ofNat 32 key[j]!.toNat + BitVec.ofNat 32 j)
+      mt := mt.set! i (mix mt i 1664525 + key[j]! + j.toUInt32)
       i := i + 1
       j := j + 1
       if i ≥ n then
@@ -76,13 +75,13 @@ def initByArray (key : Array UInt32) : MT :=
     let mut mt := mt
     let mut i := i
     for _ in [0:n - 1] do
-      mt := mt.set! i (mix mt i 1566083941 - BitVec.ofNat 32 i)
+      mt := mt.set! i (mix mt i 1566083941 - i.toUInt32)
       i := i + 1
       if i ≥ n then
         mt := mt.set! 0 mt[n - 1]!
         i := 1
     return mt.set! 0 0x80000000
-  if h : mt.size = 624 then ⟨⟨mt, h⟩, 0, by decide⟩ else mt19937.init 5489
+  if h : mt.size = 624 then ⟨⟨mt, h⟩, 0⟩ else MT19937.init 5489
 
 /-- The 32-bit words of `x`, least significant first, one at least. -/
 def words32 (x : MPN.Nat) : Array UInt32 := Id.run do
@@ -97,7 +96,7 @@ def words32 (x : MPN.Nat) : Array UInt32 := Id.run do
 /-- MT19937 from a seed. -/
 public def seedMT (seed : MPN.Nat) : MT :=
   let w := words32 seed
-  if w.size ≤ 1 then mt19937.init (BitVec.ofNat 32 (w[0]!.toNat)) else initByArray w
+  if w.size ≤ 1 then MT19937.init w[0]! else initByArray w
 
 /-- The generator `g`, started again from `|seed|`. -/
 @[export lmpn_r_seed] public def seed (g : Gen) (seed : @& MPN.Int) : Gen :=
@@ -108,7 +107,7 @@ public def seedMT (seed : MPN.Nat) : MT :=
 /-! ## Generators -/
 
 /-- MT19937 seeded with 5489, the reference implementation's default. -/
-@[export lmpn_r_mt] public def mtDefault (_ : Unit) : Gen := .mt (mt19937.init 5489)
+@[export lmpn_r_mt] public def mtDefault (_ : Unit) : Gen := .mt (MT19937.init 5489)
 
 /-- `X ↦ (a X + c) mod 2ᵐ` for `a = |a|`, from `X = 0`; `m = 0` is taken as `m = 1`. -/
 @[export lmpn_r_lc] public def lc (a : @& MPN.Int) (c : UInt64) (m : UInt64) : Gen :=
@@ -154,7 +153,7 @@ def fillLoop (out : ScalarArray.UInt64Array) (pos n : _root_.Nat) (g : Gen) :
     match g with
     | .mt s =>
       let (w, s) := s.next
-      fillLoop (put out pos w.toNat.toUInt64) (pos + 32) n (.mt s) fuel
+      fillLoop (put out pos w.toUInt64) (pos + 32) n (.mt s) fuel
     | .lc a c m x =>
       let x := (a * x + c).lowBits m
       let h := (m + 1) / 2

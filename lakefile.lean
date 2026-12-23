@@ -155,11 +155,10 @@ package «lean4-mpn» where
 require «lean4-scalar-arrays» from git
   "https://github.com/fgdorais/lean4-scalar-arrays" @ "v2.0.0"
 
--- Only for its Mersenne Twister (`Batteries.Data.Random.MersenneTwister`), which the random numbers
--- of the C API (`CApi/Random.lean`) use; no other module of lean4-mpn imports Batteries. Pinned to
--- batteries#2160, which fixes its seeding to match the reference MT19937, until a tag has it.
-require batteries from git
-  "https://github.com/leanprover-community/batteries" @ "9e01f89a308f33fd15cd9eca63b4103178c9aa04"
+-- Only for its Mersenne Twister (`Random.MersenneTwister.MT19937`), which the random numbers of the
+-- C API (`CApi/Random.lean`) use; no other module of lean4-mpn imports it.
+require «lean4-random» from git
+  "https://github.com/fgdorais/lean4-random" @ "c3931d14105bcf97fe0b54b4b8289ee91c576a2f"
 
 -- Loops aligned to 32 bytes in the shared code and on 32-bit limbs: at 64, the loops unrolled
 -- twice of `sub` and `mul1` (about 72 bytes) put most of their instructions in one 64-byte window
