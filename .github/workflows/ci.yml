@@ -41,6 +41,10 @@ jobs:
       - name: install GMP
         run: sudo apt-get install -y libgmp-dev
 
+      # The C API (CApi/README.md), against GMP, function by function.
+      - name: C API
+        run: ./scripts/test_capi.sh
+
       # `lake build` does not build the executables.
       - name: build tune and bench
         run: lake build -R -K gmp=/usr/lib/x86_64-linux-gnu/libgmp.a --wfail tune32 bench32 tune64 bench64

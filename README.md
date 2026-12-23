@@ -149,6 +149,12 @@ and `mpz_prevprime`. The fast versions are proved to compute the textbook tests,
 `Int` in `MPN.Prime`, and the answer `2` below `10⁶` is proved to mean prime. That a composite
 verdict of the Miller–Rabin or Lucas test means a composite number is not proved.
 
+## From C
+
+[CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++
+programs GMP's `mpz` and `mpq` interfaces over `MPN.Int` and `MPN.Rat`. Code written for GMP
+compiles unchanged against its `gmp.h` and links against it instead of `-lgmp`; `scripts/test_capi.sh` checks it against GMP.
+
 ## Stability
 
 Releases are git tags `vX.Y.Z`, with release notes on GitHub. Starting with version 1.0.0,
