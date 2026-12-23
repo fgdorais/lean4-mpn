@@ -172,44 +172,6 @@ public theorem mulAddA_spec (k : Nat) (a : A) (m v : L) :
     exact p₃
   · rw [valAt_trimTo, valAt_ofNatW]
 
-/--
-`mulAddA` by `mul1WSet`, which stores the high limb in the loop instead of returning a pair, for
-`a m + v` with a word operand (`mulAddW` of `MPN.W64.Limbs64`). The decimal passes keep `mulAddA`:
-inlined into the never-taken fallback of `mulAddInA`, this loop made `parse` 5–10% slower on the M2
-at 2–16 limbs.
--/
-@[inline, expose] public def mulAddSetA (k : Nat) (a : A) (m v : L) : A :=
-  if h : fitsU (LA.size a + 1) then
-    trimTo k (mul1WSet (R.zeros (LA.size a + 1)) 0 a 0 (LA.size a).toUSize m v
-      (by
-        have := zeros_bound' (R := R) (lt_of_fitsU h)
-        exact ⟨by rw [R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; simp,
-          by rw [toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; have := lt_of_fitsU h
-             simp; lia⟩)
-      (full_bound a (by have := lt_of_fitsU h; lia)) (LA.size a).toUSize
-      (by rw [R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; lia))
-  else trimTo k (ofNatW (R := R) (valAt a 0 (LA.size a) * LA.val m + LA.val v))
-
-public theorem mulAddSetA_spec (k : Nat) (a : A) (m v : L) :
-    valAt (mulAddSetA k a m v) 0 (LA.size (mulAddSetA k a m v)) =
-      valAt a 0 (LA.size a) * LA.val m + LA.val v := by
-  unfold mulAddSetA
-  split
-  · rename_i h
-    have hU := lt_of_fitsU h
-    have e := toNat_toUSize_of_lt (show LA.size a < USize.size by lia)
-    obtain ⟨p₁, p₂, p₃⟩ := mul1W_spec (R.zeros (LA.size a + 1)) 0 a 0 (LA.size a).toUSize m v
-      ⟨by rw [R.size_zeros, e]; simp, by rw [e]; simp; lia⟩ (full_bound a (by lia))
-    simp only [USize.toNat_zero, e] at p₂ p₃
-    simp only [R.size_zeros] at p₁
-    rw [mul1WSet_eq, valAt_trimTo]
-    simp only [R.size_uset, p₁]
-    rw [valAt_add, valAt_one, Nat.zero_add, R.get_uset, e]
-    simp only [↓reduceIte]
-    rw [valAt_uset_of _ _ _ _ _ _ (.inr (by rw [e]; lia))]
-    exact p₃
-  · rw [valAt_trimTo, valAt_ofNatW]
-
 omit R F in
 /-- The value of limbs that are zero from `u` on is that of their low `u` limbs. -/
 public theorem valAt_of_zeros_from (a : A) (u n : Nat) (hn : u ≤ n)
