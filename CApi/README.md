@@ -32,8 +32,8 @@ Supported: initialization and assignment (with `mpz_inits`, `mpz_swap`, `_d`, `_
 (`get_ui`, `get_si`, `get_d`, `get_str` in bases 2 to 62 and -2 to -36, the `fits` tests),
 arithmetic with the `_ui` and `_si` forms, `addmul`, `submul` and `mul_2exp`; every division of
 GMP (`tdiv`, `fdiv`, `cdiv` with `_q`, `_r`, `_qr`, `_ui`, `_2exp`; `mod`, `divexact`,
-`divisible`, `congruent`); `pow_ui`, `ui_pow_ui`, `powm`, `powm_ui`; `sqrt`, `sqrtrem`,
-`perfect_square_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the comparisons; the
+`divisible`, `congruent`); `pow_ui`, `ui_pow_ui`, `powm`, `powm_ui`; `sqrt`, `sqrtrem`, `root`,
+`rootrem`, `perfect_square_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the comparisons; the
 two's-complement logic and bit functions (`and`, `ior`, `xor`, `com`, `popcount`, `setbit`,
 `clrbit`, `combit`, `tstbit`); `out_str`, `import`, `export`, `size`, `getlimbn` and
 `sizeinbase`. For rational numbers: `mpq_init`, `inits`, `clear`, `clears`, `set`, `set_z`,
@@ -49,14 +49,16 @@ an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn giv
 result anyway.
 
 Not yet: `mpf_*`, the number theory functions other than `gcd`, `gcdext`, `invert`, `powm`,
-`probab_prime_p`, `nextprime` and `prevprime`, `root` and `rootrem`, `scan0`, `scan1` and `hamdist`, random numbers,
+`probab_prime_p`, `nextprime` and `prevprime`, `scan0`, `scan1` and `hamdist`, random numbers,
 `gmp_printf` and `mpz_inp_str`, custom allocation functions, and nails.
 
 Differences from GMP, all where GMP's behaviour is undefined or traps:
 
 - Division by zero gives a zero quotient and the dividend as remainder; `mpz_powm` with a zero
   modulus, or a negative exponent and no inverse, gives 0.
-- `mpz_sqrt` of a negative number is the root of its absolute value.
+- `mpz_sqrt` of a negative number is the root of its absolute value; `mpz_root` and
+  `mpz_rootrem` of a negative number with an even `n` give minus the root of its absolute value,
+  and `n = 0` gives the number itself.
 - `mpz_set_d` and `mpq_set_d` of NaN or an infinity give 0.
 - `mpq_div` by zero and `mpq_inv` of zero give 0, and operations read a zero denominator as 0.
 - `mpq_t` operands that are not in lowest terms are reduced (see above).
@@ -68,9 +70,9 @@ that are not marked multi-threaded are not atomic.
 
 ## What is proved
 
-The arithmetic, divisions, shifts, square roots, gcd, lcm, the extended gcd (`gcdext` and
-`invert`), modular powers (`powm`), the two's-complement logic (`and`, `ior`, `xor`, `com`,
-`tstbit`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
+The arithmetic, divisions, shifts, square and `k`-th roots, gcd, lcm, the extended gcd
+(`gcdext` and `invert`), modular powers (`powm`), the two's-complement logic (`and`, `ior`, `xor`,
+`com`, `tstbit`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
 correct against `Int` and `Nat`, and the `mpq` arithmetic, reduction and comparisons are
 `MPN.Rat`'s, proved against `Rat`. The rest is glue, tested against GMP but not proved: the
 shim's C (strings in other bases, `get_d`/`set_d`, import/export, the `_ui` forms, the bit

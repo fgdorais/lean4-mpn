@@ -10,10 +10,10 @@ public import MPN64
 # The default natural numbers
 
 `MPN.Nat` is `MPN.W64.Nat`, the natural numbers on 64-bit limbs, with its functions `ofNat`,
-`ofString?` and `sqrt`; the rest of its operations are `MPN`'s `GNat` and its instances. `MPN.Int`
-and `MPN.Rat` are `MPN.W64.Int` and `MPN.W64.Rat`, the integers and rational numbers over it
-(`MPN`'s `GInt` and `GRat`). Those on 32-bit limbs are `MPN.W32.Nat`, `MPN.W32.Int` and
-`MPN.W32.Rat`, from `MPN32`. This module is the library of
+`ofString?`, `sqrt`, `root` and `rootRem`; the rest of its operations are `MPN`'s `GNat` and its
+instances. `MPN.Int` and `MPN.Rat` are `MPN.W64.Int` and `MPN.W64.Rat`, the integers and rational
+numbers over it (`MPN`'s `GInt` and `GRat`); `MPN.Int` also has `rootRem`. Those on 32-bit limbs
+are `MPN.W32.Nat`, `MPN.W32.Int` and `MPN.W32.Rat`, from `MPN32`. This module is the library of
 the same name, apart from the shared root `MPN`, which both widths import.
 -/
 
@@ -24,7 +24,7 @@ public abbrev Nat := W64.Nat
 
 namespace Nat
 
-export W64.Nat (ofNat ofString? sqrt toNat_sqrt)
+export W64.Nat (ofNat ofString? sqrt toNat_sqrt rootRem root rootRem_spec root_spec)
 
 end Nat
 
@@ -33,7 +33,7 @@ public abbrev Int := W64.Int
 
 namespace Int
 
-export W64.Int (ofInt ofNat)
+export W64.Int (ofInt ofNat rootRem rootRem_spec)
 
 end Int
 

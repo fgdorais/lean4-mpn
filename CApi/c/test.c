@@ -168,6 +168,13 @@ static void test_unary(mpz_ptr a, mpz_ptr c, mpz_ptr d) {
     printf("square %d %d\n", mpz_perfect_square_p(a), mpz_perfect_square_p(d));
   }
   printf("square_neg %d\n", mpz_sgn(a) < 0 ? mpz_perfect_square_p(a) : 0);
+  for (unsigned long n = 1; n <= 9; n += (n < 5 ? 1 : 4)) {
+    if (mpz_sgn(a) < 0 && n % 2 == 0) continue;
+    mpz_rootrem(c, d, a, n); show("root", c); show("rootrem", d);
+    printf("root_exact %d", mpz_root(c, a, n) != 0); show("", c);
+    mpz_pow_ui(d, c, n);
+    printf("root_pow %d\n", mpz_root(c, d, n) != 0);
+  }
   for (unsigned long e = 0; e < 5; e++) { mpz_pow_ui(c, a, e); show("pow", c); }
   /* export in every order, size and endianness, and import back */
   static const size_t wsizes[] = {1, 2, 3, 8, 16};
@@ -269,6 +276,22 @@ int main(void) {
     mpz_mul(f0, f0, b); mpz_mul(f1, f1, b);
     mpz_gcdext(c, d, a, f1, f0); show("fib gcdext g''", c); show("fib gcdext s''", d);
     mpz_clears(f0, f1, NULL); }
+  /* k-th roots: sizes past the bit-at-a-time base, exact powers and their neighbours, aliasing */
+  { static const unsigned long ks[] = {3, 4, 5, 7, 10, 17, 63, 64, 65, 200, 1000, 100000};
+    static const int ls[] = {2, 3, 5, 9, 17, 40, 130, 600};
+    for (int i = 0; i < 8; i++)
+      for (int j = 0; j < 12; j++) {
+        random_z(b, ls[i]); if (ks[j] % 2 == 0 || j % 3 == 0) mpz_abs(b, b);
+        mpz_rootrem(c, d, b, ks[j]);
+        printf("rootk %d %lu", ls[i], ks[j]); show("", c); show("rem", d);
+        mpz_pow_ui(d, c, ks[j]);
+        printf("rootk pow %d", mpz_root(c, d, ks[j]) != 0); show("", c);
+        if (mpz_sgn(d) > 0) { mpz_sub_ui(d, d, 1); mpz_root(c, d, ks[j]); show("rootk pow-1", c); }
+      }
+    mpz_set(c, b); mpz_rootrem(c, d, c, 3); show("alias root", c); show("alias rootrem", d);
+    mpz_set(d, b); mpz_rootrem(c, d, d, 5); show("alias root'", c); show("alias rootrem'", d);
+    mpz_mul(a, a, a); mpz_mul(a, a, a);
+    mpz_rootrem(c, d, a, 4); show("big root4", c); show("big rootrem4", d); }
   char *s = mpz_get_str(NULL, 10, a); mpz_set_str(c, s, 10); printf("big dec %zu %d\n", strlen(s), SG(mpz_cmp(a, c))); free(s);
 
   /* primes: small numbers, both sides of 10^6, 35*2^46 and 2^64, pseudoprimes, random odd numbers */

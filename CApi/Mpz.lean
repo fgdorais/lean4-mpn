@@ -113,6 +113,13 @@ gives `0` and leaves the dividend as the remainder, where GMP traps.
 /-! ## Roots, gcd and comparisons -/
 
 @[export lmpn_z_sqrt] public def sqrt (a : @& MPN.Int) : MPN.Int := .nonneg (MPN.Nat.sqrt a.natAbs)
+
+/--
+`(s, a - sᵏ)` for the `k`-th root `s` of `a` rounded toward zero, like `mpz_rootrem`, for odd `k`
+or `a ≥ 0` (`MPN.Int.rootRem`); `(a, 0)` for `k = 0`.
+-/
+@[export lmpn_z_rootrem] public def rootRem (a : @& MPN.Int) (k : UInt64) : MPN.Int × MPN.Int :=
+  MPN.Int.rootRem a k.toNat
 @[export lmpn_z_gcd] public def gcd (a b : @& MPN.Int) : MPN.Int := .nonneg (a.gcd b)
 @[export lmpn_z_lcm] public def lcm (a b : @& MPN.Int) : MPN.Int := .nonneg (a.lcm b)
 

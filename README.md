@@ -149,6 +149,12 @@ and `mpz_prevprime`. The fast versions are proved to compute the textbook tests,
 `Int` in `MPN.Prime`, and the answer `2` below `10⁶` is proved to mean prime. That a composite
 verdict of the Miller–Rabin or Lucas test means a composite number is not proved.
 
+`GNat.rootRem` and `GInt.rootRem` (`MPN.Root`; `MPN.Nat.rootRem` and `MPN.Int.rootRem` use the
+square root of 64-bit limbs for `k = 2`) are GMP's `mpz_rootrem`: the `k`-th root and its
+remainder by Newton's iteration at growing precision, Zimmermann's algorithm as in GMP's
+`mpn_rootrem`, from a `Float` estimate for roots of up to 50 bits, proved to give the `s` with
+`sᵏ ≤ n < (s + 1)ᵏ`.
+
 ## From C
 
 [CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++
@@ -191,6 +197,7 @@ by this promise:
 | `MPN.Generic.Ops` | `NatOps α`: the operations of a representation of numbers at a base, with their specifications |
 | `MPN.Generic.Barrett` | division by a reciprocal from Newton's iteration over `NatOps`, every estimate checked |
 | `MPN.Generic.DC` | divide-and-conquer division (Burnikel and Ziegler) over `NatOps`, with the instance's base case |
+| `MPN.Root` | `k`-th roots on `GNat` and `GInt` by Newton's iteration at growing precision, with their proofs |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
 | `MPN.SqrtW` | the square root with its remainder in place on one working array, like GMP's `mpn_sqrtrem` and `mpn_dc_sqrtrem`, over `WordArray` and `ToomBase`, with its proof |
 | `MPN.Generic.HGCD` | half-gcd over `NatOps` (Schönhage, Möller), with the instance's base case |

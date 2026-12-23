@@ -525,6 +525,28 @@ def bigNatValues : List Nat :=
   fun r => [r * r - 1, r * r, r * r + 1].all fun a =>
     (MPN.W64.Nat.sqrt (MPN.W64.Nat.ofNat a)).toNat == Nat.sqrt a
 
+/-- Checks `rootRem` on `a` against `sᵏ ≤ a < (s + 1)ᵏ` and `r = a - sᵏ`. -/
+def checkRoot (a k : Nat) : Bool :=
+  let (s, r) := MPN.W64.Nat.rootRem (MPN.W64.Nat.ofNat a) k
+  s.toNat ^ k ≤ a && a < (s.toNat + 1) ^ k && r.toNat == a - s.toNat ^ k &&
+    (MPN.W64.Nat.root (MPN.W64.Nat.ofNat a) k).toNat == s.toNat &&
+    (MPN.GNat.rootRem (MPN.W64.Nat.ofNat a) k).1.toNat == s.toNat
+
+-- `k`-th roots: words, the `Float` estimate, Newton's steps, exact powers and their neighbours.
+#guard (bigNatValues ++ [10 ^ 30, randomBits 1000 37, randomBits 5000 41]).all fun a =>
+  [1, 2, 3, 4, 5, 7, 10, 17, 63, 64, 65, 200, 1000].all fun k => checkRoot a k
+#guard [2, 3, 2 ^ 21 - 1, 2 ^ 32 + 5, 2 ^ 50 - 1, 2 ^ 51 + 3, randomBits 100 43,
+    randomBits 700 47].all fun r => [3, 4, 5, 9, 16].all fun k =>
+    [r ^ k - 1, r ^ k, r ^ k + 1].all fun a => checkRoot a k
+#guard (MPN.W64.Nat.rootRem (MPN.W64.Nat.ofNat (3 ^ 600)) 200).1.toNat == 27
+
+-- Roots of integers: rounded toward zero, the remainder with the sign of `x`.
+#guard [(-28 : Int), -27, -26, -1, 0, 1, -(2 ^ 200 + 1), -(3 ^ 150)].all fun x =>
+  [1, 3, 5, 7].all fun k =>
+    let (s, r) := MPN.W64.Int.rootRem (MPN.W64.Int.ofInt x) k
+    s.toInt.natAbs ^ k ≤ x.natAbs && x.natAbs < (s.toInt.natAbs + 1) ^ k &&
+      (0 ≤ s.toInt) == (0 ≤ x) && r.toInt == x - s.toInt ^ k
+
 -- Decimal strings, and what `String.toNat?` accepts.
 #guard (bigNatValues ++ [10 ^ 19 - 1, 10 ^ 19, 10 ^ 38 * 7, randomBits 3000 89]).all fun a =>
   let x := MPN.W64.Nat.ofNat a
