@@ -116,7 +116,7 @@ per pass from `t₂` limbs.
       R.uget v (vs + (n - 3)) (hv.uset_bound (usub_lt (by rw [toNat_three]; lia)
         (by rw [toNat_three]; lia)))
     else R.zero
-  divLoop2In w v vs n hv v₁ v₂ v₃ (divRecip32 A t n v₁ v₂) t₂ i
+  divLoop2In w v vs n hv v₁ v₂ v₃ (if i ≤ 1 then R.zero else divRecip32 A t n v₁ v₂) t₂ i
 
 /-- The quotient of the division in `w`, limbs `n` to `n + k - 1`, copied out. -/
 @[inline, expose] public def quotN (w : A) (n k : USize) : A :=

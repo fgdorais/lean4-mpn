@@ -264,14 +264,19 @@ private def one : UInt64Array := UInt64Array.replicate 1 1
 
 private theorem toNat_one : one.toNat = 1 := by simp [one, toNat_eq_valAt]
 
-/-- `a / b`, and `0` for `b = 0`. -/
+/-- `a / b`, and `0` for `b = 0`: for a trimmed divisor of two limbs or more, without finding its
+top limb (`Num.divT`). -/
 public def div (a b : UInt64Array) : UInt64Array :=
-  if fits (a.size + b.size + 2) then
+  if 2 ≤ b.size ∧ b[b.size - 1]! ≠ 0 then norm (Num.divT a b)
+  else if fits (a.size + b.size + 2) then
     if Num.lt b one then zero else norm (Num.div a b)
   else norm (ofNat (a.toNat / b.toNat))
 
 public theorem toNat_div (a b : UInt64Array) : (div a b).toNat = a.toNat / b.toNat := by
   unfold div
+  split
+  · rename_i h
+    rw [toNat_norm, Num.toNat_divT a b h.1 h.2]
   split
   · rename_i h
     have hU := lt_of_fits h
@@ -285,14 +290,19 @@ public theorem toNat_div (a b : UInt64Array) : (div a b).toNat = a.toNat / b.toN
       rw [toNat_norm, Num.toNat_div _ _ (by lia) (by lia)]
   · rw [toNat_norm, toNat_ofNat]
 
-/-- `a % b`, and `a` for `b = 0`. -/
+/-- `a % b`, and `a` for `b = 0`: for a trimmed divisor of two limbs or more, without finding its
+top limb (`Num.modT`). -/
 public def mod (a b : UInt64Array) : UInt64Array :=
-  if fits (a.size + b.size + 2) then
+  if 2 ≤ b.size ∧ b[b.size - 1]! ≠ 0 then norm (Num.modT a b)
+  else if fits (a.size + b.size + 2) then
     if Num.lt b one then norm a else norm (Num.mod a b)
   else norm (ofNat (a.toNat % b.toNat))
 
 public theorem toNat_mod (a b : UInt64Array) : (mod a b).toNat = a.toNat % b.toNat := by
   unfold mod
+  split
+  · rename_i h
+    rw [toNat_norm, Num.toNat_modT a b h.1 h.2]
   split
   · rename_i h
     have hU := lt_of_fits h
@@ -405,6 +415,8 @@ public instance natLimbs64 : NatLimbs UInt64Array where
   trimmed_div a b := by
     unfold Limbs64.div
     split
+    · exact Limbs64.isTrim_norm _
+    split
     · split
       · simp [Limbs64.isTrim, Limbs64.zero]
       · exact Limbs64.isTrim_norm _
@@ -413,6 +425,8 @@ public instance natLimbs64 : NatLimbs UInt64Array where
   mod := Limbs64.mod
   trimmed_mod a b := by
     unfold Limbs64.mod
+    split
+    · exact Limbs64.isTrim_norm _
     split
     · split <;> exact Limbs64.isTrim_norm _
     · exact Limbs64.isTrim_norm _
