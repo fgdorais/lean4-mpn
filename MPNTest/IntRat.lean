@@ -75,6 +75,30 @@ def checkBits {I : Type} [AndOp I] [OrOp I] [XorOp I] [Complement I] (ofInt : In
 #guard checkBits MPN.Int.ofInt (·.toInt) MPN.GInt.testBit
 #guard checkBits MPN.W32.Int.ofInt (·.toInt) MPN.GInt.testBit
 
+/-- The first bit `r ≥ s` of `a` equal to `v`, searching up to bit 400, by `bitRef`. -/
+def scanRef (a : Int) (s : Nat) (v : Bool) : Option Nat :=
+  (List.range 400).find? fun r => s ≤ r && bitRef a r == v
+
+/-- `scan0` and `scan1` against `scanRef`, from bits `shifts`; no number of `ints` has a bit
+past 350 that differs from its sign. -/
+def checkScan {I : Type} (ofInt : Int → I) (scan0 scan1 : I → Nat → Option Nat) : Bool :=
+  ints.all fun a => (shifts ++ [301, 350]).all fun s =>
+    scan0 (ofInt a) s == scanRef a s false && scan1 (ofInt a) s == scanRef a s true
+
+#guard checkScan MPN.Int.ofInt MPN.GInt.scan0 MPN.GInt.scan1
+#guard checkScan MPN.W32.Int.ofInt MPN.GInt.scan0 MPN.GInt.scan1
+
+-- The Kronecker symbol against its reference on `Int`, on `ints` and small numbers.
+#guard let xs := ints ++ ((List.range 41).map fun (i : Nat) => (i : Int) - 20)
+  xs.all fun a => xs.all fun b =>
+    MPN.GInt.kronecker (MPN.Int.ofInt a) (MPN.Int.ofInt b) == MPN.Prime.kronecker a b &&
+      MPN.GInt.kronecker (MPN.W32.Int.ofInt a) (MPN.W32.Int.ofInt b) == MPN.Prime.kronecker a b
+
+-- Values of GMP 6.3's `mpz_kronecker`.
+#guard [(2, 7), (3, 7), (5, 21), (-1, 9), (2, 15), (6, 0), (1, 0), (-1, 0), (0, -1), (3, -8),
+    (-3, -8), (5, 12), (7, 6)].map (fun ((a, b) : Int × Int) => MPN.Prime.kronecker a b) =
+  [1, -1, 1, 1, 1, 0, 1, 1, 1, -1, 1, -1, 1]
+
 /--
 `gcdExt` on `I` gives `g = gcd(a, b)` and `s a + t b = g`, with `s` normalized like GMP's
 `mpz_gcdext`: `2 |s| g ≤ |b|` unless `b = 0`, where `s = sgn a`.

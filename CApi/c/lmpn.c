@@ -57,6 +57,9 @@ extern O lmpn_z_fdiv_q_2exp(O, uint64_t);
 extern O lmpn_z_tdiv_q_2exp(O, uint64_t);
 extern O lmpn_z_cdiv_q_2exp(O, uint64_t);
 extern O lmpn_z_sqrt(O);
+extern O lmpn_z_rootrem(O, uint64_t);
+extern O lmpn_z_root(O, uint64_t);
+extern uint8_t lmpn_z_perfect_power_p(O);
 extern O lmpn_z_gcd(O, O);
 extern O lmpn_z_lcm(O, O);
 extern uint32_t lmpn_z_cmp(O, O);
@@ -67,6 +70,9 @@ extern O lmpn_z_and(O, O);
 extern O lmpn_z_ior(O, O);
 extern O lmpn_z_xor(O, O);
 extern uint8_t lmpn_z_tstbit(O, uint64_t);
+extern uint64_t lmpn_z_scan0(O, uint64_t);
+extern uint64_t lmpn_z_scan1(O, uint64_t);
+extern uint32_t lmpn_z_kronecker(O, O);
 extern O lmpn_z_invert(O, O);
 extern O lmpn_z_gcdext(O, O);
 extern uint8_t lmpn_z_probab_prime_p(O, uint32_t);
@@ -416,6 +422,86 @@ int mpz_set_str(mpz_ptr r, const char *s, int base) {
   return 0;
 }
 
+/* ## Streams */
+
+static int is_space(int c) { return c == ' ' || (c >= '\t' && c <= '\r'); }
+
+/*
+ * Reads an integer from f, c being its first character (already read), like GMP: an optional '-'
+ * right before the digits; base 0 reads the prefixes 0x, 0b and 0, and a prefix with no digit
+ * after it reads as 0. The character after the digits is put back. Returns the number of
+ * characters read (c included), or 0 with r unchanged when there is no digit.
+ */
+static size_t inp_digits(mpz_ptr r, FILE *f, int c, int base) {
+  if (base != 0 && (base < 2 || base > 62)) return 0;
+  size_t nread = 1;
+  int neg = 0;
+  if (c == '-') { neg = 1; c = getc(f); nread++; }
+  if (c == EOF || digit_value((char)c, base ? base : 10) < 0) return 0;
+  size_t cap = 64, n = 0;
+  char *d = malloc(cap);
+  if (base == 0) {
+    base = 10;
+    if (c == '0') {
+      base = 8; d[n++] = '0';
+      c = getc(f); nread++;
+      if (c == 'x' || c == 'X') { base = 16; c = getc(f); nread++; }
+      else if (c == 'b' || c == 'B') { base = 2; c = getc(f); nread++; }
+    }
+  }
+  while (c != EOF && digit_value((char)c, base) >= 0) {
+    if (n + 1 >= cap) { cap *= 2; d = realloc(d, cap); }
+    d[n++] = (char)c;
+    c = getc(f); nread++;
+  }
+  nread--;   /* the character after the digits */
+  if (c != EOF) ungetc(c, f);
+  d[n] = 0;
+  if (n == 0) mpz_set_ui(r, 0);
+  else mpz_set_str(r, d, base);
+  if (neg) mpz_neg(r, r);
+  free(d);
+  return nread;
+}
+
+size_t mpz_inp_str(mpz_ptr r, FILE *f, int base) {
+  if (!f) f = stdin;
+  size_t ws = 0;
+  int c;
+  while ((c = getc(f)) != EOF && is_space(c)) ws++;
+  size_t n = inp_digits(r, f, c, base);
+  return n ? ws + n : 0;
+}
+
+/* GMP's format: a 4-byte size in bytes, negative for a negative number, then |r|'s bytes, all big-endian. */
+size_t mpz_out_raw(FILE *f, mpz_srcptr a) {
+  if (!f) f = stdout;
+  size_t count;
+  uint8_t *bytes = mpz_export(NULL, &count, 1, 1, 1, 0, a);
+  if (count > 0x7fffffff) { free(bytes); return 0; }
+  uint32_t sz = (uint32_t)count;
+  if (mpz_sgn(a) < 0) sz = (uint32_t)-(int32_t)sz;
+  uint8_t head[4] = {(uint8_t)(sz >> 24), (uint8_t)(sz >> 16), (uint8_t)(sz >> 8), (uint8_t)sz};
+  size_t w = fwrite(head, 1, 4, f);
+  if (count) w += fwrite(bytes, 1, count, f);
+  free(bytes);
+  return w == 4 + count ? w : 0;
+}
+
+size_t mpz_inp_raw(mpz_ptr r, FILE *f) {
+  if (!f) f = stdin;
+  uint8_t head[4];
+  if (fread(head, 1, 4, f) != 4) return 0;
+  int32_t sz = (int32_t)((uint32_t)head[0] << 24 | (uint32_t)head[1] << 16 | (uint32_t)head[2] << 8 | head[3]);
+  size_t count = sz < 0 ? (size_t)(-(int64_t)sz) : (size_t)sz;
+  uint8_t *bytes = malloc(count ? count : 1);
+  if (fread(bytes, 1, count, f) != count) { free(bytes); return 0; }
+  if (count) mpz_import(r, count, 1, 1, 1, 0, bytes); else mpz_set_ui(r, 0);
+  if (sz < 0) mpz_neg(r, r);
+  free(bytes);
+  return 4 + count;
+}
+
 /* ## Arithmetic */
 
 #define BIN(name, f) void mpz_##name(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { put(r, f(V(a), V(b))); }
@@ -565,7 +651,6 @@ void mpz_powm_ui(mpz_ptr r, mpz_srcptr b, unsigned long e, mpz_srcptr m) {
   mpz_powm(r, b, x, m);
   lean_dec(t);
 }
-void mpz_powm_sec(mpz_ptr r, mpz_srcptr b, mpz_srcptr e, mpz_srcptr m) { mpz_powm(r, b, e, m); }
 
 int mpz_invert(mpz_ptr r, mpz_srcptr a, mpz_srcptr m) {
   O o = lmpn_z_invert(V(a), V(m));
@@ -597,6 +682,22 @@ void mpz_sqrtrem(mpz_ptr s, mpz_ptr r, mpz_srcptr a) {
   lean_dec(q2);
   put(s, q); put(r, rr);
 }
+/* For a < 0 and even n, GMP traps; here the root is minus that of |a|, and n = 0 gives a. */
+int mpz_root(mpz_ptr s, mpz_srcptr a, unsigned long n) {
+  O p = lmpn_z_root(V(a), n);
+  O ss = lean_ctor_get(p, 0);
+  int exact = lean_unbox(lean_ctor_get(p, 1)) != 0;
+  lean_inc(ss); lean_dec(p);
+  put(s, ss);
+  return exact;
+}
+void mpz_rootrem(mpz_ptr s, mpz_ptr r, mpz_srcptr a, unsigned long n) {
+  O p = lmpn_z_rootrem(V(a), n);
+  O ss = lean_ctor_get(p, 0), rr = lean_ctor_get(p, 1);
+  lean_inc(ss); lean_inc(rr); lean_dec(p);
+  put(s, ss); put(r, rr);
+}
+int mpz_perfect_power_p(mpz_srcptr a) { return lmpn_z_perfect_power_p(V(a)); }
 int mpz_perfect_square_p(mpz_srcptr a) {
   if (sgn(V(a)) < 0) return 0;
   O q = lmpn_z_sqrt(V(a)), q2 = lmpn_z_sqr(q);
@@ -626,6 +727,16 @@ void mpz_gcdext(mpz_ptr g, mpz_ptr s, mpz_ptr t, mpz_srcptr a, mpz_srcptr b) {
 }
 void mpz_lcm_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, with_u(lmpn_z_lcm, V(a), n)); }
 
+/* The Kronecker symbol; mpz_kronecker and mpz_legendre are this function, as in GMP. */
+int mpz_jacobi(mpz_srcptr a, mpz_srcptr b) { return (int)(int32_t)lmpn_z_kronecker(V(a), V(b)); }
+static int kronecker(O a, O b, O t) {
+  int r = (int)(int32_t)lmpn_z_kronecker(a, b); lean_dec(t); return r;
+}
+int mpz_kronecker_si(mpz_srcptr a, long b) { O t = i64(b); return kronecker(V(a), t, t); }
+int mpz_kronecker_ui(mpz_srcptr a, unsigned long b) { O t = u64(b); return kronecker(V(a), t, t); }
+int mpz_si_kronecker(long a, mpz_srcptr b) { O t = i64(a); return kronecker(t, V(b), t); }
+int mpz_ui_kronecker(unsigned long a, mpz_srcptr b) { O t = u64(a); return kronecker(t, V(b), t); }
+
 /* ## Comparison */
 
 int mpz_cmp(mpz_srcptr a, mpz_srcptr b) { return cmp(V(a), V(b)); }
@@ -652,17 +763,31 @@ int mpz_cmpabs_ui(mpz_srcptr a, unsigned long n) {
 void mpz_com(mpz_ptr r, mpz_srcptr a) { put(r, lmpn_z_com(V(a))); }
 int mpz_tstbit(mpz_srcptr a, mp_bitcnt_t n) { return lmpn_z_tstbit(V(a), n); }
 
-/* Like GMP, the largest mp_bitcnt_t for a < 0. */
-mp_bitcnt_t mpz_popcount(mpz_srcptr a) {
-  if (sgn(V(a)) < 0) return ~(mp_bitcnt_t)0;
-  if (sgn(V(a)) == 0) return 0;
+/* The number of one bits of a >= 0. */
+static mp_bitcnt_t popcount(O a) {
+  if (sgn(a) == 0) return 0;
   const uint64_t *p; size_t n;
-  O l = limbs(V(a), &p, &n);
+  O l = limbs(a, &p, &n);
   mp_bitcnt_t c = 0;
   for (size_t i = 0; i < n; i++) c += (mp_bitcnt_t)__builtin_popcountll(p[i]);
   lean_dec(l);
   return c;
 }
+/* Like GMP, the largest mp_bitcnt_t for a < 0. */
+mp_bitcnt_t mpz_popcount(mpz_srcptr a) {
+  return sgn(V(a)) < 0 ? ~(mp_bitcnt_t)0 : popcount(V(a));
+}
+/* The one bits of a ^ b, which is >= 0 when a and b have the same sign; like GMP, the largest
+   mp_bitcnt_t when they do not. */
+mp_bitcnt_t mpz_hamdist(mpz_srcptr a, mpz_srcptr b) {
+  if ((sgn(V(a)) < 0) != (sgn(V(b)) < 0)) return ~(mp_bitcnt_t)0;
+  O x = lmpn_z_xor(V(a), V(b));
+  mp_bitcnt_t c = popcount(x);
+  lean_dec(x);
+  return c;
+}
+mp_bitcnt_t mpz_scan0(mpz_srcptr a, mp_bitcnt_t n) { return lmpn_z_scan0(V(a), n); }
+mp_bitcnt_t mpz_scan1(mpz_srcptr a, mp_bitcnt_t n) { return lmpn_z_scan1(V(a), n); }
 
 static O bit(mp_bitcnt_t n) { O one = u64(1), b = lmpn_z_mul_2exp(one, n); lean_dec(one); return b; }
 void mpz_setbit(mpz_ptr r, mp_bitcnt_t n) {
@@ -949,4 +1074,20 @@ int mpq_set_str(mpq_ptr r, const char *s, int base) {
   free(n);
   if (rc) return -1;
   return mpz_set_str(&r->_mp_den, slash + 1, base);
+}
+
+/*
+ * Like GMP: a numerator as by mpz_inp_str, then, right after it, '/' and a denominator with no
+ * whitespace before it; base 0 reads the prefix of each. Not reduced.
+ */
+size_t mpq_inp_str(mpq_ptr r, FILE *f, int base) {
+  if (!f) f = stdin;
+  q_drop(r);
+  mpz_set_ui(&r->_mp_den, 1);
+  size_t n = mpz_inp_str(&r->_mp_num, f, base);
+  if (!n) return 0;
+  int c = getc(f);
+  if (c != '/') { if (c != EOF) ungetc(c, f); return n; }
+  size_t d = inp_digits(&r->_mp_den, f, getc(f), base);
+  return d ? n + 1 + d : 0;
 }

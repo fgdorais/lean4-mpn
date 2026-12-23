@@ -97,6 +97,91 @@ public theorem mulW_eq (x : GNat A) (w : UInt64) : mulW x w = x * small w := by
     (mulW x w).toNat = x.toNat * w.toNat := by
   rw [mulW_eq, toNat_hMul, toNat_small]
 
+/-! ### Trailing zeros -/
+
+private theorem xor_pred_aux (z : Nat) (hz : z ≠ 0) :
+    ∃ t, z ^^^ (z - 1) = 2 ^ (t + 1) - 1 ∧ z.testBit t = true ∧ ∀ j < t, z.testBit j = false := by
+  induction z using Nat.strongRecOn with
+  | ind z ih =>
+    rcases Nat.mod_two_eq_zero_or_one z with h | h
+    · obtain ⟨t, h₁, h₂, h₃⟩ := ih (z / 2) (by omega) (by omega)
+      refine ⟨t + 1, ?_, ?_, ?_⟩
+      · apply Nat.eq_of_testBit_eq; intro i
+        cases i with
+        | zero =>
+          rw [Nat.testBit_xor, Nat.testBit_zero, Nat.testBit_zero, Nat.testBit_two_pow_sub_one]
+          have : (z - 1) % 2 = 1 - z % 2 := by omega
+          rw [this]; cases h' : z % 2 <;> simp_all
+        | succ i =>
+          rw [Nat.testBit_xor, Nat.testBit_add_one, Nat.testBit_add_one, Nat.testBit_two_pow_sub_one,
+            show (z - 1) / 2 = z / 2 - 1 by omega, ← Nat.testBit_xor, h₁, Nat.testBit_two_pow_sub_one]
+          simp
+      · rwa [Nat.testBit_add_one]
+      · intro j hj
+        cases j with
+        | zero => rw [Nat.testBit_zero]; simp [h]
+        | succ j => rw [Nat.testBit_add_one]; exact h₃ j (by omega)
+    · refine ⟨0, ?_, ?_, fun j hj => absurd hj (Nat.not_lt_zero _)⟩
+      · apply Nat.eq_of_testBit_eq; intro i
+        cases i with
+        | zero =>
+          rw [Nat.testBit_xor, Nat.testBit_zero, Nat.testBit_zero, Nat.testBit_two_pow_sub_one]
+          have : (z - 1) % 2 = 1 - z % 2 := by omega
+          rw [this]; cases h' : z % 2 <;> simp_all
+        | succ i =>
+          rw [Nat.testBit_xor, Nat.testBit_add_one, Nat.testBit_add_one, Nat.testBit_two_pow_sub_one,
+            show (z - 1) / 2 = z / 2 by omega]
+          simp
+      · rw [Nat.testBit_zero]; simp [h]
+
+private theorem log2_two_pow_sub_one (t : Nat) : (2 ^ (t + 1) - 1).log2 = t := by
+  have := Nat.two_pow_pos t
+  rw [Nat.log2_eq_iff (by rw [Nat.pow_succ]; omega)]
+  rw [Nat.pow_succ]; omega
+
+
+/-- `(z ^^^ (z - 1)).log2`, the number of trailing zeros of `z ≠ 0`. -/
+private def ctzN (z : Nat) : Nat := (z ^^^ (z - 1)).log2
+
+private theorem ctzN_spec {z : Nat} (hz : z ≠ 0) :
+    z ^^^ (z - 1) = 2 ^ (ctzN z + 1) - 1 ∧ z.testBit (ctzN z) = true ∧
+      ∀ j < ctzN z, z.testBit j = false := by
+  obtain ⟨t, h₁, h₂, h₃⟩ := xor_pred_aux z hz
+  have : ctzN z = t := by rw [ctzN, h₁, log2_two_pow_sub_one]
+  rw [this]; exact ⟨h₁, h₂, h₃⟩
+
+/-- The bits of `z - 1`: those of `z` with the lowest `ctzN z + 1` flipped. -/
+private theorem testBit_predN {z : Nat} (hz : z ≠ 0) (j : Nat) :
+    (z - 1).testBit j = (z.testBit j ^^ decide (j < ctzN z + 1)) := by
+  have := congrArg (Nat.testBit · j) (ctzN_spec hz).1
+  simp only [Nat.testBit_xor, Nat.testBit_two_pow_sub_one] at this
+  rw [← this]; cases z.testBit j <;> simp
+
+/-- `(z ^^^ (z - 1)).log2` is the position of the lowest one bit of `z ≠ 0`. -/
+public theorem testBit_log2_xor_sub_one {z : Nat} (hz : z ≠ 0) :
+    z.testBit (z ^^^ (z - 1)).log2 = true ∧ ∀ j < (z ^^^ (z - 1)).log2, z.testBit j = false :=
+  (ctzN_spec hz).2
+
+/--
+The number of trailing zero bits of `x ≠ 0`, the exponent of `2` in `x`: `x ^ (x - 1)` is
+`2ᵗ⁺¹ - 1` for `t` of them.
+-/
+@[expose, specialize] public def ctz (x : GNat A) : Nat := (x.xor (x - 1)).log2
+
+/-- Bit `ctz x` of `x ≠ 0` is its lowest one. -/
+public theorem ctz_spec (x : GNat A) (hx : x.toNat ≠ 0) :
+    x.toNat.testBit x.ctz = true ∧ ∀ j < x.ctz, x.toNat.testBit j = false := by
+  have h : x.ctz = ctzN x.toNat := by
+    rw [ctz, ctzN, log2_eq, toNat_xor, toNat_hSub, toNat_ofNat']
+  rw [h]; exact (ctzN_spec hx).2
+
+/-- The bits of `x - 1`, for `x ≠ 0`: those of `x` with the lowest `ctz x + 1` flipped. -/
+public theorem testBit_sub_one (x : GNat A) (hx : x.toNat ≠ 0) (j : Nat) :
+    (x.toNat - 1).testBit j = (x.toNat.testBit j ^^ decide (j < x.ctz + 1)) := by
+  have h : x.ctz = ctzN x.toNat := by
+    rw [ctz, ctzN, log2_eq, toNat_xor, toNat_hSub, toNat_ofNat']
+  rw [h]; exact testBit_predN hx j
+
 end GNat
 
 /-- An integer: a sign and a magnitude, the magnitude of a negative integer being nonzero. -/
@@ -855,6 +940,127 @@ public theorem testBit_iff (x : GInt A) (i : Nat) : x.testBit i = true ↔ (x.to
     simp only [testBit, GNat.isZero_iff, GNat.toNat_land, GNat.toNat_shiftRight, GNat.toNat_ofNat,
       Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq, decide_eq_false_iff_not]
     lia
+
+/-! ### Scanning for a bit -/
+
+/--
+The first bit `r ≥ s` of `x` that is one, like GMP's `mpz_scan1`, or none when there is none, for
+`x ≥ 0` (`scan1_some`, `scan1_none`): the trailing zeros of `x >>> s`, through the magnitudes.
+-/
+@[expose, specialize] public def scan1 (x : GInt A) (s : Nat) : Option Nat :=
+  match x with
+  | nonneg m =>
+    let y := GNat.shiftRight m s
+    if y.isZero then none else some (s + y.ctz)
+  | negative m _ => some (s + (GNat.shiftRight (m - 1) s + 1).ctz)
+
+/--
+The first bit `r ≥ s` of `x` that is zero, like GMP's `mpz_scan0`, or none when there is none, for
+`x < 0` (`scan0_some`, `scan0_none`).
+-/
+@[expose, specialize] public def scan0 (x : GInt A) (s : Nat) : Option Nat :=
+  match x with
+  | nonneg m => some (s + (GNat.shiftRight m s + 1).ctz)
+  | negative m _ =>
+    let y := GNat.shiftRight (m - 1) s
+    if y.isZero then none else some (s + y.ctz)
+
+/-- The first one bit of `n` from `s`, from the trailing zeros of `y = n >>> s ≠ 0`. -/
+private theorem first_one (n s : Nat) (y : GNat A) (hy : y.toNat = n >>> s) (h0 : y.toNat ≠ 0) :
+    n.testBit (s + y.ctz) = true ∧ ∀ k, s ≤ k → k < s + y.ctz → n.testBit k = false := by
+  obtain ⟨h₁, h₂⟩ := GNat.ctz_spec y h0
+  rw [hy, Nat.testBit_shiftRight] at h₁
+  refine ⟨h₁, fun k hk hk' => ?_⟩
+  have := h₂ (k - s) (by lia)
+  rwa [hy, Nat.testBit_shiftRight, Nat.add_sub_cancel' hk] at this
+
+/-- The first zero bit of `n` from `s`, from the trailing zeros of `y = (n >>> s) + 1`. -/
+private theorem first_zero (n s : Nat) (y : GNat A) (hy : y.toNat = (n >>> s) + 1) :
+    n.testBit (s + y.ctz) = false ∧ ∀ k, s ≤ k → k < s + y.ctz → n.testBit k = true := by
+  have h0 : y.toNat ≠ 0 := by lia
+  obtain ⟨h₁, h₂⟩ := GNat.ctz_spec y h0
+  have e : ∀ j, n.testBit (s + j) = (y.toNat.testBit j ^^ decide (j < y.ctz + 1)) := by
+    intro j; rw [← GNat.testBit_sub_one y h0, hy, Nat.add_sub_cancel, Nat.testBit_shiftRight]
+  refine ⟨by rw [e, h₁]; simp, fun k hk hk' => ?_⟩
+  have := e (k - s)
+  rw [Nat.add_sub_cancel' hk, h₂ (k - s) (by lia)] at this
+  rw [this]; simp; lia
+
+/-- No bit of `n` from `s` is one when `n >>> s = 0`. -/
+private theorem no_one (n s : Nat) (h : n >>> s = 0) (k : Nat) (hk : s ≤ k) : n.testBit k = false := by
+  have := congrArg (Nat.testBit · (k - s)) h
+  simp only [Nat.testBit_shiftRight, Nat.add_sub_cancel' hk, Nat.zero_testBit] at this
+  exact this
+
+public theorem scan1_some {x : GInt A} {s r : Nat} (h : x.scan1 s = some r) :
+    s ≤ r ∧ (x.toInt >>> r) % 2 = 1 ∧ ∀ k, s ≤ k → k < r → ¬(x.toInt >>> k) % 2 = 1 := by
+  cases x with
+  | nonneg m =>
+    simp only [scan1] at h
+    split at h
+    · cases h
+    · rename_i h0
+      cases h
+      rw [GNat.isZero_iff] at h0
+      obtain ⟨h₁, h₂⟩ := first_one m.toNat s _ (by rw [GNat.toNat_shiftRight, Nat.shiftRight_eq_div_pow]) h0
+      refine ⟨by lia, ?_, fun k hk hk' => ?_⟩
+      · rw [bit_toInt]; dsimp only; exact h₁
+      · rw [bit_toInt]; dsimp only; rw [h₂ k hk hk']; simp
+  | negative m hm =>
+    simp only [scan1, Option.some.injEq] at h
+    subst h
+    obtain ⟨h₁, h₂⟩ := first_zero (m - 1).toNat s (GNat.shiftRight (m - 1) s + 1)
+      (by rw [GNat.toNat_hAdd, GNat.toNat_shiftRight, GNat.toNat_ofNat', Nat.shiftRight_eq_div_pow])
+    refine ⟨by lia, ?_, fun k hk hk' => ?_⟩
+    · rw [bit_toInt]; dsimp only; exact h₁
+    · rw [bit_toInt]; dsimp only; rw [h₂ k hk hk']; simp
+
+public theorem scan1_none {x : GInt A} {s : Nat} (h : x.scan1 s = none) (k : Nat) (hk : s ≤ k) :
+    ¬(x.toInt >>> k) % 2 = 1 := by
+  cases x with
+  | nonneg m =>
+    simp only [scan1] at h
+    split at h
+    · rename_i h0
+      rw [GNat.isZero_iff, GNat.toNat_shiftRight, ← Nat.shiftRight_eq_div_pow] at h0
+      rw [bit_toInt]; dsimp only; rw [no_one _ s h0 k hk]; simp
+    · cases h
+  | negative m hm => simp [scan1] at h
+
+public theorem scan0_some {x : GInt A} {s r : Nat} (h : x.scan0 s = some r) :
+    s ≤ r ∧ ¬(x.toInt >>> r) % 2 = 1 ∧ ∀ k, s ≤ k → k < r → (x.toInt >>> k) % 2 = 1 := by
+  cases x with
+  | nonneg m =>
+    simp only [scan0, Option.some.injEq] at h
+    subst h
+    obtain ⟨h₁, h₂⟩ := first_zero m.toNat s (GNat.shiftRight m s + 1)
+      (by rw [GNat.toNat_hAdd, GNat.toNat_shiftRight, GNat.toNat_ofNat', Nat.shiftRight_eq_div_pow])
+    refine ⟨by lia, ?_, fun k hk hk' => ?_⟩
+    · rw [bit_toInt]; dsimp only; rw [h₁]; simp
+    · rw [bit_toInt]; dsimp only; exact h₂ k hk hk'
+  | negative m hm =>
+    simp only [scan0] at h
+    split at h
+    · cases h
+    · rename_i h0
+      cases h
+      rw [GNat.isZero_iff] at h0
+      obtain ⟨h₁, h₂⟩ := first_one (m - 1).toNat s _ (by rw [GNat.toNat_shiftRight, Nat.shiftRight_eq_div_pow]) h0
+      refine ⟨by lia, ?_, fun k hk hk' => ?_⟩
+      · rw [bit_toInt]; dsimp only; rw [h₁]; simp
+      · rw [bit_toInt]; dsimp only; exact h₂ k hk hk'
+
+public theorem scan0_none {x : GInt A} {s : Nat} (h : x.scan0 s = none) (k : Nat) (hk : s ≤ k) :
+    (x.toInt >>> k) % 2 = 1 := by
+  cases x with
+  | nonneg m => simp [scan0] at h
+  | negative m hm =>
+    simp only [scan0] at h
+    split at h
+    · rename_i h0
+      rw [GNat.isZero_iff, GNat.toNat_shiftRight, ← Nat.shiftRight_eq_div_pow] at h0
+      rw [bit_toInt]; dsimp only; rw [no_one _ s h0 k hk]
+    · cases h
 
 /-! ## Greatest common divisor -/
 

@@ -113,6 +113,24 @@ gives `0` and leaves the dividend as the remainder, where GMP traps.
 /-! ## Roots, gcd and comparisons -/
 
 @[export lmpn_z_sqrt] public def sqrt (a : @& MPN.Int) : MPN.Int := .nonneg (MPN.Nat.sqrt a.natAbs)
+
+/--
+`(s, a - sᵏ)` for the `k`-th root `s` of `a` rounded toward zero, like `mpz_rootrem`, for odd `k`
+or `a ≥ 0` (`MPN.Int.rootRem`); `(a, 0)` for `k = 0`.
+-/
+@[export lmpn_z_rootrem] public def rootRem (a : @& MPN.Int) (k : UInt64) : MPN.Int × MPN.Int :=
+  MPN.Int.rootRem a k.toNat
+
+/--
+The `k`-th root of `a` rounded toward zero and whether it is exact, like `mpz_root`, for odd `k`
+or `a ≥ 0` (`MPN.Int.rootExact`); `(a, true)` for `k = 0`.
+-/
+@[export lmpn_z_root] public def rootExact (a : @& MPN.Int) (k : UInt64) : MPN.Int × Bool :=
+  MPN.Int.rootExact a k.toNat
+
+/-- `1` if `a = bᵏ` for an integer `b` and `k ≥ 2`, else `0` (`MPN.Int.isPerfectPower`). -/
+@[export lmpn_z_perfect_power_p] public def perfectPower (a : @& MPN.Int) : UInt8 :=
+  if MPN.Int.isPerfectPower a then 1 else 0
 @[export lmpn_z_gcd] public def gcd (a b : @& MPN.Int) : MPN.Int := .nonneg (a.gcd b)
 @[export lmpn_z_lcm] public def lcm (a b : @& MPN.Int) : MPN.Int := .nonneg (a.lcm b)
 
@@ -140,6 +158,20 @@ gives `0` and leaves the dividend as the remainder, where GMP traps.
 /-- Bit `n` of `a`, in two's complement. -/
 @[export lmpn_z_tstbit] public def testBit (a : @& MPN.Int) (n : UInt64) : UInt8 :=
   if a.testBit n.toNat then 1 else 0
+
+/-- The first bit from `n` of `a` that is one, in two's complement, like `mpz_scan1`, or
+`2⁶⁴ - 1` when there is none (`GInt.scan1`, proved). -/
+@[export lmpn_z_scan1] public def scan1 (a : @& MPN.Int) (n : UInt64) : UInt64 :=
+  match a.scan1 n.toNat with
+  | some r => r.toUInt64
+  | none => ~~~0
+
+/-- The first bit from `n` of `a` that is zero, in two's complement, like `mpz_scan0`, or
+`2⁶⁴ - 1` when there is none (`GInt.scan0`, proved). -/
+@[export lmpn_z_scan0] public def scan0 (a : @& MPN.Int) (n : UInt64) : UInt64 :=
+  match a.scan0 n.toNat with
+  | some r => r.toUInt64
+  | none => ~~~0
 
 /-! ## Modular arithmetic -/
 
@@ -170,6 +202,11 @@ for `e < 0`, or none when `m = 0` or `b` has no inverse.
   if m.isZero then none else
   let base := if e.isNeg then invert b m else some (b.emod m)
   base.map fun b => .nonneg (b.powMod e.natAbs.toNat m.natAbs)
+
+/-- The Kronecker symbol `(a/b)`, like `mpz_kronecker`, `mpz_jacobi` and `mpz_legendre`
+(`GInt.kronecker`, proved to compute `Prime.kronecker`). -/
+@[export lmpn_z_kronecker] public def kronecker (a b : @& MPN.Int) : Int32 :=
+  (a.kronecker b).toInt32
 
 /-! ## Primes -/
 

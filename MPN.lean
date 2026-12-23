@@ -28,6 +28,7 @@ public import MPN.Div.Schoolbook
 public import MPN.LinComb
 public import MPN.Natural
 public import MPN.Integer
+public import MPN.Root
 public import MPN.Rational
 public import MPN.FFT.Product
 public import MPN.FFT.Kernels
@@ -35,6 +36,7 @@ public import MPN.Dispatch
 public import MPN.Dispatch.Div
 public import MPN.Bridge
 public import MPN.Prime
+public import MPN.Jacobi
 public import MPN.Redc
 public import MPN.Toom.Ops
 public import MPN.Toom.Mid
