@@ -67,6 +67,9 @@ extern O lmpn_z_and(O, O);
 extern O lmpn_z_ior(O, O);
 extern O lmpn_z_xor(O, O);
 extern uint8_t lmpn_z_tstbit(O, uint64_t);
+extern uint64_t lmpn_z_scan0(O, uint64_t);
+extern uint64_t lmpn_z_scan1(O, uint64_t);
+extern uint32_t lmpn_z_kronecker(O, O);
 extern O lmpn_z_invert(O, O);
 extern O lmpn_z_gcdext(O, O);
 extern uint8_t lmpn_z_probab_prime_p(O, uint32_t);
@@ -626,6 +629,16 @@ void mpz_gcdext(mpz_ptr g, mpz_ptr s, mpz_ptr t, mpz_srcptr a, mpz_srcptr b) {
 }
 void mpz_lcm_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, with_u(lmpn_z_lcm, V(a), n)); }
 
+/* The Kronecker symbol; mpz_kronecker and mpz_legendre are this function, as in GMP. */
+int mpz_jacobi(mpz_srcptr a, mpz_srcptr b) { return (int)(int32_t)lmpn_z_kronecker(V(a), V(b)); }
+static int kronecker(O a, O b, O t) {
+  int r = (int)(int32_t)lmpn_z_kronecker(a, b); lean_dec(t); return r;
+}
+int mpz_kronecker_si(mpz_srcptr a, long b) { O t = i64(b); return kronecker(V(a), t, t); }
+int mpz_kronecker_ui(mpz_srcptr a, unsigned long b) { O t = u64(b); return kronecker(V(a), t, t); }
+int mpz_si_kronecker(long a, mpz_srcptr b) { O t = i64(a); return kronecker(t, V(b), t); }
+int mpz_ui_kronecker(unsigned long a, mpz_srcptr b) { O t = u64(a); return kronecker(t, V(b), t); }
+
 /* ## Comparison */
 
 int mpz_cmp(mpz_srcptr a, mpz_srcptr b) { return cmp(V(a), V(b)); }
@@ -652,17 +665,31 @@ int mpz_cmpabs_ui(mpz_srcptr a, unsigned long n) {
 void mpz_com(mpz_ptr r, mpz_srcptr a) { put(r, lmpn_z_com(V(a))); }
 int mpz_tstbit(mpz_srcptr a, mp_bitcnt_t n) { return lmpn_z_tstbit(V(a), n); }
 
-/* Like GMP, the largest mp_bitcnt_t for a < 0. */
-mp_bitcnt_t mpz_popcount(mpz_srcptr a) {
-  if (sgn(V(a)) < 0) return ~(mp_bitcnt_t)0;
-  if (sgn(V(a)) == 0) return 0;
+/* The number of one bits of a >= 0. */
+static mp_bitcnt_t popcount(O a) {
+  if (sgn(a) == 0) return 0;
   const uint64_t *p; size_t n;
-  O l = limbs(V(a), &p, &n);
+  O l = limbs(a, &p, &n);
   mp_bitcnt_t c = 0;
   for (size_t i = 0; i < n; i++) c += (mp_bitcnt_t)__builtin_popcountll(p[i]);
   lean_dec(l);
   return c;
 }
+/* Like GMP, the largest mp_bitcnt_t for a < 0. */
+mp_bitcnt_t mpz_popcount(mpz_srcptr a) {
+  return sgn(V(a)) < 0 ? ~(mp_bitcnt_t)0 : popcount(V(a));
+}
+/* The one bits of a ^ b, which is >= 0 when a and b have the same sign; like GMP, the largest
+   mp_bitcnt_t when they do not. */
+mp_bitcnt_t mpz_hamdist(mpz_srcptr a, mpz_srcptr b) {
+  if ((sgn(V(a)) < 0) != (sgn(V(b)) < 0)) return ~(mp_bitcnt_t)0;
+  O x = lmpn_z_xor(V(a), V(b));
+  mp_bitcnt_t c = popcount(x);
+  lean_dec(x);
+  return c;
+}
+mp_bitcnt_t mpz_scan0(mpz_srcptr a, mp_bitcnt_t n) { return lmpn_z_scan0(V(a), n); }
+mp_bitcnt_t mpz_scan1(mpz_srcptr a, mp_bitcnt_t n) { return lmpn_z_scan1(V(a), n); }
 
 static O bit(mp_bitcnt_t n) { O one = u64(1), b = lmpn_z_mul_2exp(one, n); lean_dec(one); return b; }
 void mpz_setbit(mpz_ptr r, mp_bitcnt_t n) {

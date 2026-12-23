@@ -138,6 +138,13 @@ void mpz_gcdext(mpz_ptr, mpz_ptr, mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_lcm(mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_lcm_ui(mpz_ptr, mpz_srcptr, unsigned long);
 int mpz_invert(mpz_ptr, mpz_srcptr, mpz_srcptr);
+int mpz_jacobi(mpz_srcptr, mpz_srcptr);  /* the Kronecker symbol, as in GMP */
+#define mpz_kronecker mpz_jacobi
+#define mpz_legendre mpz_jacobi
+int mpz_kronecker_si(mpz_srcptr, long);
+int mpz_kronecker_ui(mpz_srcptr, unsigned long);
+int mpz_si_kronecker(long, mpz_srcptr);
+int mpz_ui_kronecker(unsigned long, mpz_srcptr);
 
 /* Comparison */
 int mpz_cmp(mpz_srcptr, mpz_srcptr);
@@ -153,6 +160,9 @@ void mpz_ior(mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_xor(mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_com(mpz_ptr, mpz_srcptr);
 mp_bitcnt_t mpz_popcount(mpz_srcptr);
+mp_bitcnt_t mpz_hamdist(mpz_srcptr, mpz_srcptr);
+mp_bitcnt_t mpz_scan0(mpz_srcptr, mp_bitcnt_t);
+mp_bitcnt_t mpz_scan1(mpz_srcptr, mp_bitcnt_t);
 void mpz_setbit(mpz_ptr, mp_bitcnt_t);
 void mpz_clrbit(mpz_ptr, mp_bitcnt_t);
 void mpz_combit(mpz_ptr, mp_bitcnt_t);

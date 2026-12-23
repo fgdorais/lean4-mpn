@@ -141,6 +141,20 @@ gives `0` and leaves the dividend as the remainder, where GMP traps.
 @[export lmpn_z_tstbit] public def testBit (a : @& MPN.Int) (n : UInt64) : UInt8 :=
   if a.testBit n.toNat then 1 else 0
 
+/-- The first bit from `n` of `a` that is one, in two's complement, like `mpz_scan1`, or
+`2⁶⁴ - 1` when there is none (`GInt.scan1`, proved). -/
+@[export lmpn_z_scan1] public def scan1 (a : @& MPN.Int) (n : UInt64) : UInt64 :=
+  match a.scan1 n.toNat with
+  | some r => r.toUInt64
+  | none => ~~~0
+
+/-- The first bit from `n` of `a` that is zero, in two's complement, like `mpz_scan0`, or
+`2⁶⁴ - 1` when there is none (`GInt.scan0`, proved). -/
+@[export lmpn_z_scan0] public def scan0 (a : @& MPN.Int) (n : UInt64) : UInt64 :=
+  match a.scan0 n.toNat with
+  | some r => r.toUInt64
+  | none => ~~~0
+
 /-! ## Modular arithmetic -/
 
 /--
@@ -170,6 +184,11 @@ for `e < 0`, or none when `m = 0` or `b` has no inverse.
   if m.isZero then none else
   let base := if e.isNeg then invert b m else some (b.emod m)
   base.map fun b => .nonneg (b.powMod e.natAbs.toNat m.natAbs)
+
+/-- The Kronecker symbol `(a/b)`, like `mpz_kronecker`, `mpz_jacobi` and `mpz_legendre`
+(`GInt.kronecker`, proved to compute `Prime.kronecker`). -/
+@[export lmpn_z_kronecker] public def kronecker (a b : @& MPN.Int) : Int32 :=
+  (a.kronecker b).toInt32
 
 /-! ## Primes -/
 

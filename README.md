@@ -148,6 +148,9 @@ parameters), with GMP's answers `2`, `1` and `0`; `nextPrime` and `prevPrime` ar
 and `mpz_prevprime`. The fast versions are proved to compute the textbook tests, stated on `Nat` and
 `Int` in `MPN.Prime`, and the answer `2` below `10⁶` is proved to mean prime. That a composite
 verdict of the Miller–Rabin or Lucas test means a composite number is not proved.
+`GInt.kronecker` (`MPN.Jacobi`) is the Kronecker symbol, GMP's `mpz_kronecker` (also its
+`mpz_jacobi` and `mpz_legendre`), proved to compute the textbook algorithm stated on `Int`, and
+`GInt.scan0` and `scan1` (`MPN.Integer`) are GMP's `mpz_scan0` and `mpz_scan1`, proved bit by bit.
 
 ## From C
 

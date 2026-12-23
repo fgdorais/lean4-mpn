@@ -66,6 +66,19 @@ static void test_binary(mpz_ptr a, mpz_ptr b, mpz_ptr c, mpz_ptr d) {
     mpz_clears(g, s, t, NULL);
   }
   mpz_lcm(c, a, b); show("lcm", c);
+  printf("kronecker %d %d hamdist %lu\n", mpz_kronecker(a, b), mpz_jacobi(b, a), mpz_hamdist(a, b));
+  {
+    long sl = (long)next(), ss = (long)(next() % 41) - 20;
+    unsigned long ul = next(), us = next() % 41;
+    printf("kronecker_si %d %d %d %d\n", mpz_kronecker_si(a, sl), mpz_kronecker_si(a, ss),
+           mpz_si_kronecker(sl, b), mpz_si_kronecker(ss, b));
+    printf("kronecker_ui %d %d %d %d\n", mpz_kronecker_ui(a, ul), mpz_kronecker_ui(a, us),
+           mpz_ui_kronecker(ul, b), mpz_ui_kronecker(us, b));
+  }
+  if (mpz_odd_p(b)) {
+    mpz_abs(d, b);
+    printf("legendre %d\n", mpz_legendre(a, d));
+  }
   if (mpz_sgn(b) != 0) {
     mpz_tdiv_qr(c, d, a, b); show("tq", c); show("tr", d);
     mpz_fdiv_qr(c, d, a, b); show("fq", c); show("fr", d);
@@ -115,6 +128,9 @@ static void test_unary(mpz_ptr a, mpz_ptr c, mpz_ptr d) {
   mpz_abs(c, a); show("abs", c);
   mpz_com(c, a); show("com", c);
   printf("popcount %lu\n", mpz_popcount(a));
+  for (unsigned long n = 0; n < 8000; n = 2 * n + 1 + n % 7)
+    printf("scan %lu %lu %lu\n", n, mpz_scan0(a, n), mpz_scan1(a, n));
+  printf("scan far %lu %lu\n", mpz_scan0(a, 1UL << 40), mpz_scan1(a, 1UL << 40));
   for (unsigned long n = 0; n < 200; n += 13) {
     printf("bit %lu %d", n, mpz_tstbit(a, n));
     mpz_set(c, a); mpz_setbit(c, n); show(" set", c);
@@ -296,6 +312,21 @@ int main(void) {
       mpz_gcdext(c, d, a, a, b);
       printf("gcdext %ld %ld ->", ga[i], gb[i]); show("", c); show(" s", d); show(" t", a);
     } }
+  /* Kronecker symbols of small numbers, both signs, and of large odd moduli */
+  for (long i = -20; i <= 20; i++) {
+    printf("kronecker %ld:", i);
+    for (long j = -20; j <= 20; j++) {
+      mpz_set_si(a, i); mpz_set_si(b, j);
+      printf(" %d%d", mpz_kronecker(a, b), mpz_kronecker_si(a, j));
+    }
+    printf("\n");
+  }
+  for (int i = 0; i < 6; i++) {
+    random_z(a, 300); random_z(b, 200 + 20 * i); mpz_setbit(b, 0);
+    printf("big jacobi %d %d %d\n", mpz_jacobi(a, b), mpz_jacobi(b, a), mpz_kronecker(a, b));
+  }
+  mpz_set_ui(a, 1); mpz_mul_2exp(a, a, 1000); mpz_sub_ui(a, a, 1);
+  printf("hamdist %lu %lu\n", mpz_hamdist(a, c), mpz_hamdist(c, a));
   /* special values */
   mpz_set_si(a, LONG_MIN); show("long_min", a); printf("get %ld fits %d\n", mpz_get_si(a), mpz_fits_slong_p(a));
   mpz_sub_ui(a, a, 1); printf("long_min-1 get %ld fits %d\n", mpz_get_si(a), mpz_fits_slong_p(a));
