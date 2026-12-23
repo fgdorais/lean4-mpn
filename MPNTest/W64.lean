@@ -596,13 +596,17 @@ def isPerfectPowerRef (n : Nat) : Bool :=
   fun s => (MPN.W64.Nat.ofString? s).map (·.toNat) == s.toNat?
 
 -- Combinatorics against the plain definitions, and `remove`.
+-- (The references `choose`, `fib` and `lucas` take exponential time: small `n` only.)
 #guard (List.range 60).all fun n =>
   (MPN.GNat.factorial n : MPN.W64.Nat).toNat == MPN.Comb.factorial n &&
     (MPN.GNat.primorial n : MPN.W64.Nat).toNat == MPN.Comb.primorial n &&
-    (MPN.GNat.fib n : MPN.W64.Nat).toNat == MPN.Comb.fib n &&
+    (List.range 5).all fun m => (MPN.GNat.mfac n m : MPN.W64.Nat).toNat == MPN.Comb.mfac n m
+#guard (List.range 20).all fun n =>
+  (MPN.GNat.fib n : MPN.W64.Nat).toNat == MPN.Comb.fib n &&
     (MPN.GNat.lucas n : MPN.W64.Nat).toNat == MPN.Comb.lucas n &&
-    (List.range 5).all (fun m => (MPN.GNat.mfac n m : MPN.W64.Nat).toNat == MPN.Comb.mfac n m) &&
     (List.range (n + 2)).all fun k => (MPN.GNat.choose n k : MPN.W64.Nat).toNat == MPN.Comb.choose n k
+#guard (MPN.GNat.fib 300 : MPN.W64.Nat).toNat ==
+  ((List.range 300).foldl (fun (p : Nat × Nat) _ => (p.2, p.1 + p.2)) (0, 1)).1
 #guard (MPN.GNat.primorial 100 : MPN.W64.Nat).toNat ==
   2305567963945518424753102147331756070
 #guard (MPN.GNat.choose 1000 500 : MPN.W64.Nat).toNat * MPN.Comb.factorial 500 *
