@@ -3,8 +3,9 @@
  * function of lmpn.h on pseudo-random operands of many sizes and signs. Built once against GMP and
  * once against lmpn (scripts/test_capi.sh), the two outputs must be identical.
  *
- * It stays away from what GMP leaves undefined or traps on: division by zero, square roots of
- * negative numbers, mpz_divexact of a non-multiple, mpz_powm with a zero modulus, and mpq_t
+ * It stays away from what GMP leaves undefined or traps on: division by zero (mpz_remove by 0
+ * too), square roots of negative numbers, mpz_divexact of a non-multiple, mpz_powm with a zero
+ * modulus, comparisons with NaN, and mpq_t
  * operands that are not in lowest terms; and, for input, the value it leaves after an error.
  */
 #include <stdarg.h>
@@ -105,6 +106,36 @@ static void test_binary(mpz_ptr a, mpz_ptr b, mpz_ptr c, mpz_ptr d) {
     }
   }
   printf("divisible0 %d\n", mpz_divisible_p(a, d));
+  if (mpz_sgn(b) != 0) {
+    /* old names */
+    mpz_div(c, a, b); show("div", c);
+    mpz_divmod(c, d, a, b); show("divmod q", c); show("divmod r", d);
+    mpz_mdiv(c, a, b); show("mdiv", c);
+    mpz_mmod(c, a, b); show("mmod", c);
+    mpz_mdivmod(c, d, a, b); show("mdivmod q", c); show("mdivmod r", d);
+    /* remove: b^k times a, for small b too */
+    for (int k = 0; k < 4; k++) {
+      mpz_pow_ui(d, b, (unsigned long)k); mpz_mul(d, d, a);
+      printf("remove %lu", mpz_remove(c, d, b)); show("", c);
+    }
+    mpz_set_si(d, (long)(next() % 13) - 6);
+    if (mpz_sgn(d) != 0) {
+      mpz_pow_ui(c, d, next() % 70); mpz_mul(c, c, a);
+      printf("remove small %lu", mpz_remove(c, c, d)); show("", c);
+    }
+  }
+  {
+    unsigned long n = next() % 200;
+    printf("congruent_2exp %d", mpz_congruent_2exp_p(a, b, n));
+    mpz_mul_2exp(c, b, n); mpz_add(c, c, a);
+    printf(" %d %d\n", mpz_congruent_2exp_p(c, a, n), mpz_congruent_2exp_p(c, a, n + 1));
+  }
+  {
+    double x = mpz_get_d(b);
+    printf("cmp_d %d %d %d %d cmpabs_d %d %d\n", SG(mpz_cmp_d(a, x)), SG(mpz_cmp_d(b, x)),
+           SG(mpz_cmp_d(a, x + 0.5)), SG(mpz_cmp_d(b, x * 0.75)), SG(mpz_cmpabs_d(a, x)),
+           SG(mpz_cmpabs_d(b, -x)));
+  }
 }
 
 static void test_unary(mpz_ptr a, mpz_ptr c, mpz_ptr d) {
@@ -196,6 +227,24 @@ static void test_unary(mpz_ptr a, mpz_ptr c, mpz_ptr d) {
     printf("root_pow %d\n", mpz_root(c, d, n) != 0);
   }
   for (unsigned long e = 0; e < 5; e++) { mpz_pow_ui(c, a, e); show("pow", c); }
+  {
+    long e; double m = mpz_get_d_2exp(&e, a);
+    printf("get_d_2exp %a %ld\n", m, e);
+    double x = mpz_get_d(a);
+    printf("cmp_d %d %d %d %d %d cmpabs_d %d %d\n", SG(mpz_cmp_d(a, x)), SG(mpz_cmp_d(a, x + 0.5)),
+           SG(mpz_cmp_d(a, x - 0.5)), SG(mpz_cmp_d(a, 1.0 / 0.0)), SG(mpz_cmp_d(a, -1.0 / 0.0)),
+           SG(mpz_cmpabs_d(a, x)), SG(mpz_cmpabs_d(a, -1e300)));
+    printf("cmp_d small %d %d %d\n", SG(mpz_cmp_d(a, 0.25)), SG(mpz_cmp_d(a, -0.25)),
+           SG(mpz_cmp_d(a, 1e300)));
+  }
+  if (mpz_size(a) <= 40)
+    for (unsigned long k = 0; k < 12; k += 1 + k / 3) { mpz_bin_ui(c, a, k); show("bin_ui", c); }
+  for (long f = -5; f <= 5; f++) {
+    if (f == 0) continue;
+    mpz_set_si(d, f);
+    printf("remove_si %ld %lu", f, mpz_remove(c, a, d)); show("", c);
+  }
+  mpz_set(c, a); mpz_realloc(c, 1); show("realloc", c);
   /* export in every order, size and endianness, and import back */
   static const size_t wsizes[] = {1, 2, 3, 8, 16};
   for (int i = 0; i < 5; i++)
@@ -421,6 +470,52 @@ int main(void) {
       printf("## %d %d\n", sizes[i], k);
       test_unary(a, c, d);
     }
+
+  /* combinatorics */
+  for (unsigned long n = 0; n < 40; n++) {
+    mpz_fac_ui(c, n); show("fac", c);
+    mpz_2fac_ui(c, n); show("2fac", c);
+    for (unsigned long m = 0; m < 6; m++) { mpz_mfac_uiui(c, n, m); show("mfac", c); }
+    mpz_primorial_ui(c, n); show("primorial", c);
+    for (unsigned long k = 0; k <= n + 2; k += 1 + n / 8) { mpz_bin_uiui(c, n, k); show("bin_uiui", c); }
+    mpz_set_si(d, -(long)n);
+    for (unsigned long k = 0; k < 6; k++) { mpz_bin_ui(c, d, k); show("bin_ui neg", c); }
+  }
+  for (unsigned long n = 0; n < 200; n += 1 + n / 10) {
+    mpz_fib_ui(c, n); show("fib", c);
+    mpz_fib2_ui(c, d, n); show("fib2", c); show("fib2 sub", d);
+    mpz_lucnum_ui(c, n); show("luc", c);
+    mpz_lucnum2_ui(c, d, n); show("luc2", c); show("luc2 sub", d);
+  }
+  { static const unsigned long big[] = {1000, 4321, 20000};
+    for (int i = 0; i < 3; i++) {
+      unsigned long n = big[i];
+      mpz_fac_ui(c, n); show("fac big", c);
+      mpz_2fac_ui(c, n); show("2fac big", c);
+      mpz_mfac_uiui(c, n, 7); show("mfac big", c);
+      mpz_primorial_ui(c, 5 * n); show("primorial big", c);
+      mpz_bin_uiui(c, 3 * n, n); show("bin_uiui big", c);
+      mpz_bin_uiui(c, 1000 * n, 17); show("bin_uiui big k", c);
+      mpz_fib2_ui(c, d, 10 * n); show("fib2 big", c); show("fib2 big sub", d);
+      mpz_lucnum2_ui(c, d, 10 * n); show("luc2 big", c); show("luc2 big sub", d);
+    }
+    random_z(a, 30); mpz_bin_ui(c, a, 50); show("bin_ui big", c);
+    mpz_ui_pow_ui(b, 3, 4000); mpz_mul_ui(a, b, 10); mpz_remove(c, a, b); show("remove big", c);
+    mpz_set_ui(b, 3); printf("remove pow %lu", mpz_remove(c, a, b)); show("", c);
+  }
+  printf("version %s %d %d\n", gmp_version, mp_bits_per_limb, __GNU_MP_VERSION * 100 + __GNU_MP_VERSION_MINOR);
+  { /* never cleared, as GMP requires */
+    static mpz_t arr[3]; mpz_array_init(arr[0], 3, 64);
+    for (int i = 0; i < 3; i++) { mpz_set_ui(arr[i], (unsigned long)i); show("array", arr[i]); } }
+  mpz_set_si(c, -42); fflush(stdout); mpz_dump(c); fflush(stdout);
+  mpz_eor(c, c, a); show("eor", c);
+  mpz_set_ui(c, 1000); mpz_div_ui(c, c, 7); show("div_ui", c);
+  mpz_set_si(c, -1000); mpz_mod_2exp(c, c, 5); show("mod_2exp", c);
+  mpz_set_si(c, -1000); mpz_div_2exp(c, c, 5); show("div_2exp", c);
+  mpz_set_si(c, -1000); printf("mmod_ui %lu %lu\n", mpz_mmod_ui(NULL, c, 7), mpz_mmod_ui(d, c, 7)); show("mmod_ui r", d);
+  mpz_set_si(c, -1000); printf("mdivmod_ui %lu", mpz_mdivmod_ui(a, NULL, c, 7)); show("", a);
+  printf("divmod_ui %lu", mpz_divmod_ui(a, d, c, 7)); show("", a); show("divmod_ui r", d);
+  printf("mdiv_ui %lu", mpz_mdiv_ui(a, c, 7)); show("", a);
 
   /* large operands, beyond the Toom and FFT thresholds */
   random_z(a, 3000); random_z(b, 2500);

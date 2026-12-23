@@ -79,6 +79,14 @@ extern uint8_t lmpn_z_probab_prime_p(O, uint32_t);
 extern O lmpn_z_nextprime(O);
 extern O lmpn_z_prevprime(O);
 extern O lmpn_z_powm(O, O, O);
+extern O lmpn_z_fac(uint64_t);
+extern O lmpn_z_mfac(uint64_t, uint64_t);
+extern O lmpn_z_primorial(uint64_t);
+extern O lmpn_z_bin(O, uint64_t);
+extern O lmpn_z_bin_uu(uint64_t, uint64_t);
+extern O lmpn_z_fib2(uint64_t);
+extern O lmpn_z_luc2(uint64_t);
+extern O lmpn_z_remove(O, O);
 extern O lmpn_q_of(O, O);
 extern O lmpn_q_num(O);
 extern O lmpn_q_den(O);
@@ -115,6 +123,12 @@ __attribute__((constructor)) static void lmpn_auto_init(void) {
 }
 #endif
 
+/* ## Constants */
+
+const char *const gmp_version = "6.3.0";   /* the GMP version whose interface lmpn follows */
+const int mp_bits_per_limb = 64;
+int gmp_errno = 0;
+
 /* ## Helpers */
 
 #define V(x) ((O)(x)->_lmpn_obj)
@@ -136,6 +150,15 @@ void mpz_init(mpz_ptr r) { r->_lmpn_obj = lmpn_z_zero(lean_box(0)); }
 void mpz_init2(mpz_ptr r, mp_bitcnt_t n) { (void)n; mpz_init(r); }
 void mpz_realloc2(mpz_ptr r, mp_bitcnt_t n) { (void)n; mpz_set_ui(r, 0); }
 void mpz_clear(mpz_ptr r) { lean_dec(V(r)); r->_lmpn_obj = NULL; }
+/* Keeps the value if it fits in n limbs, else sets 0, like GMP; returns r, which is of no use. */
+void *_mpz_realloc(mpz_ptr r, mp_size_t n) {
+  if (lmpn_z_size(V(r)) > (size_t)(n < 0 ? 0 : n)) mpz_set_ui(r, 0);
+  return r;
+}
+void mpz_array_init(mpz_ptr a, mp_size_t n, mp_size_t bits) {
+  (void)bits;
+  for (mp_size_t i = 0; i < n; i++) mpz_init(a + i);
+}
 
 void mpz_inits(mpz_ptr r, ...) {
   va_list ap; va_start(ap, r);
@@ -217,25 +240,38 @@ long mpz_get_si(mpz_srcptr a) {
   return (long)(w & LONG_MAX);
 }
 
-/* Truncated toward zero, like GMP. */
-double mpz_get_d(mpz_srcptr a) {
-  uint64_t bits = lmpn_z_bits(V(a));
-  if (bits == 0) return 0.0;
+/* The top 53 bits of |a|, truncated, times 2^-bits for the bits of a: in [1/2, 1). */
+static double top_bits(O a, uint64_t bits) {
   const uint64_t *p; size_t n;
-  O l = limbs(V(a), &p, &n);
+  O l = limbs(a, &p, &n);
   uint64_t top;   /* bits [bits - 64, bits) of |a|, or all of |a| */
-  long shift = 0;
   if (bits <= 64) top = p[0];
   else {
-    shift = (long)(bits - 64);
-    size_t k = (size_t)shift / 64, s = (size_t)shift % 64;
+    uint64_t shift = bits - 64;
+    size_t k = (size_t)(shift / 64), s = (size_t)(shift % 64);
     top = p[k] >> s;
     if (s && k + 1 < n) top |= p[k + 1] << (64 - s);
   }
   lean_dec(l);
   int tb = bits < 64 ? (int)bits : 64;
   if (tb > 53) top &= ~((UINT64_C(1) << (tb - 53)) - 1);   /* keep 53 bits: exact below */
-  double d = ldexp((double)top, (int)(shift > INT_MAX ? INT_MAX : shift));
+  return ldexp((double)top, -tb);
+}
+
+/* Truncated toward zero, like GMP. */
+double mpz_get_d(mpz_srcptr a) {
+  uint64_t bits = lmpn_z_bits(V(a));
+  if (bits == 0) return 0.0;
+  double d = ldexp(top_bits(V(a), bits), bits > INT_MAX ? INT_MAX : (int)bits);
+  return sgn(V(a)) < 0 ? -d : d;
+}
+
+/* a = d 2^e with 1/2 <= |d| < 1, d truncated toward zero, like GMP; d = 0 and e = 0 for 0. */
+double mpz_get_d_2exp(long *e, mpz_srcptr a) {
+  uint64_t bits = lmpn_z_bits(V(a));
+  *e = (long)bits;
+  if (bits == 0) return 0.0;
+  double d = top_bits(V(a), bits);
   return sgn(V(a)) < 0 ? -d : d;
 }
 
@@ -345,6 +381,9 @@ size_t mpz_out_str(FILE *f, int base, mpz_srcptr a) {
   free(s);
   return w == n ? n : 0;
 }
+
+/* The decimal digits and a newline on stdout, like GMP's debugging function. */
+void mpz_dump(mpz_srcptr a) { mpz_out_str(stdout, 10, a); fputc('\n', stdout); }
 
 static int digit_value(char c, int base) {
   int v;
@@ -632,6 +671,15 @@ int mpz_congruent_ui_p(mpz_srcptr a, unsigned long c, unsigned long d) {
   return z;
 }
 
+/* (a - c) is a multiple of 2^n. */
+int mpz_congruent_2exp_p(mpz_srcptr a, mpz_srcptr c, mp_bitcnt_t n) {
+  O t = lmpn_z_sub(V(a), V(c));
+  mpz_t x = {{t}};
+  int z = mpz_divisible_2exp_p(x, n);
+  lean_dec(t);
+  return z;
+}
+
 /* ## Exponentiation and roots */
 
 void mpz_pow_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, lmpn_z_pow(V(a), n)); }
@@ -706,7 +754,38 @@ int mpz_perfect_square_p(mpz_srcptr a) {
   return e;
 }
 
+/* ## Combinatorics */
+
+void mpz_fac_ui(mpz_ptr r, unsigned long n) { put(r, lmpn_z_fac(n)); }
+void mpz_2fac_ui(mpz_ptr r, unsigned long n) { put(r, lmpn_z_mfac(n, 2)); }
+void mpz_mfac_uiui(mpz_ptr r, unsigned long n, unsigned long m) { put(r, lmpn_z_mfac(n, m)); }
+void mpz_primorial_ui(mpz_ptr r, unsigned long n) { put(r, lmpn_z_primorial(n)); }
+void mpz_bin_ui(mpz_ptr r, mpz_srcptr n, unsigned long k) { put(r, lmpn_z_bin(V(n), k)); }
+void mpz_bin_uiui(mpz_ptr r, unsigned long n, unsigned long k) { put(r, lmpn_z_bin_uu(n, k)); }
+
+/* The two results of a pair p, the first into a, the second into b (if not NULL). */
+static void pair(mpz_ptr a, mpz_ptr b, O p) {
+  O x = lean_ctor_get(p, 0), y = lean_ctor_get(p, 1);
+  lean_inc(x); lean_inc(y); lean_dec(p);
+  if (b) put(b, y); else lean_dec(y);
+  put(a, x);
+}
+void mpz_fib_ui(mpz_ptr r, unsigned long n) { pair(r, NULL, lmpn_z_fib2(n)); }
+void mpz_fib2_ui(mpz_ptr r, mpz_ptr s, unsigned long n) { pair(r, s, lmpn_z_fib2(n)); }
+void mpz_lucnum_ui(mpz_ptr r, unsigned long n) { pair(r, NULL, lmpn_z_luc2(n)); }
+void mpz_lucnum2_ui(mpz_ptr r, mpz_ptr s, unsigned long n) { pair(r, s, lmpn_z_luc2(n)); }
+
 /* ## Number theory */
+
+/* For f = 0, where GMP traps, r = a and 0, as for f = 1 and f = -1. */
+mp_bitcnt_t mpz_remove(mpz_ptr r, mpz_srcptr a, mpz_srcptr f) {
+  O p = lmpn_z_remove(V(a), V(f));
+  O y = lean_ctor_get(p, 0);
+  uint64_t k = lean_unbox_uint64(lean_ctor_get(p, 1));
+  lean_inc(y); lean_dec(p);
+  put(r, y);
+  return k;
+}
 
 unsigned long mpz_gcd_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) {
   O g = with_u(lmpn_z_gcd, V(a), n);
@@ -756,6 +835,22 @@ int mpz_cmpabs_ui(mpz_srcptr a, unsigned long n) {
   if (lmpn_z_size(V(a)) > 1) return 1;
   uint64_t w = lmpn_z_low(V(a));
   return w < n ? -1 : w > n;
+}
+
+/* Against a double: an infinity is above or below every integer; for NaN, where GMP traps, 0. */
+static int cmp_d(O a, double d) {
+  if (isnan(d)) return 0;
+  if (isinf(d)) return d > 0 ? -1 : 1;
+  double t = trunc(d);
+  mpz_t z; mpz_init(z); mpz_set_d(z, t);
+  int c = cmp(a, V(z));
+  mpz_clear(z);
+  if (c) return c;
+  return d > t ? -1 : d < t ? 1 : 0;   /* a = trunc(d): the fraction decides */
+}
+int mpz_cmp_d(mpz_srcptr a, double d) { return cmp_d(V(a), d); }
+int mpz_cmpabs_d(mpz_srcptr a, double d) {
+  O t = lmpn_z_abs(V(a)); int c = cmp_d(t, fabs(d)); lean_dec(t); return c;
 }
 
 /* ## Bits */
