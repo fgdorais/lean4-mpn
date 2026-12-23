@@ -21,8 +21,9 @@ and `redcF`'s fallback when its windows don't fit a `USize`.
 `montA` is Montgomery's multiplication (`NatOps.MontMul`) built on it. Below `lim` limbs it keeps
 residues in `n + 1` limbs and works in place: a product into `2 n` zeros (the basecase of
 `ToomBase`), the rows of `redcF`, and the sum of the halves written over the first operand
-(`montFinW`), so that a step allocates only the product. Two-limb moduli have their own product
-in words (`mont2`), with no allocation at all. Operands of other sizes go through `redcF` and the
+(`montFinW`), so that a step allocates only the product. Moduli of two to four limbs have their
+own product in words, with no allocation at all: `mont2` (product, then reduction) and `mont3`,
+`mont4` (rows that add `xᵢ y` and `q m` and drop a limb, `cios3`, `cios4`). Operands of other sizes go through `redcF` and the
 generic product.
 
 `negInvL` computes `minv` by Newton's iteration, unchecked: the callers check it
@@ -979,6 +980,766 @@ theorem montMul2_spec (m : A) (minv : L) (x y : A) (hx : LA.size x = 3) (hy : LA
   refine ⟨f₂, ?_⟩
   rw [Nat.mul_mod, f₃, ← Nat.mul_mod, Nat.mul_comm, hr, Nat.add_mul_mod_self_right]
 
+/-! ## Three limbs, in words
+
+Montgomery's product by rows (CIOS, as GMP's `mpn_redc_1` interleaved with the product): a row adds
+`xᵢ y` to the accumulator `t`, then `q m` for the `q` that clears its low limb, and drops that limb.
+For `y < m`, `t` stays below `2 m`, in `n + 1` limbs, and the result is `t` or `t - m`. No arrays
+but the result, which is written over `x`.
+-/
+
+/-- `t + a (y₀, y₁, y₂) + c` in four limbs. -/
+@[inline, expose] public def amRow3 (a y0 y1 y2 t0 t1 t2 c : L) : L × L × L × L :=
+  let p0 := R.mulAdd2 a y0 t0 c
+  let p1 := R.mulAdd2 a y1 t1 p0.2
+  let p2 := R.mulAdd2 a y2 t2 p1.2
+  (p0.1, p1.1, p2.1, p2.2)
+
+/-- The value of three limbs. -/
+@[expose] public def v3 (x0 x1 x2 : L) : Nat :=
+  LA.val x0 + 2 ^ LA.w * LA.val x1 + 2 ^ LA.w * 2 ^ LA.w * LA.val x2
+
+/-- The value of four limbs. -/
+@[expose] public def v4 (t : L × L × L × L) : Nat :=
+  LA.val t.1 + 2 ^ LA.w * LA.val t.2.1 + 2 ^ LA.w * 2 ^ LA.w * LA.val t.2.2.1 +
+    2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val t.2.2.2
+
+private theorem chain3 (B a y0 y1 y2 t0 t1 t2 c a0 c0 a1 c1 a2 a3 : Nat)
+    (e0 : a0 + B * c0 = a * y0 + t0 + c) (e1 : a1 + B * c1 = a * y1 + t1 + c0)
+    (e2 : a2 + B * a3 = a * y2 + t2 + c1) :
+    a0 + B * a1 + B * B * a2 + B * B * B * a3 =
+      t0 + B * t1 + B * B * t2 + a * (y0 + B * y1 + B * B * y2) + c := by
+  have i₁ : a0 + B * a1 + B * B * a2 + B * B * B * a3 = a0 + B * a1 + B * B * (a2 + B * a3) := by
+    clear e0 e1 e2; grind
+  rw [i₁, e2]
+  have i₂ : a0 + B * a1 + B * B * (a * y2 + t2 + c1) =
+      a0 + B * (a1 + B * c1) + B * B * (a * y2 + t2) := by clear e0 e1 e2; grind
+  rw [i₂, e1]
+  have i₃ : a0 + B * (a * y1 + t1 + c0) + B * B * (a * y2 + t2) =
+      (a0 + B * c0) + B * (a * y1 + t1) + B * B * (a * y2 + t2) := by clear e0 e1 e2; grind
+  rw [i₃, e0]
+  clear e0 e1 e2; grind
+
+omit F in
+theorem amRow3_spec (a y0 y1 y2 t0 t1 t2 c : L) :
+    v4 (A := A) (amRow3 (A := A) a y0 y1 y2 t0 t1 t2 c) =
+      v3 (A := A) t0 t1 t2 + LA.val a * v3 (A := A) y0 y1 y2 + LA.val c := by
+  simp only [amRow3, v4, v3]
+  exact chain3 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (R.val_mulAdd2 ..) (R.val_mulAdd2 ..)
+    (R.val_mulAdd2 ..)
+
+
+/--
+One row of Montgomery's product on three limbs: `(t + xᵢ y + q m) / 2ʷ` for the `q` that clears the
+low limb, with `t` in four limbs.
+-/
+@[inline, expose] public def cios3 (m0 m1 m2 minv y0 y1 y2 xi : L) (t : L × L × L × L) :
+    L × L × L × L :=
+  let u := amRow3 (A := A) xi y0 y1 y2 t.1 t.2.1 t.2.2.1 R.zero
+  let s := R.addC u.2.2.2 t.2.2.2 R.zero
+  let v := amRow3 (A := A) (R.mul u.1 minv) m0 m1 m2 u.1 u.2.1 u.2.2.1 R.zero
+  let w := R.addC v.2.2.2 s.1 R.zero
+  (v.2.1, v.2.2.1, w.1, R.add s.2 w.2)
+
+private theorem cios3_alg (B T0 T1 T2 T3 XY QM u0 u1 u2 u3 s1 s2 v1 v2 v3 w1 w2 : Nat)
+    (hU : u0 + B * u1 + B * B * u2 + B * B * B * u3 = T0 + B * T1 + B * B * T2 + XY)
+    (hS : s1 + B * s2 = u3 + T3)
+    (hV : 0 + B * v1 + B * B * v2 + B * B * B * v3 = u0 + B * u1 + B * B * u2 + QM)
+    (hW : w1 + B * w2 = v3 + s1) :
+    B * (v1 + B * v2 + B * B * w1 + B * B * B * (s2 + w2)) =
+      T0 + B * T1 + B * B * T2 + B * B * B * T3 + XY + QM := by
+  have i₁ : T0 + B * T1 + B * B * T2 + B * B * B * T3 + XY + QM =
+      (T0 + B * T1 + B * B * T2 + XY) + B * B * B * T3 + QM := by clear hU hS hV hW; grind
+  rw [i₁, ← hU]
+  have i₂ : u0 + B * u1 + B * B * u2 + B * B * B * u3 + B * B * B * T3 + QM =
+      (u0 + B * u1 + B * B * u2 + QM) + B * B * B * (u3 + T3) := by clear hU hS hV hW; grind
+  rw [i₂, ← hV, ← hS]
+  have i₃ : 0 + B * v1 + B * B * v2 + B * B * B * v3 + B * B * B * (s1 + B * s2) =
+      B * v1 + B * B * v2 + B * B * B * (v3 + s1) + B * B * B * B * s2 := by
+    clear hU hS hV hW; grind
+  rw [i₃, ← hW]
+  clear hU hS hV hW; grind
+
+omit F in
+/-- `cios3` divides `t + xᵢ y + q m` by `2ʷ` for some `q < 2ʷ`, and keeps `t < 2 m`. -/
+theorem cios3_spec (m0 m1 m2 minv y0 y1 y2 xi : L) (t : L × L × L × L)
+    (hinv : (LA.val m0 * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (hM : v3 (A := A) m0 m1 m2 < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w)
+    (hY : v3 (A := A) y0 y1 y2 < v3 (A := A) m0 m1 m2)
+    (ht : v4 (A := A) t < 2 * v3 (A := A) m0 m1 m2) :
+    (∃ q, q < 2 ^ LA.w ∧ 2 ^ LA.w * v4 (A := A) (cios3 (A := A) m0 m1 m2 minv y0 y1 y2 xi t) =
+      v4 (A := A) t + LA.val xi * v3 (A := A) y0 y1 y2 + q * v3 (A := A) m0 m1 m2) ∧
+      v4 (A := A) (cios3 (A := A) m0 m1 m2 minv y0 y1 y2 xi t) < 2 * v3 (A := A) m0 m1 m2 := by
+  obtain ⟨t0, t1, t2, t3⟩ := t
+  simp only [cios3]
+  have hU := amRow3_spec (A := A) xi y0 y1 y2 t0 t1 t2 R.zero
+  generalize amRow3 (A := A) xi y0 y1 y2 t0 t1 t2 R.zero = u at hU
+  obtain ⟨u0, u1, u2, u3⟩ := u
+  have hS := R.val_addC (A := A) u3 t3 R.zero
+  generalize R.addC u3 t3 R.zero = s at hS
+  have hV := amRow3_spec (A := A) (R.mul u0 minv) m0 m1 m2 u0 u1 u2 R.zero
+  have hv0 : LA.val (amRow3 (A := A) (R.mul u0 minv) m0 m1 m2 u0 u1 u2 R.zero).1 = 0 :=
+    row_zero u0 m0 minv _ _ hinv (by
+      have := R.val_mulAdd2 (A := A) (R.mul u0 minv) m0 u0 R.zero
+      rw [R.val_zero, Nat.add_zero] at this
+      simp only [amRow3]; rw [this])
+  generalize amRow3 (A := A) (R.mul u0 minv) m0 m1 m2 u0 u1 u2 R.zero = v at hV hv0
+  obtain ⟨v0, v1, v2, v3'⟩ := v
+  have hW := R.val_addC (A := A) v3' s.1 R.zero
+  generalize R.addC v3' s.1 R.zero = w at hW
+  have hq := LA.val_lt (R.mul u0 minv)
+  have hxi := LA.val_lt xi
+  have hB2 : 2 ≤ 2 ^ LA.w := Nat.le_self_pow (by have := LA.w_pos; lia) 2
+  simp only [v4, v3] at *
+  rw [R.val_add]
+  rw [R.val_zero, Nat.add_zero] at hU hV hS hW
+  rw [hv0] at hV
+  generalize 2 ^ LA.w = B at *
+  generalize LA.val m0 + B * LA.val m1 + B * B * LA.val m2 = M at *
+  generalize LA.val y0 + B * LA.val y1 + B * B * LA.val y2 = Y at *
+  have key := cios3_alg B _ _ _ _ (LA.val xi * Y) (LA.val (R.mul u0 minv) * M) _ _ _ _ _ _ _ _ _ _ _
+    hU hS hV hW
+  -- The total is below `2 B M`, so the top limb does not wrap.
+  have hXY : LA.val xi * Y + LA.val (R.mul u0 minv) * M + 2 * M ≤ 2 * B * M := by
+    have a₁ : LA.val xi * Y ≤ (B - 1) * M :=
+      Nat.mul_le_mul (by lia) (by lia)
+    have a₂ : LA.val (R.mul u0 minv) * M ≤ (B - 1) * M := Nat.mul_le_mul_right _ (by lia)
+    have a₃ : (B - 1) * M + (B - 1) * M + 2 * M = 2 * B * M := by
+      rcases B with _ | B
+      · lia
+      · simp only [Nat.add_sub_cancel]; grind
+    lia
+  generalize LA.val s.2 + LA.val w.2 = S at key ⊢
+  generalize LA.val v1 + B * LA.val v2 + B * B * LA.val w.1 = Lo at key ⊢
+  generalize LA.val t0 + B * LA.val t1 + B * B * LA.val t2 + B * B * B * LA.val t3 = T at ht key ⊢
+  generalize LA.val xi * Y = XY at key hXY ⊢
+  generalize LA.val (R.mul u0 minv) = q at key hXY hq ⊢
+  have htot : B * (Lo + B * B * B * S) < B * (2 * M) := by
+    rw [key, show B * (2 * M) = 2 * B * M by rw [← Nat.mul_assoc, Nat.mul_comm B 2]]; lia
+  have hS2 : S < 2 := by
+    refine Nat.lt_of_not_le fun h2 => ?_
+    have c₁ : B * (B * B * B * 2) ≤ B * (Lo + B * B * B * S) :=
+      Nat.mul_le_mul_left _ (by have := Nat.mul_le_mul_left (B * B * B) h2; lia)
+    have c₂ : B * (2 * M) ≤ B * (B * B * B * 2) :=
+      Nat.mul_le_mul_left _ (by rw [Nat.mul_comm 2]; exact Nat.mul_le_mul_right _ (by lia))
+    lia
+  rw [Nat.mod_eq_of_lt (by lia)]
+  exact ⟨⟨q, hq, key⟩, Nat.lt_of_mul_lt_mul_left htot⟩
+
+
+/--
+Montgomery's product of `x` and `y` on three limbs, before the last subtraction:
+`(x y + q m) / 2^(3w)`.
+-/
+@[inline, expose] public def mont3 (m0 m1 m2 minv x0 x1 x2 y0 y1 y2 : L) : L × L × L × L :=
+  let z : L × L × L × L := (R.zero, R.zero, R.zero, R.zero)
+  cios3 (A := A) m0 m1 m2 minv y0 y1 y2 x2 (cios3 (A := A) m0 m1 m2 minv y0 y1 y2 x1
+    (cios3 (A := A) m0 m1 m2 minv y0 y1 y2 x0 z))
+
+private theorem mont3_alg (B X0 X1 X2 Y M q0 q1 q2 r1 r2 r3 : Nat)
+    (h1 : B * r1 = 0 + X0 * Y + q0 * M) (h2 : B * r2 = r1 + X1 * Y + q1 * M)
+    (h3 : B * r3 = r2 + X2 * Y + q2 * M) :
+    B * B * B * r3 = (X0 + B * X1 + B * B * X2) * Y + (q0 + B * q1 + B * B * q2) * M := by
+  have i₁ : B * B * B * r3 = B * B * (B * r3) := by clear h1 h2 h3; grind
+  rw [i₁, h3]
+  have i₂ : B * B * (r2 + X2 * Y + q2 * M) = B * (B * r2) + B * B * (X2 * Y + q2 * M) := by
+    clear h1 h2 h3; grind
+  rw [i₂, h2]
+  have i₃ : B * (r1 + X1 * Y + q1 * M) + B * B * (X2 * Y + q2 * M) =
+      B * r1 + B * (X1 * Y + q1 * M) + B * B * (X2 * Y + q2 * M) := by clear h1 h2 h3; grind
+  rw [i₃, h1]
+  clear h1 h2 h3; grind
+
+omit F in
+theorem mont3_spec (m0 m1 m2 minv x0 x1 x2 y0 y1 y2 : L)
+    (hinv : (LA.val m0 * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (hM : v3 (A := A) m0 m1 m2 < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w)
+    (hY : v3 (A := A) y0 y1 y2 < v3 (A := A) m0 m1 m2) :
+    (∃ Q, 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w *
+        v4 (A := A) (mont3 (A := A) m0 m1 m2 minv x0 x1 x2 y0 y1 y2) =
+      v3 (A := A) x0 x1 x2 * v3 (A := A) y0 y1 y2 + Q * v3 (A := A) m0 m1 m2) ∧
+      v4 (A := A) (mont3 (A := A) m0 m1 m2 minv x0 x1 x2 y0 y1 y2) < 2 * v3 (A := A) m0 m1 m2 := by
+  unfold mont3
+  dsimp only
+  have h0 : v4 (A := A) ((R.zero, R.zero, R.zero, R.zero) : L × L × L × L) = 0 := by
+    simp [v4, R.val_zero]
+  obtain ⟨⟨q0, -, e1⟩, b1⟩ := cios3_spec (A := A) m0 m1 m2 minv y0 y1 y2 x0 _ hinv hM hY
+    (by rw [h0]; have := Nat.lt_of_le_of_lt (Nat.zero_le _) hY; lia)
+  generalize cios3 (A := A) m0 m1 m2 minv y0 y1 y2 x0 _ = r1 at e1 b1
+  obtain ⟨⟨q1, -, e2⟩, b2⟩ := cios3_spec (A := A) m0 m1 m2 minv y0 y1 y2 x1 r1 hinv hM hY b1
+  generalize cios3 (A := A) m0 m1 m2 minv y0 y1 y2 x1 r1 = r2 at e2 b2
+  obtain ⟨⟨q2, -, e3⟩, b3⟩ := cios3_spec (A := A) m0 m1 m2 minv y0 y1 y2 x2 r2 hinv hM hY b2
+  generalize cios3 (A := A) m0 m1 m2 minv y0 y1 y2 x2 r2 = r3 at e3 b3
+  rw [h0] at e1
+  refine ⟨⟨q0 + 2 ^ LA.w * q1 + 2 ^ LA.w * 2 ^ LA.w * q2, ?_⟩, b3⟩
+  rw [mont3_alg _ _ _ _ _ _ _ _ _ _ _ _ e1 e2 e3]
+  simp only [v3]
+
+/-- `t - m` when `m ≤ t`, else `t`, on four limbs, by one subtraction and its borrow. -/
+@[inline, expose] public def fix4 (m0 m1 m2 : L) (t : L × L × L × L) : L × L × L × L :=
+  let d0 := R.subC t.1 m0 R.zero
+  let d1 := R.subC t.2.1 m1 d0.2
+  let d2 := R.subC t.2.2.1 m2 d1.2
+  let d3 := R.subC t.2.2.2 R.zero d2.2
+  if R.eqB d3.2 R.zero then (d0.1, d1.1, d2.1, d3.1) else t
+
+private theorem subChain4 (B r0 r1 r2 r3 n0 n1 n2 d0 d1 d2 d3 b0 b1 b2 b3 : Nat)
+    (e0 : d0 + n0 + 0 = r0 + B * b0) (e1 : d1 + n1 + b0 = r1 + B * b1)
+    (e2 : d2 + n2 + b1 = r2 + B * b2) (e3 : d3 + 0 + b2 = r3 + B * b3) :
+    (d0 + B * d1 + B * B * d2 + B * B * B * d3) + (n0 + B * n1 + B * B * n2) =
+      (r0 + B * r1 + B * B * r2 + B * B * B * r3) + B * B * B * B * b3 := by
+  have i₁ : (d0 + B * d1 + B * B * d2 + B * B * B * d3) + (n0 + B * n1 + B * B * n2) =
+      (d0 + n0 + 0) + B * d1 + B * B * d2 + B * B * B * d3 + B * n1 + B * B * n2 := by
+    clear e0 e1 e2 e3; grind
+  rw [i₁, e0]
+  have i₂ : r0 + B * b0 + B * d1 + B * B * d2 + B * B * B * d3 + B * n1 + B * B * n2 =
+      r0 + B * (d1 + n1 + b0) + B * B * d2 + B * B * B * d3 + B * B * n2 := by
+    clear e0 e1 e2 e3; grind
+  rw [i₂, e1]
+  have i₃ : r0 + B * (r1 + B * b1) + B * B * d2 + B * B * B * d3 + B * B * n2 =
+      r0 + B * r1 + B * B * (d2 + n2 + b1) + B * B * B * d3 := by clear e0 e1 e2 e3; grind
+  rw [i₃, e2]
+  have i₄ : r0 + B * r1 + B * B * (r2 + B * b2) + B * B * B * d3 =
+      r0 + B * r1 + B * B * r2 + B * B * B * (d3 + 0 + b2) := by clear e0 e1 e2 e3; grind
+  rw [i₄, e3]
+  clear e0 e1 e2 e3; grind
+
+omit F in
+theorem fix4_spec (m0 m1 m2 : L) (t : L × L × L × L)
+    (ht : v4 (A := A) t < 2 * v3 (A := A) m0 m1 m2) :
+    v4 (A := A) (fix4 (A := A) m0 m1 m2 t) < v3 (A := A) m0 m1 m2 ∧
+      v4 (A := A) (fix4 (A := A) m0 m1 m2 t) % v3 (A := A) m0 m1 m2 =
+        v4 (A := A) t % v3 (A := A) m0 m1 m2 := by
+  obtain ⟨t0, t1, t2, t3⟩ := t
+  unfold fix4
+  dsimp only
+  have e0 := R.val_subC (A := A) t0 m0 R.zero
+  generalize R.subC t0 m0 R.zero = d0 at *
+  have e1 := R.val_subC (A := A) t1 m1 d0.2
+  generalize R.subC t1 m1 d0.2 = d1 at *
+  have e2 := R.val_subC (A := A) t2 m2 d1.2
+  generalize R.subC t2 m2 d1.2 = d2 at *
+  have e3 := R.val_subC (A := A) t3 R.zero d2.2
+  generalize R.subC t3 R.zero d2.2 = d3 at *
+  have hd3 := LA.val_lt d3.1
+  have hd2 := LA.val_lt d2.1
+  have hd1 := LA.val_lt d1.1
+  have hd0 := LA.val_lt d0.1
+  rw [R.val_zero] at e0 e3
+  have key := subChain4 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e0 e1 e2 e3
+  split
+  · rename_i hb
+    rw [R.eqB_iff, R.val_zero] at hb
+    simp only [v4, v3] at ht key ⊢
+    rw [hb, Nat.mul_zero, Nat.add_zero] at key
+    generalize 2 ^ LA.w = B at *
+    generalize LA.val m0 + B * LA.val m1 + B * B * LA.val m2 = M at *
+    generalize LA.val t0 + B * LA.val t1 + B * B * LA.val t2 + B * B * B * LA.val t3 = T at *
+    generalize LA.val d0.1 + B * LA.val d1.1 + B * B * LA.val d2.1 +
+      B * B * B * LA.val d3.1 = D at *
+    refine ⟨by lia, ?_⟩
+    rw [show T = D + M by lia, Nat.add_mod_right]
+  · rename_i hb
+    refine ⟨?_, rfl⟩
+    have hb' : LA.val d3.2 ≠ 0 := fun h => hb (by rw [R.eqB_iff, R.val_zero, h])
+    simp only [v4, v3] at ht key ⊢
+    generalize 2 ^ LA.w = B at *
+    generalize LA.val m0 + B * LA.val m1 + B * B * LA.val m2 = M at *
+    generalize LA.val t0 + B * LA.val t1 + B * B * LA.val t2 + B * B * B * LA.val t3 = T at *
+    -- `D < B⁴ ≤ B⁴ b`, so `T + B⁴ b = D + M` puts `T` below `M`.
+    have hD : LA.val d0.1 + B * LA.val d1.1 + B * B * LA.val d2.1 + B * B * B * LA.val d3.1 <
+        B * B * B * B := by
+      have a₁ : LA.val d0.1 + B * LA.val d1.1 < B * B := by
+        have : B * LA.val d1.1 + B ≤ B * B := by
+          rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hd1
+        lia
+      have a₂ : LA.val d0.1 + B * LA.val d1.1 + B * B * LA.val d2.1 < B * B * B := by
+        have : B * B * LA.val d2.1 + B * B ≤ B * B * B := by
+          rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hd2
+        lia
+      have : B * B * B * LA.val d3.1 + B * B * B ≤ B * B * B * B := by
+        rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hd3
+      lia
+    have : B * B * B * B ≤ B * B * B * B * LA.val d3.2 := Nat.le_mul_of_pos_right _ (by lia)
+    lia
+
+
+/-- The four limbs of `r` over the four limbs of `x`. -/
+@[inline] public def write4 (x : A) (r : L × L × L × L) (hx : LA.size x = 4) : A :=
+  R.uset (R.uset (R.uset (R.uset x 0 r.1 (by rw [hx]; decide)) 1 r.2.1
+    (by rw [R.size_uset, hx]; simp)) 2 r.2.2.1 (by rw [R.size_uset, R.size_uset, hx]; simp))
+    3 r.2.2.2 (by rw [R.size_uset, R.size_uset, R.size_uset, hx]; simp)
+
+omit F in
+theorem write4_spec (x : A) (r : L × L × L × L) (hx : LA.size x = 4) :
+    LA.size (write4 x r hx) = 4 ∧ vA (write4 x r hx) = v4 (A := A) r := by
+  have hs : LA.size (write4 x r hx) = 4 := by
+    rw [write4, R.size_uset, R.size_uset, R.size_uset, R.size_uset, hx]
+  refine ⟨hs, ?_⟩
+  rw [vA, hs, valAt_succ, valAt_succ, valAt_succ, valAt_one, write4, v4]
+  simp [R.get_uset]
+  grind
+
+omit R F in
+private theorem val4 (x : A) (hx : LA.size x = 4) :
+    vA x = LA.val (LA.get x 0) + 2 ^ LA.w * LA.val (LA.get x 1) +
+      2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get x 2) +
+      2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get x 3) := by
+  rw [vA, hx, valAt_succ, valAt_succ, valAt_succ, valAt_one]; grind
+
+omit R F in
+/-- A residue of four limbs below `m < 2^(3w)` has its top limb zero. -/
+private theorem low4 (x : A) (hx : LA.size x = 4) (h : vA x < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w) :
+    vA x = v3 (A := A) (LA.get x 0) (LA.get x 1) (LA.get x 2) := by
+  have e := val4 x hx
+  have : LA.val (LA.get x 3) = 0 := by
+    rcases Nat.eq_zero_or_pos (LA.val (LA.get x 3)) with h' | h'
+    · exact h'
+    · have : 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w ≤
+          2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get x 3) := Nat.le_mul_of_pos_right _ h'
+      lia
+  rw [e, this, Nat.mul_zero, Nat.add_zero, v3]
+
+/-- Montgomery's product of the three-limb residues `x` and `y`, of four limbs, over `x`. -/
+@[inline] public def montMul3 (m : A) (minv : L) (x y : A) (hx : LA.size x = 4) : A :=
+  write4 x (fix4 (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2)
+    (mont3 (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) minv (LA.get x 0) (LA.get x 1)
+      (LA.get x 2) (LA.get y 0) (LA.get y 1) (LA.get y 2))) hx
+
+omit F in
+theorem montMul3_spec (m : A) (minv : L) (x y : A) (hx : LA.size x = 4) (hy : LA.size y = 4)
+    (hm : LA.size m = 3) (hinv : (LA.val (LA.get m 0) * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (hxm : vA x < vA m) (hym : vA y < vA m) :
+    vA (montMul3 m minv x y hx) < vA m ∧
+      vA (montMul3 m minv x y hx) * (2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w) % vA m =
+        vA x * vA y % vA m := by
+  have hmv : vA m = v3 (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) := by
+    rw [vA, hm, valAt_succ, valAt_succ, valAt_one, v3]; grind
+  have hMB : vA m < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+    have := valAt_lt m 0 3
+    rw [← hm, ← vA, hm] at this
+    rwa [show LA.w * 3 = LA.w + LA.w + LA.w by lia, Nat.pow_add, Nat.pow_add] at this
+  have hxv := low4 x hx (by lia)
+  have hyv := low4 y hy (by lia)
+  obtain ⟨⟨Q, hQ⟩, hb⟩ := mont3_spec (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) minv
+    (LA.get x 0) (LA.get x 1) (LA.get x 2) (LA.get y 0) (LA.get y 1) (LA.get y 2) hinv
+    (by rw [← hmv]; exact hMB) (by rw [← hyv, ← hmv]; exact hym)
+  rw [← hxv, ← hyv, ← hmv] at hQ
+  rw [← hmv] at hb
+  unfold montMul3
+  generalize mont3 (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) minv (LA.get x 0) (LA.get x 1)
+    (LA.get x 2) (LA.get y 0) (LA.get y 1) (LA.get y 2) = r at hQ hb
+  obtain ⟨f₁, f₂⟩ := fix4_spec (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) r
+    (by rw [← hmv]; exact hb)
+  rw [← hmv] at f₁ f₂
+  rw [(write4_spec x _ hx).2]
+  refine ⟨f₁, ?_⟩
+  rw [Nat.mul_mod, f₂, ← Nat.mul_mod, Nat.mul_comm, hQ, Nat.add_mul_mod_self_right]
+
+
+/-! ## Four limbs, in words
+
+The same rows as `mont3`, on four limbs and an accumulator of five.
+-/
+
+/-- The value of five limbs. -/
+@[expose] public def v5 (t : L × L × L × L × L) : Nat :=
+  LA.val t.1 + 2 ^ LA.w * LA.val t.2.1 + 2 ^ LA.w * 2 ^ LA.w * LA.val t.2.2.1 +
+    2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val t.2.2.2.1 +
+    2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val t.2.2.2.2
+
+/-- `t + a (y₀, y₁, y₂, y₃) + c` in five limbs. -/
+@[inline, expose] public def amRow4 (a y0 y1 y2 y3 t0 t1 t2 t3 c : L) : L × L × L × L × L :=
+  let p0 := R.mulAdd2 a y0 t0 c
+  let p1 := R.mulAdd2 a y1 t1 p0.2
+  let p2 := R.mulAdd2 a y2 t2 p1.2
+  let p3 := R.mulAdd2 a y3 t3 p2.2
+  (p0.1, p1.1, p2.1, p3.1, p3.2)
+
+private theorem chain4 (B a y0 y1 y2 y3 t0 t1 t2 t3 c a0 c0 a1 c1 a2 c2 a3 a4 : Nat)
+    (e0 : a0 + B * c0 = a * y0 + t0 + c) (e1 : a1 + B * c1 = a * y1 + t1 + c0)
+    (e2 : a2 + B * c2 = a * y2 + t2 + c1) (e3 : a3 + B * a4 = a * y3 + t3 + c2) :
+    a0 + B * a1 + B * B * a2 + B * B * B * a3 + B * B * B * B * a4 =
+      t0 + B * t1 + B * B * t2 + B * B * B * t3 +
+        a * (y0 + B * y1 + B * B * y2 + B * B * B * y3) + c := by
+  have i₀ : a0 + B * a1 + B * B * a2 + B * B * B * a3 + B * B * B * B * a4 =
+      a0 + B * a1 + B * B * a2 + B * B * B * (a3 + B * a4) := by clear e0 e1 e2 e3; grind
+  rw [i₀, e3]
+  have i₁ : a0 + B * a1 + B * B * a2 + B * B * B * (a * y3 + t3 + c2) =
+      a0 + B * a1 + B * B * (a2 + B * c2) + B * B * B * (a * y3 + t3) := by
+    clear e0 e1 e2 e3; grind
+  rw [i₁, e2]
+  have i₂ : a0 + B * a1 + B * B * (a * y2 + t2 + c1) + B * B * B * (a * y3 + t3) =
+      a0 + B * (a1 + B * c1) + B * B * (a * y2 + t2) + B * B * B * (a * y3 + t3) := by
+    clear e0 e1 e2 e3; grind
+  rw [i₂, e1]
+  have i₃ : a0 + B * (a * y1 + t1 + c0) + B * B * (a * y2 + t2) + B * B * B * (a * y3 + t3) =
+      (a0 + B * c0) + B * (a * y1 + t1) + B * B * (a * y2 + t2) + B * B * B * (a * y3 + t3) := by
+    clear e0 e1 e2 e3; grind
+  rw [i₃, e0]
+  clear e0 e1 e2 e3; grind
+
+omit F in
+theorem amRow4_spec (a y0 y1 y2 y3 t0 t1 t2 t3 c : L) :
+    v5 (A := A) (amRow4 (A := A) a y0 y1 y2 y3 t0 t1 t2 t3 c) =
+      v4 (A := A) (t0, t1, t2, t3) + LA.val a * v4 (A := A) (y0, y1, y2, y3) + LA.val c := by
+  simp only [amRow4, v5, v4]
+  exact chain4 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ (R.val_mulAdd2 ..) (R.val_mulAdd2 ..)
+    (R.val_mulAdd2 ..) (R.val_mulAdd2 ..)
+
+/-- One row of Montgomery's product on four limbs, as `cios3`, with `t` in five limbs. -/
+@[inline, expose] public def cios4 (m0 m1 m2 m3 minv y0 y1 y2 y3 xi : L)
+    (t : L × L × L × L × L) : L × L × L × L × L :=
+  let u := amRow4 (A := A) xi y0 y1 y2 y3 t.1 t.2.1 t.2.2.1 t.2.2.2.1 R.zero
+  let s := R.addC u.2.2.2.2 t.2.2.2.2 R.zero
+  let v := amRow4 (A := A) (R.mul u.1 minv) m0 m1 m2 m3 u.1 u.2.1 u.2.2.1 u.2.2.2.1 R.zero
+  let w := R.addC v.2.2.2.2 s.1 R.zero
+  (v.2.1, v.2.2.1, v.2.2.2.1, w.1, R.add s.2 w.2)
+
+private theorem cios4_alg (B T0 T1 T2 T3 T4 XY QM u0 u1 u2 u3 u4 s1 s2 v1 v2 v3 v4 w1 w2 : Nat)
+    (hU : u0 + B * u1 + B * B * u2 + B * B * B * u3 + B * B * B * B * u4 =
+      T0 + B * T1 + B * B * T2 + B * B * B * T3 + XY)
+    (hS : s1 + B * s2 = u4 + T4)
+    (hV : 0 + B * v1 + B * B * v2 + B * B * B * v3 + B * B * B * B * v4 =
+      u0 + B * u1 + B * B * u2 + B * B * B * u3 + QM)
+    (hW : w1 + B * w2 = v4 + s1) :
+    B * (v1 + B * v2 + B * B * v3 + B * B * B * w1 + B * B * B * B * (s2 + w2)) =
+      T0 + B * T1 + B * B * T2 + B * B * B * T3 + B * B * B * B * T4 + XY + QM := by
+  have i₁ : T0 + B * T1 + B * B * T2 + B * B * B * T3 + B * B * B * B * T4 + XY + QM =
+      (T0 + B * T1 + B * B * T2 + B * B * B * T3 + XY) + B * B * B * B * T4 + QM := by
+    clear hU hS hV hW; grind
+  rw [i₁, ← hU]
+  have i₂ : u0 + B * u1 + B * B * u2 + B * B * B * u3 + B * B * B * B * u4 + B * B * B * B * T4 +
+      QM = (u0 + B * u1 + B * B * u2 + B * B * B * u3 + QM) + B * B * B * B * (u4 + T4) := by
+    clear hU hS hV hW; grind
+  rw [i₂, ← hV, ← hS]
+  have i₃ : 0 + B * v1 + B * B * v2 + B * B * B * v3 + B * B * B * B * v4 +
+      B * B * B * B * (s1 + B * s2) =
+      B * v1 + B * B * v2 + B * B * B * v3 + B * B * B * B * (v4 + s1) +
+        B * B * B * B * B * s2 := by
+    clear hU hS hV hW; grind
+  rw [i₃, ← hW]
+  clear hU hS hV hW; grind
+
+omit F in
+/-- `cios4` divides `t + xᵢ y + q m` by `2ʷ` for some `q < 2ʷ`, and keeps `t < 2 m`. -/
+theorem cios4_spec (m0 m1 m2 m3 minv y0 y1 y2 y3 xi : L) (t : L × L × L × L × L)
+    (hinv : (LA.val m0 * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (hM : v4 (A := A) (m0, m1, m2, m3) < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w)
+    (hY : v4 (A := A) (y0, y1, y2, y3) < v4 (A := A) (m0, m1, m2, m3))
+    (ht : v5 (A := A) t < 2 * v4 (A := A) (m0, m1, m2, m3)) :
+    (∃ q, q < 2 ^ LA.w ∧
+      2 ^ LA.w * v5 (A := A) (cios4 (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 xi t) =
+        v5 (A := A) t + LA.val xi * v4 (A := A) (y0, y1, y2, y3) +
+          q * v4 (A := A) (m0, m1, m2, m3)) ∧
+      v5 (A := A) (cios4 (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 xi t) <
+        2 * v4 (A := A) (m0, m1, m2, m3) := by
+  obtain ⟨t0, t1, t2, t3, t4⟩ := t
+  simp only [cios4]
+  have hU := amRow4_spec (A := A) xi y0 y1 y2 y3 t0 t1 t2 t3 R.zero
+  generalize amRow4 (A := A) xi y0 y1 y2 y3 t0 t1 t2 t3 R.zero = u at hU
+  obtain ⟨u0, u1, u2, u3, u4⟩ := u
+  have hS := R.val_addC (A := A) u4 t4 R.zero
+  generalize R.addC u4 t4 R.zero = s at hS
+  have hV := amRow4_spec (A := A) (R.mul u0 minv) m0 m1 m2 m3 u0 u1 u2 u3 R.zero
+  have hv0 : LA.val (amRow4 (A := A) (R.mul u0 minv) m0 m1 m2 m3 u0 u1 u2 u3 R.zero).1 = 0 :=
+    row_zero u0 m0 minv _ _ hinv (by
+      have := R.val_mulAdd2 (A := A) (R.mul u0 minv) m0 u0 R.zero
+      rw [R.val_zero, Nat.add_zero] at this
+      simp only [amRow4]; rw [this])
+  generalize amRow4 (A := A) (R.mul u0 minv) m0 m1 m2 m3 u0 u1 u2 u3 R.zero = v at hV hv0
+  obtain ⟨v0, v1, v2, v3', v4'⟩ := v
+  have hW := R.val_addC (A := A) v4' s.1 R.zero
+  generalize R.addC v4' s.1 R.zero = w at hW
+  have hq := LA.val_lt (R.mul u0 minv)
+  have hxi := LA.val_lt xi
+  have hB2 : 2 ≤ 2 ^ LA.w := Nat.le_self_pow (by have := LA.w_pos; lia) 2
+  simp only [v5, v4] at *
+  rw [R.val_add]
+  rw [R.val_zero, Nat.add_zero] at hU hV hS hW
+  rw [hv0] at hV
+  generalize 2 ^ LA.w = B at *
+  generalize LA.val m0 + B * LA.val m1 + B * B * LA.val m2 + B * B * B * LA.val m3 = M at *
+  generalize LA.val y0 + B * LA.val y1 + B * B * LA.val y2 + B * B * B * LA.val y3 = Y at *
+  have key := cios4_alg B _ _ _ _ _ (LA.val xi * Y) (LA.val (R.mul u0 minv) * M) _ _ _ _ _ _ _ _ _
+    _ _ _ _ hU hS hV hW
+  have hXY : LA.val xi * Y + LA.val (R.mul u0 minv) * M + 2 * M ≤ 2 * B * M := by
+    have a₁ : LA.val xi * Y ≤ (B - 1) * M :=
+      Nat.mul_le_mul (by lia) (by lia)
+    have a₂ : LA.val (R.mul u0 minv) * M ≤ (B - 1) * M := Nat.mul_le_mul_right _ (by lia)
+    have a₃ : (B - 1) * M + (B - 1) * M + 2 * M = 2 * B * M := by
+      rcases B with _ | B
+      · lia
+      · simp only [Nat.add_sub_cancel]; grind
+    lia
+  generalize LA.val s.2 + LA.val w.2 = S at key ⊢
+  generalize LA.val v1 + B * LA.val v2 + B * B * LA.val v3' + B * B * B * LA.val w.1 = Lo at key ⊢
+  generalize LA.val t0 + B * LA.val t1 + B * B * LA.val t2 + B * B * B * LA.val t3 +
+    B * B * B * B * LA.val t4 = T at ht key ⊢
+  generalize LA.val xi * Y = XY at key hXY ⊢
+  generalize LA.val (R.mul u0 minv) = q at key hXY hq ⊢
+  have htot : B * (Lo + B * B * B * B * S) < B * (2 * M) := by
+    rw [key, show B * (2 * M) = 2 * B * M by rw [← Nat.mul_assoc, Nat.mul_comm B 2]]; lia
+  have hS2 : S < 2 := by
+    refine Nat.lt_of_not_le fun h2 => ?_
+    have c₁ : B * (B * B * B * B * 2) ≤ B * (Lo + B * B * B * B * S) :=
+      Nat.mul_le_mul_left _ (by have := Nat.mul_le_mul_left (B * B * B * B) h2; lia)
+    have c₂ : B * (2 * M) ≤ B * (B * B * B * B * 2) :=
+      Nat.mul_le_mul_left _ (by rw [Nat.mul_comm 2]; exact Nat.mul_le_mul_right _ (by lia))
+    lia
+  rw [Nat.mod_eq_of_lt (by lia)]
+  exact ⟨⟨q, hq, key⟩, Nat.lt_of_mul_lt_mul_left htot⟩
+
+/-- Montgomery's product of `x` and `y` on four limbs, before the last subtraction. -/
+@[inline, expose] public def mont4 (m0 m1 m2 m3 minv x0 x1 x2 x3 y0 y1 y2 y3 : L) :
+    L × L × L × L × L :=
+  let z : L × L × L × L × L := (R.zero, R.zero, R.zero, R.zero, R.zero)
+  let c := cios4 (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3
+  c x3 (c x2 (c x1 (c x0 z)))
+
+private theorem mont4_alg (B X0 X1 X2 X3 Y M q0 q1 q2 q3 r1 r2 r3 r4 : Nat)
+    (h1 : B * r1 = 0 + X0 * Y + q0 * M) (h2 : B * r2 = r1 + X1 * Y + q1 * M)
+    (h3 : B * r3 = r2 + X2 * Y + q2 * M) (h4 : B * r4 = r3 + X3 * Y + q3 * M) :
+    B * B * B * B * r4 = (X0 + B * X1 + B * B * X2 + B * B * B * X3) * Y +
+      (q0 + B * q1 + B * B * q2 + B * B * B * q3) * M := by
+  have i₀ : B * B * B * B * r4 = B * B * B * (B * r4) := by clear h1 h2 h3 h4; grind
+  rw [i₀, h4]
+  have i₁ : B * B * B * (r3 + X3 * Y + q3 * M) =
+      B * B * (B * r3) + B * B * B * (X3 * Y + q3 * M) := by
+    clear h1 h2 h3 h4; grind
+  rw [i₁, h3]
+  have i₂ : B * B * (r2 + X2 * Y + q2 * M) + B * B * B * (X3 * Y + q3 * M) =
+      B * (B * r2) + B * B * (X2 * Y + q2 * M) + B * B * B * (X3 * Y + q3 * M) := by
+    clear h1 h2 h3 h4; grind
+  rw [i₂, h2]
+  have i₃ : B * (r1 + X1 * Y + q1 * M) + B * B * (X2 * Y + q2 * M) + B * B * B * (X3 * Y + q3 * M) =
+      B * r1 + B * (X1 * Y + q1 * M) + B * B * (X2 * Y + q2 * M) +
+        B * B * B * (X3 * Y + q3 * M) := by
+    clear h1 h2 h3 h4; grind
+  rw [i₃, h1]
+  clear h1 h2 h3 h4; grind
+
+omit F in
+theorem mont4_spec (m0 m1 m2 m3 minv x0 x1 x2 x3 y0 y1 y2 y3 : L)
+    (hinv : (LA.val m0 * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (hM : v4 (A := A) (m0, m1, m2, m3) < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w)
+    (hY : v4 (A := A) (y0, y1, y2, y3) < v4 (A := A) (m0, m1, m2, m3)) :
+    (∃ Q, 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w *
+        v5 (A := A) (mont4 (A := A) m0 m1 m2 m3 minv x0 x1 x2 x3 y0 y1 y2 y3) =
+      v4 (A := A) (x0, x1, x2, x3) * v4 (A := A) (y0, y1, y2, y3) +
+        Q * v4 (A := A) (m0, m1, m2, m3)) ∧
+      v5 (A := A) (mont4 (A := A) m0 m1 m2 m3 minv x0 x1 x2 x3 y0 y1 y2 y3) <
+        2 * v4 (A := A) (m0, m1, m2, m3) := by
+  unfold mont4
+  dsimp only
+  have h0 : v5 (A := A) ((R.zero, R.zero, R.zero, R.zero, R.zero) : L × L × L × L × L) = 0 := by
+    simp [v5, R.val_zero]
+  obtain ⟨⟨q0, -, e1⟩, b1⟩ := cios4_spec (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x0 _ hinv hM hY
+    (by rw [h0]; have := Nat.lt_of_le_of_lt (Nat.zero_le _) hY; lia)
+  generalize cios4 (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x0 _ = r1 at e1 b1
+  obtain ⟨⟨q1, -, e2⟩, b2⟩ := cios4_spec (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x1 r1 hinv hM hY b1
+  generalize cios4 (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x1 r1 = r2 at e2 b2
+  obtain ⟨⟨q2, -, e3⟩, b3⟩ := cios4_spec (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x2 r2 hinv hM hY b2
+  generalize cios4 (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x2 r2 = r3 at e3 b3
+  obtain ⟨⟨q3, -, e4⟩, b4⟩ := cios4_spec (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x3 r3 hinv hM hY b3
+  generalize cios4 (A := A) m0 m1 m2 m3 minv y0 y1 y2 y3 x3 r3 = r4 at e4 b4
+  rw [h0] at e1
+  refine ⟨⟨q0 + 2 ^ LA.w * q1 + 2 ^ LA.w * 2 ^ LA.w * q2 + 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * q3, ?_⟩,
+    b4⟩
+  rw [mont4_alg _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e1 e2 e3 e4]
+  simp only [v4]
+
+/-- `t - m` when `m ≤ t`, else `t`, on five limbs, by one subtraction and its borrow. -/
+@[inline, expose] public def fix5 (m0 m1 m2 m3 : L) (t : L × L × L × L × L) : L × L × L × L × L :=
+  let d0 := R.subC t.1 m0 R.zero
+  let d1 := R.subC t.2.1 m1 d0.2
+  let d2 := R.subC t.2.2.1 m2 d1.2
+  let d3 := R.subC t.2.2.2.1 m3 d2.2
+  let d4 := R.subC t.2.2.2.2 R.zero d3.2
+  if R.eqB d4.2 R.zero then (d0.1, d1.1, d2.1, d3.1, d4.1) else t
+
+private theorem subChain5 (B r0 r1 r2 r3 r4 n0 n1 n2 n3 d0 d1 d2 d3 d4 b0 b1 b2 b3 b4 : Nat)
+    (e0 : d0 + n0 + 0 = r0 + B * b0) (e1 : d1 + n1 + b0 = r1 + B * b1)
+    (e2 : d2 + n2 + b1 = r2 + B * b2) (e3 : d3 + n3 + b2 = r3 + B * b3)
+    (e4 : d4 + 0 + b3 = r4 + B * b4) :
+    (d0 + B * d1 + B * B * d2 + B * B * B * d3 + B * B * B * B * d4) +
+        (n0 + B * n1 + B * B * n2 + B * B * B * n3) =
+      (r0 + B * r1 + B * B * r2 + B * B * B * r3 + B * B * B * B * r4) +
+        B * B * B * B * B * b4 := by
+  have i₁ : (d0 + B * d1 + B * B * d2 + B * B * B * d3 + B * B * B * B * d4) +
+      (n0 + B * n1 + B * B * n2 + B * B * B * n3) =
+      (d0 + n0 + 0) + B * d1 + B * B * d2 + B * B * B * d3 + B * B * B * B * d4 + B * n1 +
+        B * B * n2 + B * B * B * n3 := by
+    clear e0 e1 e2 e3 e4; grind
+  rw [i₁, e0]
+  have i₂ : r0 + B * b0 + B * d1 + B * B * d2 + B * B * B * d3 + B * B * B * B * d4 + B * n1 +
+      B * B * n2 + B * B * B * n3 =
+      r0 + B * (d1 + n1 + b0) + B * B * d2 + B * B * B * d3 + B * B * B * B * d4 + B * B * n2 +
+        B * B * B * n3 := by
+    clear e0 e1 e2 e3 e4; grind
+  rw [i₂, e1]
+  have i₃ : r0 + B * (r1 + B * b1) + B * B * d2 + B * B * B * d3 + B * B * B * B * d4 +
+      B * B * n2 + B * B * B * n3 =
+      r0 + B * r1 + B * B * (d2 + n2 + b1) + B * B * B * d3 + B * B * B * B * d4 +
+        B * B * B * n3 := by
+    clear e0 e1 e2 e3 e4; grind
+  rw [i₃, e2]
+  have i₄ : r0 + B * r1 + B * B * (r2 + B * b2) + B * B * B * d3 + B * B * B * B * d4 +
+      B * B * B * n3 =
+      r0 + B * r1 + B * B * r2 + B * B * B * (d3 + n3 + b2) + B * B * B * B * d4 := by
+    clear e0 e1 e2 e3 e4; grind
+  rw [i₄, e3]
+  have i₅ : r0 + B * r1 + B * B * r2 + B * B * B * (r3 + B * b3) + B * B * B * B * d4 =
+      r0 + B * r1 + B * B * r2 + B * B * B * r3 + B * B * B * B * (d4 + 0 + b3) := by
+    clear e0 e1 e2 e3 e4; grind
+  rw [i₅, e4]
+  clear e0 e1 e2 e3 e4; grind
+
+omit F in
+theorem fix5_spec (m0 m1 m2 m3 : L) (t : L × L × L × L × L)
+    (ht : v5 (A := A) t < 2 * v4 (A := A) (m0, m1, m2, m3)) :
+    v5 (A := A) (fix5 (A := A) m0 m1 m2 m3 t) < v4 (A := A) (m0, m1, m2, m3) ∧
+      v5 (A := A) (fix5 (A := A) m0 m1 m2 m3 t) % v4 (A := A) (m0, m1, m2, m3) =
+        v5 (A := A) t % v4 (A := A) (m0, m1, m2, m3) := by
+  obtain ⟨t0, t1, t2, t3, t4⟩ := t
+  unfold fix5
+  dsimp only
+  have e0 := R.val_subC (A := A) t0 m0 R.zero
+  generalize R.subC t0 m0 R.zero = d0 at *
+  have e1 := R.val_subC (A := A) t1 m1 d0.2
+  generalize R.subC t1 m1 d0.2 = d1 at *
+  have e2 := R.val_subC (A := A) t2 m2 d1.2
+  generalize R.subC t2 m2 d1.2 = d2 at *
+  have e3 := R.val_subC (A := A) t3 m3 d2.2
+  generalize R.subC t3 m3 d2.2 = d3 at *
+  have e4 := R.val_subC (A := A) t4 R.zero d3.2
+  generalize R.subC t4 R.zero d3.2 = d4 at *
+  have hd4 := LA.val_lt d4.1
+  have hd3 := LA.val_lt d3.1
+  have hd2 := LA.val_lt d2.1
+  have hd1 := LA.val_lt d1.1
+  have hd0 := LA.val_lt d0.1
+  rw [R.val_zero] at e0 e4
+  have key := subChain5 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ e0 e1 e2 e3 e4
+  split
+  · rename_i hb
+    rw [R.eqB_iff, R.val_zero] at hb
+    simp only [v5, v4] at ht key ⊢
+    rw [hb, Nat.mul_zero, Nat.add_zero] at key
+    generalize 2 ^ LA.w = B at *
+    generalize LA.val m0 + B * LA.val m1 + B * B * LA.val m2 + B * B * B * LA.val m3 = M at *
+    generalize LA.val t0 + B * LA.val t1 + B * B * LA.val t2 + B * B * B * LA.val t3 +
+      B * B * B * B * LA.val t4 = T at *
+    generalize LA.val d0.1 + B * LA.val d1.1 + B * B * LA.val d2.1 + B * B * B * LA.val d3.1 +
+      B * B * B * B * LA.val d4.1 = D at *
+    refine ⟨by lia, ?_⟩
+    rw [show T = D + M by lia, Nat.add_mod_right]
+  · rename_i hb
+    refine ⟨?_, rfl⟩
+    have hb' : LA.val d4.2 ≠ 0 := fun h => hb (by rw [R.eqB_iff, R.val_zero, h])
+    simp only [v5, v4] at ht key ⊢
+    generalize 2 ^ LA.w = B at *
+    generalize LA.val m0 + B * LA.val m1 + B * B * LA.val m2 + B * B * B * LA.val m3 = M at *
+    generalize LA.val t0 + B * LA.val t1 + B * B * LA.val t2 + B * B * B * LA.val t3 +
+      B * B * B * B * LA.val t4 = T at *
+    have hD : LA.val d0.1 + B * LA.val d1.1 + B * B * LA.val d2.1 + B * B * B * LA.val d3.1 +
+        B * B * B * B * LA.val d4.1 < B * B * B * B * B := by
+      have a₁ : LA.val d0.1 + B * LA.val d1.1 < B * B := by
+        have : B * LA.val d1.1 + B ≤ B * B := by
+          rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hd1
+        lia
+      have a₂ : LA.val d0.1 + B * LA.val d1.1 + B * B * LA.val d2.1 < B * B * B := by
+        have : B * B * LA.val d2.1 + B * B ≤ B * B * B := by
+          rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hd2
+        lia
+      have a₃ : LA.val d0.1 + B * LA.val d1.1 + B * B * LA.val d2.1 + B * B * B * LA.val d3.1 <
+          B * B * B * B := by
+        have : B * B * B * LA.val d3.1 + B * B * B ≤ B * B * B * B := by
+          rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hd3
+        lia
+      have : B * B * B * B * LA.val d4.1 + B * B * B * B ≤ B * B * B * B * B := by
+        rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hd4
+      lia
+    have : B * B * B * B * B ≤ B * B * B * B * B * LA.val d4.2 := Nat.le_mul_of_pos_right _ (by lia)
+    lia
+
+/-- The five limbs of `r` over the five limbs of `x`. -/
+@[inline] public def write5 (x : A) (r : L × L × L × L × L) (hx : LA.size x = 5) : A :=
+  R.uset (R.uset (R.uset (R.uset (R.uset x 0 r.1 (by rw [hx]; decide)) 1 r.2.1
+    (by rw [R.size_uset, hx]; simp)) 2 r.2.2.1 (by rw [R.size_uset, R.size_uset, hx]; simp))
+    3 r.2.2.2.1 (by rw [R.size_uset, R.size_uset, R.size_uset, hx]; simp))
+    4 r.2.2.2.2 (by rw [R.size_uset, R.size_uset, R.size_uset, R.size_uset, hx]; simp)
+
+omit F in
+theorem write5_spec (x : A) (r : L × L × L × L × L) (hx : LA.size x = 5) :
+    LA.size (write5 x r hx) = 5 ∧ vA (write5 x r hx) = v5 (A := A) r := by
+  have hs : LA.size (write5 x r hx) = 5 := by
+    rw [write5, R.size_uset, R.size_uset, R.size_uset, R.size_uset, R.size_uset, hx]
+  refine ⟨hs, ?_⟩
+  rw [vA, hs, valAt_succ, valAt_succ, valAt_succ, valAt_succ, valAt_one, write5, v5]
+  simp [R.get_uset]
+  grind
+
+omit R F in
+private theorem val5 (x : A) (hx : LA.size x = 5) :
+    vA x = v4 (A := A) (LA.get x 0, LA.get x 1, LA.get x 2, LA.get x 3) +
+      2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get x 4) := by
+  rw [vA, hx, valAt_succ, valAt_succ, valAt_succ, valAt_succ, valAt_one, v4]; grind
+
+omit R F in
+/-- A residue of five limbs below `m < 2^(4w)` has its top limb zero. -/
+private theorem low5 (x : A) (hx : LA.size x = 5)
+    (h : vA x < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w) :
+    vA x = v4 (A := A) (LA.get x 0, LA.get x 1, LA.get x 2, LA.get x 3) := by
+  have e := val5 x hx
+  have : LA.val (LA.get x 4) = 0 := by
+    rcases Nat.eq_zero_or_pos (LA.val (LA.get x 4)) with h' | h'
+    · exact h'
+    · have : 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w ≤
+          2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get x 4) :=
+        Nat.le_mul_of_pos_right _ h'
+      lia
+  rw [e, this, Nat.mul_zero, Nat.add_zero]
+
+/-- Montgomery's product of the four-limb residues `x` and `y`, of five limbs, over `x`. -/
+@[inline] public def montMul4 (m : A) (minv : L) (x y : A) (hx : LA.size x = 5) : A :=
+  write5 x (fix5 (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) (LA.get m 3)
+    (mont4 (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) (LA.get m 3) minv (LA.get x 0)
+      (LA.get x 1) (LA.get x 2) (LA.get x 3) (LA.get y 0) (LA.get y 1) (LA.get y 2) (LA.get y 3)))
+    hx
+
+omit F in
+theorem montMul4_spec (m : A) (minv : L) (x y : A) (hx : LA.size x = 5) (hy : LA.size y = 5)
+    (hm : LA.size m = 4) (hinv : (LA.val (LA.get m 0) * LA.val minv + 1) % 2 ^ LA.w = 0)
+    (hxm : vA x < vA m) (hym : vA y < vA m) :
+    vA (montMul4 m minv x y hx) < vA m ∧
+      vA (montMul4 m minv x y hx) * (2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w) % vA m =
+        vA x * vA y % vA m := by
+  have hmv : vA m = v4 (A := A) (LA.get m 0, LA.get m 1, LA.get m 2, LA.get m 3) := by
+    rw [vA, hm, valAt_succ, valAt_succ, valAt_succ, valAt_one, v4]; grind
+  have hMB : vA m < 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+    have := valAt_lt m 0 4
+    rw [← hm, ← vA, hm] at this
+    rwa [show LA.w * 4 = LA.w + LA.w + LA.w + LA.w by lia, Nat.pow_add, Nat.pow_add,
+      Nat.pow_add] at this
+  have hxv := low5 x hx (by lia)
+  have hyv := low5 y hy (by lia)
+  obtain ⟨⟨Q, hQ⟩, hb⟩ := mont4_spec (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) (LA.get m 3)
+    minv (LA.get x 0) (LA.get x 1) (LA.get x 2) (LA.get x 3) (LA.get y 0) (LA.get y 1)
+    (LA.get y 2) (LA.get y 3) hinv (by rw [← hmv]; exact hMB) (by rw [← hyv, ← hmv]; exact hym)
+  rw [← hxv, ← hyv, ← hmv] at hQ
+  rw [← hmv] at hb
+  unfold montMul4
+  generalize mont4 (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) (LA.get m 3) minv (LA.get x 0)
+    (LA.get x 1) (LA.get x 2) (LA.get x 3) (LA.get y 0) (LA.get y 1) (LA.get y 2)
+    (LA.get y 3) = r at hQ hb
+  obtain ⟨f₁, f₂⟩ := fix5_spec (A := A) (LA.get m 0) (LA.get m 1) (LA.get m 2) (LA.get m 3) r
+    (by rw [← hmv]; exact hb)
+  rw [← hmv] at f₁ f₂
+  rw [(write5_spec x _ hx).2]
+  refine ⟨f₁, ?_⟩
+  rw [Nat.mul_mod, f₂, ← Nat.mul_mod, Nat.mul_comm, hQ, Nat.add_mul_mod_self_right]
+
 /-! ## Montgomery's multiplication in place
 
 Residues of `n + 1` limbs, below `m`: a product into `2 n` zeros, the rows of `redcF` on it, and
@@ -1149,17 +1910,27 @@ theorem montW_spec (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
   rw [e, f₃, ht.2]
   exact ⟨f₂, rfl⟩
 
-/-- Montgomery's product for `montA`: `montMul2` on two limbs, `montMulW` on `n + 1` limbs, else `fb`. -/
+/--
+Montgomery's product for `montA`: `montMul2`, `montMul3`, `montMul4` on two to four limbs,
+`montMulW` on `n + 1` limbs, else `fb`.
+-/
 @[inline] public def montMulSel (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
     (fb : A → A → A) (x y : A) : A :=
   if h2 : n = 2 ∧ LA.size x = 3 ∧ LA.size y = 3 then montMul2 m minv x y h2.2.1
+  else if h3 : n = 3 ∧ LA.size x = 4 ∧ LA.size y = 4 then montMul3 m minv x y h3.2.1
+  else if h4 : n = 4 ∧ LA.size x = 5 ∧ LA.size y = 5 then montMul4 m minv x y h4.2.1
   else if LA.size x = n + 1 ∧ LA.size y = n + 1 then montMulW m n minv hm x y
   else fb x y
 
-/-- Montgomery's square for `montA`: `montMul2` on two limbs, `montSqrW` on `n + 1` limbs, else `fb`. -/
+/--
+Montgomery's square for `montA`: `montMul2`, `montMul3`, `montMul4` on two to four limbs,
+`montSqrW` on `n + 1` limbs, else `fb`.
+-/
 @[inline] public def montSqrSel (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
     (fb : A → A) (x : A) : A :=
   if h2 : n = 2 ∧ LA.size x = 3 then montMul2 m minv x x h2.2
+  else if h3 : n = 3 ∧ LA.size x = 4 then montMul3 m minv x x h3.2
+  else if h4 : n = 4 ∧ LA.size x = 5 then montMul4 m minv x x h4.2
   else if LA.size x = n + 1 then montSqrW m n minv hm x else fb x
 
 /--
@@ -1198,6 +1969,19 @@ another size, by `redcOf`.
             rw [e2]
             exact montMul2_spec m minv x y h2.2.1 h2.2.2 h2.1 hinv hx hy
           split
+          · rename_i h3
+            have e3 : (opsA k O cfg div hdiv).B ^ n = 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+              show (2 ^ LA.w) ^ n = _; rw [h3.1, Nat.pow_succ, Nat.pow_two]
+            rw [e3]
+            exact montMul3_spec m minv x y h3.2.1 h3.2.2 h3.1 hinv hx hy
+          split
+          · rename_i h4
+            have e4 : (opsA k O cfg div hdiv).B ^ n =
+                2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+              show (2 ^ LA.w) ^ n = _; rw [h4.1, Nat.pow_succ, Nat.pow_succ, Nat.pow_two]
+            rw [e4]
+            exact montMul4_spec m minv x y h4.2.1 h4.2.2 h4.1 hinv hx hy
+          split
           · rename_i hs
             rw [eB]
             exact montW_spec m n minv hw.2.1 rfl hw.2.2 hinv x y _ hs.1 hs.2 hx hy
@@ -1211,6 +1995,19 @@ another size, by `redcOf`.
               show (2 ^ LA.w) ^ n = _; rw [h2.1, Nat.pow_two]
             rw [e2]
             exact montMul2_spec m minv x x h2.2 h2.2 h2.1 hinv hx hx
+          split
+          · rename_i h3
+            have e3 : (opsA k O cfg div hdiv).B ^ n = 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+              show (2 ^ LA.w) ^ n = _; rw [h3.1, Nat.pow_succ, Nat.pow_two]
+            rw [e3]
+            exact montMul3_spec m minv x x h3.2 h3.2 h3.1 hinv hx hx
+          split
+          · rename_i h4
+            have e4 : (opsA k O cfg div hdiv).B ^ n =
+                2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+              show (2 ^ LA.w) ^ n = _; rw [h4.1, Nat.pow_succ, Nat.pow_succ, Nat.pow_two]
+            rw [e4]
+            exact montMul4_spec m minv x x h4.2 h4.2 h4.1 hinv hx hx
           split
           · rename_i hs
             rw [eB]
