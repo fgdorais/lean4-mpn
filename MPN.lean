@@ -36,6 +36,7 @@ public import MPN.Dispatch
 public import MPN.Dispatch.Div
 public import MPN.Bridge
 public import MPN.Prime
+public import MPN.Jacobi
 public import MPN.Redc
 public import MPN.Toom.Ops
 public import MPN.Toom.Mid

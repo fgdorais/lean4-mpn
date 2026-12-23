@@ -33,9 +33,11 @@ Supported: initialization and assignment (with `mpz_inits`, `mpz_swap`, `_d`, `_
 arithmetic with the `_ui` and `_si` forms, `addmul`, `submul` and `mul_2exp`; every division of
 GMP (`tdiv`, `fdiv`, `cdiv` with `_q`, `_r`, `_qr`, `_ui`, `_2exp`; `mod`, `divexact`,
 `divisible`, `congruent`); `pow_ui`, `ui_pow_ui`, `powm`, `powm_ui`; `sqrt`, `sqrtrem`, `root`,
-`rootrem`, `perfect_square_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the comparisons; the
-two's-complement logic and bit functions (`and`, `ior`, `xor`, `com`, `popcount`, `setbit`,
-`clrbit`, `combit`, `tstbit`); `out_str`, `import`, `export`, `size`, `getlimbn` and
+`rootrem`, `perfect_square_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the Jacobi, Legendre
+and Kronecker symbols (`jacobi`, `legendre`, `kronecker`, `kronecker_si`, `kronecker_ui`,
+`si_kronecker`, `ui_kronecker`); the comparisons; the two's-complement logic and bit functions
+(`and`, `ior`, `xor`, `com`, `popcount`, `hamdist`, `scan0`, `scan1`, `setbit`, `clrbit`,
+`combit`, `tstbit`); `out_str`, `import`, `export`, `size`, `getlimbn` and
 `sizeinbase`. For rational numbers: `mpq_init`, `inits`, `clear`, `clears`, `set`, `set_z`,
 `set_ui`, `set_si`, `set_str`, `set_d`, `swap`, `canonicalize`, `get_d`, `get_str`, `out_str`,
 `mpz_set_q`, `numref`, `denref`, `get_num`, `get_den`, `set_num`, `set_den`, `add`, `sub`, `mul`,
@@ -48,8 +50,8 @@ operands start from it. When the numerator or the denominator changed through `m
 an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
 result anyway.
 
-Not yet: `mpf_*`, the number theory functions other than `gcd`, `gcdext`, `invert`, `powm`,
-`probab_prime_p`, `nextprime` and `prevprime`, `scan0`, `scan1` and `hamdist`, random numbers,
+Not yet: `mpf_*`, the number theory functions other than `gcd`, `gcdext`, `invert`, `powm`, the
+Jacobi symbols, `probab_prime_p`, `nextprime` and `prevprime`, random numbers,
 `gmp_printf` and `mpz_inp_str`, custom allocation functions, and nails.
 
 Differences from GMP, all where GMP's behaviour is undefined or traps:
@@ -70,14 +72,22 @@ that are not marked multi-threaded are not atomic.
 
 ## What is proved
 
-The arithmetic, divisions, shifts, square and `k`-th roots, gcd, lcm, the extended gcd
-(`gcdext` and `invert`), modular powers (`powm`), the two's-complement logic (`and`, `ior`, `xor`,
-`com`, `tstbit`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s operations, proved
-correct against `Int` and `Nat`, and the `mpq` arithmetic, reduction and comparisons are
-`MPN.Rat`'s, proved against `Rat`. The rest is glue, tested against GMP but not proved: the
-shim's C (strings in other bases, `get_d`/`set_d`, import/export, the `_ui` forms, the bit
-functions built on the logic, such as `popcount` and `setbit`, `mpq`'s strings and the
-bookkeeping of its `MPN.Rat`).
+The arithmetic, divisions, shifts, square and `k`-th roots, gcd, lcm, the extended gcd (`gcdext` and
+`invert`), modular powers (`powm`), the two's-complement logic (`and`, `ior`, `xor`, `com`,
+`tstbit`, `scan0`, `scan1`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s
+operations, proved correct against `Int` and `Nat`, and the `mpq` arithmetic, reduction and
+comparisons are `MPN.Rat`'s, proved against `Rat`. The Kronecker symbol (`jacobi`, `legendre`,
+`kronecker` and their word forms) is `MPN.Int`'s, proved to compute the symbol as stated on `Int` in
+`MPN.Jacobi`: the factors for the sign and the powers of 2 of the modulus, and the Jacobi symbol by
+its textbook algorithm (that this algorithm gives the product of Legendre symbols, which needs
+quadratic reciprocity, is not proved). The rest is glue, tested against GMP but not proved: the
+shim's C (strings in other bases, `get_d`/`set_d`, import/export, the `_ui` forms, the bit functions
+built on the logic, such as `popcount`, `hamdist` and `setbit`, `mpq`'s strings and the bookkeeping
+of its `MPN.Rat`).
+
+The Kronecker symbol takes one division per step of its algorithm, so it is slow beyond a limb:
+against GMP 6.3 on the cloud machine, 0.6 µs to GMP's 0.2 for one limb, but 20× to 40× GMP's time
+from 2 to 16 limbs and over 100× from 256 limbs, where GMP's is subquadratic.
 
 ## Testing
 
