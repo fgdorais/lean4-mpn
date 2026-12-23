@@ -32,6 +32,23 @@ its words directly when the modulus is one.
 namespace MPN
 
 /--
+The greatest common divisor `g` of two numbers `x` and `y` with the matrix `M` of Euclid's
+algorithm: `(x, y) = M (g, 0)`, `det M = ±1` with the sign `-` when `neg`.
+-/
+public structure GcdMat (A : Type) [NatLimbs A] where
+  g : GNat A
+  m11 : GNat A
+  m12 : GNat A
+  m21 : GNat A
+  m22 : GNat A
+  neg : Bool
+
+/-- `(x, y) = M (g, 0)` with `det M = ±1`. -/
+@[expose] public def GcdMat.OK {A : Type} [NatLimbs A] (x y : Nat) (r : GcdMat A) : Prop :=
+  x = r.m11.toNat * r.g.toNat ∧ y = r.m21.toNat * r.g.toNat ∧
+    (r.m11.toNat * r.m22.toNat : Int) - r.m12.toNat * r.m21.toNat = if r.neg then -1 else 1
+
+/--
 The parts of the greatest common divisor of `GNat A` that depend on the limbs, with their laws:
 nothing more is needed of Lehmer's step and of half-gcd than that they keep the greatest common
 divisor; `size` and `half` only affect speed.
@@ -64,6 +81,12 @@ public class GcdLimbs (A : Type) [C : NatLimbs A] where
   gcdExt_spec : ∀ x y, (gcdExt x y).1.toNat = Nat.gcd x.toNat y.toNat ∧
     ((y.toNat : Int) ∣ ((gcdExt x y).1.toNat : Int) -
       (if (gcdExt x y).2.2 then -1 else 1) * (gcdExt x y).2.1.toNat * x.toNat)
+  /--
+  The extended greatest common divisor with the whole matrix of Euclid's algorithm, which gives
+  both cofactors and `x / g`, `y / g` without divisions, when the instance computes it.
+  -/
+  gcdExtM : GNat A → GNat A → Option (GcdMat A)
+  gcdExtM_spec : ∀ x y r, gcdExtM x y = some r → r.OK x.toNat y.toNat
   /-- `xᵉ mod m`, for `0 < m`. -/
   powMod : GNat A → Nat → GNat A → GNat A
   toNat_powMod : ∀ x e m, 0 < m.toNat → (powMod x e m).toNat = x.toNat ^ e % m.toNat

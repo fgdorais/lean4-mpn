@@ -955,7 +955,7 @@ public theorem v2_words (x : MPN.W32.Nat) (h : fits2 x = true) :
 
 /-! ## Lehmer's step and half-gcd's base case
 
-The cofactors of a run of `lehmerSteps` on the leading words, checked on words (`wmat32`), for
+The cofactors of a run of `lehmerRun` on the leading words, checked on words (`wmat32`), for
 `main`'s `LehmerStep` (`lehmer32`), which applies them by `mulSubMul` and multiplies the matrices of
 half-gcd's base case by `mulAddMul`, converting this library's slices for it (`steps32`).
 -/
@@ -968,7 +968,7 @@ public structure WMat where
   s22 : UInt32
   neg : Bool
 
-/-- `|x|` as a word, for the cofactors of `lehmerSteps`. -/
+/-- `|x|` as a word, for the cofactors of `lehmerRun`. -/
 @[inline] public def absW (x : Int64) : UInt32 := (if x < 0 then 0 - x else x).toUInt64.toUInt32
 
 /--
@@ -1011,7 +1011,7 @@ public theorem ok_wmat32 (m : Cofactors) (S : WMat) (h : wmat32 m = some S) :
 public theorem vA_eq (a : UInt32Array) : LehmerStep.vA a = MPN.W32.toNat a :=
   (toNat_array_eq_valAt a).symm
 
-/-- Lehmer's step on 32-bit limbs for `main`'s `LehmerStep`: one run of `lehmerSteps`. -/
+/-- Lehmer's step on 32-bit limbs for `main`'s `LehmerStep`: one run of `lehmerRun`. -/
 public instance lehmer32 : LehmerOps UInt32Array UInt32 where
   trim := trim
   vA_trim a := by rw [vA_eq, vA_eq, toNat_trim]
@@ -1025,8 +1025,8 @@ public instance lehmer32 : LehmerOps UInt32Array UInt32 where
   neg := WMat.neg
   wmat := wmat32
   ok_wmat := ok_wmat32
-  cof₁ a b := let w := leadWords a b; lehmerSteps w.x w.y 1 0 0 1 100
-  cof₂ a b := let w := leadWords a b; lehmerSteps w.x w.y 1 0 0 1 100
+  cof₁ a b := let w := leadWords a b; lehmerRun w.x w.y
+  cof₂ a b := let w := leadWords a b; lehmerRun w.x w.y
   two := false
   -- One pass each: the fused pass measured 5% slower here from 512 limbs.
   fused := false
@@ -1100,6 +1100,8 @@ public instance gcdLimbs32 : GcdLimbs UInt32Array where
   gcd_hgcd := gcd_hgcdNat
   gcdExt := gcdExtNat
   gcdExt_spec := gcdExtNat_spec
+  gcdExtM _ _ := none
+  gcdExtM_spec _ _ _ h := nomatch h
   powMod := powModNat
   toNat_powMod := toNat_powModNat
   lucasV n Q d := bridge32.lucasV (fun m => WordArray.montA 0 numOps32 config.mul _ _ 64 m) n Q d

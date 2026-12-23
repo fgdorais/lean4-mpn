@@ -576,44 +576,60 @@ public theorem val_two (x : GNat UInt64Array) (h : fits2 x = true) :
 /-! ## Extended greatest common divisor of short numbers -/
 
 /--
-`(a, b) = M (x, y)` for a matrix `M` of natural numbers of determinant `±1`, with the sign of `neg`,
-whose second row is `(r₁, r₂)`.
+`(a, b) = M (x, y)` for the matrix `M = [[p₁, p₂], [r₁, r₂]]` of natural numbers of determinant
+`±1`, with the sign of `neg`.
 -/
-@[expose] public def ExtRow (a b x y r₁ r₂ : Nat) (neg : Bool) : Prop :=
-  ∃ m₁₁ m₁₂ : Nat, a = m₁₁ * x + m₁₂ * y ∧ b = r₁ * x + r₂ * y ∧
-    (m₁₁ * r₂ : Int) - m₁₂ * r₁ = if neg then -1 else 1
+@[expose] public def ExtMat (a b x y p₁ p₂ r₁ r₂ : Nat) (neg : Bool) : Prop :=
+  a = p₁ * x + p₂ * y ∧ b = r₁ * x + r₂ * y ∧ (p₁ * r₂ : Int) - p₂ * r₁ = if neg then -1 else 1
 
-/-- The row of `M S` from that of `M`, for `(x, y) = S (x', y')` with `det S = ±1`. -/
-public theorem ExtRow.step {a b x y r₁ r₂ : Nat} {neg : Bool} (h : ExtRow a b x y r₁ r₂ neg)
+/-- The determinant of a product. -/
+private theorem det_mul (p₁ p₂ r₁ r₂ p q r t : Nat) :
+    (((p₁ * p + p₂ * r) * (r₁ * q + r₂ * t) : Nat) : Int) - ((p₁ * q + p₂ * t) * (r₁ * p + r₂ * r) : Nat) =
+      ((p₁ * r₂ : Int) - p₂ * r₁) * ((p * t : Int) - q * r) := by
+  push_cast; grind
+
+/-- `M S` from `M`, for `(x, y) = S (x', y')` with `det S = ±1`. -/
+public theorem ExtMat.step {a b x y p₁ p₂ r₁ r₂ : Nat} {neg : Bool}
+    (h : ExtMat a b x y p₁ p₂ r₁ r₂ neg)
     {p q r t x' y' : Nat} {sneg : Bool} (hd : (p * t : Int) - q * r = if sneg then -1 else 1)
     (hx : x = p * x' + q * y') (hy : y = r * x' + t * y') :
-    ExtRow a b x' y' (r₁ * p + r₂ * r) (r₁ * q + r₂ * t) (neg != sneg) := by
-  obtain ⟨m₁₁, m₁₂, ha, hb, hm⟩ := h
-  refine ⟨m₁₁ * p + m₁₂ * r, m₁₁ * q + m₁₂ * t, ?_, ?_, ?_⟩
+    ExtMat a b x' y' (p₁ * p + p₂ * r) (p₁ * q + p₂ * t) (r₁ * p + r₂ * r) (r₁ * q + r₂ * t)
+      (neg != sneg) := by
+  obtain ⟨ha, hb, hm⟩ := h
+  refine ⟨?_, ?_, ?_⟩
   · rw [ha, hx, hy]; grind
   · rw [hb, hx, hy]; grind
-  · have e : ((m₁₁ * p + m₁₂ * r : Nat) * (r₁ * q + r₂ * t : Nat) : Int) -
-        (m₁₁ * q + m₁₂ * t : Nat) * (r₁ * p + r₂ * r : Nat) =
-        ((m₁₁ * r₂ : Int) - m₁₂ * r₁) * ((p * t : Int) - q * r) := by
-      push_cast; grind
+  · have e := det_mul p₁ p₂ r₁ r₂ p q r t
     push_cast at e ⊢
     rw [e, hm, hd]
     cases neg <;> cases sneg <;> simp
 
 /-- A step of Euclid's algorithm: `(x, y) = (q, 1; 1, 0) (y, x - q y)`. -/
-public theorem ExtRow.euclid {a b x y r₁ r₂ : Nat} {neg : Bool} (h : ExtRow a b x y r₁ r₂ neg)
-    (q r : Nat) (hx : x = q * y + r) :
-    ExtRow a b y r (r₁ * q + r₂) r₁ (!neg) := by
+public theorem ExtMat.euclid {a b x y p₁ p₂ r₁ r₂ : Nat} {neg : Bool}
+    (h : ExtMat a b x y p₁ p₂ r₁ r₂ neg) (q r : Nat) (hx : x = q * y + r) :
+    ExtMat a b y r (p₁ * q + p₂) p₁ (r₁ * q + r₂) r₁ (!neg) := by
   have := h.step (p := q) (q := 1) (r := 1) (t := 0) (x' := y) (y' := r) (sneg := true)
     (by simp) (by rw [hx]; lia) (by lia)
   simpa using this
 
-/-- At `y = 0`, `x` is the greatest common divisor and `r₂` the cofactor of `a`. -/
-public theorem ExtRow.done {a b x r₁ r₂ : Nat} {neg : Bool} (h : ExtRow a b x 0 r₁ r₂ neg) :
-    x = _root_.Nat.gcd a b ∧ ((b : Int) ∣ (x : Int) - (if neg then -1 else 1) * r₂ * a) := by
-  obtain ⟨m₁₁, m₁₂, ha, hb, hm⟩ := h
-  simp only [Nat.mul_zero, Nat.add_zero] at ha hb
-  exact NatOps.gcdExt_of_mat a b x m₁₁ m₁₂ r₁ r₂ neg ha hb hm
+/-- The greatest common divisor `g` with the matrix `[[p₁, p₂], [r₁, r₂]]` that takes `(g, 0)` to
+the two numbers, as arrays. -/
+public structure ExtA where
+  g : UInt64Array
+  p₁ : UInt64Array
+  p₂ : UInt64Array
+  r₁ : UInt64Array
+  r₂ : UInt64Array
+  neg : Bool
+
+/-- `(a, b) = M (g, 0)` with `det M = ±1`. -/
+@[expose] public def ExtA.OK (a b : Nat) (r : ExtA) : Prop :=
+  ExtMat a b r.g.toNat 0 r.p₁.toNat r.p₂.toNat r.r₁.toNat r.r₂.toNat r.neg
+
+/-- At `y = 0`, the result. -/
+private theorem ExtA.done {a b : Nat} {x p₁ p₂ r₁ r₂ : UInt64Array} {neg : Bool}
+    (h : ExtMat a b x.toNat 0 p₁.toNat p₂.toNat r₁.toNat r₂.toNat neg) :
+    ExtA.OK a b ⟨x, p₁, p₂, r₁, r₂, neg⟩ := h
 
 /-- An array of at most one limb is its first limb. -/
 public theorem toNat_limbAt_of_size_le {y : UInt64Array} (h : y.size ≤ 1) :
@@ -648,28 +664,37 @@ public theorem v_of_size_le_two {x : UInt64Array} (h : x.size ≤ 2) :
   · rw [show x.size = 2 by lia, valAt_succ, valAt_one]
     lia
 
+/-- `u s + v t`. -/
+@[inline] public def comb (u v s t : UInt64Array) : UInt64Array := add (mul u s) (mul v t)
+
+public theorem toNat_comb (u v s t : UInt64Array) :
+    (comb u v s t).toNat = u.toNat * s.toNat + v.toNat * t.toNat := by
+  rw [comb, toNat_add, toNat_mul, toNat_mul]
+
 /--
 The end of `gcdExtA` on numbers, by `natEuclid`, for arrays that are not trimmed, which never
 happens.
 -/
-public def extTailN (x y r₁ r₂ : UInt64Array) (neg : Bool) : UInt64Array × UInt64Array × Bool :=
+public def extTailN (x y p₁ p₂ r₁ r₂ : UInt64Array) (neg : Bool) : ExtA :=
   let w := NatOps.natEuclid x.toNat y.toNat 1 0 0 1 false
-  (ofNat w.1, ofNat (r₁.toNat * w.2.2.1 + r₂.toNat * w.2.2.2.2.1), neg != w.2.2.2.2.2)
+  ⟨ofNat w.1, ofNat (p₁.toNat * w.2.1 + p₂.toNat * w.2.2.2.1),
+    ofNat (p₁.toNat * w.2.2.1 + p₂.toNat * w.2.2.2.2.1),
+    ofNat (r₁.toNat * w.2.1 + r₂.toNat * w.2.2.2.1),
+    ofNat (r₁.toNat * w.2.2.1 + r₂.toNat * w.2.2.2.2.1), neg != w.2.2.2.2.2⟩
 
-public theorem extTailN_spec (a b : Nat) (x y r₁ r₂ : UInt64Array) (neg : Bool)
-    (h : ExtRow a b x.toNat y.toNat r₁.toNat r₂.toNat neg) :
-    let r := extTailN x y r₁ r₂ neg
-    r.1.toNat = _root_.Nat.gcd a b ∧
-      ((b : Int) ∣ (r.1.toNat : Int) - (if r.2.2 then -1 else 1) * r.2.1.toNat * a) := by
+public theorem extTailN_spec (a b : Nat) (x y p₁ p₂ r₁ r₂ : UInt64Array) (neg : Bool)
+    (h : ExtMat a b x.toNat y.toNat p₁.toNat p₂.toNat r₁.toNat r₂.toNat neg) :
+    (extTailN x y p₁ p₂ r₁ r₂ neg).OK a b := by
   have hw := NatOps.natEuclid_spec x.toNat y.toNat x.toNat y.toNat 1 0 0 1 false
     (by simp) (by simp) (by simp)
   unfold extTailN
   generalize NatOps.natEuclid x.toNat y.toNat 1 0 0 1 false = w at hw
   obtain ⟨hx, hy, hd⟩ := hw
   have h' := h.step hd (x' := w.1) (y' := 0) (by rw [hx]; lia) (by rw [hy]; lia)
+  unfold ExtA.OK
   dsimp only
-  rw [toNat_ofNat, toNat_ofNat]
-  exact h'.done
+  simp only [toNat_ofNat]
+  exact h'
 
 /-- The array of the pair of words `h 2⁶⁴ + l`, trimmed. -/
 @[inline] public def ofV (h l : UInt64) : UInt64Array :=
@@ -679,6 +704,104 @@ public theorem toNat_ofV (h l : UInt64) : (ofV h l).toNat = Ext22.v h l := by
   unfold ofV Ext22.v
   rw [toNat_norm, toNat_eq_valAt]
   simp [valAt_succ]
+  lia
+
+/-! The final combination `u * s + v * t` of cofactors with two-word multipliers, in place. -/
+
+private theorem comb_step0 (d s : UInt64Array) (x : UInt64) (n : Nat) (hn : d.size = n)
+    (hb : d.valAt 0 n + s.toNat * x.toNat < 2 ^ (64 * n)) :
+    (WordArray.addMulIntoL d 0 n s 0 s.size x).size = n ∧
+      (WordArray.addMulIntoL d 0 n s 0 s.size x).valAt 0 n = d.valAt 0 n + s.toNat * x.toNat := by
+  rw [toNat_eq_valAt] at hb
+  obtain ⟨hw, hv⟩ := WordArray.addMulIntoL_spec d 0 n s 0 s.size x (by show 0 + n ≤ d.size; lia) hb
+  refine ⟨hw.1.trans hn, ?_⟩
+  rw [toNat_eq_valAt]
+  exact hv
+
+private theorem comb_step1 (d s : UInt64Array) (x : UInt64) (n : Nat) (hn : d.size = n)
+    (h1 : 1 ≤ n)
+    (hb : d.valAt 0 n + s.toNat * x.toNat * 2 ^ 64 < 2 ^ (64 * n)) :
+    (WordArray.addMulIntoL d 1 (n - 1) s 0 s.size x).size = n ∧
+      (WordArray.addMulIntoL d 1 (n - 1) s 0 s.size x).valAt 0 n =
+        d.valAt 0 n + s.toNat * x.toNat * 2 ^ 64 := by
+  have e : n = (n - 1) + 1 := by lia
+  have hd := valAt_succ d 0 (n - 1)
+  rw [← e] at hd
+  have hp : 2 ^ (64 * n) = 2 ^ 64 * 2 ^ (64 * (n - 1)) := by
+    rw [← Nat.pow_add]; congr 1; lia
+  have hb' : d.valAt 1 (n - 1) + s.valAt 0 s.size * x.toNat < 2 ^ (64 * (n - 1)) := by
+    rw [← toNat_eq_valAt]
+    have : 2 ^ 64 * (d.valAt 1 (n - 1) + s.toNat * x.toNat) < 2 ^ 64 * 2 ^ (64 * (n - 1)) := by
+      rw [← hp, Nat.mul_add]
+      have : s.toNat * x.toNat * 2 ^ 64 = 2 ^ 64 * (s.toNat * x.toNat) := Nat.mul_comm ..
+      lia
+    exact Nat.lt_of_mul_lt_mul_left this
+  obtain ⟨hw, hv⟩ := WordArray.addMulIntoL_spec d 1 (n - 1) s 0 s.size x
+    (by show 1 + (n - 1) ≤ d.size; lia) hb'
+  generalize WordArray.addMulIntoL d 1 (n - 1) s 0 s.size x = d' at hw hv ⊢
+  have hsz : d'.size = n := hw.1.trans hn
+  have h0 : d'[0]! = d[0]! := hw.2 0 (Or.inl (by decide))
+  refine ⟨hsz, ?_⟩
+  have hd' := valAt_succ d' 0 (n - 1)
+  rw [← e] at hd'
+  have hv' : d'.valAt 1 (n - 1) = d.valAt 1 (n - 1) + s.toNat * x.toNat := by
+    rw [toNat_eq_valAt]; exact hv
+  rw [hd', hd, h0, hv', Nat.zero_add]
+  have : s.toNat * x.toNat * 2 ^ 64 = 2 ^ 64 * (s.toNat * x.toNat) := Nat.mul_comm ..
+  rw [this, Nat.mul_add]; lia
+
+/-- `u * (sh, sl) + v * (th, tl)`, trimmed, by four multiply-adds into one array. -/
+public def comb22 (u v : UInt64Array) (sh sl th tl : UInt64) : UInt64Array :=
+  let n := max u.size v.size + 3
+  let d := WordArray.addMulIntoL (UInt64Array.replicate n 0) 0 n u 0 u.size sl
+  let d := WordArray.addMulIntoL d 1 (n - 1) u 0 u.size sh
+  let d := WordArray.addMulIntoL d 0 n v 0 v.size tl
+  let d := WordArray.addMulIntoL d 1 (n - 1) v 0 v.size th
+  trimA d
+
+public theorem toNat_comb22 (u v : UInt64Array) (sh sl th tl : UInt64) :
+    (comb22 u v sh sl th tl).toNat = u.toNat * Ext22.v sh sl + v.toNat * Ext22.v th tl := by
+  unfold comb22
+  dsimp only
+  generalize hn : max u.size v.size + 3 = n
+  have hu : u.toNat < 2 ^ (64 * (n - 3)) := by
+    rw [toNat_eq_valAt]
+    exact Nat.lt_of_lt_of_le (valAt_lt ..) (Nat.pow_le_pow_right (by decide) (by lia))
+  have hv : v.toNat < 2 ^ (64 * (n - 3)) := by
+    rw [toNat_eq_valAt]
+    exact Nat.lt_of_lt_of_le (valAt_lt ..) (Nat.pow_le_pow_right (by decide) (by lia))
+  have hp : 2 ^ (64 * n) = 2 ^ (64 * (n - 3)) * 2 ^ 128 * 2 ^ 64 := by
+    rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia
+  have hs := Ext22.v_lt sh sl
+  have ht := Ext22.v_lt th tl
+  have h1 : u.toNat * Ext22.v sh sl < 2 ^ (64 * (n - 3)) * 2 ^ 128 :=
+    Nat.mul_lt_mul_of_lt_of_lt hu hs
+  have h2 : v.toNat * Ext22.v th tl < 2 ^ (64 * (n - 3)) * 2 ^ 128 :=
+    Nat.mul_lt_mul_of_lt_of_lt hv ht
+  have hB : u.toNat * Ext22.v sh sl + v.toNat * Ext22.v th tl < 2 ^ (64 * n) := by
+    calc _ < 2 ^ (64 * (n - 3)) * 2 ^ 128 + 2 ^ (64 * (n - 3)) * 2 ^ 128 := Nat.add_lt_add h1 h2
+      _ = 2 ^ (64 * (n - 3)) * 2 ^ 128 * 2 := (Nat.mul_two _).symm
+      _ ≤ 2 ^ (64 * (n - 3)) * 2 ^ 128 * 2 ^ 64 :=
+        Nat.mul_le_mul_left _ (Nat.one_lt_two_pow (n := 64) (by decide))
+      _ = 2 ^ (64 * n) := hp.symm
+  have es : u.toNat * Ext22.v sh sl = u.toNat * sl.toNat + u.toNat * sh.toNat * 2 ^ 64 := by
+    unfold Ext22.v; rw [Nat.mul_add, Nat.mul_comm sh.toNat, ← Nat.mul_assoc]; lia
+  have et : v.toNat * Ext22.v th tl = v.toNat * tl.toNat + v.toNat * th.toNat * 2 ^ 64 := by
+    unfold Ext22.v; rw [Nat.mul_add, Nat.mul_comm th.toNat, ← Nat.mul_assoc]; lia
+  rw [es, et] at hB
+  have hz : (UInt64Array.replicate n 0).valAt 0 n = 0 :=
+    MPN.LimbArray.valAt_eq_zero n fun i _ _ => WordArray.val_get_zeros (A := UInt64Array) n i
+  have hzs : (UInt64Array.replicate n 0).size = n := by simp
+  obtain ⟨s₁, v₁⟩ := comb_step0 _ u sl n hzs (by rw [hz]; lia)
+  generalize WordArray.addMulIntoL (UInt64Array.replicate n 0) 0 n u 0 u.size sl = d₁ at s₁ v₁
+  rw [hz] at v₁
+  obtain ⟨s₂, v₂⟩ := comb_step1 d₁ u sh n s₁ (by lia) (by rw [v₁]; lia)
+  generalize WordArray.addMulIntoL d₁ 1 (n - 1) u 0 u.size sh = d₂ at s₂ v₂
+  obtain ⟨s₃, v₃⟩ := comb_step0 d₂ v tl n s₂ (by rw [v₂, v₁]; lia)
+  generalize WordArray.addMulIntoL d₂ 0 n v 0 v.size tl = d₃ at s₃ v₃
+  obtain ⟨s₄, v₄⟩ := comb_step1 d₃ v th n s₃ (by lia) (by rw [v₃, v₂, v₁]; lia)
+  generalize WordArray.addMulIntoL d₃ 1 (n - 1) v 0 v.size th = d₄ at s₄ v₄
+  rw [toNat_trimA, toNat_eq_valAt, s₄, v₄, v₃, v₂, v₁, es, et]
   lia
 
 /-- Euclid's algorithm on pairs of words from the identity, with enough steps. -/
@@ -696,21 +819,19 @@ public theorem ext22Id_spec (xh xl yh yl : UInt64) :
 
 /--
 The end of `gcdExtA` on numbers `x` and `y` of two words: Euclid's algorithm on pairs of words
-(`ext22`), whose matrix `M` takes `(g, 0)` to `(x, y)`, and the second entry `r₁ m₁₂ + r₂ m₂₂` of the
-row of `M`.
+(`ext22`), whose matrix `W` takes `(g, 0)` to `(x, y)`, and `M W`.
 -/
-public def extTail22 (xh xl yh yl : UInt64) (r₁ r₂ : UInt64Array) (neg : Bool) :
-    UInt64Array × UInt64Array × Bool :=
+public def extTail22 (xh xl yh yl : UInt64) (p₁ p₂ r₁ r₂ : UInt64Array) (neg : Bool) : ExtA :=
   let w := ext22Id xh xl yh yl
   if w.ok then
-    (ofV w.gh w.gl, add (mul r₁ (ofV w.bh w.bl)) (mul r₂ (ofV w.dh w.dl)), neg != w.neg)
-  else extTailN (ofV xh xl) (ofV yh yl) r₁ r₂ neg
+    ⟨ofV w.gh w.gl, comb22 p₁ p₂ w.ah w.al w.ch w.cl, comb22 p₁ p₂ w.bh w.bl w.dh w.dl,
+      comb22 r₁ r₂ w.ah w.al w.ch w.cl, comb22 r₁ r₂ w.bh w.bl w.dh w.dl, neg != w.neg⟩
+  else extTailN (ofV xh xl) (ofV yh yl) p₁ p₂ r₁ r₂ neg
 
-public theorem extTail22_spec (a b : _root_.Nat) (xh xl yh yl : UInt64) (r₁ r₂ : UInt64Array)
-    (neg : Bool) (h : ExtRow a b (Ext22.v xh xl) (Ext22.v yh yl) r₁.toNat r₂.toNat neg) :
-    let r := extTail22 xh xl yh yl r₁ r₂ neg
-    r.1.toNat = _root_.Nat.gcd a b ∧
-      ((b : Int) ∣ (r.1.toNat : Int) - (if r.2.2 then -1 else 1) * r.2.1.toNat * a) := by
+public theorem extTail22_spec (a b : Nat) (xh xl yh yl : UInt64) (p₁ p₂ r₁ r₂ : UInt64Array)
+    (neg : Bool)
+    (h : ExtMat a b (Ext22.v xh xl) (Ext22.v yh yl) p₁.toNat p₂.toNat r₁.toNat r₂.toNat neg) :
+    (extTail22 xh xl yh yl p₁ p₂ r₁ r₂ neg).OK a b := by
   unfold extTail22
   have hw := ext22Id_spec xh xl yh yl
   generalize ext22Id xh xl yh yl = w at hw
@@ -719,38 +840,43 @@ public theorem extTail22_spec (a b : _root_.Nat) (xh xl yh yl : UInt64) (r₁ r�
   · rename_i hok
     obtain ⟨hx, hy, hd⟩ := hw hok
     have h' := h.step hd (x' := Ext22.v w.gh w.gl) (y' := 0) (by rw [hx]; lia) (by rw [hy]; lia)
-    rw [toNat_ofV, toNat_add, toNat_mul, toNat_mul, toNat_ofV, toNat_ofV]
-    exact h'.done
+    unfold ExtA.OK
+    simp only [toNat_comb22, toNat_ofV]
+    exact h'
   · apply extTailN_spec
     rw [toNat_ofV, toNat_ofV]; exact h
 
 /--
-The extended greatest common divisor from `(x, y)` and the row `(r₁, r₂)` of `ExtRow` so far, like
-GMP's `mpn_gcdext_lehmer_n`: Lehmer's steps on the leading words (`LehmerStep.stepW`), whose matrix
-`S` of words updates the row in one pass per entry (`LinComb.mulAddMul`), while `y` has two limbs
-or more and they make it smaller, and otherwise a step of Euclid's algorithm; then Euclid's
-algorithm on pairs of words (`extTail22`).
+The extended greatest common divisor from `(x, y)` and the matrix `M = [[p₁, p₂], [r₁, r₂]]` of
+`ExtMat` so far, like GMP's `mpn_gcdext_lehmer_n`: Lehmer's steps on the leading words
+(`LehmerStep.stepW`), whose matrix `S` of words makes `M S` in one pass per entry
+(`LinComb.mulAddMul`), while `y` has two limbs or more and they make it smaller, and otherwise a
+step of Euclid's algorithm; then Euclid's algorithm on pairs of words (`extTail22`).
 -/
-public def extLoopA (x y r₁ r₂ : UInt64Array) (neg : Bool) : UInt64Array × UInt64Array × Bool :=
+public def extLoopA (x y p₁ p₂ r₁ r₂ : UInt64Array) (neg : Bool) : ExtA :=
   if x.size ≤ 2 ∧ y.size ≤ 2 then
-    extTail22 (Num.limbAt x 1) (Num.limbAt x 0) (Num.limbAt y 1) (Num.limbAt y 0) r₁ r₂ neg
+    extTail22 (Num.limbAt x 1) (Num.limbAt x 0) (Num.limbAt y 1) (Num.limbAt y 0) p₁ p₂ r₁ r₂ neg
   else if y.size ≤ 1 then
     let v := Num.limbAt y 0
-    if v = 0 then (x, r₂, neg)
-    else extTail22 0 v 0 (natLimbs64.modW x v) (add (mul r₁ (natLimbs64.divW x v)) r₂) r₁ (!neg)
-  else if y[y.size - 1]! = 0 then extTailN x y r₁ r₂ neg
+    if v = 0 then ⟨x, p₁, p₂, r₁, r₂, neg⟩
+    else
+      let q := natLimbs64.divW x v
+      extTail22 0 v 0 (natLimbs64.modW x v) (add (mul p₁ q) p₂) p₁ (add (mul r₁ q) r₂) r₁ (!neg)
+  else if y[y.size - 1]! = 0 then extTailN x y p₁ p₂ r₁ r₂ neg
   else
     match LehmerStep.stepW x y with
     | some (S, x', y') =>
       if _h : lt y' y then
-        extLoopA x' y' (trimA (LinComb.mulAddMul r₁ r₂ S.s11 S.s21))
+        extLoopA x' y' (trimA (LinComb.mulAddMul p₁ p₂ S.s11 S.s21))
+          (trimA (LinComb.mulAddMul p₁ p₂ S.s12 S.s22))
+          (trimA (LinComb.mulAddMul r₁ r₂ S.s11 S.s21))
           (trimA (LinComb.mulAddMul r₁ r₂ S.s12 S.s22)) (neg != S.neg)
       else
         let qr := divMod x y
-        extLoopA y qr.2 (add (mul r₁ qr.1) r₂) r₁ (!neg)
+        extLoopA y qr.2 (add (mul p₁ qr.1) p₂) p₁ (add (mul r₁ qr.1) r₂) r₁ (!neg)
     | none =>
       let qr := divMod x y
-      extLoopA y qr.2 (add (mul r₁ qr.1) r₂) r₁ (!neg)
+      extLoopA y qr.2 (add (mul p₁ qr.1) p₂) p₁ (add (mul r₁ qr.1) r₂) r₁ (!neg)
 termination_by y.toNat
 decreasing_by
   · exact (lt_iff _ _).1 _h
@@ -770,23 +896,19 @@ private theorem toNat_rowA (r₁ r₂ : UInt64Array) (a b : UInt64) (ha : a.toNa
   rw [toNat_trimA, e]
   ac_rfl
 
-public theorem extLoopA_spec (a b : Nat) : ∀ (x y r₁ r₂ : UInt64Array) (neg : Bool),
-    ExtRow a b x.toNat y.toNat r₁.toNat r₂.toNat neg →
-    let r := extLoopA x y r₁ r₂ neg
-    r.1.toNat = _root_.Nat.gcd a b ∧
-      ((b : Int) ∣ (r.1.toNat : Int) - (if r.2.2 then -1 else 1) * r.2.1.toNat * a) := by
-  intro x y r₁ r₂ neg h
-  induction hn : y.toNat using Nat.strongRecOn generalizing x y r₁ r₂ neg with
+public theorem extLoopA_spec (a b : Nat) : ∀ (x y p₁ p₂ r₁ r₂ : UInt64Array) (neg : Bool),
+    ExtMat a b x.toNat y.toNat p₁.toNat p₂.toNat r₁.toNat r₂.toNat neg →
+    (extLoopA x y p₁ p₂ r₁ r₂ neg).OK a b := by
+  intro x y p₁ p₂ r₁ r₂ neg h
+  induction hn : y.toNat using Nat.strongRecOn generalizing x y p₁ p₂ r₁ r₂ neg with
   | ind n ih =>
     -- A step of Euclid's algorithm.
     have heu : 0 < y.toNat → let qr := divMod x y
-        let r := extLoopA y qr.2 (add (mul r₁ qr.1) r₂) r₁ (!neg)
-        r.1.toNat = _root_.Nat.gcd a b ∧
-          ((b : Int) ∣ (r.1.toNat : Int) - (if r.2.2 then -1 else 1) * r.2.1.toNat * a) := by
+        (extLoopA y qr.2 (add (mul p₁ qr.1) p₂) p₁ (add (mul r₁ qr.1) r₂) r₁ (!neg)).OK a b := by
       intro hy
       obtain ⟨hq, hr⟩ := toNat_divMod x y
-      apply ih _ (by rw [← hn, hr]; exact Nat.mod_lt _ hy) _ _ _ _ _ _ rfl
-      rw [toNat_add, toNat_mul, hq, hr]
+      apply ih _ (by rw [← hn, hr]; exact Nat.mod_lt _ hy) _ _ _ _ _ _ _ _ rfl
+      rw [toNat_add, toNat_mul, toNat_add, toNat_mul, hq, hr]
       exact h.euclid _ _ (by rw [Nat.mul_comm]; exact (Nat.div_add_mod _ _).symm)
     rw [extLoopA]
     split
@@ -801,10 +923,10 @@ public theorem extLoopA_spec (a b : Nat) : ∀ (x y r₁ r₂ : UInt64Array) (ne
       · rename_i h0
         rw [h0] at hv
         rw [← hv] at h
-        exact h.done
+        exact h
       · rename_i h0
         apply extTail22_spec
-        rw [toNat_add, toNat_mul]
+        rw [toNat_add, toNat_mul, toNat_add, toNat_mul]
         have e₁ := natLimbs64.val_modW x _ h0
         have e₂ := natLimbs64.val_divW x _ h0
         change UInt64.toNat _ = _ at e₁
@@ -813,7 +935,7 @@ public theorem extLoopA_spec (a b : Nat) : ∀ (x y r₁ r₂ : UInt64Array) (ne
         simp only [UInt64.toNat_zero, Nat.zero_mul, Nat.zero_add]
         exact h.euclid _ _ (by rw [Nat.mul_comm]; exact (Nat.div_add_mod _ _).symm)
     split
-    · exact extTailN_spec a b x y r₁ r₂ neg h
+    · exact extTailN_spec a b x y p₁ p₂ r₁ r₂ neg h
     rename_i hs ht
     have hy := pos_of_top hs ht
     split
@@ -831,8 +953,9 @@ public theorem extLoopA_spec (a b : Nat) : ∀ (x y r₁ r₂ : UInt64Array) (ne
         simp only [vA_eq] at hx hy'
         replace hx : x.toNat = S.s11.toNat * x'.toNat + S.s12.toNat * y'.toNat := hx
         replace hy' : y.toNat = S.s21.toNat * x'.toNat + S.s22.toNat * y'.toNat := hy'
-        apply ih _ (by rw [← hn]; exact (lt_iff _ _).1 hlt) _ _ _ _ _ _ rfl
-        rw [toNat_rowA _ _ _ _ h₁₁ h₂₁, toNat_rowA _ _ _ _ h₁₂ h₂₂]
+        apply ih _ (by rw [← hn]; exact (lt_iff _ _).1 hlt) _ _ _ _ _ _ _ _ rfl
+        rw [toNat_rowA _ _ _ _ h₁₁ h₂₁, toNat_rowA _ _ _ _ h₁₂ h₂₂,
+          toNat_rowA _ _ _ _ h₁₁ h₂₁, toNat_rowA _ _ _ _ h₁₂ h₂₂]
         refine h.step ?_ hx hy'
         cases hn' : S.neg
         · have := hp hn'
@@ -845,20 +968,18 @@ public theorem extLoopA_spec (a b : Nat) : ∀ (x y r₁ r₂ : UInt64Array) (ne
     · exact heu hy
 
 /--
-The extended greatest common divisor of `a` and `b` (`extLoopA` from the identity), for short
-numbers.
+The extended greatest common divisor of `a` and `b` with its matrix (`extLoopA` from the
+identity), for short numbers.
 -/
-public def gcdExtA (a b : UInt64Array) : UInt64Array × UInt64Array × Bool :=
-  extLoopA a b zero one false
+public def gcdExtA (a b : UInt64Array) : ExtA :=
+  extLoopA a b one zero zero one false
 
-public theorem gcdExtA_spec (a b : UInt64Array) :
-    (gcdExtA a b).1.toNat = _root_.Nat.gcd a.toNat b.toNat ∧
-      ((b.toNat : Int) ∣ ((gcdExtA a b).1.toNat : Int) -
-        (if (gcdExtA a b).2.2 then -1 else 1) * (gcdExtA a b).2.1.toNat * a.toNat) :=
-  extLoopA_spec a.toNat b.toNat a b zero one false
-    ⟨1, 0, by simp, by rw [toNat_one]; simp [zero, toNat_eq_valAt], by rw [toNat_one]; simp⟩
+public theorem gcdExtA_spec (a b : UInt64Array) : (gcdExtA a b).OK a.toNat b.toNat :=
+  extLoopA_spec a.toNat b.toNat a b one zero zero one false
+    ⟨by rw [toNat_one]; simp [zero, toNat_eq_valAt], by rw [toNat_one]; simp [zero, toNat_eq_valAt],
+      by rw [toNat_one]; simp [zero, toNat_eq_valAt]⟩
 
-/-- The size in limbs up to which `gcdExt` takes `gcdExtA`. -/
+/-- The size in limbs up to which `gcdExtM` takes `gcdExtA`. -/
 public def gcdExtAMax : _root_.Nat := 128
 
 /-- Whether a number is one word. -/
@@ -871,17 +992,88 @@ public def gcdExtAMax : _root_.Nat := 128
   | .small _ => 1
   | .large a _ => a.size
 
-/-- The extended greatest common divisor on the limbs of `x` and `y` (`Bridge.gcdExt`). -/
-public def gcdExt (x y : GNat UInt64Array) : GNat UInt64Array × GNat UInt64Array × Bool :=
-  if isSmall x && isSmall y then bridge64.gcdExt baseW hgcdBase x y
+/--
+The extended greatest common divisor of `x` and `y` with the matrix of Euclid's algorithm
+(`GcdMat`): on words by `wordEuclid`, on pairs of words by `ext22`, up to `gcdExtAMax` limbs by
+`gcdExtA`, and none above.
+-/
+public def gcdExtM (x y : GNat UInt64Array) : Option (GcdMat UInt64Array) :=
+  if isSmall x && isSmall y then
+    let w := NatOps.wordEuclid (lo x) (lo y) 1 0 0 1 false
+    some ⟨.small w.1, .small w.2.1, .small w.2.2.1, .small w.2.2.2.1, .small w.2.2.2.2.1,
+      w.2.2.2.2.2⟩
   else if fits2 x && fits2 y then
     let w := ext22Id (hi x) (lo x) (hi y) (lo y)
-    if w.ok then (GNat.wideOf w.gl w.gh, GNat.wideOf w.dl w.dh, w.neg)
-    else bridge64.gcdExt baseW hgcdBase x y
+    if w.ok then
+      some ⟨GNat.wideOf w.gl w.gh, GNat.wideOf w.al w.ah, GNat.wideOf w.bl w.bh,
+        GNat.wideOf w.cl w.ch, GNat.wideOf w.dl w.dh, w.neg⟩
+    else none
   else if sizeG x ≤ gcdExtAMax && sizeG y ≤ gcdExtAMax then
     let r := gcdExtA x.limbs y.limbs
-    (toGNat r.1, toGNat r.2.1, r.2.2)
-  else bridge64.gcdExt baseW hgcdBase x y
+    some ⟨toGNat r.g, toGNat r.p₁, toGNat r.p₂, toGNat r.r₁, toGNat r.r₂, r.neg⟩
+  else none
+
+/-- A word is its low word. -/
+private theorem toNat_lo_of_isSmall {x : GNat UInt64Array} (h : isSmall x = true) :
+    (lo x).toNat = x.toNat := by
+  cases x with
+  | small w => rfl
+  | large _ _ => simp [isSmall] at h
+
+private theorem wideOf_v (h l : UInt64) : (GNat.wideOf l h : GNat UInt64Array).toNat = Ext22.v h l := by
+  rw [GNat.toNat_wideOf, Ext22.v]; lia
+
+public theorem gcdExtM_spec (x y : GNat UInt64Array) (r : GcdMat UInt64Array)
+    (h : gcdExtM x y = some r) : r.OK x.toNat y.toNat := by
+  unfold gcdExtM at h
+  split at h
+  · rename_i hs
+    simp only [Bool.and_eq_true] at hs
+    rw [Option.some.injEq] at h
+    subst h
+    have hw := NatOps.wordEuclid_spec (lo x).toNat (lo y).toNat (lo x).toNat_lt (lo y).toNat_lt
+      (lo x) (lo y) 1 0 0 1 false (by simp) (by simp) (by simp)
+    rw [toNat_lo_of_isSmall hs.1, toNat_lo_of_isSmall hs.2] at hw
+    exact hw
+  split at h
+  · rename_i hf
+    simp only [Bool.and_eq_true] at hf
+    have hw := ext22Id_spec (hi x) (lo x) (hi y) (lo y)
+    generalize ext22Id (hi x) (lo x) (hi y) (lo y) = w at hw h
+    dsimp only at hw h
+    split at h
+    · rename_i hok
+      rw [Option.some.injEq] at h
+      subst h
+      obtain ⟨hx, hy, hd⟩ := hw hok
+      have ex : Ext22.v (hi x) (lo x) = x.toNat := by rw [Ext22.v, val_two x hf.1]
+      have ey : Ext22.v (hi y) (lo y) = y.toNat := by rw [Ext22.v, val_two y hf.2]
+      unfold GcdMat.OK
+      simp only [wideOf_v]
+      rw [← ex, ← ey]
+      exact ⟨hx, hy, hd⟩
+    · exact absurd h (by simp)
+  split at h
+  · rw [Option.some.injEq] at h
+    subst h
+    obtain ⟨ha, hb, hd⟩ := gcdExtA_spec x.limbs y.limbs
+    have ex : x.limbs.toNat = x.toNat := GNat.val_limbs x
+    have ey : y.limbs.toNat = y.toNat := GNat.val_limbs y
+    rw [ex] at ha; rw [ey] at hb
+    unfold GcdMat.OK
+    simp only [toNat_toGNat]
+    simp only [Nat.mul_zero, Nat.add_zero] at ha hb
+    exact ⟨ha, hb, hd⟩
+  · exact absurd h (by simp)
+
+/--
+The extended greatest common divisor on the limbs of `x` and `y`: from `gcdExtM`, and otherwise
+`Bridge.gcdExt`.
+-/
+public def gcdExt (x y : GNat UInt64Array) : GNat UInt64Array × GNat UInt64Array × Bool :=
+  match gcdExtM x y with
+  | some r => (r.g, r.m22, r.neg)
+  | none => bridge64.gcdExt baseW hgcdBase x y
 
 public theorem gcdExt_spec (x y : GNat UInt64Array) :
     (gcdExt x y).1.toNat = Nat.gcd x.toNat y.toNat ∧
@@ -889,33 +1081,9 @@ public theorem gcdExt_spec (x y : GNat UInt64Array) :
         (if (gcdExt x y).2.2 then -1 else 1) * (gcdExt x y).2.1.toNat * x.toNat) := by
   unfold gcdExt
   split
-  · exact bridge64.gcdExt_spec baseW baseW_ok hgcdBase x y
-  split
-  · rename_i _ hf
-    simp only [Bool.and_eq_true] at hf
-    have hw := ext22Id_spec (hi x) (lo x) (hi y) (lo y)
-    generalize ext22Id (hi x) (lo x) (hi y) (lo y) = w at hw
-    dsimp only at hw ⊢
-    split
-    · rename_i hok
-      obtain ⟨hx, hy, hd⟩ := hw hok
-      have ex : Ext22.v (hi x) (lo x) = x.toNat := by rw [Ext22.v, val_two x hf.1]
-      have ey : Ext22.v (hi y) (lo y) = y.toNat := by rw [Ext22.v, val_two y hf.2]
-      rw [ex] at hx; rw [ey] at hy
-      have := NatOps.gcdExt_of_mat _ _ _ _ _ _ _ w.neg hx hy hd
-      rw [GNat.toNat_wideOf, GNat.toNat_wideOf]
-      have e₁ : w.gl.toNat + 2 ^ 64 * w.gh.toNat = Ext22.v w.gh w.gl := by rw [Ext22.v]; lia
-      have e₂ : w.dl.toNat + 2 ^ 64 * w.dh.toNat = Ext22.v w.dh w.dl := by rw [Ext22.v]; lia
-      rw [e₁, e₂]
-      exact this
-    · exact bridge64.gcdExt_spec baseW baseW_ok hgcdBase x y
-  split
-  · have h := gcdExtA_spec x.limbs y.limbs
-    have ex : x.limbs.toNat = x.toNat := GNat.val_limbs x
-    have ey : y.limbs.toNat = y.toNat := GNat.val_limbs y
-    rw [ex, ey] at h
-    simp only [toNat_toGNat]
-    exact h
+  · rename_i r hr
+    obtain ⟨hx, hy, hd⟩ := gcdExtM_spec x y r hr
+    exact NatOps.gcdExt_of_mat _ _ _ _ _ _ _ r.neg hx hy hd
   · exact bridge64.gcdExt_spec baseW baseW_ok hgcdBase x y
 
 /-- Montgomery's multiplication modulo an odd `m` (`WordArray.montA`). -/
@@ -961,6 +1129,8 @@ public instance gcdLimbs64 : GcdLimbs UInt64Array where
   gcd_hgcd := Limbs64.gcd_hgcd
   gcdExt := Limbs64.gcdExt
   gcdExt_spec := Limbs64.gcdExt_spec
+  gcdExtM := Limbs64.gcdExtM
+  gcdExtM_spec := Limbs64.gcdExtM_spec
   powMod := Limbs64.powMod
   toNat_powMod := Limbs64.toNat_powMod
   lucasV := Limbs64.lucasV

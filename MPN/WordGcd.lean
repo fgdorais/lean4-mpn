@@ -8,9 +8,9 @@ module
 # The greatest common divisor on words
 
 Euclid's algorithm on `UInt64` (`wordGcd`), and the runs of Euclid's steps on the leading words of
-two numbers that Lehmer's algorithm takes (`lehmerSteps`), with their cofactors. Both libraries
+two numbers that Lehmer's algorithm takes (`lehmerRun`), with their cofactors. Both libraries
 apply the cofactors to their numbers in their own way and check them there, so nothing is proved
-about `lehmerSteps`.
+about `lehmerRun`.
 -/
 
 namespace MPN
@@ -40,29 +40,43 @@ public structure Cofactors where
   D : Int64
 
 /--
-Euclid's algorithm on the leading words `x ≥ y` of two numbers, with the cofactors `A`, `B`, `C`,
-`D` of the steps so far, like GMP's `hgcd2` on one word: it stops when the remainder falls below
-`2³¹`, half the bits of the words, which keeps the cofactors below `2³¹`, or when Jebelean's
-condition fails, which makes the quotients those of the full numbers. A quotient of `1`, the most
-common, costs a comparison rather than a division. It computes in `Int64`, since `Int` boxes
-values from `2³¹`. Nothing is proved about it: the caller checks the cofactors it returns, and
-takes a step of Euclid's algorithm when they do not apply.
+The loop of `lehmerRun`: Euclid's algorithm on the leading words `x ≥ y` of two numbers, with the
+magnitudes `a`, `b`, `c`, `d` of the cofactors `A`, `B`, `C`, `D` of the steps so far, whose signs
+alternate (`odd` steps so far). Stops when the remainder falls below `2³¹`, half the bits of the
+words, which keeps the cofactors below `2³¹`, or when Jebelean's condition fails, which makes the
+quotients those of the full numbers. A quotient of `1`, the most common, costs a comparison
+rather than a division.
 -/
-public def lehmerSteps (x y A B C D : Int64) : Nat → Cofactors
-  | 0 => ⟨A, B, C, D⟩
+def lehmerLoop (x y a b c d : UInt64) (odd : Bool) : Nat → Cofactors
+  | 0 => cofactorsOf a b c d odd
   | f + 1 =>
-    if y < 0x80000000 then ⟨A, B, C, D⟩
+    if y < 0x80000000 then cofactorsOf a b c d odd
     else
-      let q : Int64 := if x < y + y then 1 else x / y
+      let q := if x < y + y then 1 else x / y
       let r := x - q * y
-      let C' := A - q * C
-      let D' := B - q * D
+      -- The signs alternate, so the new cofactors and their differences are sums of magnitudes.
+      let c' := a + q * c
+      let d' := b + q * d
       -- Jebelean's condition: the quotient is that of the full numbers when the remainder and
       -- the difference of the remainders exceed the cofactors and their differences.
-      if r < C'.abs ∨ r < D'.abs ∨ y - r < (C' - C).abs ∨ y - r < (D' - D).abs ∨
-          0x80000000 ≤ C'.abs ∨ 0x80000000 ≤ D'.abs then
-        ⟨A, B, C, D⟩
-      else lehmerSteps y r C D C' D' f
+      if r < c' ∨ r < d' ∨ y - r < c' + c ∨ y - r < d' + d ∨ 0x80000000 ≤ c' ∨
+          0x80000000 ≤ d' then
+        cofactorsOf a b c d odd
+      else lehmerLoop y r c d c' d' (!odd) f
+where
+  /-- The cofactors from their magnitudes: `A` and `D` have the sign of `(-1)ᵏ` after `k` steps. -/
+  cofactorsOf (a b c d : UInt64) (odd : Bool) : Cofactors :=
+    if odd then ⟨-a.toInt64, b.toInt64, c.toInt64, -d.toInt64⟩
+    else ⟨a.toInt64, -b.toInt64, -c.toInt64, d.toInt64⟩
+
+/--
+A run of Euclid's steps on the leading words `0 ≤ y ≤ x < 2⁶²` of two numbers, with its cofactors,
+like GMP's `hgcd2` on one word (`lehmerLoop`). It computes in `UInt64` on the magnitudes of the
+cofactors. Nothing is proved about it: the caller checks the cofactors it returns, and takes a step
+of Euclid's algorithm when they do not apply.
+-/
+public def lehmerRun (x y : Int64) : Cofactors :=
+  lehmerLoop x.toUInt64 y.toUInt64 1 0 0 1 false 100
 
 /-- Two words, as one object with unboxed fields. -/
 public structure LeadWords where
