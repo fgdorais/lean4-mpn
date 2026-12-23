@@ -242,6 +242,36 @@ int mpq_cmp_si(mpq_srcptr, long, unsigned long);
 int mpq_equal(mpq_srcptr, mpq_srcptr);
 
 /*
+ * Random numbers. A gmp_randstate_t holds a reference to a Lean generator: the Mersenne Twister
+ * MT19937 (randinit_default, randinit_mt) or a linear congruential generator (randinit_lc_2exp,
+ * randinit_lc_2exp_size, the latter up to 64 bits only). The numbers differ from GMP's for the
+ * same seed; gmp_randseed_ui(s, n) on MT19937 gives the 32-bit words of C++'s std::mt19937(n).
+ * See CApi/Random.lean.
+ */
+typedef struct { void *_lmpn_obj; } __gmp_randstate_struct;   /* a CApi.Random.Gen, owned */
+typedef __gmp_randstate_struct gmp_randstate_t[1];
+typedef __gmp_randstate_struct *gmp_randstate_ptr;
+typedef const __gmp_randstate_struct *gmp_randstate_srcptr;
+typedef enum { GMP_RAND_ALG_DEFAULT = 0, GMP_RAND_ALG_LC = GMP_RAND_ALG_DEFAULT } gmp_randalg_t;
+
+void gmp_randinit_default(gmp_randstate_ptr);
+void gmp_randinit_mt(gmp_randstate_ptr);
+void gmp_randinit_lc_2exp(gmp_randstate_ptr, mpz_srcptr, unsigned long, mp_bitcnt_t);
+int  gmp_randinit_lc_2exp_size(gmp_randstate_ptr, mp_bitcnt_t);
+void gmp_randinit_set(gmp_randstate_ptr, gmp_randstate_srcptr);
+void gmp_randinit(gmp_randstate_ptr, gmp_randalg_t, ...);
+void gmp_randclear(gmp_randstate_ptr);
+void gmp_randseed(gmp_randstate_ptr, mpz_srcptr);
+void gmp_randseed_ui(gmp_randstate_ptr, unsigned long);
+unsigned long gmp_urandomb_ui(gmp_randstate_ptr, unsigned long);
+unsigned long gmp_urandomm_ui(gmp_randstate_ptr, unsigned long);
+void mpz_urandomb(mpz_ptr, gmp_randstate_ptr, mp_bitcnt_t);
+void mpz_urandomm(mpz_ptr, gmp_randstate_ptr, mpz_srcptr);
+void mpz_rrandomb(mpz_ptr, gmp_randstate_ptr, mp_bitcnt_t);
+void mpz_random(mpz_ptr, mp_size_t);
+void mpz_random2(mpz_ptr, mp_size_t);
+
+/*
  * Formatted output: printf with the types Z (mpz_t), Q (mpq_t), M (mp_limb_t) and N (mp_limb_t *
  * and mp_size_t) for the conversions d, i, u, o, x, X and n, as in GMP. Not F (no mpf_t) nor
  * positional arguments. gmp_asprintf's string is to be released with free().

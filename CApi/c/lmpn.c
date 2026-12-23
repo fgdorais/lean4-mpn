@@ -19,6 +19,7 @@ typedef lean_object *O;
 _Static_assert(sizeof(unsigned long) == 8 && sizeof(long) == 8, "lmpn needs an LP64 platform");
 
 extern O runtime_initialize_lean4_x2dmpn_CApi_Mpz(uint8_t builtin);
+extern O runtime_initialize_lean4_x2dmpn_CApi_Random(uint8_t builtin);
 extern void lean_initialize_runtime_module(void);
 
 extern O lmpn_z_zero(O);
@@ -93,6 +94,13 @@ extern O lmpn_q_mul_2exp(O, uint64_t);
 extern O lmpn_q_div_2exp(O, uint64_t);
 extern uint32_t lmpn_q_cmp(O, O);
 extern uint8_t lmpn_q_equal(O, O);
+extern O lmpn_r_mt(O);
+extern O lmpn_r_lc(O, uint64_t, uint64_t);
+extern O lmpn_r_lc_size(uint64_t);
+extern O lmpn_r_seed(O, O);
+extern O lmpn_r_urandomb(O, uint64_t);
+extern O lmpn_r_urandomm(O, O);
+extern O lmpn_r_rrandomb(O, uint64_t);
 
 /* ## Runtime */
 
@@ -102,6 +110,9 @@ int lmpn_initialize(void) {
   if (lmpn_ready) return 0;
   lean_initialize_runtime_module();
   O res = runtime_initialize_lean4_x2dmpn_CApi_Mpz(1);
+  if (!lean_io_result_is_ok(res)) return -1;
+  lean_dec_ref(res);
+  res = runtime_initialize_lean4_x2dmpn_CApi_Random(1);
   if (!lean_io_result_is_ok(res)) return -1;
   lean_dec_ref(res);
   lean_io_mark_end_initialization();
@@ -1091,3 +1102,94 @@ size_t mpq_inp_str(mpq_ptr r, FILE *f, int base) {
   size_t d = inp_digits(&r->_mp_den, f, getc(f), base);
   return d ? n + 1 + d : 0;
 }
+
+/* ## Random numbers */
+
+#define G(s) ((O)(s)->_lmpn_obj)
+
+static void rand_put(gmp_randstate_ptr s, O g) { s->_lmpn_obj = g; }
+
+void gmp_randinit_default(gmp_randstate_ptr s) { rand_put(s, lmpn_r_mt(lean_box(0))); }
+void gmp_randinit_mt(gmp_randstate_ptr s) { rand_put(s, lmpn_r_mt(lean_box(0))); }
+
+void gmp_randinit_lc_2exp(gmp_randstate_ptr s, mpz_srcptr a, unsigned long c, mp_bitcnt_t m) {
+  rand_put(s, lmpn_r_lc(V(a), c, m));
+}
+
+int gmp_randinit_lc_2exp_size(gmp_randstate_ptr s, mp_bitcnt_t size) {
+  O o = lmpn_r_lc_size(size);
+  if (lean_is_scalar(o)) return 0;
+  O g = lean_ctor_get(o, 0); lean_inc(g); lean_dec(o);
+  rand_put(s, g);
+  return 1;
+}
+
+/* GMP's obsolete form: GMP_RAND_ALG_LC (= GMP_RAND_ALG_DEFAULT) with the size in bits. */
+void gmp_randinit(gmp_randstate_ptr s, gmp_randalg_t alg, ...) {
+  va_list ap;
+  va_start(ap, alg);
+  unsigned long size = va_arg(ap, unsigned long);
+  va_end(ap);
+  (void)alg;
+  if (!gmp_randinit_lc_2exp_size(s, size)) gmp_randinit_default(s);
+}
+
+void gmp_randinit_set(gmp_randstate_ptr s, gmp_randstate_srcptr t) {
+  lean_inc(G(t)); rand_put(s, G(t));
+}
+
+void gmp_randclear(gmp_randstate_ptr s) { lean_dec(G(s)); s->_lmpn_obj = NULL; }
+
+void gmp_randseed(gmp_randstate_ptr s, mpz_srcptr seed) { rand_put(s, lmpn_r_seed(G(s), V(seed))); }
+
+void gmp_randseed_ui(gmp_randstate_ptr s, unsigned long seed) {
+  O t = u64(seed); rand_put(s, lmpn_r_seed(G(s), t)); lean_dec(t);
+}
+
+/* The integer of the pair p = (x, g), with g stored back in s. */
+static O rand_take(gmp_randstate_ptr s, O p) {
+  O x = lean_ctor_get(p, 0), g = lean_ctor_get(p, 1);
+  lean_inc(x); lean_inc(g); lean_dec(p);
+  rand_put(s, g);
+  return x;
+}
+
+void mpz_urandomb(mpz_ptr r, gmp_randstate_ptr s, mp_bitcnt_t n) {
+  put(r, rand_take(s, lmpn_r_urandomb(G(s), n)));
+}
+
+void mpz_urandomm(mpz_ptr r, gmp_randstate_ptr s, mpz_srcptr m) {
+  put(r, rand_take(s, lmpn_r_urandomm(G(s), V(m))));
+}
+
+void mpz_rrandomb(mpz_ptr r, gmp_randstate_ptr s, mp_bitcnt_t n) {
+  put(r, rand_take(s, lmpn_r_rrandomb(G(s), n)));
+}
+
+unsigned long gmp_urandomb_ui(gmp_randstate_ptr s, unsigned long n) {
+  O x = rand_take(s, lmpn_r_urandomb(G(s), n > 64 ? 64 : n));
+  unsigned long w = lmpn_z_low(x); lean_dec(x); return w;
+}
+
+unsigned long gmp_urandomm_ui(gmp_randstate_ptr s, unsigned long n) {
+  O m = u64(n), x = rand_take(s, lmpn_r_urandomm(G(s), m));
+  unsigned long w = lmpn_z_low(x); lean_dec(x); lean_dec(m); return w;
+}
+
+/* The obsolete mpz_random and mpz_random2 draw from one state of the library, as in GMP. */
+static gmp_randstate_t lmpn_rands;
+static int lmpn_rands_ready = 0;
+
+static gmp_randstate_ptr rands(void) {
+  if (!lmpn_rands_ready) { gmp_randinit_default(lmpn_rands); lmpn_rands_ready = 1; }
+  return lmpn_rands;
+}
+
+static void random_limbs(mpz_ptr r, mp_size_t size, int runs) {
+  unsigned long n = (unsigned long)(size < 0 ? -size : size) * 64;
+  if (runs) mpz_rrandomb(r, rands(), n); else mpz_urandomb(r, rands(), n);
+  if (size < 0) mpz_neg(r, r);
+}
+
+void mpz_random(mpz_ptr r, mp_size_t size) { random_limbs(r, size, 0); }
+void mpz_random2(mpz_ptr r, mp_size_t size) { random_limbs(r, size, 1); }

@@ -13,7 +13,7 @@ cc -O2 -I.lake/build/capi/include prog.c .lake/build/capi/lib/liblmpn.a -lpthrea
 ```
 
 The archive holds everything: the shim (`c/lmpn.c`), the Lean side (`Mpz.lean`, the library
-`CApi`), `MPN`, `MPN64`, lean4-scalar-arrays, and Lean's runtime with the parts of `Init` and
+`CApi`), `MPN`, `MPN64`, lean4-scalar-arrays, the Mersenne Twister of Batteries, and Lean's runtime with the parts of `Init` and
 `Std` it needs, but not Lean's compiler library, which a few compile-time parts of the Lean code
 (option elaborators and notation) refer to. Dropping unused code (`-Wl,--gc-sections` on Linux,
 `-Wl,-dead_strip` on macOS) removes those references: it is required on macOS and brings a program
@@ -45,8 +45,32 @@ Legendre and Kronecker symbols (`jacobi`, `legendre`, `kronecker`, `kronecker_si
 `cmp_ui`, `cmp_si`, `sgn` and `equal`. Formatted output: `gmp_printf`, `gmp_fprintf`, `gmp_sprintf`,
 `gmp_snprintf`, `gmp_asprintf` and their `v` forms, with GMP's types `Z` (`mpz_t`), `Q` (`mpq_t`),
 `M` (`mp_limb_t`) and `N` (limbs and their count) for the conversions `d`, `i`, `u`, `o`, `x`, `X`
-and `n`, and every directive of C's `printf`, which go to the C library one at a time. The full list
-is `c/lmpn.h`.
+and `n`, and every directive of C's `printf`, which go to the C library one at a time. Random
+numbers: `gmp_randinit_default`, `randinit_mt`, `randinit_lc_2exp`, `randinit_lc_2exp_size`,
+`randinit_set`, `randinit`, `randclear`, `randseed`, `randseed_ui`, `gmp_urandomb_ui`,
+`gmp_urandomm_ui`, `mpz_urandomb`, `mpz_urandomm`, `mpz_rrandomb`, `mpz_random` and `mpz_random2`.
+The full list is `c/lmpn.h`.
+
+## Random numbers
+
+A `gmp_randstate_t` holds a Lean generator (`Random.lean`): the Mersenne Twister MT19937 of
+Batteries for `gmp_randinit_default` and `gmp_randinit_mt`, or a linear congruential generator
+`X ↦ (aX + c) mod 2ᵐ` for `gmp_randinit_lc_2exp`, of which each step gives the high half of `X`.
+The numbers are not GMP's for the same seed. GMP seeds MT19937 in its own way and fills limbs in
+its own order, documented only in its source, and its manual does not promise the same sequence
+across versions either. lmpn follows the reference MT19937 instead: a seed below 2³² starts it as
+`init_genrand` does, so `gmp_randseed_ui(s, n)` gives the 32-bit words of C++'s
+`std::mt19937(n)` (an unseeded state is seeded with 5489, as there), and a larger seed starts it as
+`init_by_array` does, from the seed's 32-bit words, least significant first. The words fill a
+number from its low bits up, two to a limb.
+
+- `gmp_randinit_lc_2exp_size` takes sizes up to 64 bits (GMP's go to 128): modulo 2⁶⁴ with Knuth's
+  MMIX multiplier up to 32 bits, modulo 2¹²⁸ with L'Ecuyer's multiplier (also PCG's) above.
+- `mpz_rrandomb` gives a number of exactly `n` bits with alternating runs of ones and zeros, from
+  a run of ones at the top, each up to `2^⌊log₂ n⌋` bits long.
+- `mpz_urandomm` with a zero bound gives 0, where GMP traps.
+- Drawing is slow: MT19937 in Batteries works on `BitVec`, about 0.3 µs a 32-bit word, so
+  `mpz_urandomb` of 1024 bits takes 9 µs to GMP's 0.05, and of 10⁶ bits 9 ms to GMP's 0.05.
 
 An `mpq_t` is a numerator and a denominator, each an `mpz_t`, as in GMP, so `mpq_numref` and
 `mpq_denref` work as there; it also keeps the `MPN.Rat` they make, so operations on reduced
@@ -55,7 +79,7 @@ an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn giv
 result anyway.
 
 Not yet: `mpf_*`, the number theory functions other than `gcd`, `gcdext`, `invert`, `powm`, the
-Jacobi symbols, `probab_prime_p`, `nextprime` and `prevprime`, random numbers, `gmp_scanf`, `%F` in
+Jacobi symbols, `probab_prime_p`, `nextprime` and `prevprime`, `gmp_scanf`, `%F` in
 `gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in `gmp_printf`, custom allocation
 functions, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
 runs in constant time.
@@ -103,8 +127,10 @@ once against `liblmpn.a`, and checks that the two print the same thing: every fu
 pseudo-random operands of up to 120 limbs (and a few of thousands), of both signs, with runs of 0
 and 1 bits, and rational numbers of up to 60 limbs over up to 60 limbs; `gmp_printf` with every combination of
 flags, width, precision and conversion on `mpz_t` and `mpq_t` operands, mixed with C's own
-directives; and the stream functions on tricky input, about 30,000 lines. CI
-runs it on Linux.
+directives; and the stream functions on tricky input, about 30,000 lines. It then builds
+`c/test_rand.c` against both, which checks properties of the random numbers rather than their
+values: ranges and sizes, repeatability from a seed, every value and bit coming up about as often,
+and, against lmpn, MT19937's reference outputs. CI runs it on Linux.
 
 ## Speed
 

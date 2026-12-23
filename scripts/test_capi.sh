@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Differential test of the C API against GMP: builds CApi/c/test.c once against GMP and once
 # against liblmpn.a (scripts/build_capi.sh), runs both and compares their outputs, which must be
-# identical. Needs GMP's header and library (Debian/Ubuntu: libgmp-dev; macOS: brew install gmp);
+# identical, then runs the property tests of the random numbers (CApi/c/test_rand.c). Needs
+# GMP's header and library (Debian/Ubuntu: libgmp-dev; macOS: brew install gmp);
 # set GMP_PREFIX if they are not on the default paths.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -25,3 +26,10 @@ else
   diff "$out/test_gmp.txt" "$out/test_lmpn.txt" | head -40
   exit 1
 fi
+
+# Random numbers differ from GMP's by design: CApi/c/test_rand.c checks their properties, against
+# GMP (which shows the checks themselves are right) and against lmpn.
+"$cc" -O1 -o "$out/test_rand_gmp" "${gmp_flags[@]}" CApi/c/test_rand.c -lgmp
+"$cc" -O1 -o "$out/test_rand_lmpn" -I"$out/include" CApi/c/test_rand.c "$out/lib/liblmpn.a" "${extra[@]}"
+"$out/test_rand_gmp" | sed 's/^/GMP, /'
+"$out/test_rand_lmpn" | sed 's/^/C API, /'

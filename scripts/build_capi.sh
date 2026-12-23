@@ -8,7 +8,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 lake build CApi:static MPN:static MPN64:static MPN.Default:static \
-  @«lean4-scalar-arrays»/ScalarArray:static
+  @«lean4-scalar-arrays»/ScalarArray:static Batteries.Data.Random.MersenneTwister:c.o
 
 lean_prefix=$(lean --print-prefix)
 out=.lake/build/capi
@@ -18,6 +18,9 @@ cp CApi/c/lmpn.h CApi/c/gmp.h "$out/include/"
 cc=${CC:-cc}
 "$cc" -O2 -fPIC -I"$lean_prefix/include" -ICApi/c -c CApi/c/lmpn.c -o "$out/obj/lmpn.o"
 "$cc" -O2 -fPIC -ICApi/c -c CApi/c/printf.c -o "$out/obj/printf.o"
+# The one module of Batteries that the C API uses, its Mersenne Twister (CApi/Random.lean).
+cp .lake/packages/batteries/.lake/build/ir/Batteries/Data/Random/MersenneTwister.c.o.export \
+  "$out/obj/batteries_mt.o"
 
 archives=(
   .lake/build/lib/liblean4_x2dmpn_CApi.a
@@ -40,13 +43,14 @@ done
 rm -f "$out/lib/liblmpn.a"
 case "$(uname -s)" in
   Darwin)
-    libtool -static -o "$out/lib/liblmpn.a" "$out/obj/lmpn.o" "$out/obj/printf.o" "${archives[@]}" 2>/dev/null
+    libtool -static -o "$out/lib/liblmpn.a" "$out/obj/lmpn.o" "$out/obj/printf.o" "$out/obj/batteries_mt.o" "${archives[@]}" 2>/dev/null
     ;;
   *)
     {
       echo "create $out/lib/liblmpn.a"
       echo "addmod $out/obj/lmpn.o"
       echo "addmod $out/obj/printf.o"
+      echo "addmod $out/obj/batteries_mt.o"
       for a in "${archives[@]}"; do echo "addlib $a"; done
       echo save
       echo end

@@ -155,6 +155,12 @@ package «lean4-mpn» where
 require «lean4-scalar-arrays» from git
   "https://github.com/fgdorais/lean4-scalar-arrays" @ "v2.0.0"
 
+-- Only for its Mersenne Twister (`Batteries.Data.Random.MersenneTwister`), which the random numbers
+-- of the C API (`CApi/Random.lean`) use; no other module of lean4-mpn imports Batteries. Pinned to
+-- batteries#2160, which fixes its seeding to match the reference MT19937, until a tag has it.
+require batteries from git
+  "https://github.com/leanprover-community/batteries" @ "9e01f89a308f33fd15cd9eca63b4103178c9aa04"
+
 -- Loops aligned to 32 bytes in the shared code and on 32-bit limbs: at 64, the loops unrolled
 -- twice of `sub` and `mul1` (about 72 bytes) put most of their instructions in one 64-byte window
 -- of Zen 3's op cache, 7–14% slower; at 32 they start at most half a window in. The 64-bit
@@ -204,7 +210,7 @@ The Lean side of the GMP-style C API (`CApi/README.md`): `MPN.Int` under C names
 `CApi/c/lmpn.c`. Not a default target; `scripts/build_capi.sh` builds it into `liblmpn.a`.
 -/
 lean_lib CApi where
-  roots := #[`CApi.Mpz]
+  roots := #[`CApi.Mpz, `CApi.Random]
 
 /-- What both widths' benches and tuners share: their harnesses and the shared searches. -/
 lean_lib Harness where
