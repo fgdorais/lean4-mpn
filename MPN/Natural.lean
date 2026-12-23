@@ -95,6 +95,14 @@ public class NatLimbs (A : Type) where
   /-- `a % b` for a nonzero word `b`. -/
   modW : A → UInt64 → UInt64
   val_modW : ∀ a b, b ≠ 0 → (modW a b).toNat = val a % b.toNat
+  /-- `a m + v` for words `m` and `v`, without making an array of either. -/
+  mulAddW : A → UInt64 → UInt64 → A
+  trimmed_mulAddW : ∀ a m v, trimmed (mulAddW a m v) = true
+  val_mulAddW : ∀ a m v, val (mulAddW a m v) = val a * m.toNat + v.toNat
+  /-- `a - w` for a word `w` at most `a`, without making an array of it. -/
+  subW : A → UInt64 → A
+  trimmed_subW : ∀ a w, trimmed (subW a w) = true
+  val_subW : ∀ a w, w.toNat ≤ val a → val (subW a w) = val a - w.toNat
   /-- `a 2ⁿ`. -/
   shl : A → Nat → A
   trimmed_shl : ∀ a n, trimmed (shl a n) = true
@@ -301,21 +309,27 @@ variable {A : Type} [C : NatLimbs A]
   | small a, small b =>
     let s := a + b
     if s < a then wideOf s 1 else small s
-  | x, y => ofLimbs (C.add x.limbs y.limbs) (C.trimmed_add _ _)
+  | large a _, small b => ofLimbs (C.mulAddW a 1 b) (C.trimmed_mulAddW _ _ _)
+  | small a, large b _ => ofLimbs (C.mulAddW b 1 a) (C.trimmed_mulAddW _ _ _)
+  | large a _, large b _ => ofLimbs (C.add a b) (C.trimmed_add _ _)
 
 /-- Truncated subtraction, like `Nat`'s: `x - y = 0` when `x < y`. -/
 @[expose, specialize] public def sub : GNat A → GNat A → GNat A
   | small a, small b => if b ≤ a then small (a - b) else small 0
-  | x, y =>
-    if C.lt x.limbs y.limbs then small 0
-    else ofLimbs (C.sub x.limbs y.limbs) (C.trimmed_sub _ _)
+  | small _, large _ _ => small 0
+  | large a _, small b => ofLimbs (C.subW a b) (C.trimmed_subW _ _)
+  | large a _, large b _ =>
+    if C.lt a b then small 0
+    else ofLimbs (C.sub a b) (C.trimmed_sub _ _)
 
 /-- Multiplication: on words when both factors are below `2³²`. -/
 @[expose, specialize] public def mul : GNat A → GNat A → GNat A
   | small a, small b =>
     if a < 4294967296 ∧ b < 4294967296 then small (a * b)
     else wideOf (mulWide a b).1 (mulWide a b).2
-  | x, y => ofLimbs (C.mul x.limbs y.limbs) (C.trimmed_mul _ _)
+  | large a _, small b => ofLimbs (C.mulAddW a b 0) (C.trimmed_mulAddW _ _ _)
+  | small a, large b _ => ofLimbs (C.mulAddW b a 0) (C.trimmed_mulAddW _ _ _)
+  | large a _, large b _ => ofLimbs (C.mul a b) (C.trimmed_mul _ _)
 
 /-- Division, like `Nat`'s: `x / 0 = 0`. -/
 @[expose, specialize] public def div : GNat A → GNat A → GNat A
@@ -323,7 +337,7 @@ variable {A : Type} [C : NatLimbs A]
   | small _, large _ _ => small 0
   | large a _, small b =>
     if b = 0 then small 0 else ofLimbs (C.divW a b) (C.trimmed_divW _ _)
-  | x, y => ofLimbs (C.div x.limbs y.limbs) (C.trimmed_div _ _)
+  | large a _, large b _ => ofLimbs (C.div a b) (C.trimmed_div _ _)
 
 /-- The remainder, like `Nat`'s: `x % 0 = x`. -/
 @[expose, specialize] public def mod : GNat A → GNat A → GNat A
@@ -331,7 +345,7 @@ variable {A : Type} [C : NatLimbs A]
   | small a, large _ _ => small a
   | large a ha, small b =>
     if b = 0 then large a ha else small (C.modW a b)
-  | x, y => ofLimbs (C.mod x.limbs y.limbs) (C.trimmed_mod _ _)
+  | large a _, large b _ => ofLimbs (C.mod a b) (C.trimmed_mod _ _)
 
 private theorem small_lt_large (a : UInt64) (b : A)
     (hb : C.trimmed b = true ∧ 2 ^ 64 ≤ C.val b) : (small a : GNat A).toNat < (large b hb).toNat := by
@@ -360,8 +374,18 @@ private theorem small_lt_large (a : UInt64) (b : A)
         rw [UInt64.lt_iff_toNat_lt, UInt64.toNat_add] at h
         simp only [toNat, UInt64.toNat_add]
         lia
-    | large b hb => exact hgen _ _
-  | large a ha => exact hgen _ _
+    | large b hb =>
+      show (ofLimbs (C.mulAddW b 1 a) (C.trimmed_mulAddW _ _ _)).toNat = _
+      rw [toNat_ofLimbs, C.val_mulAddW]
+      simp only [toNat, UInt64.toNat_one, Nat.mul_one]
+      lia
+  | large a ha =>
+    cases y with
+    | small b =>
+      show (ofLimbs (C.mulAddW a 1 b) (C.trimmed_mulAddW _ _ _)).toNat = _
+      rw [toNat_ofLimbs, C.val_mulAddW]
+      simp only [toNat, UInt64.toNat_one, Nat.mul_one]
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 @[simp] public theorem toNat_sub (x y : GNat A) : (sub x y).toNat = x.toNat - y.toNat := by
   have hgen : ∀ x y : GNat A, (if C.lt x.limbs y.limbs then small 0
@@ -390,8 +414,19 @@ private theorem small_lt_large (a : UInt64) (b : A)
         rw [UInt64.le_iff_toNat_le] at h
         simp only [toNat, UInt64.toNat_zero]
         lia
-    | large b hb => exact hgen _ _
-  | large a ha => exact hgen _ _
+    | large b hb =>
+      have := small_lt_large a b hb
+      show (small 0 : GNat A).toNat = _
+      simp only [toNat_small, UInt64.toNat_zero] at this ⊢
+      lia
+  | large a ha =>
+    cases y with
+    | small b =>
+      have := small_lt_large b a ha
+      show (ofLimbs (C.subW a b) (C.trimmed_subW _ _)).toNat = _
+      rw [toNat_ofLimbs, C.val_subW _ _ (by simp only [toNat] at this ⊢; lia)]
+      rfl
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 @[simp] public theorem toNat_mul (x y : GNat A) : (mul x y).toNat = x.toNat * y.toNat := by
   have hgen : ∀ x y : GNat A, (ofLimbs (C.mul x.limbs y.limbs) (C.trimmed_mul _ _)).toNat =
@@ -412,8 +447,17 @@ private theorem small_lt_large (a : UInt64) (b : A)
         simp only [toNat, UInt64.toNat_mul, Nat.mod_eq_of_lt this]
       · rw [toNat_wideOf, mulWide_spec]
         rfl
-    | large b hb => exact hgen _ _
-  | large a ha => exact hgen _ _
+    | large b hb =>
+      show (ofLimbs (C.mulAddW b a 0) (C.trimmed_mulAddW _ _ _)).toNat = _
+      rw [toNat_ofLimbs, C.val_mulAddW]
+      simp only [toNat, UInt64.toNat_zero, Nat.add_zero, Nat.mul_comm]
+  | large a ha =>
+    cases y with
+    | small b =>
+      show (ofLimbs (C.mulAddW a b 0) (C.trimmed_mulAddW _ _ _)).toNat = _
+      rw [toNat_ofLimbs, C.val_mulAddW]
+      simp only [toNat, UInt64.toNat_zero, Nat.add_zero]
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 @[simp] public theorem toNat_div (x y : GNat A) : (div x y).toNat = x.toNat / y.toNat := by
   have hgen : ∀ x y : GNat A, (ofLimbs (C.div x.limbs y.limbs) (C.trimmed_div _ _)).toNat =
@@ -439,7 +483,7 @@ private theorem small_lt_large (a : UInt64) (b : A)
       · rename_i h
         rw [toNat_ofLimbs, C.val_divW _ _ h]
         rfl
-    | large b hb => exact hgen _ _
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 @[simp] public theorem toNat_mod (x y : GNat A) : (mod x y).toNat = x.toNat % y.toNat := by
   have hgen : ∀ x y : GNat A, (ofLimbs (C.mod x.limbs y.limbs) (C.trimmed_mod _ _)).toNat =
@@ -464,7 +508,7 @@ private theorem small_lt_large (a : UInt64) (b : A)
       · rename_i h
         rw [toNat_small, C.val_modW _ _ h]
         rfl
-    | large b hb => exact hgen _ _
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 /-! ## Comparison -/
 
@@ -577,17 +621,23 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
 /-- `x &&& y`: on words when both are small. -/
 @[expose, specialize] public def land : GNat A → GNat A → GNat A
   | small a, small b => small (a &&& b)
-  | x, y => ofLimbs (C.land x.limbs y.limbs) (C.trimmed_land _ _)
+  | small a, large b _ => ofLimbs (C.land (C.ofWord a) b) (C.trimmed_land _ _)
+  | large a _, small b => ofLimbs (C.land a (C.ofWord b)) (C.trimmed_land _ _)
+  | large a _, large b _ => ofLimbs (C.land a b) (C.trimmed_land _ _)
 
 /-- `x ||| y`: on words when both are small. -/
 @[expose, specialize] public def lor : GNat A → GNat A → GNat A
   | small a, small b => small (a ||| b)
-  | x, y => ofLimbs (C.lor x.limbs y.limbs) (C.trimmed_lor _ _)
+  | small a, large b _ => ofLimbs (C.lor (C.ofWord a) b) (C.trimmed_lor _ _)
+  | large a _, small b => ofLimbs (C.lor a (C.ofWord b)) (C.trimmed_lor _ _)
+  | large a _, large b _ => ofLimbs (C.lor a b) (C.trimmed_lor _ _)
 
 /-- `x ^^^ y`: on words when both are small. -/
 @[expose, specialize] public def xor : GNat A → GNat A → GNat A
   | small a, small b => small (a ^^^ b)
-  | x, y => ofLimbs (C.xor x.limbs y.limbs) (C.trimmed_xor _ _)
+  | small a, large b _ => ofLimbs (C.xor (C.ofWord a) b) (C.trimmed_xor _ _)
+  | large a _, small b => ofLimbs (C.xor a (C.ofWord b)) (C.trimmed_xor _ _)
+  | large a _, large b _ => ofLimbs (C.xor a b) (C.trimmed_xor _ _)
 
 @[simp] public theorem toNat_land (x y : GNat A) : (land x y).toNat = x.toNat &&& y.toNat := by
   have hgen : ∀ x y : GNat A, (ofLimbs (C.land x.limbs y.limbs) (C.trimmed_land _ _)).toNat =
@@ -596,8 +646,10 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
   cases x with
   | small a => cases y with
     | small b => simp [land, toNat, UInt64.toNat_and]
-    | large b hb => exact hgen _ _
-  | large a ha => exact hgen _ _
+    | large b hb => exact hgen (small a) (large b hb)
+  | large a ha => cases y with
+    | small b => exact hgen (large a ha) (small b)
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 @[simp] public theorem toNat_lor (x y : GNat A) : (lor x y).toNat = x.toNat ||| y.toNat := by
   have hgen : ∀ x y : GNat A, (ofLimbs (C.lor x.limbs y.limbs) (C.trimmed_lor _ _)).toNat =
@@ -606,8 +658,10 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
   cases x with
   | small a => cases y with
     | small b => simp [lor, toNat, UInt64.toNat_or]
-    | large b hb => exact hgen _ _
-  | large a ha => exact hgen _ _
+    | large b hb => exact hgen (small a) (large b hb)
+  | large a ha => cases y with
+    | small b => exact hgen (large a ha) (small b)
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 @[simp] public theorem toNat_xor (x y : GNat A) : (xor x y).toNat = x.toNat ^^^ y.toNat := by
   have hgen : ∀ x y : GNat A, (ofLimbs (C.xor x.limbs y.limbs) (C.trimmed_xor _ _)).toNat =
@@ -616,8 +670,10 @@ public theorem blt_iff (x y : GNat A) : blt x y = true ↔ x.toNat < y.toNat := 
   cases x with
   | small a => cases y with
     | small b => simp [xor, toNat, UInt64.toNat_xor]
-    | large b hb => exact hgen _ _
-  | large a ha => exact hgen _ _
+    | large b hb => exact hgen (small a) (large b hb)
+  | large a ha => cases y with
+    | small b => exact hgen (large a ha) (small b)
+    | large b hb => exact hgen (large a ha) (large b hb)
 
 /-- `⌊log₂ x⌋`, and `0` for `0`, like `Nat.log2`. -/
 @[expose, specialize] public def log2 : GNat A → Nat

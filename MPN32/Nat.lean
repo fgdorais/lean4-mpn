@@ -606,6 +606,18 @@ public instance natLimbs32 : NatLimbs UInt32Array where
         rw [UInt32.toNat_toUInt64, toNat_array_eq_valAt, ← e]
         exact this
       · exact (Nat.divRemWord_spec a b hb).2
+  -- Through arrays of the words: 32-bit limbs are an untuned option.
+  mulAddW a m v := MPN.W32.add (MPN.W32.mul a (limbsOfWord m)) (limbsOfWord v)
+  trimmed_mulAddW _ _ _ := isTrimmed_add _ _
+  val_mulAddW a m v := by
+    show MPN.W32.toNat (MPN.W32.add _ _) = _
+    rw [MPN.W32.toNat_add, MPN.W32.toNat_mul, (limbsOfWord_spec m).1, (limbsOfWord_spec v).1]
+  subW a w := trim (subVal a (limbsOfWord w))
+  trimmed_subW _ _ := isTrimmed_trim _
+  val_subW a w h := by
+    show MPN.W32.toNat (trim (subVal a (limbsOfWord w))) = _
+    have e := (limbsOfWord_spec w).1
+    rw [toNat_trim, toNat_subVal _ _ (by rw [e]; exact h), e]
   shl a n := MPN.W32.shiftLeft a n
   trimmed_shl a n := isTrimmed_shiftLeft a n
   val_shl a n := MPN.W32.toNat_shiftLeft a n

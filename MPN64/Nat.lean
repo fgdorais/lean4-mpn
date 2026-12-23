@@ -12,6 +12,7 @@ public import MPN64.Sqrt
 public import MPN.Bridge
 public import MPN.Redc
 public import MPN64.Div.DC
+public import MPN.WordOps
 import Std.Data.String.ToNat
 
 /-!
@@ -429,6 +430,18 @@ public instance natLimbs64 : NatLimbs UInt64Array where
     have := WordArray.val_mod1A div1RecipU div1UnnormU a b hb'
     rw [← decVA_eq]
     exact this
+  mulAddW a m v := Limbs64.norm (WordArray.mulAddA 1 a m v)
+  trimmed_mulAddW _ _ _ := Limbs64.isTrim_norm _
+  val_mulAddW a m v := by
+    show (Limbs64.norm _).toNat = _
+    rw [Limbs64.toNat_norm, toNat_eq_valAt, toNat_eq_valAt]
+    exact WordArray.mulAddA_spec 1 a m v
+  subW a w := Limbs64.norm (WordArray.subWordA a w)
+  trimmed_subW _ _ := Limbs64.isTrim_norm _
+  val_subW a w h := by
+    show (Limbs64.norm _).toNat = _
+    rw [Limbs64.toNat_norm, toNat_eq_valAt, toNat_eq_valAt]
+    exact WordArray.subWordA_spec a w (by rw [toNat_eq_valAt] at h; exact h)
   shl := Limbs64.shl
   trimmed_shl a n := by unfold Limbs64.shl; split <;> exact Limbs64.isTrim_norm _
   val_shl := Limbs64.toNat_shl
