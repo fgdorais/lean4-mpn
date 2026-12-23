@@ -1149,6 +1149,19 @@ theorem montW_spec (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
   rw [e, f₃, ht.2]
   exact ⟨f₂, rfl⟩
 
+/-- Montgomery's product for `montA`: `montMul2` on two limbs, `montMulW` on `n + 1` limbs, else `fb`. -/
+@[inline] public def montMulSel (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
+    (fb : A → A → A) (x y : A) : A :=
+  if h2 : n = 2 ∧ LA.size x = 3 ∧ LA.size y = 3 then montMul2 m minv x y h2.2.1
+  else if LA.size x = n + 1 ∧ LA.size y = n + 1 then montMulW m n minv hm x y
+  else fb x y
+
+/-- Montgomery's square for `montA`: `montMul2` on two limbs, `montSqrW` on `n + 1` limbs, else `fb`. -/
+@[inline] public def montSqrSel (m : A) (n : Nat) (minv : L) (hm : winOK m 0 n = true)
+    (fb : A → A) (x : A) : A :=
+  if h2 : n = 2 ∧ LA.size x = 3 then montMul2 m minv x x h2.2
+  else if LA.size x = n + 1 then montSqrW m n minv hm x else fb x
+
 /--
 Montgomery's multiplication modulo an odd `m` for `opsA`; none for an even `m`. Below `lim` limbs,
 on residues of `n + 1` limbs in place (`montMulW`, `montSqrW`); otherwise, and for operands of
@@ -1171,14 +1184,13 @@ another size, by `redcOf`.
         rw [Nat.pow_mul]
       some {
         n := n
-        mul := fun x y => if h2 : n = 2 ∧ LA.size x = 3 ∧ LA.size y = 3 then
-            montMul2 m minv x y h2.2.1
-          else if LA.size x = n + 1 ∧ LA.size y = n + 1 then montMulW m n minv hw.2.1 x y
-          else fb.mul x y
-        sqr := fun x => if h2 : n = 2 ∧ LA.size x = 3 then montMul2 m minv x x h2.2
-          else if LA.size x = n + 1 then montSqrW m n minv hw.2.1 x else fb.sqr x
+        mul := montMulSel m n minv hw.2.1 fb.mul
+        sqr := montSqrSel m n minv hw.2.1 fb.sqr
         toM := fun x => addIntoK (R.zeros (n + 1)) 0 (n + 1) (fb.toM x) 0 (LA.size (fb.toM x))
+        pow := NatOps.powWith (montSqrSel m n minv hw.2.1 fb.sqr) (montMulSel m n minv hw.2.1 fb.mul)
+        pow_eq := fun _ _ _ => rfl
         mul_spec := fun x y hx hy => by
+          unfold montMulSel
           split
           · rename_i h2
             have e2 : (opsA k O cfg div hdiv).B ^ n = 2 ^ LA.w * 2 ^ LA.w := by
@@ -1192,6 +1204,7 @@ another size, by `redcOf`.
               (prodW _ x y n (TB.mulBase_spec _ 0 x 0 n y 0 n (by rw [R.size_zeros]; lia)))
           · exact fb.mul_spec x y hx hy
         sqr_spec := fun x hx => by
+          unfold montSqrSel
           split
           · rename_i h2
             have e2 : (opsA k O cfg div hdiv).B ^ n = 2 ^ LA.w * 2 ^ LA.w := by
