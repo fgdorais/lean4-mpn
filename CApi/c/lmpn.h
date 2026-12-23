@@ -129,7 +129,10 @@ int mpz_prevprime(mpz_ptr, mpz_srcptr);
 /* Roots */
 void mpz_sqrt(mpz_ptr, mpz_srcptr);
 void mpz_sqrtrem(mpz_ptr, mpz_ptr, mpz_srcptr);
+int mpz_root(mpz_ptr, mpz_srcptr, unsigned long);
+void mpz_rootrem(mpz_ptr, mpz_ptr, mpz_srcptr, unsigned long);
 int mpz_perfect_square_p(mpz_srcptr);
+int mpz_perfect_power_p(mpz_srcptr);
 
 /* Number theory */
 void mpz_gcd(mpz_ptr, mpz_srcptr, mpz_srcptr);

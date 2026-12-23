@@ -113,6 +113,24 @@ gives `0` and leaves the dividend as the remainder, where GMP traps.
 /-! ## Roots, gcd and comparisons -/
 
 @[export lmpn_z_sqrt] public def sqrt (a : @& MPN.Int) : MPN.Int := .nonneg (MPN.Nat.sqrt a.natAbs)
+
+/--
+`(s, a - sᵏ)` for the `k`-th root `s` of `a` rounded toward zero, like `mpz_rootrem`, for odd `k`
+or `a ≥ 0` (`MPN.Int.rootRem`); `(a, 0)` for `k = 0`.
+-/
+@[export lmpn_z_rootrem] public def rootRem (a : @& MPN.Int) (k : UInt64) : MPN.Int × MPN.Int :=
+  MPN.Int.rootRem a k.toNat
+
+/--
+The `k`-th root of `a` rounded toward zero and whether it is exact, like `mpz_root`, for odd `k`
+or `a ≥ 0` (`MPN.Int.rootExact`); `(a, true)` for `k = 0`.
+-/
+@[export lmpn_z_root] public def rootExact (a : @& MPN.Int) (k : UInt64) : MPN.Int × Bool :=
+  MPN.Int.rootExact a k.toNat
+
+/-- `1` if `a = bᵏ` for an integer `b` and `k ≥ 2`, else `0` (`MPN.Int.isPerfectPower`). -/
+@[export lmpn_z_perfect_power_p] public def perfectPower (a : @& MPN.Int) : UInt8 :=
+  if MPN.Int.isPerfectPower a then 1 else 0
 @[export lmpn_z_gcd] public def gcd (a b : @& MPN.Int) : MPN.Int := .nonneg (a.gcd b)
 @[export lmpn_z_lcm] public def lcm (a b : @& MPN.Int) : MPN.Int := .nonneg (a.lcm b)
 

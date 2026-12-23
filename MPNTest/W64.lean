@@ -525,6 +525,65 @@ def bigNatValues : List Nat :=
   fun r => [r * r - 1, r * r, r * r + 1].all fun a =>
     (MPN.W64.Nat.sqrt (MPN.W64.Nat.ofNat a)).toNat == Nat.sqrt a
 
+/-- Checks `rootRem` on `a` against `sᵏ ≤ a < (s + 1)ᵏ` and `r = a - sᵏ`. -/
+def checkRoot (a k : Nat) : Bool :=
+  let (s, r) := MPN.W64.Nat.rootRem (MPN.W64.Nat.ofNat a) k
+  s.toNat ^ k ≤ a && a < (s.toNat + 1) ^ k && r.toNat == a - s.toNat ^ k &&
+    (MPN.W64.Nat.root (MPN.W64.Nat.ofNat a) k).toNat == s.toNat &&
+    (MPN.GNat.rootRem (MPN.W64.Nat.ofNat a) k).1.toNat == s.toNat
+
+-- `k`-th roots: words, the `Float` estimate, Newton's steps, exact powers and their neighbours.
+#guard (bigNatValues ++ [10 ^ 30, randomBits 1000 37, randomBits 5000 41]).all fun a =>
+  [1, 2, 3, 4, 5, 7, 10, 17, 63, 64, 65, 200, 1000].all fun k => checkRoot a k
+#guard [2, 3, 2 ^ 21 - 1, 2 ^ 32 + 5, 2 ^ 50 - 1, 2 ^ 51 + 3, randomBits 100 43,
+    randomBits 700 47].all fun r => [3, 4, 5, 9, 16].all fun k =>
+    [r ^ k - 1, r ^ k, r ^ k + 1].all fun a => checkRoot a k
+#guard (MPN.W64.Nat.rootRem (MPN.W64.Nat.ofNat (3 ^ 600)) 200).1.toNat == 27
+
+-- `rootExact` above `3 k` limbs takes one Newton step without the final check.
+#guard [randomBits 2000 51, randomBits 6000 53, 3 ^ 4000, randomBits 640 57 ^ 5].all fun a =>
+  [3, 4, 5, 7, 10].all fun k =>
+    let (s, e) := MPN.W64.Nat.rootExact (MPN.W64.Nat.ofNat a) k
+    s.toNat ^ k ≤ a && a < (s.toNat + 1) ^ k && e == (s.toNat ^ k == a)
+#guard (MPN.W64.Nat.rootExact (MPN.W64.Nat.ofNat (randomBits 640 57 ^ 5)) 5).2
+
+/-- `n = aᵇ` for some `a` and `b ≥ 2`, by search. -/
+def isPerfectPowerRef (n : Nat) : Bool :=
+  n < 2 || (List.range' 2 n.log2).any fun b => (List.range (n + 1)).any fun a => a ^ b == n
+
+-- Perfect powers: all numbers to 500, and large powers and their neighbours.
+#guard (List.range 500).all fun n =>
+  MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat n) == isPerfectPowerRef n &&
+    MPN.W64.Int.isPerfectPower (MPN.W64.Int.ofInt (-(n : Int))) ==
+      (n < 2 || (List.range' 3 n.log2).any fun b => b % 2 == 1 &&
+        (List.range (n + 1)).any fun a => a ^ b == n)
+#guard [3 ^ 81, 2 ^ 1000, 7 ^ 300, (2 ^ 64 + 1) ^ 3, 6 ^ 77, randomBits 300 59 ^ 2,
+    randomBits 200 61 ^ 11, 2 ^ 64 * 3 ^ 40].all fun a =>
+  MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat a) &&
+    !MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat (a + 1))
+#guard [(2 ^ 127 - 1) ^ 5, (2 ^ 127 - 1) ^ 3 * (2 ^ 61 - 1) ^ 3, 3 ^ 1000, 3 ^ 1000 * 5 ^ 1500,
+    (2 ^ 521 - 1) ^ 7].all fun a =>
+  MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat a) &&
+    !MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat (a + 2))
+#guard !MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat (3 ^ 1000 * 5 ^ 1001)) &&
+  !MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat ((2 ^ 127 - 1) ^ 5 * (2 ^ 61 - 1) ^ 3))
+#guard !MPN.W64.Nat.isPerfectPower (MPN.W64.Nat.ofNat (2 ^ 64 * 3 ^ 41))
+#guard MPN.W64.Int.isPerfectPower (MPN.W64.Int.ofInt (-(7 ^ 301))) &&
+  !MPN.W64.Int.isPerfectPower (MPN.W64.Int.ofInt (-(2 ^ 1024)))
+
+-- `&&&` of operands of different sizes, which loops over the shorter one.
+#guard [(2 ^ 200 + 2 ^ 70 + 5, 2 ^ 70 + 7), (5, 2 ^ 300 - 1), (2 ^ 640 - 1, 2 ^ 64 + 2 ^ 63),
+    (2 ^ 128, 2 ^ 1000 + 2 ^ 128 + 1), (0, 2 ^ 100)].all fun (a, b) =>
+  (MPN.W64.Nat.ofNat a &&& MPN.W64.Nat.ofNat b).toNat == (a &&& b) &&
+    (MPN.W64.Nat.ofNat b &&& MPN.W64.Nat.ofNat a).toNat == (a &&& b)
+
+-- Roots of integers: rounded toward zero, the remainder with the sign of `x`.
+#guard [(-28 : Int), -27, -26, -1, 0, 1, -(2 ^ 200 + 1), -(3 ^ 150)].all fun x =>
+  [1, 3, 5, 7].all fun k =>
+    let (s, r) := MPN.W64.Int.rootRem (MPN.W64.Int.ofInt x) k
+    s.toInt.natAbs ^ k ≤ x.natAbs && x.natAbs < (s.toInt.natAbs + 1) ^ k &&
+      (0 ≤ s.toInt) == (0 ≤ x) && r.toInt == x - s.toInt ^ k
+
 -- Decimal strings, and what `String.toNat?` accepts.
 #guard (bigNatValues ++ [10 ^ 19 - 1, 10 ^ 19, 10 ^ 38 * 7, randomBits 3000 89]).all fun a =>
   let x := MPN.W64.Nat.ofNat a

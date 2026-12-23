@@ -140,7 +140,7 @@ public def xor (a b : UInt32Array) : UInt32Array := WordArray.xorA 0 a b
   exact WordArray.valAt_xorA 0 a b
 
 public theorem isTrimmed_land (a b : UInt32Array) : isTrimmed (land a b) = true :=
-  isTrimmed_of_isTrimmedTo (WordArray.isTrimmedTo_bitA ..)
+  isTrimmed_of_isTrimmedTo (WordArray.isTrimmedTo_landA ..)
 public theorem isTrimmed_lor (a b : UInt32Array) : isTrimmed (lor a b) = true :=
   isTrimmed_of_isTrimmedTo (WordArray.isTrimmedTo_bitA ..)
 public theorem isTrimmed_xor (a b : UInt32Array) : isTrimmed (xor a b) = true :=

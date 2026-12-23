@@ -152,6 +152,16 @@ verdict of the Miller–Rabin or Lucas test means a composite number is not prov
 `mpz_jacobi` and `mpz_legendre`), proved to compute the textbook algorithm stated on `Int`, and
 `GInt.scan0` and `scan1` (`MPN.Integer`) are GMP's `mpz_scan0` and `mpz_scan1`, proved bit by bit.
 
+`GNat.rootRem` and `GInt.rootRem` (`MPN.Root`; `MPN.Nat.rootRem` and `MPN.Int.rootRem` use the
+square root of 64-bit limbs for `k = 2`) are GMP's `mpz_rootrem`: the `k`-th root and its
+remainder by Newton's iteration at growing precision, Zimmermann's algorithm as in GMP's
+`mpn_rootrem`, from a `Float` estimate for roots of up to 50 bits, proved to give the `s` with
+`sᵏ ≤ n < (s + 1)ᵏ`. `rootExact` is GMP's `mpz_root`, the root and whether it is exact: like GMP,
+it skips the final check of `sᵏ` above about `3k` limbs, from one more Newton step with 64 extra
+bits, proved to be off by at most one. `isPerfectPower` is GMP's `mpz_perfect_power_p`: whether
+`n = aᵇ` for some `b ≥ 2`, proved, by `p`-th roots for primes `p` that the exponents of the small
+primes in `n` allow, found mod `2ᵐ` (2-adic roots, unique for odd `p` and odd `n`).
+
 ## From C
 
 [CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++
@@ -194,6 +204,7 @@ by this promise:
 | `MPN.Generic.Ops` | `NatOps α`: the operations of a representation of numbers at a base, with their specifications |
 | `MPN.Generic.Barrett` | division by a reciprocal from Newton's iteration over `NatOps`, every estimate checked |
 | `MPN.Generic.DC` | divide-and-conquer division (Burnikel and Ziegler) over `NatOps`, with the instance's base case |
+| `MPN.Root` | `k`-th roots on `GNat` and `GInt` by Newton's iteration at growing precision, and perfect powers, with their proofs |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
 | `MPN.SqrtW` | the square root with its remainder in place on one working array, like GMP's `mpn_sqrtrem` and `mpn_dc_sqrtrem`, over `WordArray` and `ToomBase`, with its proof |
 | `MPN.Generic.HGCD` | half-gcd over `NatOps` (Schönhage, Möller), with the instance's base case |

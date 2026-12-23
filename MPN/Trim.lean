@@ -566,8 +566,67 @@ public theorem size_bitA_ge (k : Nat) (f : L → L → L) (op : Nat → Nat → 
     rw [size_ofNatW] at this
     lia
 
-/-- `a &&& b`, trimmed to `k` limbs. -/
-@[inline, expose] public def landA (k : Nat) (a b : A) : A := bitA k R.land (· &&& ·) a b
+/--
+`a &&& b`, trimmed to `k` limbs, like `bitA` but by `bitW` over the limbs of the shorter array
+only (and at least `k`), as the longer one's other limbs meet zeros.
+-/
+@[inline, expose] public def landA (k : Nat) (a b : A) : A :=
+  let m := max (max (LA.size a) (LA.size b)) k
+  let n := max (min (LA.size a) (LA.size b)) k
+  if h : fitsU m then
+    trimTo k (bitW R.land a b (R.zeros n) n.toUSize
+      (zeros_bound' (Nat.lt_of_le_of_lt (by lia) (lt_of_fitsU h))))
+  else trimTo k (ofNatW (R := R) (valAt a 0 (LA.size a) &&& valAt b 0 (LA.size b)))
+
+public theorem isTrimmedTo_landA (k : Nat) (a b : A) : isTrimmedTo k (landA k a b) = true := by
+  unfold landA; dsimp only; split <;> exact isTrimmedTo_trimTo ..
+
+/-- `landA k` keeps at least `min k 1` limbs. -/
+public theorem size_landA_ge (k : Nat) (a b : A) : min k 1 ≤ LA.size (landA k a b) := by
+  unfold landA
+  dsimp only
+  split
+  · rename_i h
+    replace h := lt_of_fitsU h
+    have := (trimTo_spec k (bitW R.land a b (R.zeros (max (min (LA.size a) (LA.size b)) k))
+      (max (min (LA.size a) (LA.size b)) k).toUSize
+      (zeros_bound' (Nat.lt_of_le_of_lt (by lia) h)))).2.2.1
+    rw [size_bitW, R.size_zeros] at this
+    lia
+  · have := (trimTo_spec k (ofNatW (R := R) (valAt a 0 (LA.size a) &&&
+      valAt b 0 (LA.size b)))).2.2.1
+    rw [size_ofNatW] at this
+    lia
+
+omit R F in
+private theorem and_mod_two_pow_of_lt {x : Nat} (y : Nat) {K : Nat} (hx : x < 2 ^ K) :
+    x &&& y % 2 ^ K = x &&& y := by
+  apply Nat.eq_of_testBit_eq; intro i
+  simp only [Nat.testBit_and, Nat.testBit_mod_two_pow]
+  by_cases hi : i < K
+  · simp [hi]
+  · have : x.testBit i = false :=
+      Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right (by decide) (by lia)))
+    simp [this]
+
+omit F in
+/-- `&&&` of the values of `a` and `b` on `n` limbs, for `n` past the end of one of them. -/
+private theorem valAt_and_of_le (a b : A) {n : Nat} (h : min (LA.size a) (LA.size b) ≤ n) :
+    valAt a 0 n &&& valAt b 0 n = valAt a 0 (LA.size a) &&& valAt b 0 (LA.size b) := by
+  have hv : ∀ c : A, LA.size c ≤ n → valAt c 0 n = valAt c 0 (LA.size c) :=
+    fun c hc => valAt_of_size_le c hc
+  have hm : ∀ c : A, n ≤ LA.size c → valAt c 0 n = valAt c 0 (LA.size c) % 2 ^ (LA.w * n) :=
+    fun c hc => valAt_mod c 0 hc
+  by_cases ha : LA.size a ≤ n
+  · by_cases hb : LA.size b ≤ n
+    · rw [hv a ha, hv b hb]
+    · rw [hv a ha, hm b (by lia)]
+      exact and_mod_two_pow_of_lt _ (Nat.lt_of_lt_of_le (valAt_lt ..)
+        (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ ha)))
+  · have hb : LA.size b ≤ n := by lia
+    rw [hm a (by lia), hv b hb, Nat.and_comm, Nat.and_comm (valAt a 0 _)]
+    exact and_mod_two_pow_of_lt _ (Nat.lt_of_lt_of_le (valAt_lt ..)
+      (Nat.pow_le_pow_right (by decide) (Nat.mul_le_mul_left _ hb)))
 
 /-- `a ||| b`, trimmed to `k` limbs. -/
 @[inline, expose] public def lorA (k : Nat) (a b : A) : A := bitA k R.lor (· ||| ·) a b
@@ -577,8 +636,22 @@ public theorem size_bitA_ge (k : Nat) (f : L → L → L) (op : Nat → Nat → 
 
 public theorem valAt_landA (k : Nat) (a b : A) :
     valAt (landA k a b) 0 (LA.size (landA k a b)) =
-      valAt a 0 (LA.size a) &&& valAt b 0 (LA.size b) :=
-  valAt_bitA k _ _ (fun a b r n hr ha hb => valAt_bitW_land R.val_get_ge a b r n hr ha hb) a b
+      valAt a 0 (LA.size a) &&& valAt b 0 (LA.size b) := by
+  unfold landA
+  dsimp only
+  split
+  · rename_i h
+    replace h := lt_of_fitsU h
+    have e : (max (min (LA.size a) (LA.size b)) k).toUSize.toNat =
+        max (min (LA.size a) (LA.size b)) k := by
+      rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (Nat.lt_of_le_of_lt (by lia) h)]
+    rw [valAt_trimTo, size_bitW, R.size_zeros]
+    have h' := valAt_bitW_land R.val_get_ge a b _ _
+      (zeros_bound' (n := max (min (LA.size a) (LA.size b)) k) (Nat.lt_of_le_of_lt (by lia) h))
+      (by lia) (by lia)
+    rw [e] at h'
+    rw [h', valAt_and_of_le a b (by lia)]
+  · rw [valAt_trimTo, valAt_ofNatW]
 
 public theorem valAt_lorA (k : Nat) (a b : A) :
     valAt (lorA k a b) 0 (LA.size (lorA k a b)) =
