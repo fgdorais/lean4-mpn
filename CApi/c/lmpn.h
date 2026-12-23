@@ -22,7 +22,20 @@ extern "C" {
 #endif
 
 #define __GNU_MP__ 6
+#define __GNU_MP_VERSION 6
+#define __GNU_MP_VERSION_MINOR 3
+#define __GNU_MP_VERSION_PATCHLEVEL 0
+#define __GNU_MP_RELEASE 60300
+#define GMP_LIMB_BITS 64
+#define GMP_NAIL_BITS 0
+#define GMP_NUMB_BITS 64
 #define LMPN_VERSION "0.1.0"
+
+/* "6.3.0", the GMP version whose interface lmpn follows (LMPN_VERSION is lmpn's own), and 64. */
+extern const char *const gmp_version;
+extern const int mp_bits_per_limb;
+/* Kept for source compatibility: lmpn never sets it. */
+extern int gmp_errno;
 
 typedef unsigned long mp_limb_t;   /* 64 bits on the LP64 platforms that are supported */
 typedef long mp_size_t;
@@ -49,6 +62,9 @@ void mpz_inits(mpz_ptr, ...);
 void mpz_clear(mpz_ptr);
 void mpz_clears(mpz_ptr, ...);
 void mpz_realloc2(mpz_ptr, mp_bitcnt_t);
+void *_mpz_realloc(mpz_ptr, mp_size_t);
+#define mpz_realloc _mpz_realloc
+void mpz_array_init(mpz_ptr, mp_size_t, mp_size_t);
 void mpz_set(mpz_ptr, mpz_srcptr);
 void mpz_set_ui(mpz_ptr, unsigned long);
 void mpz_set_si(mpz_ptr, long);
@@ -65,6 +81,7 @@ int  mpz_init_set_str(mpz_ptr, const char *, int);
 unsigned long mpz_get_ui(mpz_srcptr);
 long mpz_get_si(mpz_srcptr);
 double mpz_get_d(mpz_srcptr);
+double mpz_get_d_2exp(long *, mpz_srcptr);
 char *mpz_get_str(char *, int, mpz_srcptr);
 int mpz_fits_ulong_p(mpz_srcptr);
 int mpz_fits_slong_p(mpz_srcptr);
@@ -114,6 +131,7 @@ int mpz_divisible_ui_p(mpz_srcptr, unsigned long);
 int mpz_divisible_2exp_p(mpz_srcptr, mp_bitcnt_t);
 int mpz_congruent_p(mpz_srcptr, mpz_srcptr, mpz_srcptr);
 int mpz_congruent_ui_p(mpz_srcptr, unsigned long, unsigned long);
+int mpz_congruent_2exp_p(mpz_srcptr, mpz_srcptr, mp_bitcnt_t);
 
 /* Exponentiation */
 void mpz_powm(mpz_ptr, mpz_srcptr, mpz_srcptr, mpz_srcptr);
@@ -134,7 +152,20 @@ void mpz_rootrem(mpz_ptr, mpz_ptr, mpz_srcptr, unsigned long);
 int mpz_perfect_square_p(mpz_srcptr);
 int mpz_perfect_power_p(mpz_srcptr);
 
+/* Combinatorics */
+void mpz_fac_ui(mpz_ptr, unsigned long);
+void mpz_2fac_ui(mpz_ptr, unsigned long);
+void mpz_mfac_uiui(mpz_ptr, unsigned long, unsigned long);
+void mpz_primorial_ui(mpz_ptr, unsigned long);
+void mpz_bin_ui(mpz_ptr, mpz_srcptr, unsigned long);
+void mpz_bin_uiui(mpz_ptr, unsigned long, unsigned long);
+void mpz_fib_ui(mpz_ptr, unsigned long);
+void mpz_fib2_ui(mpz_ptr, mpz_ptr, unsigned long);
+void mpz_lucnum_ui(mpz_ptr, unsigned long);
+void mpz_lucnum2_ui(mpz_ptr, mpz_ptr, unsigned long);
+
 /* Number theory */
+mp_bitcnt_t mpz_remove(mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_gcd(mpz_ptr, mpz_srcptr, mpz_srcptr);
 unsigned long mpz_gcd_ui(mpz_ptr, mpz_srcptr, unsigned long);
 void mpz_gcdext(mpz_ptr, mpz_ptr, mpz_ptr, mpz_srcptr, mpz_srcptr);
@@ -155,12 +186,15 @@ int mpz_cmp_ui(mpz_srcptr, unsigned long);
 int mpz_cmp_si(mpz_srcptr, long);
 int mpz_cmpabs(mpz_srcptr, mpz_srcptr);
 int mpz_cmpabs_ui(mpz_srcptr, unsigned long);
+int mpz_cmp_d(mpz_srcptr, double);
+int mpz_cmpabs_d(mpz_srcptr, double);
 int mpz_sgn(mpz_srcptr);
 
 /* Logic and bits, in two's complement */
 void mpz_and(mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_ior(mpz_ptr, mpz_srcptr, mpz_srcptr);
 void mpz_xor(mpz_ptr, mpz_srcptr, mpz_srcptr);
+#define mpz_eor mpz_xor
 void mpz_com(mpz_ptr, mpz_srcptr);
 mp_bitcnt_t mpz_popcount(mpz_srcptr);
 mp_bitcnt_t mpz_hamdist(mpz_srcptr, mpz_srcptr);
@@ -176,6 +210,7 @@ size_t mpz_out_str(FILE *, int, mpz_srcptr);
 size_t mpz_inp_str(mpz_ptr, FILE *, int);
 size_t mpz_out_raw(FILE *, mpz_srcptr);
 size_t mpz_inp_raw(mpz_ptr, FILE *);
+void mpz_dump(mpz_srcptr);
 
 /* Import, export and size */
 void mpz_import(mpz_ptr, size_t, int, size_t, int, size_t, const void *);
@@ -289,6 +324,21 @@ int gmp_vasprintf(char **, const char *, va_list);
 
 #define mpz_odd_p(z) ((int)(mpz_get_ui(z) & 1))
 #define mpz_even_p(z) (!mpz_odd_p(z))
+
+/* The old names that GMP keeps, from GMP 1: division rounding the quotient down. */
+#define mpz_div mpz_fdiv_q
+#define mpz_divmod mpz_fdiv_qr
+#define mpz_div_ui mpz_fdiv_q_ui
+#define mpz_divmod_ui mpz_fdiv_qr_ui
+#define mpz_div_2exp mpz_fdiv_q_2exp
+#define mpz_mod_2exp mpz_fdiv_r_2exp
+#define mpz_mdiv mpz_fdiv_q
+#define mpz_mdivmod mpz_fdiv_qr
+#define mpz_mmod mpz_fdiv_r
+#define mpz_mdiv_ui mpz_fdiv_q_ui
+/* r may be a null pointer constant: then only the quotient, or only the remainder's value. */
+#define mpz_mdivmod_ui(q, r, n, d) (((r) == 0) ? mpz_fdiv_q_ui(q, n, d) : mpz_fdiv_qr_ui(q, r, n, d))
+#define mpz_mmod_ui(r, n, d) (((r) == 0) ? mpz_fdiv_ui(n, d) : mpz_fdiv_r_ui(r, n, d))
 
 #ifdef __cplusplus
 }
