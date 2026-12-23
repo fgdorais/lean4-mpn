@@ -17,6 +17,7 @@ cp CApi/c/lmpn.h CApi/c/gmp.h "$out/include/"
 
 cc=${CC:-cc}
 "$cc" -O2 -fPIC -I"$lean_prefix/include" -ICApi/c -c CApi/c/lmpn.c -o "$out/obj/lmpn.o"
+"$cc" -O2 -fPIC -ICApi/c -c CApi/c/printf.c -o "$out/obj/printf.o"
 
 archives=(
   .lake/build/lib/liblean4_x2dmpn_CApi.a
@@ -39,12 +40,13 @@ done
 rm -f "$out/lib/liblmpn.a"
 case "$(uname -s)" in
   Darwin)
-    libtool -static -o "$out/lib/liblmpn.a" "$out/obj/lmpn.o" "${archives[@]}" 2>/dev/null
+    libtool -static -o "$out/lib/liblmpn.a" "$out/obj/lmpn.o" "$out/obj/printf.o" "${archives[@]}" 2>/dev/null
     ;;
   *)
     {
       echo "create $out/lib/liblmpn.a"
       echo "addmod $out/obj/lmpn.o"
+      echo "addmod $out/obj/printf.o"
       for a in "${archives[@]}"; do echo "addlib $a"; done
       echo save
       echo end

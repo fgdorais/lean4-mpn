@@ -13,6 +13,7 @@
  */
 #ifndef LMPN_H
 #define LMPN_H
+#include <stdarg.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -168,8 +169,11 @@ void mpz_clrbit(mpz_ptr, mp_bitcnt_t);
 void mpz_combit(mpz_ptr, mp_bitcnt_t);
 int mpz_tstbit(mpz_srcptr, mp_bitcnt_t);
 
-/* Input and output */
+/* Input and output (a NULL stream is stdin or stdout) */
 size_t mpz_out_str(FILE *, int, mpz_srcptr);
+size_t mpz_inp_str(mpz_ptr, FILE *, int);
+size_t mpz_out_raw(FILE *, mpz_srcptr);
+size_t mpz_inp_raw(mpz_ptr, FILE *);
 
 /* Import, export and size */
 void mpz_import(mpz_ptr, size_t, int, size_t, int, size_t, const void *);
@@ -214,6 +218,7 @@ void mpq_canonicalize(mpq_ptr);
 double mpq_get_d(mpq_srcptr);
 char *mpq_get_str(char *, int, mpq_srcptr);
 size_t mpq_out_str(FILE *, int, mpq_srcptr);
+size_t mpq_inp_str(mpq_ptr, FILE *, int);
 void mpz_set_q(mpz_ptr, mpq_srcptr);
 void mpq_get_num(mpz_ptr, mpq_srcptr);
 void mpq_get_den(mpz_ptr, mpq_srcptr);
@@ -233,6 +238,22 @@ int mpq_cmp_z(mpq_srcptr, mpz_srcptr);
 int mpq_cmp_ui(mpq_srcptr, unsigned long, unsigned long);
 int mpq_cmp_si(mpq_srcptr, long, unsigned long);
 int mpq_equal(mpq_srcptr, mpq_srcptr);
+
+/*
+ * Formatted output: printf with the types Z (mpz_t), Q (mpq_t), M (mp_limb_t) and N (mp_limb_t *
+ * and mp_size_t) for the conversions d, i, u, o, x, X and n, as in GMP. Not F (no mpf_t) nor
+ * positional arguments. gmp_asprintf's string is to be released with free().
+ */
+int gmp_printf(const char *, ...);
+int gmp_vprintf(const char *, va_list);
+int gmp_fprintf(FILE *, const char *, ...);
+int gmp_vfprintf(FILE *, const char *, va_list);
+int gmp_sprintf(char *, const char *, ...);
+int gmp_vsprintf(char *, const char *, va_list);
+int gmp_snprintf(char *, size_t, const char *, ...);
+int gmp_vsnprintf(char *, size_t, const char *, va_list);
+int gmp_asprintf(char **, const char *, ...);
+int gmp_vasprintf(char **, const char *, va_list);
 
 #define mpz_odd_p(z) ((int)(mpz_get_ui(z) & 1))
 #define mpz_even_p(z) (!mpz_odd_p(z))
