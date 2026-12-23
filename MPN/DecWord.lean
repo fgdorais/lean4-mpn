@@ -136,19 +136,17 @@ public theorem val_mod1A (t tu : USize) (a : A) (d : L) (hd : 0 < LA.val d) :
   · rw [val_limbOf, Nat.mod_eq_of_lt]
     exact Nat.lt_of_lt_of_le (Nat.mod_lt _ hd) (Nat.le_of_lt (LA.val_lt d))
 
-/-- `a m + v`, trimmed to `k` limbs, by `mul1W` with the carry in `v`, into new limbs. -/
+/-- `a m + v`, trimmed to `k` limbs, by `mul1WSet` with the carry in `v`, into new limbs. -/
 @[inline, expose] public def mulAddA (k : Nat) (a : A) (m v : L) : A :=
   if h : fitsU (LA.size a + 1) then
-    let p := mul1W (R.zeros (LA.size a + 1)) 0 a 0 (LA.size a).toUSize m v
+    trimTo k (mul1WSet (R.zeros (LA.size a + 1)) 0 a 0 (LA.size a).toUSize m v
       (by
         have := zeros_bound' (R := R) (lt_of_fitsU h)
         exact ⟨by rw [R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; simp,
           by rw [toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; have := lt_of_fitsU h
              simp; lia⟩)
-      (full_bound a (by have := lt_of_fitsU h; lia))
-    trimTo k (R.uset p.1 (LA.size a).toUSize p.2
-      (by rw [(mul1W_spec ..).1, R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]
-          lia))
+      (full_bound a (by have := lt_of_fitsU h; lia)) (LA.size a).toUSize
+      (by rw [R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; lia))
   else trimTo k (ofNatW (R := R) (valAt a 0 (LA.size a) * LA.val m + LA.val v))
 
 public theorem mulAddA_spec (k : Nat) (a : A) (m v : L) :
@@ -163,8 +161,7 @@ public theorem mulAddA_spec (k : Nat) (a : A) (m v : L) :
       ⟨by rw [R.size_zeros, e]; simp, by rw [e]; simp; lia⟩ (full_bound a (by lia))
     simp only [USize.toNat_zero, e] at p₂ p₃
     simp only [R.size_zeros] at p₁
-    dsimp only
-    rw [valAt_trimTo]
+    rw [mul1WSet_eq, valAt_trimTo]
     simp only [R.size_uset, p₁]
     rw [valAt_add, valAt_one, Nat.zero_add, R.get_uset, e]
     simp only [↓reduceIte]

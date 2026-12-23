@@ -46,6 +46,56 @@ public theorem isOne_iff (n : GNat A) : isOne n = true ↔ n.toNat = 1 := by
     simp only [toNat]
     lia
 
+/-! ### With a word
+
+`addW`, `subW` and `mulW` are `+`, `-` and `*` with a word as the second operand, which they take
+unboxed: the same code as the word cases of `add`, `sub` and `mul`, without building the `GNat`
+of the word.
+-/
+
+/-- `x + w`. -/
+@[expose, specialize] public def addW (x : GNat A) (w : UInt64) : GNat A :=
+  match x with
+  | small a =>
+    let s := a + w
+    if s < a then wideOf s 1 else small s
+  | large a _ => ofLimbs (C.mulAddW a 1 w) (C.trimmed_mulAddW _ _ _)
+
+/-- `x - w`, truncated like `Nat`'s. -/
+@[expose, specialize] public def subW (x : GNat A) (w : UInt64) : GNat A :=
+  match x with
+  | small a => if w ≤ a then small (a - w) else small 0
+  | large a _ => ofLimbs (C.subW a w) (C.trimmed_subW _ _)
+
+/-- `x * w`. -/
+@[expose, specialize] public def mulW (x : GNat A) (w : UInt64) : GNat A :=
+  match x with
+  | small a =>
+    if a < 4294967296 ∧ w < 4294967296 then small (a * w)
+    else wideOf (mulWide a w).1 (mulWide a w).2
+  | large a _ => ofLimbs (C.mulAddW a w 0) (C.trimmed_mulAddW _ _ _)
+
+public theorem addW_eq (x : GNat A) (w : UInt64) : addW x w = x + small w := by
+  cases x <;> rfl
+
+public theorem subW_eq (x : GNat A) (w : UInt64) : subW x w = x - small w := by
+  cases x <;> rfl
+
+public theorem mulW_eq (x : GNat A) (w : UInt64) : mulW x w = x * small w := by
+  cases x <;> rfl
+
+@[simp] public theorem toNat_addW (x : GNat A) (w : UInt64) :
+    (addW x w).toNat = x.toNat + w.toNat := by
+  rw [addW_eq, toNat_hAdd, toNat_small]
+
+@[simp] public theorem toNat_subW (x : GNat A) (w : UInt64) :
+    (subW x w).toNat = x.toNat - w.toNat := by
+  rw [subW_eq, toNat_hSub, toNat_small]
+
+@[simp] public theorem toNat_mulW (x : GNat A) (w : UInt64) :
+    (mulW x w).toNat = x.toNat * w.toNat := by
+  rw [mulW_eq, toNat_hMul, toNat_small]
+
 end GNat
 
 /-- An integer: a sign and a magnitude, the magnitude of a negative integer being nonzero. -/
@@ -1037,6 +1087,91 @@ public instance : Repr (GInt A) where
 @[simp] public theorem toInt_natCast (n : Nat) : ((n : GInt A)).toInt = n := toInt_ofNat n
 public theorem lt_iff_toInt_lt {x y : GInt A} : x < y ↔ x.toInt < y.toInt := Iff.rfl
 public theorem le_iff_toInt_le {x y : GInt A} : x ≤ y ↔ x.toInt ≤ y.toInt := Iff.rfl
+
+/-! ## With a word
+
+`x + w`, `x - w` and `x * w` for a word `w`, taken unboxed, for the `_ui` functions of the C API:
+no `GInt` or `GNat` of the word is built.
+-/
+
+/-- `x + w`. -/
+@[expose, specialize] public def addW (x : GInt A) (w : UInt64) : GInt A :=
+  match x with
+  | nonneg n => nonneg (n.addW w)
+  | negative n _ =>
+    match n with
+    | .small a => if a ≤ w then nonneg (.small (w - a)) else ofSign true (.small (a - w))
+    | .large a h => ofSign true (GNat.subW (.large a h) w)
+
+/-- `x - w`. -/
+@[expose, specialize] public def subW (x : GInt A) (w : UInt64) : GInt A :=
+  match x with
+  | negative n _ => ofSign true (n.addW w)
+  | nonneg n =>
+    match n with
+    | .small a => if w ≤ a then nonneg (.small (a - w)) else ofSign true (.small (w - a))
+    | .large a h => nonneg (GNat.subW (.large a h) w)
+
+/-- `x * w`. -/
+@[expose, specialize] public def mulW (x : GInt A) (w : UInt64) : GInt A :=
+  ofSign x.isNeg (x.natAbs.mulW w)
+
+private theorem large_ge (a : A) (h : C.trimmed a = true ∧ 2 ^ 64 ≤ C.val a) (w : UInt64) :
+    w.toNat ≤ (GNat.large a h : GNat A).toNat := by
+  have := w.toNat_lt
+  simp only [GNat.toNat]
+  lia
+
+@[simp] public theorem toInt_addW (x : GInt A) (w : UInt64) :
+    (addW x w).toInt = x.toInt + w.toNat := by
+  cases x with
+  | nonneg n => simp [addW]
+  | negative n _ =>
+    cases n with
+    | small a =>
+      simp only [addW]
+      split
+      · rename_i h
+        have := UInt64.le_iff_toNat_le.1 h
+        simp [UInt64.toNat_sub_of_le _ _ h, GNat.toNat_small]
+        lia
+      · rename_i h
+        have h' : w ≤ a := UInt64.le_of_lt (UInt64.not_le.1 h)
+        have := UInt64.lt_iff_toNat_lt.1 (UInt64.not_le.1 h)
+        simp [UInt64.toNat_sub_of_le _ _ h', GNat.toNat_small, signed]
+        lia
+    | large a h =>
+      have := large_ge a h w
+      simp [addW, signed]
+      lia
+
+@[simp] public theorem toInt_subW (x : GInt A) (w : UInt64) :
+    (subW x w).toInt = x.toInt - w.toNat := by
+  cases x with
+  | negative n _ => simp [subW, signed]; lia
+  | nonneg n =>
+    cases n with
+    | small a =>
+      simp only [subW]
+      split
+      · rename_i h
+        have := UInt64.le_iff_toNat_le.1 h
+        simp [UInt64.toNat_sub_of_le _ _ h, GNat.toNat_small]
+        lia
+      · rename_i h
+        have h' : a ≤ w := UInt64.le_of_lt (UInt64.not_le.1 h)
+        have := UInt64.lt_iff_toNat_lt.1 (UInt64.not_le.1 h)
+        simp [UInt64.toNat_sub_of_le _ _ h', GNat.toNat_small, signed]
+        lia
+    | large a h =>
+      have := large_ge a h w
+      simp [subW]
+      lia
+
+@[simp] public theorem toInt_mulW (x : GInt A) (w : UInt64) :
+    (mulW x w).toInt = x.toInt * w.toNat := by
+  rw [mulW, toInt_ofSign, GNat.toNat_mulW, toInt_eq_signed x]
+  cases x.isNeg <;> simp [Int.neg_mul]
 
 end GInt
 
