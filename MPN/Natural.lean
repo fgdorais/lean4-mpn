@@ -88,6 +88,10 @@ public class NatLimbs (A : Type) where
   mod : A → A → A
   trimmed_mod : ∀ a b, trimmed (mod a b) = true
   val_mod : ∀ a b, val (mod a b) = val a % val b
+  /-- `a / b` and `a % b` together, by one division where the instance can. -/
+  divMod : A → A → A × A
+  trimmed_divMod : ∀ a b, trimmed (divMod a b).1 = true ∧ trimmed (divMod a b).2 = true
+  val_divMod : ∀ a b, val (divMod a b).1 = val a / val b ∧ val (divMod a b).2 = val a % val b
   /-- `a / b` for a nonzero word `b`. -/
   divW : A → UInt64 → A
   trimmed_divW : ∀ a b, trimmed (divW a b) = true
@@ -509,6 +513,25 @@ private theorem small_lt_large (a : UInt64) (b : A)
         rw [toNat_small, C.val_modW _ _ h]
         rfl
     | large b hb => exact hgen (large a ha) (large b hb)
+
+/-- `(x / y, x % y)`, by one division of the limbs when both are large (`NatLimbs.divMod`). -/
+@[expose, specialize] public def divMod (x y : GNat A) : GNat A × GNat A :=
+  match x, y with
+  | large a _, large b _ =>
+    let p := C.divMod a b
+    (ofLimbs p.1 (C.trimmed_divMod a b).1, ofLimbs p.2 (C.trimmed_divMod a b).2)
+  | small _, _ => (div x y, mod x y)
+  | large _ _, small _ => (div x y, mod x y)
+
+public theorem divMod_eq (x y : GNat A) : divMod x y = (div x y, mod x y) := by
+  match x, y with
+  | large a ha, large b hb =>
+    simp only [divMod]
+    refine Prod.ext (toNat_inj.1 ?_) (toNat_inj.1 ?_)
+    · rw [toNat_ofLimbs, (C.val_divMod a b).1, toNat_div]; rfl
+    · rw [toNat_ofLimbs, (C.val_divMod a b).2, toNat_mod]; rfl
+  | small _, _ => rfl
+  | large _ _, small _ => rfl
 
 /-! ## Comparison -/
 

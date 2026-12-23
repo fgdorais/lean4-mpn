@@ -262,11 +262,14 @@ private theorem ne_zero_of_isZero {n : GNat A} (h : GNat.isZero n = false) : n.t
 whether `m % n = 0`.
 -/
 @[inline, expose] public def Internal.ceilDiv (m n : GNat A) : GNat A :=
-  bif GNat.isZero (m % n) then m / n else m / n + 1
+  let p := GNat.divMod m n
+  bif GNat.isZero p.2 then p.1 else p.1 + 1
 
 @[simp] public theorem Internal.toNat_ceilDiv (m n : GNat A) :
     (ceilDiv m n).toNat = m.toNat / n.toNat + if n.toNat ∣ m.toNat then 0 else 1 := by
   unfold ceilDiv
+  rw [GNat.divMod_eq]
+  show (bif GNat.isZero (m % n) then m / n else m / n + 1).toNat = _
   by_cases h : n.toNat ∣ m.toNat
   · have : GNat.isZero (m % n) = true := by
       rw [GNat.isZero_iff, GNat.toNat_hMod]; exact Nat.mod_eq_zero_of_dvd h
@@ -491,6 +494,45 @@ private theorem emod_key (m n : GNat A) (hn : n.toNat ≠ 0) :
 @[simp] public theorem toInt_cmod (x y : GInt A) :
     (cmod x y).toInt = -((-x.toInt).fmod y.toInt) := by
   simp [cmod]
+
+/-! ## Quotient and remainder together, by one division -/
+
+/-- `(tdiv x y, tmod x y)` by one division of the magnitudes. -/
+@[expose, specialize] public def tdivMod (x y : GInt A) : GInt A × GInt A :=
+  let p := GNat.divMod x.natAbs y.natAbs
+  (ofSign (x.isNeg != y.isNeg) p.1, ofSign x.isNeg p.2)
+
+public theorem tdivMod_eq (x y : GInt A) : tdivMod x y = (tdiv x y, tmod x y) := by
+  unfold tdivMod
+  rw [GNat.divMod_eq]
+  rfl
+
+/-- `(fdiv x y, fmod x y)` by one division of the magnitudes. -/
+@[expose, specialize] public def fdivMod (x y : GInt A) : GInt A × GInt A :=
+  let p := GNat.divMod x.natAbs y.natAbs
+  bif x.isNeg == y.isNeg then (nonneg p.1, bif GNat.isZero y.natAbs then x else ofSign y.isNeg p.2)
+  else bif GNat.isZero y.natAbs then (nonneg 0, x)
+  else bif GNat.isZero p.2 then (ofSign true p.1, nonneg 0)
+  else (ofSign true (p.1 + 1), ofSign y.isNeg (y.natAbs - p.2))
+
+public theorem fdivMod_eq (x y : GInt A) : fdivMod x y = (fdiv x y, fmod x y) := by
+  unfold fdivMod fdiv fmod Internal.ceilDiv
+  rw [GNat.divMod_eq]
+  generalize hz : GNat.isZero y.natAbs = z
+  generalize he : (x.isNeg == y.isNeg) = e
+  cases hr : GNat.isZero (GNat.mod x.natAbs y.natAbs) <;>
+  have hr' : GNat.isZero (x.natAbs % y.natAbs) = _ := hr <;>
+  cases z <;> cases e <;> simp only [Bool.cond_true, Bool.cond_false, hr, hr'] <;> rfl
+
+/-- `(cdiv x y, cmod x y)` by one division of the magnitudes. -/
+@[inline, expose] public def cdivMod (x y : GInt A) : GInt A × GInt A :=
+  let p := fdivMod (neg x) y
+  (neg p.1, neg p.2)
+
+public theorem cdivMod_eq (x y : GInt A) : cdivMod x y = (cdiv x y, cmod x y) := by
+  unfold cdivMod
+  rw [fdivMod_eq]
+  rfl
 
 public theorem toInt_cdiv_mul_add_cmod (x y : GInt A) :
     y.toInt * (cdiv x y).toInt + (cmod x y).toInt = x.toInt := by

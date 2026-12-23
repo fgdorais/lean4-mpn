@@ -563,6 +563,9 @@ public instance natLimbs32 : NatLimbs UInt32Array where
   mod a b := MPN.W32.mod a b
   trimmed_mod a b := isTrimmed_mod a b
   val_mod a b := MPN.W32.toNat_mod a b
+  divMod a b := (MPN.W32.div a b, MPN.W32.mod a b)
+  trimmed_divMod a b := ⟨isTrimmed_div a b, isTrimmed_mod a b⟩
+  val_divMod a b := ⟨MPN.W32.toNat_div a b, MPN.W32.toNat_mod a b⟩
   divW := Nat.divW
   trimmed_divW a b := by
     show isTrimmed (Nat.divW a b) = true

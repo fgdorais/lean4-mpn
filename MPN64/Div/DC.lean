@@ -235,13 +235,53 @@ public theorem toNat_mod (a b : UInt64Array) (hb : 0 < b.toNat)
     rw [toNat_eq_valAt]; exact d
   · exact (toNat_divModBase a b hb hU).2
 
-/-- `div` for a divisor of at least two limbs whose top limb is not zero: without `log2`. -/
+/-- `a.usize` is the size of `a` when the size fits a `USize`. -/
+theorem toNat_usize_of_lt (a : UInt64Array) (h : a.size < USize.size) : a.usize.toNat = a.size := by
+  simp only [UInt64Array.usize]
+  exact USize.toNat_ofNat_of_lt' h
+
+/--
+`div` for a divisor of at least two limbs whose top limb is not zero: without `log2`, and below
+`config.divDC` limbs of `b` straight to the schoolbook division, with the sizes as `USize`.
+-/
 public def divT (a b : UInt64Array) : UInt64Array :=
-  MPN.Div.divQG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
-    b.size
+  if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
+    MPN.Schoolbook.divQN div32RecipU div2RowsU a 0 a.usize b 0 b.usize
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact b.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact b.usize.toNat_lt_size⟩
+      (by rw [toNat_usize_of_lt b (by lia)]; exact h.1)
+      (by rw [toNat_usize_of_lt b (by lia), toNat_usize_of_lt a (by lia)]; exact h.2.1)
+      (by rw [toNat_usize_of_lt a (by lia)]; exact h.2.2.1)
+  else
+    MPN.Div.divQG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+      b.size
 
 public theorem toNat_divT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
     (divT a b).toNat = a.toNat / b.toNat := by
+  unfold divT
+  split
+  · rename_i h
+    have ea := toNat_usize_of_lt a (by lia)
+    have eb := toNat_usize_of_lt b (by lia)
+    obtain ⟨d₁, d⟩ := MPN.Schoolbook.divQN_spec div32RecipU div2RowsU a 0 a.usize b 0 b.usize
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact b.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact b.usize.toNat_lt_size⟩
+      (by rw [eb]; exact h.1) (by rw [eb, ea]; exact h.2.1) (by rw [ea]; exact h.2.2.1)
+      (by
+        show (b[0 + b.usize.toNat - 1]!).toNat ≠ 0
+        rw [Nat.zero_add, eb]
+        exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+    generalize MPN.Schoolbook.divQN div32RecipU div2RowsU a 0 a.usize b 0 b.usize _ _ _ _ _ = q
+      at d₁ d ⊢
+    rw [ea, eb] at d₁ d
+    rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
+    show q.valAt 0 (LimbArray.size q) = _
+    rw [d₁]
+    exact d
   have d := MPN.Div.divQG_spec driverOK config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
     b.size h2 (by
       show (b[0 + b.size - 1]!).toNat ≠ 0
@@ -250,19 +290,101 @@ public theorem toNat_divT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size
   rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
   exact d
 
-/-- `mod` for a divisor of at least two limbs whose top limb is not zero: without `log2`. -/
+/--
+`mod` for a divisor of at least two limbs whose top limb is not zero: without `log2`, and below
+`config.divDC` limbs of `b` straight to the schoolbook division, as `divT`.
+-/
 public def modT (a b : UInt64Array) : UInt64Array :=
-  MPN.Div.divRG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
-    b.size
+  if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
+    MPN.Schoolbook.modN div32RecipU div2RowsU a 0 a.usize b 0 b.usize
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact b.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact b.usize.toNat_lt_size⟩
+      (by rw [toNat_usize_of_lt b (by lia)]; exact h.1)
+      (by rw [toNat_usize_of_lt b (by lia), toNat_usize_of_lt a (by lia)]; exact h.2.1)
+      (by rw [toNat_usize_of_lt a (by lia)]; exact h.2.2.1)
+  else
+    MPN.Div.divRG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+      b.size
 
 public theorem toNat_modT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
     (modT a b).toNat = a.toNat % b.toNat := by
+  unfold modT
+  split
+  · rename_i h
+    have ea := toNat_usize_of_lt a (by lia)
+    have eb := toNat_usize_of_lt b (by lia)
+    obtain ⟨d₁, d⟩ := MPN.Schoolbook.modN_spec div32RecipU div2RowsU a 0 a.usize b 0 b.usize
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact b.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact b.usize.toNat_lt_size⟩
+      (by rw [eb]; exact h.1) (by rw [eb, ea]; exact h.2.1) (by rw [ea]; exact h.2.2.1)
+      (by
+        show (b[0 + b.usize.toNat - 1]!).toNat ≠ 0
+        rw [Nat.zero_add, eb]
+        exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+    generalize MPN.Schoolbook.modN div32RecipU div2RowsU a 0 a.usize b 0 b.usize _ _ _ _ _ = q
+      at d₁ d ⊢
+    rw [eb] at d₁; rw [ea, eb] at d
+    rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
+    show q.valAt 0 (LimbArray.size q) = _
+    rw [d₁]
+    exact d
   have d := MPN.Div.divRG_spec driverOK config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
     b.size h2 (by
       show (b[0 + b.size - 1]!).toNat ≠ 0
       rw [Nat.zero_add]
       exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
   rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
+  exact d
+
+/-- `div` and `mod` by one division, for a divisor of at least two limbs whose top limb is not zero. -/
+public def divModT (a b : UInt64Array) : UInt64Array × UInt64Array :=
+  if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
+    MPN.Schoolbook.divRemN div32RecipU div2RowsU a 0 a.usize b 0 b.usize
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact b.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact b.usize.toNat_lt_size⟩
+      (by rw [toNat_usize_of_lt b (by lia)]; exact h.1)
+      (by rw [toNat_usize_of_lt b (by lia), toNat_usize_of_lt a (by lia)]; exact h.2.1)
+      (by rw [toNat_usize_of_lt a (by lia)]; exact h.2.2.1)
+  else
+    MPN.Div.divRemG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+      b.size
+
+public theorem toNat_divModT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
+    (divModT a b).1.toNat = a.toNat / b.toNat ∧ (divModT a b).2.toNat = a.toNat % b.toNat := by
+  unfold divModT
+  split
+  · rename_i h
+    have ea := toNat_usize_of_lt a (by lia)
+    have eb := toNat_usize_of_lt b (by lia)
+    obtain ⟨d₁, d₂, d₃, d₄⟩ := MPN.Schoolbook.divRemN_spec div32RecipU div2RowsU a 0 a.usize b 0
+      b.usize
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
+      ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact b.toNat_usize_le,
+        by rw [USize.toNat_zero, Nat.zero_add]; exact b.usize.toNat_lt_size⟩
+      (by rw [eb]; exact h.1) (by rw [eb, ea]; exact h.2.1) (by rw [ea]; exact h.2.2.1)
+      (by
+        show (b[0 + b.usize.toNat - 1]!).toNat ≠ 0
+        rw [Nat.zero_add, eb]
+        exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+    generalize MPN.Schoolbook.divRemN div32RecipU div2RowsU a 0 a.usize b 0 b.usize _ _ _ _ _ = p
+      at d₁ d₂ d₃ d₄ ⊢
+    rw [ea, eb] at d₁ d₂ d₄; rw [eb] at d₃
+    rw [toNat_eq_valAt, toNat_eq_valAt p.2, toNat_eq_valAt a, toNat_eq_valAt b]
+    exact ⟨by show p.1.valAt 0 (LimbArray.size p.1) = _; rw [d₁]; exact d₂,
+      by show p.2.valAt 0 (LimbArray.size p.2) = _; rw [d₃]; exact d₄⟩
+  have d := MPN.Div.divRemG_spec driverOK config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+    b.size h2 (by
+      show (b[0 + b.size - 1]!).toNat ≠ 0
+      rw [Nat.zero_add]
+      exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+  rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b, toNat_eq_valAt]
   exact d
 
 end MPN.W64.Num
