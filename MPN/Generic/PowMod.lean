@@ -36,7 +36,7 @@ in Montgomery's form, when it is `v R mod m`.
 -/
 
 /-- `x ^ (2ᵏ)` by `k` squarings. -/
-@[specialize sq]
+@[specialize]
 public def sqrN (sq : α → α) : Nat → α → α
   | 0, x => x
   | k + 1, x => sqrN sq k (sq x)
@@ -52,7 +52,7 @@ theorem sqrN_spec (sq : α → α) (P : α → Nat → Prop) (hsq : ∀ x u, P x
     exact ih _ _ (hsq x u h)
 
 /-- The powers `b⁰, …, b^(k - 1)`. -/
-@[specialize mm]
+@[specialize]
 public def powTable (mm : α → α → α) (one b : α) : Nat → Array α
   | 0 => #[]
   | 1 => #[one]
@@ -97,22 +97,86 @@ private theorem shr_window (e w j : Nat) :
     ← Nat.div_div_eq_div_mul]
   exact (Nat.div_add_mod' _ _).symm
 
+/-- The 16-bit pieces of `e`, from the bottom, after `acc`: one shift of `e` for each piece. -/
+public def chunks16 (e : Nat) (acc : Array Nat) : Array Nat :=
+  if e = 0 then acc else chunks16 (e >>> 16) (acc.push e.toUInt16.toNat)
+termination_by e
+decreasing_by
+  rw [Nat.shiftRight_eq_div_pow]
+  exact Nat.div_lt_self (Nat.pos_of_ne_zero ‹_›) (by decide)
+
+theorem chunks16_spec (E : Nat) : ∀ (e : Nat) (acc : Array Nat), e = E >>> (16 * acc.size) →
+    (∀ i (h : i < acc.size), acc[i] = (E >>> (16 * i)) % 2 ^ 16) →
+    ∀ i, (chunks16 e acc).getD i 0 = (E >>> (16 * i)) % 2 ^ 16 := by
+  intro e
+  induction e using Nat.strongRecOn with
+  | _ e ih =>
+    intro acc he hacc i
+    rw [chunks16]
+    split
+    · rename_i h0
+      rw [Array.getD_eq_getD_getElem?]
+      by_cases hi : i < acc.size
+      · rw [Array.getElem?_eq_getElem hi, Option.getD_some, hacc i hi]
+      · rw [Array.getElem?_eq_none (by lia), Option.getD_none]
+        have : E >>> (16 * i) = 0 := by
+          rw [show 16 * i = 16 * acc.size + 16 * (i - acc.size) by lia, Nat.shiftRight_add,
+            ← he, h0, Nat.zero_shiftRight]
+        rw [this]
+    · rename_i h
+      have hlt : e >>> 16 < e := by
+        rw [Nat.shiftRight_eq_div_pow]; exact Nat.div_lt_self (Nat.pos_of_ne_zero h) (by decide)
+      refine ih _ hlt _ ?_ ?_ i
+      · rw [Array.size_push, he, Nat.mul_succ, Nat.shiftRight_add]
+      · intro k hk
+        rw [Array.getElem_push]
+        split
+        · exact hacc k (by assumption)
+        · have : k = acc.size := by rw [Array.size_push] at hk; lia
+          subst this
+          rw [UInt16.toNat_ofNat', he]
+
+/-- The window of `w` bits at bit `p` of the number whose 16-bit pieces are `C`. -/
+@[inline] public def digitAt (C : Array Nat) (mask p : Nat) : Nat :=
+  ((C.getD (p / 16) 0 + C.getD (p / 16 + 1) 0 * 65536) >>> (p % 16)) % mask
+
+theorem digitAt_spec (C : Array Nat) (e w p : Nat) (hw : w ≤ 16)
+    (hC : ∀ i, C.getD i 0 = (e >>> (16 * i)) % 2 ^ 16) :
+    digitAt C (2 ^ w) p = (e >>> p) % 2 ^ w := by
+  unfold digitAt
+  have hp : p = 16 * (p / 16) + p % 16 := (Nat.div_add_mod p 16).symm
+  generalize p / 16 = q at hp ⊢
+  generalize hr : p % 16 = r at hp ⊢
+  have hr16 : r < 16 := by rw [← hr]; exact Nat.mod_lt _ (by decide)
+  subst hp
+  rw [hC, hC, show 16 * (q + 1) = 16 * q + 16 by lia, Nat.shiftRight_add, Nat.shiftRight_add]
+  generalize e >>> (16 * q) = E
+  have h32 : E % 2 ^ 16 + E >>> 16 % 2 ^ 16 * 65536 = E % 2 ^ 32 := by
+    rw [Nat.shiftRight_eq_div_pow, show (2 : Nat) ^ 32 = 2 ^ 16 * 2 ^ 16 by decide,
+      Nat.mod_mul, Nat.mul_comm]
+  rw [h32, Nat.shiftRight_eq_div_pow, Nat.shiftRight_eq_div_pow, ← Nat.mod_mul_right_div_self,
+    ← Nat.mod_mul_right_div_self, ← Nat.pow_add,
+    Nat.mod_mod_of_dvd _ (Nat.pow_dvd_pow 2 (by lia))]
+
 /--
-The windows `j - 1, …, 0` of `w` bits of `e`, from `acc`: `w` squarings, then the product by the
-entry of the window.
+The windows `j - 1, …, 0` of `w` bits of `e` (16-bit pieces `C`, `mask = 2ʷ`), from `acc`: `w`
+squarings, then the product by the entry of the window.
 -/
-@[specialize sq mm]
-public def powLoop (sq : α → α) (mm : α → α → α) (one : α) (T : Array α) (w e : Nat) (acc : α) :
-    Nat → α
+@[specialize]
+public def powLoop (sq : α → α) (mm : α → α → α) (one : α) (T : Array α) (w : Nat) (C : Array Nat)
+    (mask : Nat) (acc : α) : Nat → α
   | 0 => acc
   | j + 1 =>
     let s := sqrN sq w acc
-    powLoop sq mm one T w e (mm s (T.getD ((e >>> (w * j)) % 2 ^ w) one)) j
+    powLoop sq mm one T w C mask (mm s (T.getD (digitAt C mask (w * j)) one)) j
 
 theorem powLoop_spec (sq : α → α) (mm : α → α → α) (P : α → Nat → Prop)
     (hsq : ∀ x u, P x u → P (sq x) (u * u)) (hmm : ∀ x y u v, P x u → P y v → P (mm x y) (u * v))
-    (one : α) (v w e : Nat) (T : Array α) (hT : ∀ i < 2 ^ w, P (T.getD i one) (v ^ i)) :
-    ∀ j (acc : α), P acc (v ^ (e >>> (w * j))) → P (powLoop sq mm one T w e acc j) (v ^ e) := by
+    (one : α) (v w e : Nat) (hw : w ≤ 16) (C : Array Nat)
+    (hC : ∀ i, C.getD i 0 = (e >>> (16 * i)) % 2 ^ 16) (T : Array α)
+    (hT : ∀ i < 2 ^ w, P (T.getD i one) (v ^ i)) :
+    ∀ j (acc : α), P acc (v ^ (e >>> (w * j))) →
+      P (powLoop sq mm one T w C (2 ^ w) acc j) (v ^ e) := by
   intro j
   induction j with
   | zero => intro acc h; simpa [powLoop] using h
@@ -120,6 +184,7 @@ theorem powLoop_spec (sq : α → α) (mm : α → α → α) (P : α → Nat �
     intro acc h
     rw [powLoop]
     apply ih
+    rw [digitAt_spec C e w _ hw hC]
     have hd : (e >>> (w * j)) % 2 ^ w < 2 ^ w := Nat.mod_lt _ (Nat.two_pow_pos w)
     have := hmm _ _ _ _ (sqrN_spec sq P hsq w acc _ h) (hT _ hd)
     rwa [← Nat.pow_mul, ← Nat.pow_add, ← shr_window] at this
@@ -130,13 +195,17 @@ theorem powLoop_spec (sq : α → α) (mm : α → α → α) (P : α → Nat �
   else if k ≤ 673 then 5 else if k ≤ 1793 then 6 else 7
 
 /-- `bᵉ` by the window method, with a window of `windowBits` bits. -/
-@[specialize sq mm]
+@[specialize]
 public def powWith (sq : α → α) (mm : α → α → α) (one b : α) (e : Nat) : α :=
   let w := windowBits (e.log2 + 1)
-  let T := powTable mm one b (2 ^ w)
-  powLoop sq mm one T w e one (e.log2 / w + 1)
+  let mask := 2 ^ w
+  let T := powTable mm one b mask
+  powLoop sq mm one T w (chunks16 e #[]) mask one (e.log2 / w + 1)
 
 theorem windowBits_pos (k : Nat) : 0 < windowBits k := by
+  unfold windowBits; repeat (first | decide | split)
+
+theorem windowBits_le (k : Nat) : windowBits k ≤ 16 := by
   unfold windowBits; repeat (first | decide | split)
 
 theorem shr_top (e w : Nat) (hw : 0 < w) : e >>> (w * (e.log2 / w + 1)) = 0 := by
@@ -151,9 +220,11 @@ public theorem powWith_spec (sq : α → α) (mm : α → α → α) (P : α →
   unfold powWith
   dsimp only
   have hw := windowBits_pos (e.log2 + 1)
-  generalize windowBits (e.log2 + 1) = w at hw
+  have hw' := windowBits_le (e.log2 + 1)
+  generalize windowBits (e.log2 + 1) = w at hw hw'
   obtain ⟨-, hT⟩ := powTable_spec mm P hmm one b v hone hb (2 ^ w)
-  exact powLoop_spec sq mm P hsq hmm one v w e _ hT _ one
+  have hC := chunks16_spec e e #[] (by simp) (fun i h => absurd h (by simp))
+  exact powLoop_spec sq mm P hsq hmm one v w e hw' _ hC _ hT _ one
     (by rw [shr_top e w hw, Nat.pow_zero]; exact hone)
 
 /-! ## Reductions by division -/
@@ -234,6 +305,12 @@ public structure MontMul (o : NatOps α) (m : α) where
   sqr_spec : ∀ x, o.val x < o.val m →
     o.val (sqr x) < o.val m ∧ o.val (sqr x) * o.B ^ n % o.val m = o.val x * o.val x % o.val m
   toM_spec : ∀ x, 0 < o.val m → o.val (toM x) < o.val m ∧ o.val (toM x) % o.val m = o.val x * o.B ^ n % o.val m
+  /--
+  `powWith sqr mul`: an instance can give its products here as known functions, so that the
+  compiler specializes the loop of the powers on them (no closure calls).
+  -/
+  pow : α → α → Nat → α := fun one b e => powWith sqr mul one b e
+  pow_eq : ∀ one b e, pow one b e = powWith sqr mul one b e := by intros; rfl
 
 /-- One reduction and `montFix`: below `m`, and `r R ≡ t`. -/
 theorem fix_redc {m : α} (rd : Redc o m) (t : α) (ht : o.val t < o.val m * o.B ^ rd.n) :
@@ -273,7 +350,7 @@ theorem prod_lt {m : α} (rd : Redc o m) (a b : Nat) (ha : a < o.val m) (hb : b 
 -/
 @[specialize o]
 public def powMont (b : α) (e : Nat) (m : α) (mm : MontMul o m) : α :=
-  mm.mul (powWith mm.sqr mm.mul (mm.toM o.one) (mm.toM b) e) o.one
+  mm.mul (mm.pow (mm.toM o.one) (mm.toM b) e) o.one
 
 public theorem val_powMont (b : α) (e : Nat) (m : α) (mm : MontMul o m) (hm : 1 < o.val m) :
     o.val (o.powMont b e m mm) = o.val b ^ e % o.val m := by
@@ -310,6 +387,7 @@ public theorem val_powMont (b : α) (e : Nat) (m : α) (mm : MontMul o m) (hm : 
   have hacc := powWith_spec mm.sqr mm.mul P hS hP _ _ (o.val b % M) e
     (by have := hT o.one; rwa [o.val_one, Nat.mod_eq_of_lt hm] at this) (hT b)
   unfold powMont
+  rw [mm.pow_eq]
   generalize powWith _ _ _ _ e = acc at hacc
   obtain ⟨f₁, f₂⟩ := hmul acc o.one hacc.1 h1
   rw [o.val_one, Nat.mul_one] at f₂
