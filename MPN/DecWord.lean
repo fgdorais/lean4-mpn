@@ -169,6 +169,14 @@ public theorem mulAddA_spec (k : Nat) (a : A) (m v : L) :
     exact p₃
   · rw [valAt_trimTo, valAt_ofNatW]
 
+/--
+`mulAddA` out of line, for the fallbacks of the in-place passes below, which their callers never
+take when they allocate enough room: inlined, its loop sits inside theirs, which changes their code
+layout (`parse` 7% slower on the M2 at 2–16 limbs when its loop changed).
+-/
+@[noinline, specialize, expose] public def mulAddOutA (k : Nat) (a : A) (m v : L) : A :=
+  mulAddA k a m v
+
 omit R F in
 /-- The value of limbs that are zero from `u` on is that of their low `u` limbs. -/
 public theorem valAt_of_zeros_from (a : A) (u n : Nat) (hn : u ≤ n)
@@ -179,7 +187,7 @@ public theorem valAt_of_zeros_from (a : A) (u n : Nat) (hn : u ≤ n)
 /--
 `a m + v` for limbs `a` that are zero from `u` on, and the limb from which the result is zero: in
 place when `u` is below the size of `a`, by one pass over its `u + 1` low limbs, and otherwise by
-`mulAddA` into new limbs.
+`mulAddA` into new limbs, out of line (`mulAddOutA`).
 -/
 @[inline, expose] public def mulAddInA (k : Nat) (a : A) (u : Nat) (m v : L) : A × Nat :=
   if h : u < LA.size a ∧ fitsU (LA.size a) = true then
@@ -189,7 +197,7 @@ place when `u` is below the size of `a`, by one pass over its `u + 1` low limbs,
         have e : (u + 1).toUSize.toNat = u + 1 := toNat_toUSize_of_lt (by lia)
         exact ⟨by rw [e]; simp; lia, by rw [e]; simp; lia⟩) 0 v fun arr _ _ => arr, u + 1)
   else
-    let r := mulAddA k a m v
+    let r := mulAddOutA k a m v
     (r, LA.size r)
 
 public theorem mulAddInA_spec (k : Nat) (a : A) (u : Nat) (m v : L) (hu : u ≤ LA.size a)
