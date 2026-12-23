@@ -58,6 +58,8 @@ Not yet: `mpf_*`, the number theory functions other than `gcd`, `gcdext`, `inver
 Jacobi symbols, `probab_prime_p`, `nextprime` and `prevprime`, `root` and `rootrem`, random numbers,
 `gmp_scanf`, `%F` in `gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in
 `gmp_printf`, custom allocation functions, and nails.
+`mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation runs in constant
+time.
 
 Differences from GMP, all where GMP's behaviour is undefined or traps:
 
@@ -67,7 +69,6 @@ Differences from GMP, all where GMP's behaviour is undefined or traps:
 - `mpz_set_d` and `mpq_set_d` of NaN or an infinity give 0.
 - `mpq_div` by zero and `mpq_inv` of zero give 0, and operations read a zero denominator as 0.
 - `mpq_t` operands that are not in lowest terms are reduced (see above).
-- `mpz_powm_sec` is `mpz_powm`, which is **not** constant-time.
 - `gmp_printf` and its family return -1 on a directive they do not take, and then write nothing;
   `gmp_asprintf`'s string is released with `free()`.
 
