@@ -287,14 +287,14 @@ public theorem gcd_hgcd (base : Nat → α → α → Mat2 α × α × α)
 /--
 `(g, s, neg)` with `g = gcd(x, y)` and `±s x ≡ g (mod y)`, the sign `-` when `neg`
 (`NatOps.gcdExt`), with `base` up to `T` limbs and `natTail` on one limb; on words directly, by
-`NatOps.natGcdExt`.
+`NatOps.wordGcdExt`.
 -/
 @[inline] public def gcdExt (base : Nat → α → α → Mat2 α × α × α) (T : Nat) (x y : GNat A) :
     GNat A × GNat A × Bool :=
   match x, y with
   | .small u, .small v =>
-    let r := NatOps.natGcdExt u.toNat v.toNat
-    (GNat.ofNat r.1, GNat.ofNat r.2.1, r.2.2)
+    let r := NatOps.wordGcdExt u v
+    (.small r.1, .small r.2.1, r.2.2)
   | _, _ =>
     let r := b.o.gcdExt base T (b.o.natTail (fun n => b.toO (GNat.ofNat n).limbs)
       (fun a => (b.ofO a).toNat)) (b.toO x.limbs) (b.toO y.limbs)
@@ -313,8 +313,8 @@ public theorem gcdExt_spec (base : Nat → α → α → Mat2 α × α × α)
   unfold gcdExt
   split
   · rename_i u v
-    have h' := NatOps.natGcdExt_spec u.toNat v.toNat
-    simp only [GNat.toNat_ofNat, GNat.toNat_small]
+    have h' := NatOps.wordGcdExt_spec u v
+    simp only [GNat.toNat_small]
     exact h'
   · rw [b.toNat_ofO, b.toNat_ofO]
     exact h

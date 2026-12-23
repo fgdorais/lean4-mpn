@@ -235,4 +235,34 @@ public theorem toNat_mod (a b : UInt64Array) (hb : 0 < b.toNat)
     rw [toNat_eq_valAt]; exact d
   · exact (toNat_divModBase a b hb hU).2
 
+/-- `div` for a divisor of at least two limbs whose top limb is not zero: without `log2`. -/
+public def divT (a b : UInt64Array) : UInt64Array :=
+  MPN.Div.divQG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+    b.size
+
+public theorem toNat_divT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
+    (divT a b).toNat = a.toNat / b.toNat := by
+  have d := MPN.Div.divQG_spec driverOK config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+    b.size h2 (by
+      show (b[0 + b.size - 1]!).toNat ≠ 0
+      rw [Nat.zero_add]
+      exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+  rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
+  exact d
+
+/-- `mod` for a divisor of at least two limbs whose top limb is not zero: without `log2`. -/
+public def modT (a b : UInt64Array) : UInt64Array :=
+  MPN.Div.divRG ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+    b.size
+
+public theorem toNat_modT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
+    (modT a b).toNat = a.toNat % b.toNat := by
+  have d := MPN.Div.divRG_spec driverOK config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+    b.size h2 (by
+      show (b[0 + b.size - 1]!).toNat ≠ 0
+      rw [Nat.zero_add]
+      exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+  rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
+  exact d
+
 end MPN.W64.Num
