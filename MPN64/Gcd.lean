@@ -17,7 +17,7 @@ The parts of the greatest common divisor that depend on 64-bit limbs, for `main`
 (`MPN.NatGcd`, with the instance in `MPN.Nat`), ported from `main`:
 
 * the cofactors of Lehmer's step (`lehmer64`, for `main`'s `LehmerStep`): two runs of Euclid's
-  steps on the leading words of the two numbers (`cofactors2`, with `lehmerSteps` in `Int64`), or
+  steps on the leading words of the two numbers (`cofactors2`, with `lehmerRun`), or
   one run when those do not apply, give cofactors of about 62 bits, which are checked on words
   (`wmatOf`: entries below `2⁶²`, determinant `±1`); `LehmerStep` applies them to both full
   numbers in one pass (`mulSubMul2`, as `fused`). Nothing about the steps on the words needs a
@@ -33,7 +33,7 @@ namespace MPN.W64
 
 /-! ## Lehmer's steps on words
 
-`lehmerSteps`, with its `Cofactors`, and `LeadWords` are in `MPN.WordGcd`.
+`lehmerRun`, with its `Cofactors`, and `LeadWords` are in `MPN.WordGcd`.
 -/
 
 /--
@@ -134,7 +134,7 @@ checks them.
 -/
 public def cofactors2 (x y : UInt64Array) : Cofactors :=
   let l := lead2 x y
-  let m₁ := lehmerSteps (l.xh >>> 2).toInt64 (l.yh >>> 2).toInt64 1 0 0 1 100
+  let m₁ := lehmerRun (l.xh >>> 2).toInt64 (l.yh >>> 2).toInt64
   let xh := comb2h m₁.A m₁.B l.xh l.xl l.yh l.yl
   let xl := comb2l m₁.A m₁.B l.xl l.yl
   let yh := comb2h m₁.C m₁.D l.xh l.xl l.yh l.yl
@@ -144,7 +144,7 @@ public def cofactors2 (x y : UInt64Array) : Cofactors :=
     let c := 63 - xh.log2
     let x₂ := (((xh <<< c) ||| ((xl >>> 1) >>> (63 - c))) >>> 2).toInt64
     let y₂ := (((yh <<< c) ||| ((yl >>> 1) >>> (63 - c))) >>> 2).toInt64
-    let m₂ := lehmerSteps x₂ y₂ 1 0 0 1 100
+    let m₂ := lehmerRun x₂ y₂
     ⟨m₂.A * m₁.A + m₂.B * m₁.C, m₂.A * m₁.B + m₂.B * m₁.D, m₂.C * m₁.A + m₂.D * m₁.C,
       m₂.C * m₁.B + m₂.D * m₁.D⟩
 
@@ -225,7 +225,7 @@ public instance lehmer64 : LehmerOps UInt64Array UInt64 where
   wmat := wmatOf
   ok_wmat := ok_wmatOf
   cof₁ := cofactors2
-  cof₂ a b := let w := leadWords a b; lehmerSteps w.x w.y 1 0 0 1 100
+  cof₂ a b := let w := leadWords a b; lehmerRun w.x w.y
   two := true
   fused := true
 

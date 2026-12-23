@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MPN.NatGcd
+import MPN.Generic.GcdExt
 
 /-!
 # Integers
@@ -930,11 +931,12 @@ public theorem Internal.signedMod_cong (neg : Bool) (m B : GNat A) :
     grind
 
 /--
+`gcdExt` from the cofactor `s` of the instance's `gcdExt`, with `|y| / g` and `t` by divisions:
 `(g, s, t)` with `g = gcd(x, y)` and `s x + t y = g`, normalized like GMP's `mpz_gcdext`: `s` in
 `(-|y| / 2g, |y| / 2g]`, `-1` rather than `1` at the top when `|y| = 2g` and `x < 0`, and `t` from
 it; `(0, 0, 0)` for `x = y = 0`.
 -/
-@[expose, specialize] public def gcdExt (x y : GInt A) : GNat A × GInt A × GInt A :=
+@[expose, specialize] public def Internal.gcdExtDiv (x y : GInt A) : GNat A × GInt A × GInt A :=
   let r := G.gcdExt x.natAbs y.natAbs
   let g := r.1
   if g.isZero then (g, nonneg g, nonneg g)
@@ -945,6 +947,36 @@ it; `(0, 0, 0)` for `x = y = 0`.
     let s := bif blt B s₂ || (!blt s₂ B && x.isNeg) then sub s₁ B else s₁
     (g, s, tdiv (sub (nonneg g) (mul s x)) y)
 
+/--
+`gcdExt` from the matrix `M` of Euclid's algorithm on `|x|` and `|y|` (`GcdMat`), for `g ≠ 0` and
+`m₂₂ < m₂₁`: `s` as in `gcdExtDiv`, with `|y| / g = m₂₁`, and `t` from `t₀ = ∓m₁₂`, the cofactor
+of `y` that goes with `s₀ = ±m₂₂`, without a product or a division, as `s = s₀ + k |y| / g` with
+`k ∈ {-1, 0, 1}` makes `t = t₀ - k x / g · sign y`.
+-/
+@[expose, specialize] public def Internal.gcdExtMat (x y : GInt A) (r : GcdMat A) :
+    GNat A × GInt A × GInt A :=
+  let B : GInt A := nonneg r.m21
+  let k₁ := r.neg != x.isNeg
+  let s₁ : GInt A := bif k₁ then nonneg (GNat.sub r.m21 r.m22) else nonneg r.m22
+  let s₂ := add s₁ s₁
+  let c := blt B s₂ || (!blt s₂ B && x.isNeg)
+  let s := bif c then sub s₁ B else s₁
+  let t₀ := ofSign (r.neg == y.isNeg) r.m12
+  let adj := ofSign (x.isNeg != y.isNeg) r.m11
+  let t := bif k₁ && !c then sub t₀ adj else bif !k₁ && c then add t₀ adj else t₀
+  (r.g, s, t)
+
+/--
+`(g, s, t)` with `g = gcd(x, y)` and `s x + t y = g`, normalized like GMP's `mpz_gcdext`: `s` in
+`(-|y| / 2g, |y| / 2g]`, `-1` rather than `1` at the top when `|y| = 2g` and `x < 0`, and `t` from
+it; `(0, 0, 0)` for `x = y = 0`. From the instance's matrix (`gcdExtMat`) when it has one and
+`s` needs no division, and otherwise by `gcdExtDiv`.
+-/
+@[expose, specialize] public def gcdExt (x y : GInt A) : GNat A × GInt A × GInt A :=
+  match G.gcdExtM x.natAbs y.natAbs with
+  | some r => if !r.g.isZero && GNat.blt r.m22 r.m21 then gcdExtMat x y r else gcdExtDiv x y
+  | none => gcdExtDiv x y
+
 omit G in
 private theorem toInt_ofSign_mul (n : Bool) (m : GNat A) (x : GInt A) :
     (ofSign (n != x.isNeg) m).toInt * x.toInt =
@@ -952,13 +984,13 @@ private theorem toInt_ofSign_mul (n : Bool) (m : GNat A) (x : GInt A) :
   rw [toInt_ofSign, ← toNat_natAbs, toInt_eq_signed x]
   cases n <;> cases x.isNeg <;> simp [signed] <;> grind
 
-public theorem gcdExt_spec (x y : GInt A) :
-    (gcdExt x y).1.toNat = x.toInt.gcd y.toInt ∧
-      (gcdExt x y).2.1.toInt * x.toInt + (gcdExt x y).2.2.toInt * y.toInt =
-        (gcdExt x y).1.toNat := by
+public theorem Internal.gcdExtDiv_spec (x y : GInt A) :
+    (gcdExtDiv x y).1.toNat = x.toInt.gcd y.toInt ∧
+      (gcdExtDiv x y).2.1.toInt * x.toInt + (gcdExtDiv x y).2.2.toInt * y.toInt =
+        (gcdExtDiv x y).1.toNat := by
   obtain ⟨hg, hd⟩ := G.gcdExt_spec x.natAbs y.natAbs
   rw [toNat_natAbs, toNat_natAbs] at hg hd
-  unfold gcdExt
+  unfold gcdExtDiv
   generalize G.gcdExt x.natAbs y.natAbs = r at hg hd
   obtain ⟨g, m, n⟩ := r
   dsimp only at hg hd ⊢
@@ -987,6 +1019,60 @@ public theorem gcdExt_spec (x y : GInt A) :
         rw [toInt_sub, hk, hB]
         grind
       · exact ⟨k, hk⟩
+
+omit G in
+/-- The algebra of `gcdExtMat`. -/
+private theorem bezout_mat (X Y : Int) (g A B m₁₂ m₂₂ : Nat) (ε xn yn : Bool)
+    (hX : X = signed xn (A * g)) (hY : Y = signed yn (B * g))
+    (hd : (A * m₂₂ : Int) - m₁₂ * B = if ε then -1 else 1) (k s t : Int)
+    (hs : s = signed (ε != xn) m₂₂ + k * B)
+    (ht : t = signed (ε == yn) m₁₂ - k * signed (xn != yn) A) :
+    s * X + t * Y = g := by
+  subst hX hY hs ht
+  cases ε <;> cases xn <;> cases yn <;> simp [signed] at hd ⊢ <;> push_cast <;> grind
+
+omit G in
+public theorem Internal.gcdExtMat_spec (x y : GInt A) (r : GcdMat A)
+    (h : r.OK x.natAbs.toNat y.natAbs.toNat) (hl : r.m22.toNat < r.m21.toNat) :
+    (gcdExtMat x y r).2.1.toInt * x.toInt + (gcdExtMat x y r).2.2.toInt * y.toInt =
+      (gcdExtMat x y r).1.toNat := by
+  obtain ⟨hx, hy, hd⟩ := h
+  unfold gcdExtMat
+  dsimp only
+  generalize hk₁ : (r.neg != x.isNeg) = k₁
+  generalize hc : (blt (nonneg r.m21) (add (bif k₁ then nonneg (GNat.sub r.m21 r.m22) else nonneg r.m22)
+    (bif k₁ then nonneg (GNat.sub r.m21 r.m22) else nonneg r.m22)) ||
+      (!blt (add (bif k₁ then nonneg (GNat.sub r.m21 r.m22) else nonneg r.m22)
+        (bif k₁ then nonneg (GNat.sub r.m21 r.m22) else nonneg r.m22)) (nonneg r.m21) &&
+        x.isNeg)) = c
+  apply bezout_mat x.toInt y.toInt r.g.toNat r.m11.toNat r.m21.toNat r.m12.toNat r.m22.toNat
+    r.neg x.isNeg y.isNeg (by rw [toInt_eq_signed, ← hx]) (by rw [toInt_eq_signed, ← hy]) hd
+    ((if k₁ then 1 else 0) - (if c then 1 else 0))
+  · rw [← hk₁]
+    cases (r.neg != x.isNeg) <;> cases c <;>
+      simp [toInt_sub, toInt_nonneg, GNat.toNat_sub, signed] <;> lia
+  · rw [← hk₁]
+    cases (r.neg != x.isNeg) <;> cases c <;>
+      simp [toInt_sub, toInt_add, toInt_ofSign]
+
+public theorem gcdExt_spec (x y : GInt A) :
+    (gcdExt x y).1.toNat = x.toInt.gcd y.toInt ∧
+      (gcdExt x y).2.1.toInt * x.toInt + (gcdExt x y).2.2.toInt * y.toInt =
+        (gcdExt x y).1.toNat := by
+  unfold gcdExt
+  split
+  · rename_i r hr
+    have hok := G.gcdExtM_spec _ _ r hr
+    split
+    · rename_i hc
+      simp only [Bool.and_eq_true, Bool.not_eq_true', GNat.blt_iff] at hc
+      refine ⟨?_, gcdExtMat_spec x y r hok hc.2⟩
+      obtain ⟨hx, hy, hd⟩ := hok
+      have := (NatOps.gcdExt_of_mat _ _ _ _ _ _ _ r.neg hx hy hd).1
+      rw [toNat_natAbs, toNat_natAbs] at this
+      exact this
+    · exact gcdExtDiv_spec x y
+  · exact gcdExtDiv_spec x y
 
 private theorem pow_emod_emod (a n : Int) : ∀ e : Nat, (a % n) ^ e % n = a ^ e % n
   | 0 => by rw [Int.pow_zero, Int.pow_zero]
