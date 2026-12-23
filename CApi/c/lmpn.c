@@ -32,6 +32,9 @@ extern uint64_t lmpn_z_bits(O);
 extern O lmpn_z_get_str(O);
 extern O lmpn_z_of_digits(O, uint8_t);
 extern O lmpn_z_add(O, O);
+extern O lmpn_z_add_u(O, uint64_t);
+extern O lmpn_z_sub_u(O, uint64_t);
+extern O lmpn_z_mul_u(O, uint64_t);
 extern O lmpn_z_sub(O, O);
 extern O lmpn_z_mul(O, O);
 extern O lmpn_z_sqr(O);
@@ -437,12 +440,12 @@ void mpz_mul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) {
   put(r, V(a) == V(b) ? lmpn_z_sqr(V(a)) : lmpn_z_mul(V(a), V(b)));
 }
 
-void mpz_add_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, with_u(lmpn_z_add, V(a), n)); }
-void mpz_sub_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, with_u(lmpn_z_sub, V(a), n)); }
+void mpz_add_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, lmpn_z_add_u(V(a), n)); }
+void mpz_sub_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, lmpn_z_sub_u(V(a), n)); }
 void mpz_ui_sub(mpz_ptr r, unsigned long n, mpz_srcptr a) {
   O t = u64(n); put(r, lmpn_z_sub(t, V(a))); lean_dec(t);
 }
-void mpz_mul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, with_u(lmpn_z_mul, V(a), n)); }
+void mpz_mul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, lmpn_z_mul_u(V(a), n)); }
 void mpz_mul_si(mpz_ptr r, mpz_srcptr a, long n) {
   O t = i64(n); put(r, lmpn_z_mul(V(a), t)); lean_dec(t);
 }
@@ -453,8 +456,8 @@ static void addmul_obj(mpz_ptr r, O p, int sub) {
 }
 void mpz_addmul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { addmul_obj(r, lmpn_z_mul(V(a), V(b)), 0); }
 void mpz_submul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { addmul_obj(r, lmpn_z_mul(V(a), V(b)), 1); }
-void mpz_addmul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { addmul_obj(r, with_u(lmpn_z_mul, V(a), n), 0); }
-void mpz_submul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { addmul_obj(r, with_u(lmpn_z_mul, V(a), n), 1); }
+void mpz_addmul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { addmul_obj(r, lmpn_z_mul_u(V(a), n), 0); }
+void mpz_submul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { addmul_obj(r, lmpn_z_mul_u(V(a), n), 1); }
 
 void mpz_mul_2exp(mpz_ptr r, mpz_srcptr a, mp_bitcnt_t n) { put(r, lmpn_z_mul_2exp(V(a), n)); }
 void mpz_neg(mpz_ptr r, mpz_srcptr a) { put(r, lmpn_z_neg(V(a))); }

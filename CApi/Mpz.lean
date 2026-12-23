@@ -65,6 +65,9 @@ open MPN W64
 @[export lmpn_z_add] public def add (a b : @& MPN.Int) : MPN.Int := a + b
 @[export lmpn_z_sub] public def sub (a b : @& MPN.Int) : MPN.Int := a - b
 @[export lmpn_z_mul] public def mul (a b : @& MPN.Int) : MPN.Int := a * b
+@[export lmpn_z_add_u] public def addU (a : @& MPN.Int) (n : UInt64) : MPN.Int := a.addW n
+@[export lmpn_z_sub_u] public def subU (a : @& MPN.Int) (n : UInt64) : MPN.Int := a.subW n
+@[export lmpn_z_mul_u] public def mulU (a : @& MPN.Int) (n : UInt64) : MPN.Int := a.mulW n
 @[export lmpn_z_sqr] public def sqr (a : @& MPN.Int) : MPN.Int := a.sqr
 @[export lmpn_z_neg] public def neg (a : @& MPN.Int) : MPN.Int := -a
 @[export lmpn_z_abs] public def abs (a : @& MPN.Int) : MPN.Int := a.abs

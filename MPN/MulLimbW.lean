@@ -287,6 +287,15 @@ variable [F : WordFolds A L]
     (x b : L) (hr : LoopBound r ro n) (ha : LoopBound a ao n) : A × L :=
   F.foldThen n (subMul1Step A a ao n ha x) r ro hr 0 b fun arr _ c => (arr, c)
 
+/--
+`mul1W` with the high limb written to limb `i` of the result instead of returned, so that no pair
+is built: the loop ends by storing it.
+-/
+@[inline, expose, specialize] public def mul1WSet (r : A) (ro : USize) (a : A) (ao n : USize)
+    (x c : L) (hr : LoopBound r ro n) (ha : LoopBound a ao n) (i : USize)
+    (hi : i.toNat < LA.size r) : A :=
+  F.foldThen n (mul1Step A a ao n ha x) r ro hr 0 c fun arr h c => R.uset arr i c (h ▸ hi)
+
 public theorem mul1W_spec (r : A) (ro : USize) (a : A) (ao n : USize) (x c : L)
     (hr : LoopBound r ro n) (ha : LoopBound a ao n) :
     LA.size (mul1W r ro a ao n x c hr ha).1 = LA.size r ∧
@@ -300,6 +309,13 @@ public theorem mul1W_spec (r : A) (ro : USize) (a : A) (ao n : USize) (x c : L)
   have := mul1Fold_spec a ao n ha x r ro hr 0 c
   simp only [USize.toNat_zero, Nat.add_zero, Nat.sub_zero] at this
   exact ⟨this.1, fun i hi => this.2.1 i hi, this.2.2⟩
+
+public theorem mul1WSet_eq (r : A) (ro : USize) (a : A) (ao n : USize) (x c : L)
+    (hr : LoopBound r ro n) (ha : LoopBound a ao n) (i : USize) (hi : i.toNat < LA.size r) :
+    mul1WSet r ro a ao n x c hr ha i hi =
+      R.uset (mul1W r ro a ao n x c hr ha).1 i (mul1W r ro a ao n x c hr ha).2
+        (by rw [(mul1W_spec r ro a ao n x c hr ha).1]; exact hi) := by
+  simp only [mul1WSet, mul1W, F.foldThen_eq, foldUInPlaceThen]
 
 public theorem addMul1W_spec (r : A) (ro : USize) (a : A) (ao n : USize) (x c : L)
     (hr : LoopBound r ro n) (ha : LoopBound a ao n) :
