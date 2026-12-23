@@ -33,7 +33,7 @@ Supported: initialization and assignment (with `mpz_inits`, `mpz_swap`, `_d`, `_
 arithmetic with the `_ui` and `_si` forms, `addmul`, `submul` and `mul_2exp`; every division of
 GMP (`tdiv`, `fdiv`, `cdiv` with `_q`, `_r`, `_qr`, `_ui`, `_2exp`; `mod`, `divexact`,
 `divisible`, `congruent`); `pow_ui`, `ui_pow_ui`, `powm`, `powm_ui`; `sqrt`, `sqrtrem`, `root`,
-`rootrem`, `perfect_square_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the Jacobi, Legendre
+`rootrem`, `perfect_square_p`, `perfect_power_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the Jacobi, Legendre
 and Kronecker symbols (`jacobi`, `legendre`, `kronecker`, `kronecker_si`, `kronecker_ui`,
 `si_kronecker`, `ui_kronecker`); the comparisons; the two's-complement logic and bit functions
 (`and`, `ior`, `xor`, `com`, `popcount`, `hamdist`, `scan0`, `scan1`, `setbit`, `clrbit`,
@@ -72,7 +72,7 @@ that are not marked multi-threaded are not atomic.
 
 ## What is proved
 
-The arithmetic, divisions, shifts, square and `k`-th roots, gcd, lcm, the extended gcd (`gcdext` and
+The arithmetic, divisions, shifts, square and `k`-th roots, perfect powers, gcd, lcm, the extended gcd (`gcdext` and
 `invert`), modular powers (`powm`), the two's-complement logic (`and`, `ior`, `xor`, `com`,
 `tstbit`, `scan0`, `scan1`), decimal strings and comparisons are `MPN.Int` and `MPN.Nat`'s
 operations, proved correct against `Int` and `Nat`, and the `mpq` arithmetic, reduction and

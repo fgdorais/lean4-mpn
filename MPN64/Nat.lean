@@ -175,7 +175,7 @@ private theorem isTrim_of {x : UInt64Array} (h : WordArray.isTrimmedTo 1 x = tru
     · exact .inr ⟨by lia, fun e => h (by show x[x.size - 1]!.toNat = 0; rw [e]; rfl)⟩
 
 public theorem isTrim_land (a b : UInt64Array) : isTrim (land a b) = true :=
-  isTrim_of (WordArray.isTrimmedTo_bitA ..) (WordArray.size_bitA_ge ..)
+  isTrim_of (WordArray.isTrimmedTo_landA ..) (WordArray.size_landA_ge ..)
 public theorem isTrim_lor (a b : UInt64Array) : isTrim (lor a b) = true :=
   isTrim_of (WordArray.isTrimmedTo_bitA ..) (WordArray.size_bitA_ge ..)
 public theorem isTrim_xor (a b : UInt64Array) : isTrim (xor a b) = true :=

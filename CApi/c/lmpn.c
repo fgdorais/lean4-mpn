@@ -58,6 +58,8 @@ extern O lmpn_z_tdiv_q_2exp(O, uint64_t);
 extern O lmpn_z_cdiv_q_2exp(O, uint64_t);
 extern O lmpn_z_sqrt(O);
 extern O lmpn_z_rootrem(O, uint64_t);
+extern O lmpn_z_root(O, uint64_t);
+extern uint8_t lmpn_z_perfect_power_p(O);
 extern O lmpn_z_gcd(O, O);
 extern O lmpn_z_lcm(O, O);
 extern uint32_t lmpn_z_cmp(O, O);
@@ -602,17 +604,21 @@ void mpz_sqrtrem(mpz_ptr s, mpz_ptr r, mpz_srcptr a) {
   put(s, q); put(r, rr);
 }
 /* For a < 0 and even n, GMP traps; here the root is minus that of |a|, and n = 0 gives a. */
-static int rootrem(mpz_ptr s, mpz_ptr r, mpz_srcptr a, unsigned long n) {
+int mpz_root(mpz_ptr s, mpz_srcptr a, unsigned long n) {
+  O p = lmpn_z_root(V(a), n);
+  O ss = lean_ctor_get(p, 0);
+  int exact = lean_unbox(lean_ctor_get(p, 1)) != 0;
+  lean_inc(ss); lean_dec(p);
+  put(s, ss);
+  return exact;
+}
+void mpz_rootrem(mpz_ptr s, mpz_ptr r, mpz_srcptr a, unsigned long n) {
   O p = lmpn_z_rootrem(V(a), n);
   O ss = lean_ctor_get(p, 0), rr = lean_ctor_get(p, 1);
   lean_inc(ss); lean_inc(rr); lean_dec(p);
-  int exact = sgn(rr) == 0;
-  put(s, ss);
-  if (r) put(r, rr); else lean_dec(rr);
-  return exact;
+  put(s, ss); put(r, rr);
 }
-int mpz_root(mpz_ptr s, mpz_srcptr a, unsigned long n) { return rootrem(s, NULL, a, n); }
-void mpz_rootrem(mpz_ptr s, mpz_ptr r, mpz_srcptr a, unsigned long n) { rootrem(s, r, a, n); }
+int mpz_perfect_power_p(mpz_srcptr a) { return lmpn_z_perfect_power_p(V(a)); }
 int mpz_perfect_square_p(mpz_srcptr a) {
   if (sgn(V(a)) < 0) return 0;
   O q = lmpn_z_sqrt(V(a)), q2 = lmpn_z_sqr(q);

@@ -184,6 +184,7 @@ static void test_unary(mpz_ptr a, mpz_ptr c, mpz_ptr d) {
     printf("square %d %d\n", mpz_perfect_square_p(a), mpz_perfect_square_p(d));
   }
   printf("square_neg %d\n", mpz_sgn(a) < 0 ? mpz_perfect_square_p(a) : 0);
+  printf("perfect_power %d\n", mpz_perfect_power_p(a));
   for (unsigned long n = 1; n <= 9; n += (n < 5 ? 1 : 4)) {
     if (mpz_sgn(a) < 0 && n % 2 == 0) continue;
     mpz_rootrem(c, d, a, n); show("root", c); show("rootrem", d);
@@ -304,6 +305,24 @@ int main(void) {
         printf("rootk pow %d", mpz_root(c, d, ks[j]) != 0); show("", c);
         if (mpz_sgn(d) > 0) { mpz_sub_ui(d, d, 1); mpz_root(c, d, ks[j]); show("rootk pow-1", c); }
       }
+    /* perfect powers: powers of small and multi-limb bases, their neighbours and negatives */
+    static const long pp[] = {0, 1, -1, 2, -2, 4, -4, 8, -8, 9, -27, 64, -64, 1024, -1024,
+                              6, 12, 36};
+    for (int i = 0; i < 18; i++) {
+      mpz_set_si(c, pp[i]); printf("pp %ld %d\n", pp[i], mpz_perfect_power_p(c));
+    }
+    for (int i = 0; i < 40; i++) {
+      unsigned long e = 2 + (unsigned long)i % 13;
+      random_z(c, 1 + i % 4); if (i % 5 == 0) mpz_set_ui(c, 2 + (unsigned long)i);
+      if (i % 7 == 0) mpz_mul_2exp(c, c, 3);
+      mpz_pow_ui(d, c, e);
+      printf("ppow %lu %d", e, mpz_perfect_power_p(d));
+      mpz_add_ui(d, d, 1); printf(" %d", mpz_perfect_power_p(d));
+      mpz_sub_ui(d, d, 2); printf(" %d", mpz_perfect_power_p(d));
+      mpz_add_ui(d, d, 1); mpz_neg(d, d); printf(" %d\n", mpz_perfect_power_p(d));
+    }
+    mpz_set_ui(c, 1); mpz_mul_2exp(c, c, 1000); printf("pp 2^1000 %d\n", mpz_perfect_power_p(c));
+    mpz_add_ui(c, c, 1); printf("pp 2^1000+1 %d\n", mpz_perfect_power_p(c));
     mpz_set(c, b); mpz_rootrem(c, d, c, 3); show("alias root", c); show("alias rootrem", d);
     mpz_set(d, b); mpz_rootrem(c, d, d, 5); show("alias root'", c); show("alias rootrem'", d);
     mpz_mul(a, a, a); mpz_mul(a, a, a);
