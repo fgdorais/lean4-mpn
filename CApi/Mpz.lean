@@ -85,6 +85,11 @@ gives `0` and leaves the dividend as the remainder, where GMP traps.
 @[export lmpn_z_cdiv_r] public def cdivR (a b : @& MPN.Int) : MPN.Int := a.cmod b
 @[export lmpn_z_ediv_r] public def edivR (a b : @& MPN.Int) : MPN.Int := a.emod b
 
+/-- `(q, r)` of `T`, `F` and `C` by one division (`GInt.tdivMod`, `fdivMod`, `cdivMod`). -/
+@[export lmpn_z_tdiv_qr] public def tdivQR (a b : @& MPN.Int) : MPN.Int × MPN.Int := a.tdivMod b
+@[export lmpn_z_fdiv_qr] public def fdivQR (a b : @& MPN.Int) : MPN.Int × MPN.Int := a.fdivMod b
+@[export lmpn_z_cdiv_qr] public def cdivQR (a b : @& MPN.Int) : MPN.Int × MPN.Int := a.cdivMod b
+
 /-- `a / b` for `b ∣ a`, like `mpz_divexact`: through the magnitudes. -/
 @[export lmpn_z_divexact] public def divExact (a b : @& MPN.Int) : MPN.Int := a.tdiv b
 

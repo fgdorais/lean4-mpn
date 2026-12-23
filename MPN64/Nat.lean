@@ -315,6 +315,29 @@ public theorem toNat_mod (a b : UInt64Array) : (mod a b).toNat = a.toNat % b.toN
       rw [toNat_norm, Num.toNat_mod _ _ (by lia) (by lia)]
   · rw [toNat_norm, toNat_ofNat]
 
+
+/-- `div` and `mod` together: by one division (`Num.divModT`) for a trimmed divisor of two limbs or
+more. -/
+public def divMod (a b : UInt64Array) : UInt64Array × UInt64Array :=
+  if 2 ≤ b.size ∧ b[b.size - 1]! ≠ 0 then
+    let p := Num.divModT a b
+    (norm p.1, norm p.2)
+  else (norm (div a b), norm (mod a b))
+
+public theorem toNat_divMod (a b : UInt64Array) :
+    (divMod a b).1.toNat = a.toNat / b.toNat ∧ (divMod a b).2.toNat = a.toNat % b.toNat := by
+  unfold divMod
+  split
+  · rename_i h
+    have := Num.toNat_divModT a b h.1 h.2
+    exact ⟨by rw [toNat_norm, this.1], by rw [toNat_norm, this.2]⟩
+  · exact ⟨by rw [toNat_norm, toNat_div], by rw [toNat_norm, toNat_mod]⟩
+
+public theorem isTrim_divMod (a b : UInt64Array) :
+    isTrim (divMod a b).1 = true ∧ isTrim (divMod a b).2 = true := by
+  unfold divMod
+  split <;> exact ⟨isTrim_norm _, isTrim_norm _⟩
+
 /-- `a 2ⁿ`. -/
 public def shl (a : UInt64Array) (n : Nat) : UInt64Array :=
   if fits (n / 64 + a.size + 1) then norm (Num.shl a n) else norm (ofNat (a.toNat * 2 ^ n))
@@ -431,6 +454,9 @@ public instance natLimbs64 : NatLimbs UInt64Array where
     · split <;> exact Limbs64.isTrim_norm _
     · exact Limbs64.isTrim_norm _
   val_mod := Limbs64.toNat_mod
+  divMod := Limbs64.divMod
+  trimmed_divMod := Limbs64.isTrim_divMod
+  val_divMod := Limbs64.toNat_divMod
   divW a b := Limbs64.norm (WordArray.divRem1A 1 div1RecipU div1UnnormU a b).1
   trimmed_divW _ _ := Limbs64.isTrim_norm _
   val_divW a b hb := by

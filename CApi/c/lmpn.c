@@ -45,6 +45,9 @@ extern O lmpn_z_fdiv_r(O, O);
 extern O lmpn_z_cdiv_q(O, O);
 extern O lmpn_z_cdiv_r(O, O);
 extern O lmpn_z_ediv_r(O, O);
+extern O lmpn_z_tdiv_qr(O, O);
+extern O lmpn_z_fdiv_qr(O, O);
+extern O lmpn_z_cdiv_qr(O, O);
 extern O lmpn_z_divexact(O, O);
 extern O lmpn_z_mul_2exp(O, uint64_t);
 extern O lmpn_z_fdiv_q_2exp(O, uint64_t);
@@ -460,8 +463,9 @@ void mpz_abs(mpz_ptr r, mpz_srcptr a) { put(r, lmpn_z_abs(V(a))); }
 /* ## Division */
 
 /* q and r together; q and r may be the same variable as a or b. */
-static void divqr(mpz_ptr q, mpz_ptr r, O a, O b, O (*fq)(O, O), O (*fr)(O, O)) {
-  O qq = fq(a, b), rr = fr(a, b);
+static void divqr(mpz_ptr q, mpz_ptr r, O p) {
+  O qq = lean_ctor_get(p, 0), rr = lean_ctor_get(p, 1);
+  lean_inc(qq); lean_inc(rr); lean_dec(p);
   put(q, qq); put(r, rr);
 }
 
@@ -470,12 +474,12 @@ static unsigned long absrem(O r) { return lmpn_z_low(r); }
 
 #define DIVS(R)                                                                                    \
   void mpz_##R##div_qr(mpz_ptr q, mpz_ptr r, mpz_srcptr a, mpz_srcptr b) {                         \
-    divqr(q, r, V(a), V(b), lmpn_z_##R##div_q, lmpn_z_##R##div_r);                                 \
+    divqr(q, r, lmpn_z_##R##div_qr(V(a), V(b)));                                                 \
   }                                                                                                \
   unsigned long mpz_##R##div_q_ui(mpz_ptr q, mpz_srcptr a, unsigned long d) {                      \
-    O t = u64(d), rr = lmpn_z_##R##div_r(V(a), t);                                                 \
-    put(q, lmpn_z_##R##div_q(V(a), t));                                                            \
-    unsigned long w = absrem(rr); lean_dec(rr); lean_dec(t); return w;                             \
+    O t = u64(d), p = lmpn_z_##R##div_qr(V(a), t);                                                 \
+    O qq = lean_ctor_get(p, 0); lean_inc(qq); put(q, qq);                                          \
+    unsigned long w = absrem(lean_ctor_get(p, 1)); lean_dec(p); lean_dec(t); return w;             \
   }                                                                                                \
   unsigned long mpz_##R##div_r_ui(mpz_ptr r, mpz_srcptr a, unsigned long d) {                      \
     O rr = with_u(lmpn_z_##R##div_r, V(a), d);                                                     \
@@ -483,7 +487,7 @@ static unsigned long absrem(O r) { return lmpn_z_low(r); }
   }                                                                                                \
   unsigned long mpz_##R##div_qr_ui(mpz_ptr q, mpz_ptr r, mpz_srcptr a, unsigned long d) {          \
     O t = u64(d);                                                                                  \
-    divqr(q, r, V(a), t, lmpn_z_##R##div_q, lmpn_z_##R##div_r);                                    \
+    divqr(q, r, lmpn_z_##R##div_qr(V(a), t));                                                    \
     lean_dec(t); return absrem(V(r));                                                              \
   }                                                                                                \
   unsigned long mpz_##R##div_ui(mpz_srcptr a, unsigned long d) {                                   \

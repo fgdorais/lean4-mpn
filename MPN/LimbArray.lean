@@ -79,6 +79,19 @@ public theorem valAt_congr {a b : A} {lo : Nat} :
     rw [valAt_succ, valAt_succ, h lo (by lia) (by lia),
       valAt_congr n fun i h₁ h₂ => h i (by lia) (by lia)]
 
+/-- `valAt` of two windows whose limbs agree one by one. -/
+public theorem valAt_congr_shift {a b : A} :
+    (n lo lo' : Nat) → (∀ i, i < n → R.get a (lo + i) = R.get b (lo' + i)) →
+      valAt a lo n = valAt b lo' n
+  | 0, _, _, _ => by simp
+  | n + 1, lo, lo', h => by
+    have h0 := h 0 (by lia)
+    rw [Nat.add_zero, Nat.add_zero] at h0
+    rw [valAt_succ, valAt_succ, h0,
+      valAt_congr_shift n (lo + 1) (lo' + 1) fun i hi => by
+        have := h (i + 1) (by lia)
+        rwa [Nat.add_comm i 1, ← Nat.add_assoc, ← Nat.add_assoc] at this]
+
 /-- Splits `valAt` into its low `m` limbs and the `k` limbs above them. -/
 public theorem valAt_add (a : A) (lo m k : Nat) :
     valAt a lo (m + k) = valAt a lo m + 2 ^ (R.w * m) * valAt a (lo + m) k := by
