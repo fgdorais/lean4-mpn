@@ -648,7 +648,6 @@ void mpz_powm_ui(mpz_ptr r, mpz_srcptr b, unsigned long e, mpz_srcptr m) {
   mpz_powm(r, b, x, m);
   lean_dec(t);
 }
-void mpz_powm_sec(mpz_ptr r, mpz_srcptr b, mpz_srcptr e, mpz_srcptr m) { mpz_powm(r, b, e, m); }
 
 int mpz_invert(mpz_ptr r, mpz_srcptr a, mpz_srcptr m) {
   O o = lmpn_z_invert(V(a), V(m));

@@ -118,7 +118,6 @@ int mpz_congruent_ui_p(mpz_srcptr, unsigned long, unsigned long);
 /* Exponentiation */
 void mpz_powm(mpz_ptr, mpz_srcptr, mpz_srcptr, mpz_srcptr);
 void mpz_powm_ui(mpz_ptr, mpz_srcptr, unsigned long, mpz_srcptr);
-void mpz_powm_sec(mpz_ptr, mpz_srcptr, mpz_srcptr, mpz_srcptr);  /* NOT constant time */
 void mpz_pow_ui(mpz_ptr, mpz_srcptr, unsigned long);
 void mpz_ui_pow_ui(mpz_ptr, unsigned long, unsigned long);
 
