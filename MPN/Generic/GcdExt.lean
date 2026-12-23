@@ -107,6 +107,84 @@ public theorem natGcdExt_spec (a b : Nat) :
   exact gcdExt_of_mat a b _ _ _ _ _ _ ha hb hd
 
 /--
+`natEuclid` on words: the entries of the matrix never pass `max a b` for the `a` and `b` it
+started from, so that they are words too, and nothing is allocated.
+-/
+public def wordEuclid (x y m₁₁ m₁₂ m₂₁ m₂₂ : UInt64) (neg : Bool) :
+    UInt64 × UInt64 × UInt64 × UInt64 × UInt64 × Bool :=
+  if _h : y = 0 then (x, m₁₁, m₁₂, m₂₁, m₂₂, neg)
+  else
+    let q := x / y
+    wordEuclid y (x % y) (m₁₁ * q + m₁₂) m₁₁ (m₂₁ * q + m₂₂) m₂₁ (!neg)
+termination_by y.toNat
+decreasing_by
+  rw [UInt64.toNat_mod]
+  exact Nat.mod_lt _ (Nat.pos_of_ne_zero fun e => _h (UInt64.toNat_inj.1 (by simpa using e)))
+
+/-- `m q + m'` on words, when the value of `m (q y + r) + m' y` with `0 < y` is a word. -/
+private theorem toNat_mulAdd {m q m' : UInt64} {y r a : Nat} (hy : 0 < y) (ha : a < 2 ^ 64)
+    (e : a = m.toNat * (q.toNat * y + r) + m'.toNat * y) :
+    (m * q + m').toNat = m.toNat * q.toNat + m'.toNat := by
+  have : m.toNat * q.toNat + m'.toNat ≤ a := by
+    have h₁ : (m.toNat * q.toNat + m'.toNat) * 1 ≤ (m.toNat * q.toNat + m'.toNat) * y :=
+      Nat.mul_le_mul_left _ hy
+    have h₂ : (m.toNat * q.toNat + m'.toNat) * y ≤ a := by rw [e]; grind
+    lia
+  rw [UInt64.toNat_add, UInt64.toNat_mul, Nat.mod_eq_of_lt (show m.toNat * q.toNat < 2 ^ 64 by lia),
+    Nat.mod_eq_of_lt (by lia)]
+
+public theorem wordEuclid_spec (a b : Nat) (ha : a < 2 ^ 64) (hb : b < 2 ^ 64) :
+    ∀ (x y m₁₁ m₁₂ m₂₁ m₂₂ : UInt64) (neg : Bool),
+    a = m₁₁.toNat * x.toNat + m₁₂.toNat * y.toNat → b = m₂₁.toNat * x.toNat + m₂₂.toNat * y.toNat →
+    (m₁₁.toNat * m₂₂.toNat : Int) - m₁₂.toNat * m₂₁.toNat = (if neg then -1 else 1) →
+    let r := wordEuclid x y m₁₁ m₁₂ m₂₁ m₂₂ neg
+    a = r.2.1.toNat * r.1.toNat ∧ b = r.2.2.2.1.toNat * r.1.toNat ∧
+      (r.2.1.toNat * r.2.2.2.2.1.toNat : Int) - r.2.2.1.toNat * r.2.2.2.1.toNat =
+        (if r.2.2.2.2.2 then -1 else 1) := by
+  intro x y m₁₁ m₁₂ m₂₁ m₂₂ neg hA hB hd
+  induction hn : y.toNat using Nat.strongRecOn generalizing x y m₁₁ m₁₂ m₂₁ m₂₂ neg with
+  | ind n ih =>
+    rw [wordEuclid]
+    split
+    · rename_i h
+      subst h
+      simp only [UInt64.toNat_zero, Nat.mul_zero, Nat.add_zero] at hA hB
+      exact ⟨hA, hB, hd⟩
+    · rename_i h
+      have hy : 0 < y.toNat := Nat.pos_of_ne_zero fun e => h (UInt64.toNat_inj.1 (by simpa using e))
+      have hxy := Nat.div_add_mod x.toNat y.toNat
+      have eq : (x / y).toNat = x.toNat / y.toNat := UInt64.toNat_div ..
+      have er : (x % y).toNat = x.toNat % y.toNat := UInt64.toNat_mod ..
+      have hx : x.toNat = (x / y).toNat * y.toNat + (x % y).toNat := by
+        rw [eq, er, Nat.mul_comm]; exact hxy.symm
+      have e₁ := toNat_mulAdd (m := m₁₁) (q := x / y) (m' := m₁₂) hy ha
+        (by rw [hA, hx])
+      have e₂ := toNat_mulAdd (m := m₂₁) (q := x / y) (m' := m₂₂) hy hb
+        (by rw [hB, hx])
+      apply ih (x % y).toNat (by rw [er, ← hn]; exact Nat.mod_lt _ hy) _ _ _ _ _ _ _ _ _ _ rfl
+      · rw [e₁, hA, hx]; grind
+      · rw [e₂, hB, hx]; grind
+      · rw [e₁, e₂]
+        push_cast
+        cases neg <;> simp at hd ⊢ <;> grind
+
+/-- `natGcdExt` on words, by `wordEuclid`. -/
+public def wordGcdExt (a b : UInt64) : UInt64 × UInt64 × Bool :=
+  let r := wordEuclid a b 1 0 0 1 false
+  (r.1, r.2.2.2.2.1, r.2.2.2.2.2)
+
+public theorem wordGcdExt_spec (a b : UInt64) :
+    (wordGcdExt a b).1.toNat = Nat.gcd a.toNat b.toNat ∧
+      ((b.toNat : Int) ∣ ((wordGcdExt a b).1.toNat : Int) -
+        (if (wordGcdExt a b).2.2 then -1 else 1) * (wordGcdExt a b).2.1.toNat * a.toNat) := by
+  have h := wordEuclid_spec a.toNat b.toNat a.toNat_lt b.toNat_lt a b 1 0 0 1 false
+    (by simp) (by simp) (by simp)
+  unfold wordGcdExt
+  generalize wordEuclid a b 1 0 0 1 false = r at h
+  obtain ⟨ha, hb, hd⟩ := h
+  exact gcdExt_of_mat _ _ _ _ _ _ _ _ ha hb hd
+
+/--
 The reduction of `a` and `b` to `(gcd(a, b), 0)` by `natEuclid` on their values, for short numbers:
 `toN` reads a number and `ofN` writes one.
 -/

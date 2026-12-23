@@ -215,4 +215,12 @@ public theorem mulSchoolA_spec (a b : A) :
     rw [s₁, R.size_zeros, s₂]
   · exact valAt_ofNatW _
 
+public theorem size_mulSchoolA (a b : A) (hf : fitsU (LA.size a + LA.size b) = true) :
+    LA.size (mulSchoolA a b) = LA.size a + LA.size b := by
+  have hU := lt_of_fitsU hf
+  unfold mulSchoolA
+  rw [dite_eq_left hf]
+  rw [(mulRows_spec a b _ _ _ _ 0 USize.zero_le (fun i _ => R.val_get_zeros _ _)
+    (by rw [valAt_eq_zero _ fun i _ _ => R.val_get_zeros _ _]; simp)).1, R.size_zeros]
+
 end MPN.WordArray

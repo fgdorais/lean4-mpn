@@ -9,6 +9,7 @@ public import MPN64.Div.Basecase
 public import MPN.Bitwise
 public import MPN.Trim
 public import MPN.Generic.OpsArray
+public import MPN.WordOps
 
 /-!
 # Whole arrays as numbers
@@ -67,14 +68,44 @@ public theorem toNat_sub (a b : UInt64Array) (hle : b.toNat ≤ a.toNat)
 
 /-! ## Products -/
 
-/-- `a b`, in `a.size + b.size` limbs. -/
+/--
+The most limbs of a product that `mul` computes by `main`'s `WordArray.mulSchoolA`, a row per limb
+of the shorter factor: up to here the rows cost less than the dispatch of `W64.mul` (slices,
+windows, the thresholds of every method), and on x86 about as much per limb product as
+`mulBasecase`.
+-/
+public def mulSchoolMax : Nat := 32
+
+/-- The most limbs of a square that `sqr` computes by `WordArray.mulSchoolA`, below those of
+`mul` since `W64.sqr` computes each cross product once. -/
+public def sqrSchoolMax : Nat := 24
+
+/-- `a b`, in `a.size + b.size` limbs: by rows on a few limbs, by `W64.mul` above. -/
 public def mul (a b : UInt64Array) : UInt64Array :=
-  if a.size = 0 ∨ b.size = 0 then UInt64Array.replicate 0 0
+  if a.size + b.size ≤ mulSchoolMax then
+    if b.size ≤ a.size then WordArray.mulSchoolA a b else WordArray.mulSchoolA b a
+  else if a.size = 0 ∨ b.size = 0 then UInt64Array.replicate 0 0
   else MPN.W64.mul config (UInt64Array.replicate (a.size + b.size) 0).toUSlice a.toUSlice b.toUSlice
+
+/-- `mulSchoolA` on a few limbs: its value, and its size. -/
+private theorem mulSchool_spec (a b : UInt64Array) (h : a.size + b.size ≤ mulSchoolMax) :
+    (WordArray.mulSchoolA a b).toNat = a.toNat * b.toNat ∧
+      (WordArray.mulSchoolA a b).size = a.size + b.size := by
+  have hf : WordArray.fitsU (a.size + b.size) = true :=
+    WordArray.fitsU_of_lt (by simp only [mulSchoolMax] at h; lia)
+  have e := WordArray.size_mulSchoolA a b hf
+  refine ⟨?_, e⟩
+  rw [toNat_eq_valAt, toNat_eq_valAt, toNat_eq_valAt]
+  exact WordArray.mulSchoolA_spec a b
 
 public theorem toNat_mul (a b : UInt64Array) (hU : a.size + b.size < USize.size) :
     (mul a b).toNat = a.toNat * b.toNat := by
   rw [mul]
+  split
+  · rename_i hs
+    split
+    · exact (mulSchool_spec a b hs).1
+    · rw [(mulSchool_spec b a (by lia)).1, Nat.mul_comm]
   split
   · rename_i h
     have : a.toNat = 0 ∨ b.toNat = 0 := by
@@ -94,7 +125,13 @@ public theorem toNat_mul (a b : UInt64Array) (hU : a.size + b.size < USize.size)
     simpa using hm
 
 public theorem size_mul_le (a b : UInt64Array) : (mul a b).size ≤ a.size + b.size := by
-  rw [mul]; split <;> simp
+  rw [mul]
+  split
+  · rename_i hs
+    split
+    · exact Nat.le_of_eq (mulSchool_spec a b hs).2
+    · rw [(mulSchool_spec b a (by lia)).2]; lia
+  split <;> simp
 
 /-! ## Products modulo `β^N - 1` -/
 
@@ -126,14 +163,17 @@ public theorem toNat_mulModB (a b : UInt64Array) (k m : Nat)
     exact e
   · rw [toNat_mul _ _ hU]
 
-/-- `a²`, in `2 a.size` limbs. -/
+/-- `a²`, in `2 a.size` limbs: by rows on a few limbs, by `W64.sqr` above. -/
 public def sqr (a : UInt64Array) : UInt64Array :=
-  if a.size = 0 then UInt64Array.replicate 0 0
+  if a.size + a.size ≤ sqrSchoolMax then WordArray.mulSchoolA a a
+  else if a.size = 0 then UInt64Array.replicate 0 0
   else MPN.W64.sqr config (UInt64Array.replicate (2 * a.size) 0).toUSlice a.toUSlice
 
 public theorem toNat_sqr (a : UInt64Array) (hU : 2 * a.size < USize.size) :
     (sqr a).toNat = a.toNat * a.toNat := by
   rw [sqr]
+  split
+  · exact (mulSchool_spec a a (by simp only [sqrSchoolMax, mulSchoolMax] at *; lia)).1
   split
   · rename_i h
     have : a.toNat = 0 := by rw [toNat_eq_valAt, h, valAt_zero]
@@ -148,7 +188,10 @@ public theorem toNat_sqr (a : UInt64Array) (hU : 2 * a.size < USize.size) :
     simpa using hm
 
 public theorem size_sqr_le (a : UInt64Array) : (sqr a).size ≤ 2 * a.size := by
-  rw [sqr]; split <;> simp
+  rw [sqr]
+  split
+  · rw [(mulSchool_spec a a (by simp only [sqrSchoolMax, mulSchoolMax] at *; lia)).2]; lia
+  split <;> simp
 
 /-! ## Shifts -/
 

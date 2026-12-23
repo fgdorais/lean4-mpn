@@ -239,45 +239,22 @@ public theorem lt_iff (a b : UInt64Array) : lt a b = true ↔ a.toNat < b.toNat 
   · rename_i h; exact Num.lt_iff a b (by have := lt_of_fits h; lia)
   · exact decide_eq_true_iff
 
-/--
-The most limbs of a product that `mul` computes by `main`'s `WordArray.mulSchoolA`, whose rows
-cost less than the dispatch of `Num.mul` (windows, slices, the thresholds of every method) up to
-here: on x86 about as much per limb product as `mulBasecase`, without its 2000 instructions of
-dispatch.
--/
-public def mulSchoolMax : Nat := 32
-
-/-- The most limbs of a square that `sqr` computes by `WordArray.mulSchoolA`, below those of
-`mul` since `Num.sqr` computes each cross product once. -/
-public def sqrSchoolMax : Nat := 24
-
-/-- `a b`: by rows on a few limbs, a row per limb of the shorter factor, by `Num.mul` above. -/
+/-- `a b`. -/
 public def mul (a b : UInt64Array) : UInt64Array :=
-  if a.size + b.size ≤ mulSchoolMax then
-    norm (if b.size ≤ a.size then WordArray.mulSchoolA a b else WordArray.mulSchoolA b a)
-  else if fits (a.size + b.size + 1) then norm (Num.mul a b) else norm (ofNat (a.toNat * b.toNat))
+  if fits (a.size + b.size + 1) then norm (Num.mul a b) else norm (ofNat (a.toNat * b.toNat))
 
 public theorem toNat_mul (a b : UInt64Array) : (mul a b).toNat = a.toNat * b.toNat := by
   unfold mul
   split
-  · rw [toNat_norm, toNat_eq_valAt, toNat_eq_valAt, toNat_eq_valAt]
-    split
-    · exact WordArray.mulSchoolA_spec a b
-    · exact (WordArray.mulSchoolA_spec b a).trans (Nat.mul_comm _ _)
-  split
   · rename_i h; rw [toNat_norm, Num.toNat_mul _ _ (by have := lt_of_fits h; lia)]
   · rw [toNat_norm, toNat_ofNat]
 
-/-- `a²`: by rows on a few limbs, by `Num.sqr` above. -/
+/-- `a²`. -/
 public def sqr (a : UInt64Array) : UInt64Array :=
-  if a.size + a.size ≤ sqrSchoolMax then norm (WordArray.mulSchoolA a a)
-  else if fits (2 * a.size + 1) then norm (Num.sqr a) else norm (ofNat (a.toNat * a.toNat))
+  if fits (2 * a.size + 1) then norm (Num.sqr a) else norm (ofNat (a.toNat * a.toNat))
 
 public theorem toNat_sqr (a : UInt64Array) : (sqr a).toNat = a.toNat * a.toNat := by
   unfold sqr
-  split
-  · rw [toNat_norm, toNat_eq_valAt, toNat_eq_valAt]
-    exact WordArray.mulSchoolA_spec a a
   split
   · rename_i h; rw [toNat_norm, Num.toNat_sqr _ (by have := lt_of_fits h; lia)]
   · rw [toNat_norm, toNat_ofNat]
@@ -419,14 +396,10 @@ public instance natLimbs64 : NatLimbs UInt64Array where
   lt := Limbs64.lt
   lt_iff := Limbs64.lt_iff
   mul := Limbs64.mul
-  trimmed_mul a b := by
-    unfold Limbs64.mul; split; · exact Limbs64.isTrim_norm _
-    split <;> exact Limbs64.isTrim_norm _
+  trimmed_mul a b := by unfold Limbs64.mul; split <;> exact Limbs64.isTrim_norm _
   val_mul := Limbs64.toNat_mul
   sqr := Limbs64.sqr
-  trimmed_sqr a := by
-    unfold Limbs64.sqr; split; · exact Limbs64.isTrim_norm _
-    split <;> exact Limbs64.isTrim_norm _
+  trimmed_sqr a := by unfold Limbs64.sqr; split <;> exact Limbs64.isTrim_norm _
   val_sqr := Limbs64.toNat_sqr
   div := Limbs64.div
   trimmed_div a b := by

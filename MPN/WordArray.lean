@@ -56,6 +56,9 @@ public theorem lt_of_fitsU {n : Nat} (h : fitsU n = true) : n < USize.size := by
   · rcases this with e | e <;> rw [e] <;> lia
   · rw [USize.size, h₁]; lia
 
+public theorem fitsU_of_lt {n : Nat} (h : n < 2147483648) : fitsU n = true := by
+  simp [fitsU, h]
+
 variable {A L : Type} [LA : LimbArray A L]
 
 /--
