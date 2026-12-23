@@ -14,6 +14,10 @@ public import MPN.FFT.Fermat
 once and stops as soon as the borrow is zero. With `mulAddA` (`MPN.DecWord`), `a m + v`, they
 are what natural numbers need for an operand of one word, which would otherwise become an array
 of one limb first.
+
+`mulSchoolA`, the schoolbook product of two arrays into new limbs, one `addMul1W` row per limb of
+the second factor: for a few limbs, where the dispatch of the general product (windows, slices
+and the thresholds of every method) costs more than the product.
 -/
 
 namespace MPN.WordArray
@@ -50,6 +54,165 @@ public theorem subWordA_spec (a : A) (w : L) (hw : LA.val w ≤ valAt a 0 (LA.si
         lia
     subst this
     lia
+  · exact valAt_ofNatW _
+
+variable [F : WordFolds A L]
+
+/-- The bounds of `mulRows`: `an` limbs of `a`, `bn` limbs of `b`, and `an + bn` limbs of `r`. -/
+public abbrev MulRowsBound (a b r : A) (an bn : USize) : Prop :=
+  LoopBound a 0 an ∧ LoopBound b 0 bn ∧ LA.size r = an.toNat + bn.toNat ∧
+    an.toNat + bn.toNat < USize.size
+
+omit R F in
+private theorem MulRowsBound.row {a b r : A} {an bn j : USize} (h : MulRowsBound a b r an bn)
+    (hj : j < bn) : LoopBound r j an := by
+  obtain ⟨-, -, h₁, h₂⟩ := h
+  have := USize.lt_iff_toNat_lt.1 hj
+  constructor <;> lia
+
+omit R F in
+private theorem MulRowsBound.top {a b r : A} {an bn j : USize} (h : MulRowsBound a b r an bn)
+    (hj : j < bn) : (j + an).toNat = j.toNat + an.toNat := by
+  obtain ⟨-, -, h₁, h₂⟩ := h
+  have := USize.lt_iff_toNat_lt.1 hj
+  exact USize.toNat_add_of_lt (by lia)
+
+/--
+`r + a x 2^(w j)` for `r` zero from limb `j + an` on: `addMul1W` on limbs `j` to `j + an - 1`, its
+carry into limb `j + an`, by the continuation of the loop, which keeps the carry unboxed.
+-/
+@[inline, expose] public def mulRow (a : A) (an : USize) (ha : LoopBound a 0 an) (r : A) (j : USize)
+    (hr : LoopBound r j an) (ht : (j + an).toNat < LA.size r) (x : L) : A :=
+  F.foldThen an (addMul1Step A a 0 an ha x) r j hr 0 R.zero fun arr' e c =>
+    R.uset arr' (j + an) c (by rw [e]; exact ht)
+
+public theorem mulRow_eq (a : A) (an : USize) (ha : LoopBound a 0 an) (r : A) (j : USize)
+    (hr : LoopBound r j an) (ht : (j + an).toNat < LA.size r) (x : L) :
+    mulRow a an ha r j hr ht x =
+      R.uset (addMul1W r j a 0 an x R.zero hr ha).1 (j + an) (addMul1W r j a 0 an x R.zero hr ha).2
+        (by rw [(addMul1W_spec ..).1]; exact ht) := by
+  simp only [mulRow, addMul1W, F.foldThen_eq, foldUInPlaceThen]
+
+/-- Adds the rows `a bⱼ 2^(w j)` into `r`, for `j` up to `bn`, each by `mulRow`. -/
+@[specialize] public def mulRows (a b : A) (an bn : USize) (r : A) (h : MulRowsBound a b r an bn)
+    (j : USize) : A :=
+  if hj : j < bn then
+    have ht : (j + an).toNat < LA.size r := by
+      rw [h.top hj, h.2.2.1]
+      have := USize.lt_iff_toNat_lt.1 hj
+      lia
+    mulRows a b an bn (mulRow a an h.1 r j (h.row hj) ht
+        (R.uget b j (by have := h.2.1.uset_bound hj; simpa using this)))
+      ⟨h.1, h.2.1, by rw [mulRow_eq, R.size_uset, (addMul1W_spec ..).1]; exact h.2.2.1, h.2.2.2⟩
+      (j + 1)
+  else r
+termination_by bn.toNat - j.toNat
+decreasing_by
+  have := USize.lt_iff_toNat_lt.1 hj
+  rw [USize.toNat_add_one_of_lt hj]
+  lia
+
+public theorem mulRows_spec (a b : A) (an bn : USize) (r : A) (h : MulRowsBound a b r an bn)
+    (j : USize) : j ≤ bn → (∀ i, an.toNat + j.toNat ≤ i → LA.val (LA.get r i) = 0) →
+    valAt r 0 (an.toNat + j.toNat) = valAt a 0 an.toNat * valAt b 0 j.toNat →
+    LA.size (mulRows a b an bn r h j) = LA.size r ∧
+      valAt (mulRows a b an bn r h j) 0 (an.toNat + bn.toNat) =
+        valAt a 0 an.toNat * valAt b 0 bn.toNat := by
+  induction r, h, j using mulRows.induct a b an bn with
+  | case1 r h j hj ht ih =>
+    intro _ hz hv
+    rw [mulRows]
+    simp only [hj, ↓reduceDIte]
+    have hj' := USize.lt_iff_toNat_lt.1 hj
+    have hj₁ := USize.toNat_add_one_of_lt hj
+    have ht' := h.top hj
+    obtain ⟨p₁, p₂, p₃⟩ := addMul1W_spec r j a 0 an
+      (R.uget b j (by have := h.2.1.uset_bound hj; simpa using this)) R.zero (h.row hj) h.1
+    simp only [USize.toNat_zero, R.val_zero, Nat.add_zero] at p₃
+    have hx : LA.val (R.uget b j (by have := h.2.1.uset_bound hj; simpa using this)) =
+        LA.val (LA.get b j.toNat) := by rw [R.uget_eq]
+    rw [hx] at p₃
+    -- The row's array, with its carry on top.
+    let p := addMul1W r j a 0 an (R.uget b j (by have := h.2.1.uset_bound hj; simpa using this))
+      R.zero (h.row hj) h.1
+    let r' := mulRow a an h.1 r j (h.row hj) ht
+      (R.uget b j (by have := h.2.1.uset_bound hj; simpa using this))
+    have hsz : LA.size r' = LA.size r := by simp only [r', mulRow_eq, R.size_uset, p₁]
+    have hget : ∀ i, LA.get r' i =
+        if j.toNat + an.toNat = i then p.2 else LA.get p.1 i := fun i => by
+      simp only [r', p, mulRow_eq, R.get_uset, ht']
+    refine (ih (by lia) (fun i hi => ?_) ?_).imp_left (fun e => e.trans hsz)
+    · rw [hget i, ite_eq_right (by lia), p₂ i (.inr (by lia))]
+      exact hz i (by lia)
+    · rw [hj₁]
+      -- Low `j` limbs unchanged; then `an` limbs of the row and its carry.
+      have e₁ : valAt r' 0 (an.toNat + (j.toNat + 1)) =
+          valAt r' 0 j.toNat + 2 ^ (LA.w * j.toNat) * valAt r' j.toNat (an.toNat + 1) := by
+        rw [show an.toNat + (j.toNat + 1) = j.toNat + (an.toNat + 1) by lia, valAt_add]
+        simp
+      have e₂ : valAt r' 0 j.toNat = valAt r 0 j.toNat :=
+        valAt_congr _ fun i _ hi => by rw [hget i, ite_eq_right (by lia), p₂ i (.inl (by lia))]
+      have e₃ : valAt r' j.toNat (an.toNat + 1) =
+          valAt p.1 j.toNat an.toNat + 2 ^ (LA.w * an.toNat) * LA.val p.2 := by
+        rw [valAt_add, valAt_one, hget, ite_eq_left rfl]
+        congr 1
+        exact valAt_congr _ fun i _ hi => by rw [hget i, ite_eq_right (by lia)]
+      have e₄ : valAt r 0 (an.toNat + j.toNat) =
+          valAt r 0 j.toNat + 2 ^ (LA.w * j.toNat) * valAt r j.toNat an.toNat := by
+        rw [Nat.add_comm, valAt_add]
+        simp
+      have e₅ : valAt b 0 (j.toNat + 1) =
+          valAt b 0 j.toNat + 2 ^ (LA.w * j.toNat) * LA.val (LA.get b j.toNat) := by
+        rw [valAt_add, valAt_one]
+        simp
+      rw [e₁, e₂, e₃, e₅]
+      rw [e₄] at hv
+      generalize valAt r 0 j.toNat = X at *
+      generalize valAt r j.toNat an.toNat = Y at *
+      generalize valAt p.1 j.toNat an.toNat = Y' at *
+      generalize 2 ^ (LA.w * an.toNat) * LA.val p.2 = C at *
+      generalize LA.val (LA.get b j.toNat) = x at *
+      generalize valAt a 0 an.toNat = V at *
+      generalize valAt b 0 j.toNat = W at *
+      generalize 2 ^ (LA.w * j.toNat) = P at *
+      grind
+  | case2 r h j hj =>
+    intro hle _ hv
+    rw [mulRows]
+    simp only [hj, ↓reduceDIte]
+    have : j = bn := USize.le_antisymm hle (USize.not_lt.1 hj)
+    subst this
+    exact ⟨trivial, hv⟩
+
+/-- `a b` into `size a + size b` new limbs, by `mulRows`. -/
+@[inline, expose] public def mulSchoolA (a b : A) : A :=
+  if h : fitsU (LA.size a + LA.size b) then
+    mulRows a b (LA.size a).toUSize (LA.size b).toUSize (R.zeros (LA.size a + LA.size b))
+      (by
+        have := lt_of_fitsU h
+        refine ⟨full_bound a (by lia), full_bound b (by lia), ?_, ?_⟩ <;>
+          rw [toNat_toUSize_of_lt (by lia), toNat_toUSize_of_lt (by lia)]
+        · exact R.size_zeros _
+        · exact this) 0
+  else ofNatW (R := R) (valAt a 0 (LA.size a) * valAt b 0 (LA.size b))
+
+public theorem mulSchoolA_spec (a b : A) :
+    valAt (mulSchoolA a b) 0 (LA.size (mulSchoolA a b)) =
+      valAt a 0 (LA.size a) * valAt b 0 (LA.size b) := by
+  unfold mulSchoolA
+  split
+  · rename_i h
+    have hU := lt_of_fitsU h
+    have ea : (LA.size a).toUSize.toNat = LA.size a := toNat_toUSize_of_lt (by lia)
+    have eb : (LA.size b).toUSize.toNat = LA.size b := toNat_toUSize_of_lt (by lia)
+    obtain ⟨s₁, s₂⟩ := mulRows_spec a b (LA.size a).toUSize (LA.size b).toUSize
+      (R.zeros (LA.size a + LA.size b)) _ 0 USize.zero_le
+      (fun i _ => R.val_get_zeros _ _)
+      (by
+        rw [valAt_eq_zero _ fun i _ _ => R.val_get_zeros _ _]
+        simp)
+    rw [ea, eb] at s₂
+    rw [s₁, R.size_zeros, s₂]
   · exact valAt_ofNatW _
 
 end MPN.WordArray
