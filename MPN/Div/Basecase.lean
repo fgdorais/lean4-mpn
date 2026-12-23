@@ -132,6 +132,35 @@ per pass from `t₂` limbs.
 termination_by LA.size x
 decreasing_by rw [R.size_pop]; lia
 
+omit F in
+variable (A) in
+/--
+Limbs `n + i` to `n + k - 1` of `w` moved down to limbs `i` to `k - 1`, in place when `w` is held
+once: each step reads a limb at or above the one it writes.
+-/
+@[expose, specialize] public def moveDown (w : A) (n k : USize) (h : LoopBound w n k) (i : USize) :
+    A :=
+  if hi : i < k then
+    moveDown (R.uset w i (R.uget w (n + i) (h.uset_bound hi))
+      (by have := USize.lt_iff_toNat_lt.1 hi; have := h.1; lia)) n k (h.of_uset ..) (i + 1)
+  else w
+termination_by k.toNat - i.toNat
+decreasing_by
+  have := USize.lt_iff_toNat_lt.1 hi
+  have : (i + 1).toNat = i.toNat + 1 :=
+    by have := k.toNat_lt_size; rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia -filterFacts)]
+  lia -filterFacts
+
+/--
+The quotient of the division in `w`, limbs `n` to `n + k - 1`: for at most 12 limbs in all, moved
+down to limbs `0` to `k - 1` (`moveDown`) and the limbs above dropped (`popTo`), in place when `w`
+is held once; above, copied out by `quotN`, whose new array then costs less than the moves and the
+pops (measured on x86-64: `n + k = 3` and `9` gain 80 and 50 instructions, `17` loses 25).
+-/
+@[inline, expose] public def quotIn (w : A) (n k : USize) : A :=
+  if h : LoopBound w n k ∧ n.toNat + k.toNat ≤ 12 then popTo k.toNat (moveDown A w n k h.1 0)
+  else quotN w n k
+
 /--
 The remainder of the division in `w`, limbs `0` to `n - 1`, shifted back by `s` bits in place
 (`rshDown`), and the quotient above dropped by `popTo`: no new array.
@@ -174,7 +203,7 @@ nonzero top limb: the quotient in `m + 1 - n` limbs and the remainder in `n` lim
 @[expose] public def divQN (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n : USize)
     (ha : LoopBound a ao m) (hb : LoopBound b bo n) (hn : 2 ≤ n.toNat) (_hnm : n.toNat ≤ m.toNat)
     (hU : m.toNat + 1 < USize.size) : A :=
-  quotN (workS A t t₂ a ao m b bo n ha hb hn hU (shiftN b bo n hb hn)) n (m + 1 - n)
+  quotIn (workS A t t₂ a ao m b bo n ha hb hn hU (shiftN b bo n hb hn)) n (m + 1 - n)
 
 /--
 `a % b` as in `divRemN`, without the quotient, in the array of the division itself (`remN`), like
@@ -381,6 +410,50 @@ public theorem popTo_spec (k : Nat) (x : A) :
     exact ⟨by lia, fun _ _ => rfl⟩
 
 omit F in
+/-- `moveDown` keeps the size and puts limb `n + j` in limb `j`, for `i ≤ j < k`. -/
+public theorem moveDown_spec (w : A) (n k : USize) (h : LoopBound w n k) (i : USize) :
+    LA.size (moveDown A w n k h i) = LA.size w ∧
+      (∀ j, j < i.toNat → LA.get (moveDown A w n k h i) j = LA.get w j) ∧
+      ∀ j, i.toNat ≤ j → j < k.toNat → LA.get (moveDown A w n k h i) j = LA.get w (n.toNat + j) := by
+  induction w, h, i using moveDown.induct A (R := R) n k with
+  | case1 w h i hi ih =>
+    rw [moveDown, dite_eq_left hi]
+    have hik := USize.lt_iff_toNat_lt.1 hi
+    have h1 : (i + 1).toNat = i.toNat + 1 :=
+      by have := k.toNat_lt_size; rw [USize.toNat_add, USize.toNat_one, Nat.mod_eq_of_lt (by lia -filterFacts)]
+    have hn := h.toNat_add hi
+    obtain ⟨i₁, i₂, i₃⟩ := ih
+    rw [h1] at i₂ i₃
+    refine ⟨by rw [i₁, R.size_uset], fun j hj => ?_, fun j hj hjk => ?_⟩
+    · rw [i₂ j (by lia), R.get_uset]
+      simp only [show ¬(i.toNat = j) by lia, ↓reduceIte]
+    · rcases Nat.lt_or_ge j (i.toNat + 1) with hj' | hj'
+      · rw [i₂ j hj', R.get_uset, R.uget_eq, hn]
+        simp only [show i.toNat = j by lia, ↓reduceIte]
+      · rw [i₃ j hj' hjk, R.get_uset]
+        simp only [show ¬(i.toNat = n.toNat + j) by lia, ↓reduceIte]
+  | case2 w h i hi =>
+    rw [moveDown, dite_eq_right hi]
+    have := USize.not_lt.1 hi
+    have := USize.le_iff_toNat_le.1 this
+    exact ⟨rfl, fun _ _ => rfl, fun j h₁ h₂ => by lia⟩
+
+omit F in
+/-- `quotIn` is `quotN`, in place: limbs `n` to `n + k - 1` of `w`, in `k` limbs. -/
+public theorem quotIn_spec (w : A) (n k : USize) (hs : LA.size w = n.toNat + k.toNat) :
+    LA.size (quotIn w n k) = k.toNat ∧
+      LimbArray.valAt (quotIn w n k) 0 k.toNat = LimbArray.valAt w n.toNat k.toNat := by
+  rw [quotIn]
+  split
+  · rename_i h
+    obtain ⟨d₁, -, d₃⟩ := moveDown_spec w n k h.1 0
+    obtain ⟨p₁, p₂⟩ := popTo_spec k.toNat (moveDown A w n k h.1 0)
+    refine ⟨by rw [p₁, d₁]; lia, ?_⟩
+    exact LimbArray.valAt_congr_shift _ _ _ fun i hi => by
+      rw [Nat.zero_add, p₂ i hi, d₃ i (by simp) (by lia)]
+  · exact quotN_spec w n k hs
+
+omit F in
 /-- `remN` holds `⌊w / 2ˢ⌋` of limbs `0` to `n - 1` of `w`, in `n` limbs. -/
 public theorem remN_spec (w : A) (n : USize) (s : Nat) (hs : s < LA.w)
     (hsz : n.toNat ≤ LA.size w) :
@@ -548,7 +621,7 @@ public theorem divQN_spec (t t₂ : USize) (a : A) (ao m : USize) (b : A) (bo n 
   have hk := toNat_k (m := m) (n := n) hnm hU
   unfold divQN
   generalize workS A t t₂ a ao m b bo n ha hb hn hU (shiftN b bo n hb hn) = W at *
-  obtain ⟨q₁, q₂⟩ := quotN_spec W n (m + 1 - n) (by rw [w₁, hk]; lia)
+  obtain ⟨q₁, q₂⟩ := quotIn_spec W n (m + 1 - n) (by rw [w₁, hk]; lia)
   rw [hk] at q₁ q₂
   exact ⟨q₁, by rw [q₂, w₂]⟩
 
