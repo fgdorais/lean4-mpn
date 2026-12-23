@@ -162,6 +162,12 @@ bits, proved to be off by at most one. `isPerfectPower` is GMP's `mpz_perfect_po
 `n = aᵇ` for some `b ≥ 2`, proved, by `p`-th roots for primes `p` that the exponents of the small
 primes in `n` allow, found mod `2ᵐ` (2-adic roots, unique for odd `p` and odd `n`).
 
+`MPN.Comb` has the combinatorial functions of GMP: `GNat.factorial`, `mfac` (multifactorials),
+`primorial`, `choose` (and `GInt.choose`, for negative tops too), `fib`, `fibPair` and `lucas`,
+proved equal to their plain definitions on `Nat` in `MPN.Comb`, by product trees (the primorial's
+primes from a sieve of Eratosthenes) and by doubling the index; and `GInt.remove`, GMP's
+`mpz_remove`, which divides a factor out as often as it can, proved.
+
 ## From C
 
 [CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++
@@ -204,6 +210,7 @@ by this promise:
 | `MPN.Generic.Ops` | `NatOps α`: the operations of a representation of numbers at a base, with their specifications |
 | `MPN.Generic.Barrett` | division by a reciprocal from Newton's iteration over `NatOps`, every estimate checked |
 | `MPN.Generic.DC` | divide-and-conquer division (Burnikel and Ziegler) over `NatOps`, with the instance's base case |
+| `MPN.Comb` | factorials, multifactorials, primorials, binomial coefficients, Fibonacci and Lucas numbers, and the removal of a factor, with their proofs |
 | `MPN.Root` | `k`-th roots on `GNat` and `GInt` by Newton's iteration at growing precision, and perfect powers, with their proofs |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
 | `MPN.SqrtW` | the square root with its remainder in place on one working array, like GMP's `mpn_sqrtrem` and `mpn_dc_sqrtrem`, over `WordArray` and `ToomBase`, with its proof |
