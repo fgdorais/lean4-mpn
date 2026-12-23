@@ -29,16 +29,24 @@ not GMP's limbs, so a program built against GMP must be recompiled, and code tha
 `mpz_size`, `mpz_import` and `mpz_export` cover most of what such code does).
 
 Supported: initialization and assignment (with `mpz_inits`, `mpz_swap`, `_d`, `_str`), conversion
-(`get_ui`, `get_si`, `get_d`, `get_str` in bases 2 to 62 and -2 to -36, the `fits` tests),
+(`get_ui`, `get_si`, `get_d`, `get_d_2exp`, `get_str` in bases 2 to 62 and -2 to -36, the `fits`
+tests),
 arithmetic with the `_ui` and `_si` forms, `addmul`, `submul` and `mul_2exp`; every division of GMP
 (`tdiv`, `fdiv`, `cdiv` with `_q`, `_r`, `_qr`, `_ui`, `_2exp`; `mod`, `divexact`, `divisible`,
-`congruent`); `pow_ui`, `ui_pow_ui`, `powm`, `powm_ui`; `sqrt`, `sqrtrem`, `root`, `rootrem`,
-`perfect_square_p`, `perfect_power_p`; `gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`; the Jacobi,
+`congruent`, `congruent_2exp_p`), and GMP's old names for them (`mpz_div`, `mpz_divmod`,
+`mpz_mdiv`, `mpz_mmod`, `mpz_div_2exp`, `mpz_mod_2exp` and the rest); `pow_ui`, `ui_pow_ui`,
+`powm`, `powm_ui`; `sqrt`, `sqrtrem`, `root`, `rootrem`, `perfect_square_p`, `perfect_power_p`;
+`gcd`, `gcd_ui`, `gcdext`, `lcm`, `invert`, `remove`; factorials (`fac_ui`, `2fac_ui`,
+`mfac_uiui`), `primorial_ui`, binomial coefficients (`bin_ui`, `bin_uiui`), Fibonacci and Lucas
+numbers (`fib_ui`, `fib2_ui`, `lucnum_ui`, `lucnum2_ui`); the Jacobi,
 Legendre and Kronecker symbols (`jacobi`, `legendre`, `kronecker`, `kronecker_si`, `kronecker_ui`,
-`si_kronecker`, `ui_kronecker`); the comparisons; the two's-complement logic and bit functions
-(`and`, `ior`, `xor`, `com`, `popcount`, `hamdist`, `scan0`, `scan1`, `setbit`, `clrbit`, `combit`,
+`si_kronecker`, `ui_kronecker`); the comparisons, with doubles too (`cmp_d`, `cmpabs_d`); the
+two's-complement logic and bit functions (`and`, `ior`, `xor` or `eor`, `com`, `popcount`, `hamdist`, `scan0`, `scan1`, `setbit`, `clrbit`, `combit`,
 `tstbit`); `out_str`, `inp_str`, `out_raw`, `inp_raw` (GMP's portable binary format), `import`,
-`export`, `size`, `getlimbn` and `sizeinbase`. For rational numbers: `mpq_init`, `inits`, `clear`,
+`export`, `size`, `getlimbn`, `sizeinbase` and `dump`; `realloc`, `array_init`, and the
+constants `gmp_version` (`"6.3.0"`, the version of GMP's interface that lmpn follows; lmpn's own is
+`LMPN_VERSION`), `mp_bits_per_limb`, `gmp_errno` (never set), `__GNU_MP_VERSION` and its minor and
+patch level, and `GMP_LIMB_BITS`. For rational numbers: `mpq_init`, `inits`, `clear`,
 `clears`, `set`, `set_z`, `set_ui`, `set_si`, `set_str`, `set_d`, `swap`, `canonicalize`, `get_d`,
 `get_str`, `out_str`, `inp_str`, `mpz_set_q`, `numref`, `denref`, `get_num`, `get_den`, `set_num`,
 `set_den`, `add`, `sub`, `mul`, `div`, `mul_2exp`, `div_2exp`, `neg`, `abs`, `inv`, `cmp`, `cmp_z`,
@@ -54,8 +62,8 @@ operands start from it. When the numerator or the denominator changed through `m
 an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
 result anyway.
 
-Not yet: `mpf_*`, the number theory functions other than `gcd`, `gcdext`, `invert`, `powm`, the
-Jacobi symbols, `probab_prime_p`, `nextprime` and `prevprime`, random numbers, `gmp_scanf`, `%F` in
+Not yet: `mpf_*`, `mpz_millerrabin`, random numbers, direct limb access (`mpz_limbs_read` and
+the like, `mpz_roinit_n`), `gmp_scanf`, `%F` in
 `gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in `gmp_printf`, custom allocation
 functions, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
 runs in constant time.
@@ -67,7 +75,9 @@ Differences from GMP, all where GMP's behaviour is undefined or traps:
 - `mpz_sqrt` of a negative number is the root of its absolute value; `mpz_root` and
   `mpz_rootrem` of a negative number with an even `n` give minus the root of its absolute value,
   and `n = 0` gives the number itself.
-- `mpz_set_d` and `mpq_set_d` of NaN or an infinity give 0.
+- `mpz_set_d` and `mpq_set_d` of NaN or an infinity give 0, and `mpz_cmp_d` and `mpz_cmpabs_d`
+  with NaN give 0.
+- `mpz_remove` by 0 leaves the number and returns 0, as for 1 and -1.
 - `mpq_div` by zero and `mpq_inv` of zero give 0, and operations read a zero denominator as 0.
 - `mpq_t` operands that are not in lowest terms are reduced (see above).
 - `gmp_printf` and its family return -1 on a directive they do not take, and then write nothing;
@@ -80,17 +90,22 @@ that are not marked multi-threaded are not atomic.
 ## What is proved
 
 The arithmetic, divisions, shifts, square and `k`-th roots, perfect powers, gcd, lcm, the extended
-gcd (`gcdext` and `invert`), modular powers (`powm`), the two's-complement logic (`and`, `ior`,
+gcd (`gcdext` and `invert`), modular powers (`powm`), the removal of a factor (`remove`), the
+two's-complement logic (`and`, `ior`,
 `xor`, `com`, `tstbit`, `scan0`, `scan1`), decimal strings and comparisons are `MPN.Int` and
 `MPN.Nat`'s operations, proved correct against `Int` and `Nat`, and the `mpq` arithmetic, reduction
 and comparisons are `MPN.Rat`'s, proved against `Rat`. The Kronecker symbol (`jacobi`, `legendre`,
 `kronecker` and their word forms) is `MPN.Int`'s, proved to compute the symbol as stated on `Int` in
 `MPN.Jacobi`: the factors for the sign and the powers of 2 of the modulus, and the Jacobi symbol by
 its textbook algorithm (that this algorithm gives the product of Legendre symbols, which needs
-quadratic reciprocity, is not proved). The rest is glue, tested against GMP but not proved: the
+quadratic reciprocity, is not proved). The factorials, multifactorials, primorials, binomial
+coefficients, and Fibonacci and Lucas numbers are proved equal to their definitions on `Nat` in
+`MPN.Comb` (by their recurrences, and the primorial as the product of the primes found by trial
+division). The rest is glue, tested against GMP but not proved: the
 shim's C (strings in other bases, `get_d`/`set_d`, import/export, the `_ui` forms, the bit functions
 built on the logic, such as `popcount`, `hamdist` and `setbit`, `mpq`'s strings and the bookkeeping
-of its `MPN.Rat`, `gmp_printf` and the stream functions).
+of its `MPN.Rat`, `gmp_printf` and the stream functions, `get_d_2exp`, `cmp_d`,
+`congruent_2exp_p`).
 
 The Kronecker symbol takes one division per step of its algorithm, so it is slow beyond a limb:
 against GMP 6.3 on the cloud machine, 0.6 µs to GMP's 0.2 for one limb, but 20× to 40× GMP's time
@@ -103,7 +118,8 @@ once against `liblmpn.a`, and checks that the two print the same thing: every fu
 pseudo-random operands of up to 120 limbs (and a few of thousands), of both signs, with runs of 0
 and 1 bits, and rational numbers of up to 60 limbs over up to 60 limbs; `gmp_printf` with every combination of
 flags, width, precision and conversion on `mpz_t` and `mpq_t` operands, mixed with C's own
-directives; and the stream functions on tricky input, about 30,000 lines. CI
+directives; the stream functions on tricky input; and the combinatorial functions up to
+`20000!`, about 35,000 lines. CI
 runs it on Linux.
 
 ## Speed
@@ -127,3 +143,12 @@ by division, 2–6 times slower than odd ones below 1024 bits. `mpz_invert` take
 numerators and denominators of 64, 1024 and 4096 bits takes 0.4, 11 and 61 µs against 0.13, 3.7
 and 21 µs, `mpq_mul` 0.4, 18 and 107 µs against 0.18, 7 and 47 µs. Small numbers pay for an
 allocation per result and the shim's calls.
+
+The combinatorial functions are product trees, against GMP's prime-factor methods: `mpz_fac_ui`
+takes 3.5 to 7 times GMP's time (33 µs against 4.4 µs for `1000!`, 22 ms against 6.3 ms for
+`100000!`, 0.42 s against 0.11 s for `1000000!`), `mpz_primorial_ui` 3 to 11 times, and
+`mpz_bin_uiui`, a product divided by `k!`, 3.5 times at `n = 10⁹`, `k = 100` but 45 to 55 times for
+`k = n / 2`, where GMP multiplies only the prime factors of the result. `mpz_fib_ui` and
+`mpz_lucnum_ui` take 3 to 8 times GMP's time (0.34 ms against 0.07 ms for `F₁₀₀₀₀₀`, 68 ms against
+25 ms for `F₁₀₀₀₀₀₀₀`), and `mpz_remove`, which removes the squares `f²`, `f⁴`, … of the factor first,
+15 to 30 times.

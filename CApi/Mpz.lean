@@ -208,6 +208,42 @@ for `e < 0`, or none when `m = 0` or `b` has no inverse.
 @[export lmpn_z_kronecker] public def kronecker (a b : @& MPN.Int) : Int32 :=
   (a.kronecker b).toInt32
 
+/-! ## Combinatorics (`MPN.Comb`, proved against the plain definitions on `Nat`) -/
+
+/-- `n!`, like `mpz_fac_ui`. -/
+@[export lmpn_z_fac] public def fac (n : UInt64) : MPN.Int := .nonneg (GNat.factorial n.toNat)
+
+/-- The `m`-multifactorial `n (n - m) (n - 2m) ⋯`, like `mpz_mfac_uiui` and `mpz_2fac_ui`. -/
+@[export lmpn_z_mfac] public def mfac (n m : UInt64) : MPN.Int := .nonneg (GNat.mfac n.toNat m.toNat)
+
+/-- The product of the primes up to `n`, like `mpz_primorial_ui`. -/
+@[export lmpn_z_primorial] public def primorial (n : UInt64) : MPN.Int :=
+  .nonneg (GNat.primorial n.toNat)
+
+/-- `x choose k`, for negative `x` too, like `mpz_bin_ui`. -/
+@[export lmpn_z_bin] public def bin (x : @& MPN.Int) (k : UInt64) : MPN.Int := x.choose k.toNat
+
+/-- `n choose k`, like `mpz_bin_uiui`. -/
+@[export lmpn_z_bin_uu] public def binUU (n k : UInt64) : MPN.Int :=
+  .nonneg (GNat.choose n.toNat k.toNat)
+
+/-- `(Fₙ, Fₙ₋₁)`, with `F₋₁ = 1`, like `mpz_fib2_ui`. -/
+@[export lmpn_z_fib2] public def fib2 (n : UInt64) : MPN.Int × MPN.Int :=
+  let p : MPN.Nat × MPN.Nat := GNat.fibPair n.toNat
+  (.nonneg p.1, .nonneg p.2)
+
+/-- `(Lₙ, Lₙ₋₁)`, with `L₋₁ = -1`, like `mpz_lucnum2_ui`. -/
+@[export lmpn_z_luc2] public def luc2 (n : UInt64) : MPN.Int × MPN.Int :=
+  if n = 0 then (2, -1) else
+  let p : MPN.Nat × MPN.Nat := GNat.lucasPair n.toNat
+  (.nonneg p.1, .nonneg p.2)
+
+/-- `(y, k)` with `x = y fᵏ` and `f ∤ y`, like `mpz_remove`; `(x, 0)` for `|f| ≤ 1`
+(`GInt.remove`). -/
+@[export lmpn_z_remove] public def remove (x f : @& MPN.Int) : MPN.Int × UInt64 :=
+  let r := x.remove f
+  (r.1, r.2.toUInt64)
+
 /-! ## Primes -/
 
 /-- `mpz_probab_prime_p` on `|a|`: `2` prime, `1` probably prime, `0` composite
