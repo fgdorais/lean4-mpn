@@ -854,6 +854,32 @@ section GcdExt
 variable [G : GcdLimbs A]
 
 /--
+`±m mod B`, the sign `-` when `neg`, for `0 < B`: without a division when `m < B`, as the
+cofactor of `gcdExt` is but at the end of Euclid's algorithm.
+-/
+@[expose, specialize] public def Internal.signedMod (neg : Bool) (m B : GNat A) : GInt A :=
+  if GNat.blt m B then bif neg then nonneg (GNat.sub B m) else nonneg m
+  else emod (ofSign neg m) (nonneg B)
+
+omit G in
+/-- `signedMod` differs from `±m` by a multiple of `B`. -/
+public theorem Internal.signedMod_cong (neg : Bool) (m B : GNat A) :
+    ∃ k : Int, (signedMod neg m B).toInt = (ofSign neg m).toInt + k * (B.toNat : Int) := by
+  unfold signedMod
+  split
+  · rename_i hlt
+    rw [GNat.blt_iff] at hlt
+    rw [toInt_ofSign]
+    cases neg
+    · exact ⟨0, by simp [signed, toInt_nonneg]⟩
+    · refine ⟨1, ?_⟩
+      simp only [Bool.cond_true, toInt_nonneg, GNat.toNat_sub, signed, ite_true]
+      lia
+  · refine ⟨-((ofSign neg m).toInt / (B.toNat : Int)), ?_⟩
+    rw [toInt_emod, toInt_nonneg, Int.emod_def]
+    grind
+
+/--
 `(g, s, t)` with `g = gcd(x, y)` and `s x + t y = g`, normalized like GMP's `mpz_gcdext`: `s` in
 `(-|y| / 2g, |y| / 2g]`, `-1` rather than `1` at the top when `|y| = 2g` and `x < 0`, and `t` from
 it; `(0, 0, 0)` for `x = y = 0`.
@@ -863,9 +889,8 @@ it; `(0, 0, 0)` for `x = y = 0`.
   let g := r.1
   if g.isZero then (g, nonneg g, nonneg g)
   else
-    let s₀ := ofSign (r.2.2 != x.isNeg) r.2.1
     let B : GInt A := nonneg (GNat.div y.natAbs g)
-    let s₁ := emod s₀ B
+    let s₁ := Internal.signedMod (r.2.2 != x.isNeg) r.2.1 (GNat.div y.natAbs g)
     let s₂ := add s₁ s₁
     let s := bif blt B s₂ || (!blt s₂ B && x.isNeg) then sub s₁ B else s₁
     (g, s, tdiv (sub (nonneg g) (mul s x)) y)
@@ -903,12 +928,8 @@ public theorem gcdExt_spec (x y : GInt A) :
       have hB : (nonneg (GNat.div y.natAbs g) : GInt A).toInt =
           ((y.toInt.natAbs / g.toNat : Nat) : Int) := by
         rw [toInt_nonneg, GNat.toNat_div, toNat_natAbs]
-      have h₁ : ∃ k : Int, (emod (ofSign (n != x.isNeg) m) (nonneg (GNat.div y.natAbs g))).toInt =
-          (ofSign (n != x.isNeg) m).toInt + k * ((y.toInt.natAbs / g.toNat : Nat) : Int) := by
-        refine ⟨-((ofSign (n != x.isNeg) m).toInt / ((y.toInt.natAbs / g.toNat : Nat) : Int)), ?_⟩
-        rw [toInt_emod, hB, Int.emod_def]
-        grind
-      obtain ⟨k, hk⟩ := h₁
+      obtain ⟨k, hk⟩ := Internal.signedMod_cong (n != x.isNeg) m (GNat.div y.natAbs g)
+      rw [GNat.toNat_div, toNat_natAbs] at hk
       dsimp only
       rw [Bool.cond_eq_ite]
       split

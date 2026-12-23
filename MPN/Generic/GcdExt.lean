@@ -269,11 +269,13 @@ public def extLoop (base : Nat → α → α → Mat2 α × α × α) (T : Nat)
   else
     let R := o.extReduce base T tail x y
     if _hr : o.le y R.2.2 then
-      -- No progress: one step of Euclid's algorithm.
+      -- No progress: one step of Euclid's algorithm. The second row of `M (q, 1; 1, 0)` is
+      -- `(r₁ q + r₂, r₁)`.
       let qr := o.divRem x y
-      let S := o.matStep qr.1
-      let r := o.rowMul r₁ r₂ S
-      extLoop base T tail y qr.2 r.1 r.2 (!neg)
+      extLoop base T tail y qr.2 (o.add (o.mul r₁ qr.1) r₂) r₁ (!neg)
+    else if o.le R.2.2 o.zero then
+      -- The last step: only the second entry of the new row is returned.
+      (R.2.1, o.add (o.mul r₁ R.1.m12) (o.mul r₂ R.1.m22), neg != R.1.neg)
     else
       let r := o.rowMul r₁ r₂ R.1
       extLoop base T tail R.2.1 R.2.2 r.1 r.2 (neg != R.1.neg)
@@ -296,6 +298,26 @@ private theorem fwd_euclid (x y : α) (hy : o.val y ≠ 0) :
     exact (Nat.div_add_mod _ _).symm
   · simp [matStep, val_one, val_zero]
 
+private theorem ExtInv.congr {a b x y r₁ r₂ r₁' r₂' : α} {neg : Bool}
+    (h : o.ExtInv a b x y r₁ r₂ neg) (h₁ : o.val r₁ = o.val r₁') (h₂ : o.val r₂ = o.val r₂') :
+    o.ExtInv a b x y r₁' r₂' neg := by
+  obtain ⟨M, hM, hF, e₁, e₂, hn⟩ := h
+  exact ⟨M, hM, hF, e₁.trans h₁, e₂.trans h₂, hn⟩
+
+/-- At `y = 0`, `x` is the gcd and `r₂` its cofactor. -/
+private theorem ExtInv.done {a b x y r₁ r₂ : α} {neg : Bool} (h : o.ExtInv a b x y r₁ r₂ neg)
+    (hy0 : o.val y = 0) :
+    o.val x = Nat.gcd (o.val a) (o.val b) ∧
+      ((o.val b : Int) ∣ (o.val x : Int) - (if neg then -1 else 1) * o.val r₂ * o.val a) := by
+  obtain ⟨M, hM, hF, h₁, h₂, hneg⟩ := h
+  obtain ⟨ha, hb⟩ := hF
+  rw [hy0, Nat.mul_zero, Nat.add_zero] at ha hb
+  unfold Unimodular at hM
+  rw [hneg] at hM
+  have h := gcdExt_of_mat _ _ _ _ _ _ _ neg ha hb hM
+  rw [h₂] at h
+  exact ⟨h.1, h.2⟩
+
 public theorem extLoop_spec (base : Nat → α → α → Mat2 α × α × α)
     (hbase : ∀ s a b, o.HgcdOK a b (base s a b)) (T : Nat) (tail : α → α → Mat2 α × α × α)
     (htail : ∀ a b, o.HgcdOK a b (tail a b)) (a b : α) :
@@ -309,16 +331,7 @@ public theorem extLoop_spec (base : Nat → α → α → Mat2 α × α × α)
     rw [extLoop]
     split
     · rename_i hy
-      have hy0 : o.val y = 0 := by
-        rw [o.le_iff, o.val_zero] at hy; lia
-      obtain ⟨M, hM, hF, h₁, h₂, hneg⟩ := h
-      obtain ⟨ha, hb⟩ := hF
-      rw [hy0, Nat.mul_zero, Nat.add_zero] at ha hb
-      unfold Unimodular at hM
-      rw [hneg] at hM
-      have h := gcdExt_of_mat _ _ _ _ _ _ _ neg ha hb hM
-      rw [h₂] at h
-      exact ⟨h.1, h.2⟩
+      exact ExtInv.done o h (by rw [o.le_iff, o.val_zero] at hy; lia)
     · rename_i hy
       have hy' : o.val y ≠ 0 := by
         intro h0; apply hy; rw [o.le_iff, o.val_zero]; lia
@@ -329,8 +342,16 @@ public theorem extLoop_spec (base : Nat → α → α → Mat2 α × α × α)
         · rw [(o.val_divRem x y hy').2, ← hn]; exact Nat.mod_lt _ (by lia)
         · have := o.extInv_step a b x y r₁ r₂ neg h _ (o.unimodular_matStep _) _ _
             (o.fwd_euclid x y hy')
-          simpa [matStep] using this
-      · rename_i hr
+          refine ExtInv.congr o (by simpa [matStep] using this) ?_ ?_
+          · simp [rowMul, o.val_add, o.val_mul, o.val_one, Nat.mul_comm]
+          · simp [rowMul, o.val_add, o.val_mul, o.val_one, o.val_zero]
+      split
+      · rename_i hr hz
+        obtain ⟨hM, hF⟩ := o.extReduce_ok base hbase T tail htail x y
+        have := o.extInv_step a b x y r₁ r₂ neg h _ hM _ _ hF
+        exact ExtInv.done o (ExtInv.congr o this rfl
+          (by simp [rowMul, o.val_add, o.val_mul])) (by rw [o.le_iff, o.val_zero] at hz; lia)
+      · rename_i hr hz
         obtain ⟨hM, hF⟩ := o.extReduce_ok base hbase T tail htail x y
         apply ih (o.val (o.extReduce base T tail x y).2.2) _ _ _ _ _ _ _ rfl
         · have : ¬ o.val y ≤ o.val (o.extReduce base T tail x y).2.2 := by
@@ -345,7 +366,17 @@ public theorem extLoop_spec (base : Nat → α → α → Mat2 α × α × α)
 @[specialize o base tail]
 public def gcdExt (base : Nat → α → α → Mat2 α × α × α) (T : Nat)
     (tail : α → α → Mat2 α × α × α) (a b : α) : α × α × Bool :=
-  o.extLoop base T tail a b o.zero o.one false
+  -- The first step of `extLoop`, whose second row `(0, 1)` makes the new one that of the step.
+  if o.le b o.zero then (a, o.one, false)
+  else
+    let R := o.extReduce base T tail a b
+    if o.le b R.2.2 then
+      let qr := o.divRem a b
+      o.extLoop base T tail b qr.2 o.one o.zero true
+    else if o.le R.2.2 o.zero then (R.2.1, R.1.m22, R.1.neg)
+    else
+      o.extLoop base T tail R.2.1 R.2.2 R.1.m21 R.1.m22 R.1.neg
+
 
 public theorem gcdExt_spec (base : Nat → α → α → Mat2 α × α × α)
     (hbase : ∀ s a b, o.HgcdOK a b (base s a b)) (T : Nat) (tail : α → α → Mat2 α × α × α)
@@ -353,9 +384,38 @@ public theorem gcdExt_spec (base : Nat → α → α → Mat2 α × α × α)
     o.val (o.gcdExt base T tail a b).1 = Nat.gcd (o.val a) (o.val b) ∧
       ((o.val b : Int) ∣ (o.val (o.gcdExt base T tail a b).1 : Int) -
         (if (o.gcdExt base T tail a b).2.2 then -1 else 1) *
-          o.val (o.gcdExt base T tail a b).2.1 * o.val a) :=
-  o.extLoop_spec base hbase T tail htail a b a b o.zero o.one false
+          o.val (o.gcdExt base T tail a b).2.1 * o.val a) := by
+  have h0 : o.ExtInv a b a b o.zero o.one false :=
     ⟨o.matId, o.unimodular_matId, o.fwd_matId a b, by simp [matId], by simp [matId], rfl⟩
+  unfold gcdExt
+  split
+  · rename_i hb
+    exact ExtInv.done o h0 (by rw [o.le_iff, o.val_zero] at hb; lia)
+  · rename_i hb
+    dsimp only
+    split
+    · rename_i hr
+      have hb' : o.val b ≠ 0 := by
+        intro h0; apply hb; rw [o.le_iff, o.val_zero]; lia
+      have := o.extInv_step a b a b o.zero o.one false h0 _ (o.unimodular_matStep _) _ _
+        (o.fwd_euclid a b hb')
+      refine o.extLoop_spec base hbase T tail htail a b b (o.divRem a b).2 o.one o.zero true ?_
+      refine ExtInv.congr o (by simpa [matStep] using this) ?_ ?_
+      · simp [rowMul, o.val_add, o.val_mul, o.val_zero, o.val_one]
+      · simp [rowMul, o.val_add, o.val_mul, o.val_zero, o.val_one]
+    · rename_i hr
+      obtain ⟨hM, hF⟩ := o.extReduce_ok base hbase T tail htail a b
+      have := o.extInv_step a b a b o.zero o.one false h0 _ hM _ _ hF
+      have h' : o.ExtInv a b (o.extReduce base T tail a b).2.1 (o.extReduce base T tail a b).2.2
+          (o.extReduce base T tail a b).1.m21 (o.extReduce base T tail a b).1.m22
+          (o.extReduce base T tail a b).1.neg := by
+        refine ExtInv.congr o (by simpa using this) ?_ ?_
+        · simp [rowMul, o.val_add, o.val_mul, o.val_zero, o.val_one]
+        · simp [rowMul, o.val_add, o.val_mul, o.val_zero, o.val_one]
+      split
+      · rename_i hz
+        exact ExtInv.done o h' (by rw [o.le_iff, o.val_zero] at hz; lia)
+      · exact o.extLoop_spec base hbase T tail htail a b _ _ _ _ _ h'
 
 end NatOps
 
