@@ -7,16 +7,13 @@ module
 public import MPN64.Generic.Ops64
 public import MPN.Generic.Sqrt
 public import MPN.WordSqrt
-public import MPN.SqrtW
-public import MPN64.Mul.ToomOps
+public import MPN.SqrtSmall
 
 /-!
 # Square root
 
 The base case of Zimmermann's Karatsuba square root (`Bridge.sqrtZ`, on `ops64`): the root of a
-double word, by Newton's iteration on words (`main`'s `sqrt2W`), with its remainder, and the root
-with its remainder of up to `config.sqrtBase` limbs in place, like GMP's `mpn_sqrtrem`
-(`main`'s `SqrtW.sqrtRemW`).
+double word, by Newton's iteration on words (`main`'s `sqrt2W`), with its remainder.
 -/
 
 open ScalarArray UInt64Array
@@ -140,20 +137,5 @@ public theorem sqrtBase_spec (N : UInt64Array) (hN : N.toNat < (2 ^ 64) ^ (2 * 1
   rw [← hv] at h₁ h₂
   simp only [sqrtBase]
   exact ⟨by rw [toNat_word, h₁], by rw [toNat_pair, h₂]⟩
-
-/-! ## In place -/
-
-/--
-`(⌊√a⌋, a - ⌊√a⌋²)` for `a` with a nonzero top limb, trimmed, in place on one working array like
-GMP's `mpn_sqrtrem` (`main`'s `SqrtW.sqrtRemW`).
--/
-public def sqrtRemIn (a : UInt64Array) : UInt64Array × UInt64Array :=
-  SqrtW.sqrtRemW UInt64Array div32RecipU div2RowsU a
-
-public theorem sqrtRemIn_spec (a : UInt64Array) :
-    (sqrtRemIn a).1.toNat = Nat.sqrt a.toNat ∧
-      (sqrtRemIn a).2.toNat = a.toNat - Nat.sqrt a.toNat * Nat.sqrt a.toNat := by
-  simp only [toNat_eq_valAt]
-  exact SqrtW.sqrtRemW_spec div32RecipU div2RowsU a
 
 end MPN.W64
