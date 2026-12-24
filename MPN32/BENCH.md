@@ -71,7 +71,7 @@ rather than the ratios.
 | `bgcd` | `MPN.Nat.gcd` | `n` and `n` limbs | Lehmer with word cofactors, Euclid on words |
 | `bshl`, `bshr` | `MPN.Nat` `<<<`, `>>>` 37 | `n` limbs | one pass in place |
 | `band`, `bor`, `bxor` | `MPN.Nat` `&&&`, `\|\|\|`, `^^^` | `n` and `n` limbs | one pass into fresh zeros (`WordArray.bitW`) |
-| `bsqrt` | `MPN.Nat.sqrt` | `2n` limbs | in place (`main`'s `SqrtW.sqrtRemW`, GMP's `mpn_dc_sqrtrem`) for roots of up to `sqrtBase = 256` limbs; Zimmermann above |
+| `bsqrt` | `MPN.Nat.sqrt` | `2n` limbs | Newton's iteration for roots of up to `sqrtBase = 1` limb; Zimmermann above |
 | `btostr` | `toString` | `n` limbs | chunks of 9 digits, `divRem1` by `10⁹` |
 | `bofstr` | `MPN.Nat.ofString?` | the digits of `n` limbs | a fold over the characters, 9 digits per chunk |
 | `btonat` | `MPN.Nat.toNat` | `n` limbs | by halves, joined with shifts; `Nat` column: `x + 1` |

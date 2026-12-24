@@ -104,11 +104,7 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   hardware divider: always, like GMP's `mpn_divrem_1`. -/
   div1Unnorm : Nat := 0
   sqrtZimmermann := 1
-  /--
-  The size of the root, in limbs, at or below which Zimmermann's recursion finishes in place, like
-  GMP's `mpn_dc_sqrtrem` (`main`'s `SqrtW.sqrtRemW`), whose division and square are schoolbook.
-  -/
-  sqrtBase := 256
+  sqrtBase := 1
   /-- The size of the smaller number from which the greatest common divisor uses half-gcd. -/
   gcdHalf : Nat := 1536
   /-- The size from which decimal strings are written by divide and conquer. -/

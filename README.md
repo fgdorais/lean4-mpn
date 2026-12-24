@@ -93,8 +93,13 @@ widths build in one environment, and the tests (`lake test`) check both. The bra
 ## Using it
 
 The package needs Lean and lean4-scalar-arrays, and lean4-random for its Mersenne Twister,
-which only the C API's random numbers (`CApi/`) import. The `main` branch follows the newest
-Lean release, including release candidates, as lean4-scalar-arrays does; each release names its
+which only the C API's random numbers (`CApi/`) import. It is a half-cell of the
+[Batteries Cell Network](https://github.com/leanprover-community/batteries-cell-template): it
+follows the toolchains of [Batteries](https://github.com/leanprover-community/batteries) and can
+be safely imported together with Batteries and the cells, but it doesn't require Batteries. The
+`main` branch follows the toolchain of Batteries `main`, and requires the `main` branches of
+lean4-scalar-arrays and lean4-random; the `nightly-testing` branch follows the Lean nightly on
+which Batteries builds, and requires their `nightly-testing` branches. Each release names its
 toolchain in `lean-toolchain`. Releases are tagged `vX.Y.Z`. Add one to your `lakefile.toml`, or
 `main` for the latest changes:
 
@@ -173,7 +178,9 @@ primes from a sieve of Eratosthenes) and by doubling the index; and `GInt.remove
 
 [CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++
 programs GMP's `mpz` and `mpq` interfaces over `MPN.Int` and `MPN.Rat`. Code written for GMP
-compiles unchanged against its `gmp.h` and links against it instead of `-lgmp`; `scripts/test_capi.sh` checks it against GMP.
+compiles unchanged against its `gmp.h` and links against it instead of `-lgmp`, and its
+header-only `gmpxx.h` gives GMP's C++ classes `mpz_class`, `mpq_class` and `gmp_randclass`;
+`scripts/test_capi.sh` checks both against GMP.
 
 ## Stability
 
@@ -214,7 +221,7 @@ by this promise:
 | `MPN.Comb` | factorials, multifactorials, primorials, binomial coefficients, Fibonacci and Lucas numbers, and the removal of a factor, with their proofs |
 | `MPN.Root` | `k`-th roots on `GNat` and `GInt` by Newton's iteration at growing precision, and perfect powers, with their proofs |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
-| `MPN.SqrtW` | the square root with its remainder in place on one working array, like GMP's `mpn_sqrtrem` and `mpn_dc_sqrtrem`, over `WordArray` and `ToomBase`, with its proof |
+| `MPN.SqrtSmall` | the square root with its remainder of one to four limbs on words only, over `WordArray`, with its proof |
 | `MPN.Generic.HGCD` | half-gcd over `NatOps` (Schönhage, Möller), with the instance's base case |
 | `MPN.Generic.Radix` | decimal strings by divide and conquer over `NatOps` |
 | `MPN.Trim` | trimming (`trimTo k`, `isTrimmedTo k`), the limbs of a `Nat` by halves (`ofNatW`, `ofNatLen`), and comparison of windows and arrays (`ltWin`, `ltA`) on any `WordArray`, with `valAt` as their specification |

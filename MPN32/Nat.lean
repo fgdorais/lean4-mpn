@@ -23,7 +23,6 @@ public import MPN.Natural
 public import MPN.Bridge
 public import MPN.Redc
 public import MPN.WordSqrt
-public import MPN.SqrtW
 import Std.Data.String.ToNat
 import all Init.Data.Repr
 
@@ -756,22 +755,24 @@ private theorem sqrtTwo_spec (N : UInt32Array) (h2 : N.size ≤ 2) :
   exact ⟨rfl, rfl⟩
 
 /--
-`(⌊√N⌋, N - ⌊√N⌋²)`, the base of Zimmermann's step: in place on one working array, like GMP's
-`mpn_sqrtrem` (`main`'s `SqrtW.sqrtRemW`).
+`(⌊√N⌋, N - ⌊√N⌋²)`, the base of Zimmermann's step: by `sqrtTwo` for two limbs, and by Newton's
+iteration (`Bridge.newtonBase`) above.
 -/
 public def sqrtBase (N : UInt32Array) : UInt32Array × UInt32Array :=
-  SqrtW.sqrtRemW UInt32Array div32RecipU div2RowsU N
+  bridge32.newtonBase sqrtTwo (fun N => N.size ≤ 2) N
 
 private theorem sqrtBase_spec (N : UInt32Array) :
     MPN.W32.toNat (sqrtBase N).1 = _root_.Nat.sqrt (MPN.W32.toNat N) ∧
       MPN.W32.toNat (sqrtBase N).2 =
         MPN.W32.toNat N - _root_.Nat.sqrt (MPN.W32.toNat N) * _root_.Nat.sqrt (MPN.W32.toNat N) := by
-  simp only [toNat_array_eq_valAt, UInt32Array.valAt]
-  exact SqrtW.sqrtRemW_spec div32RecipU div2RowsU N
+  have h := bridge32.newtonBase_spec sqrtTwo (fun N => N.size ≤ 2) (fun N h => by
+    simp only [bridge32_o, ops32_val]; exact sqrtTwo_spec N (by simpa using h)) N
+  simp only [bridge32_o, ops32_val] at h
+  exact h
 
 /--
-`⌊√x⌋` by Zimmermann's recursion over `bridge32` (`Bridge.sqrtZ`), in place for roots of up to
-`T` limbs (`sqrtBase`).
+`⌊√x⌋` by Zimmermann's recursion over `bridge32` (`Bridge.sqrtZ`), with Newton's iteration for
+roots of up to `T` limbs.
 -/
 public def sqrtZimmermann (T : Nat) (x : MPN.W32.Nat) : MPN.W32.Nat := bridge32.sqrtZ sqrtBase T x
 
@@ -783,7 +784,7 @@ private theorem toNat_sqrtZimmermann (T : Nat) (x : MPN.W32.Nat) (hx : x.toNat �
 /--
 `⌊√n⌋`: on a word by `main`'s `WordArray.sqrt2W` on its two 32-bit halves, by Newton's iteration
 (`sqrtNewton`) for roots below `Z` limbs, and from there by Zimmermann's recursion
-(`sqrtZimmermann`), in place for roots of up to `T` limbs.
+(`sqrtZimmermann`), with Newton's iteration for roots of up to `T` limbs.
 -/
 public def sqrtWith (Z T : Nat) (n : MPN.W32.Nat) : MPN.W32.Nat :=
   match n with

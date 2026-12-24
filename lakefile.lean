@@ -153,12 +153,12 @@ package «lean4-mpn» where
   testDriver := "MPNTest"
 
 require «lean4-scalar-arrays» from git
-  "https://github.com/fgdorais/lean4-scalar-arrays" @ "v2.0.0"
+  "https://github.com/fgdorais/lean4-scalar-arrays" @ "main"
 
 -- Only for its Mersenne Twister (`Random.MersenneTwister.MT19937`), which the random numbers of the
 -- C API (`CApi/Random.lean`) use; no other module of lean4-mpn imports it.
 require «lean4-random» from git
-  "https://github.com/fgdorais/lean4-random" @ "c3931d14105bcf97fe0b54b4b8289ee91c576a2f"
+  "https://github.com/fgdorais/lean4-random" @ "main"
 
 -- Loops aligned to 32 bytes in the shared code and on 32-bit limbs: at 64, the loops unrolled
 -- twice of `sub` and `mul1` (about 72 bytes) put most of their instructions in one 64-byte window

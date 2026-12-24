@@ -138,6 +138,17 @@ __attribute__((constructor)) static void lmpn_auto_init(void) {
 
 const char *const gmp_version = "6.3.0";   /* the GMP version whose interface lmpn follows */
 const int mp_bits_per_limb = 64;
+
+static void *lmpn_alloc(size_t n) { return malloc(n); }
+static void *lmpn_realloc(void *p, size_t old, size_t n) { (void)old; return realloc(p, n); }
+static void lmpn_free(void *p, size_t n) { (void)n; free(p); }
+
+void mp_get_memory_functions(void *(**a)(size_t), void *(**r)(void *, size_t, size_t),
+                             void (**f)(void *, size_t)) {
+  if (a) *a = lmpn_alloc;
+  if (r) *r = lmpn_realloc;
+  if (f) *f = lmpn_free;
+}
 int gmp_errno = 0;
 
 /* ## Helpers */
