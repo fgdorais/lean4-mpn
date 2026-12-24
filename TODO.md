@@ -156,3 +156,15 @@ Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
     carry chain;
   - a join point whose branches return a word boxes it, an allocation per step in a loop
     (`ltWin`'s limb on 32-bit limbs, the pairs of `div32Step`).
+
+## C API
+
+- [ ] **`gmp_scanf` and its family** (possible, not planned): C glue only, with nothing to prove.
+  It would have to follow the whole of `scanf`'s format syntax, including how many characters a
+  directive consumes, what it pushes back, and what a partial match returns, either in our own
+  parser or by splitting each format between it and the system's `scanf`. Worth doing only if a
+  program needs it; `mpz_inp_str` covers the simple cases.
+- [ ] **Positional arguments in `gmp_printf`** (`%2$d`; possible, not planned): C glue only.
+  `CApi/c/printf.c` returns -1 on them now. They need a first pass over the format to learn every
+  argument's type, then a `va_list` read in order, and each directive sent to `snprintf` without
+  its position. Worth doing only if a program needs it.
