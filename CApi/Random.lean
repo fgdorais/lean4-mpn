@@ -53,7 +53,7 @@ public instance : Inhabited Gen := ⟨.mt (MT19937.init 5489)⟩
 /-- The reference `init_by_array` of MT19937, from the words `key` (not empty). -/
 def initByArray (key : Array UInt32) : MT :=
   let n := 624
-  let mt0 := (MT19937.init 19650218).data.toArray
+  let mt0 := (MT19937.init 19650218).toVector.toArray
   let mix (mt : Array UInt32) (i : _root_.Nat) (mult : UInt32) : UInt32 :=
     let p := mt[i - 1]!
     mt[i]! ^^^ (p ^^^ (p >>> 30)) * mult
@@ -81,7 +81,7 @@ def initByArray (key : Array UInt32) : MT :=
         mt := mt.set! 0 mt[n - 1]!
         i := 1
     return mt.set! 0 0x80000000
-  if h : mt.size = 624 then ⟨⟨mt, h⟩, 0⟩ else MT19937.init 5489
+  if h : mt.size = 624 then MT19937.ofVector ⟨mt, h⟩ 0 else MT19937.init 5489
 
 /-- The 32-bit words of `x`, least significant first, one at least. -/
 def words32 (x : MPN.Nat) : Array UInt32 := Id.run do
