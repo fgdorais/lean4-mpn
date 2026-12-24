@@ -66,3 +66,18 @@ public import MPN.WordOps
 public import MPN.Shift
 public import MPN.Bitwise
 public import MPN.Trim
+
+/-!
+# MPN
+
+The part of the library that does not depend on the width of a limb: the classes of limb arrays
+(`LimbArray`, `WordArray`, `NatOps`, …) and their generic kernels; the Karatsuba, Toom, FFT and
+number-theoretic transform products; division, square roots, greatest common divisors, modular
+powers and radix conversion over `NatOps`; and the numbers themselves, `GNat`, `GInt` and `GRat`,
+with primality tests, roots and combinatorial functions. Every operation is proved correct
+against `Nat`, `Int` or `Rat`.
+
+`MPN64` (namespace `MPN.W64`) instantiates it on 64-bit limbs, and `MPN.Default` makes those the
+default `MPN.Nat`, `MPN.Int` and `MPN.Rat`; `MPN32` (namespace `MPN.W32`) is the legacy 32-bit
+version.
+-/

@@ -29,7 +29,7 @@ extern "C" {
 #define GMP_LIMB_BITS 64
 #define GMP_NAIL_BITS 0
 #define GMP_NUMB_BITS 64
-#define LMPN_VERSION "0.1.0"
+#define LMPN_VERSION "1.2.0"
 
 /* "6.3.0", the GMP version whose interface lmpn follows (LMPN_VERSION is lmpn's own), and 64. */
 extern const char *const gmp_version;
@@ -48,6 +48,9 @@ extern int gmp_errno;
 typedef unsigned long mp_limb_t;   /* 64 bits on the LP64 platforms that are supported */
 typedef long mp_size_t;
 typedef long mp_exp_t;
+#define GMP_NUMB_MASK ((~(mp_limb_t)0) >> GMP_NAIL_BITS)
+#define GMP_NAIL_MASK (~GMP_NUMB_MASK)
+#define GMP_NUMB_MAX GMP_NUMB_MASK
 typedef unsigned long mp_bitcnt_t;
 
 typedef struct { void *_lmpn_obj; } __mpz_struct;   /* an MPN.Int, owned */
