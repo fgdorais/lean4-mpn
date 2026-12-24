@@ -123,8 +123,24 @@ operands start from it. When the numerator or the denominator changed through `m
 an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
 result anyway.
 
-Not yet: `mpz_millerrabin`, `gmp_scanf`, positional arguments (`%2$d`) in `gmp_printf`, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
-runs in constant time.
+Not yet: nails.
+
+Possible but not planned, as C glue only with nothing to prove:
+
+- The `gmp_scanf` family (`gmp_scanf`, `gmp_vscanf`, `gmp_fscanf`, `gmp_vfscanf`, `gmp_sscanf`,
+  `gmp_vsscanf`), which would have to follow the whole of `scanf`'s format syntax. Meanwhile, use
+  `mpz_inp_str`, or read a string and call `mpz_set_str`.
+- Positional arguments (`%2$d`) in `gmp_printf` and its family, which now return -1 on them.
+  They need a first pass over the format to learn every argument's type before reading any.
+
+`mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation runs in constant
+time.
+
+Also left out on purpose:
+
+- `gmp_obstack_printf` and `gmp_obstack_vprintf`: obstacks are a glibc feature that macOS does not
+  have. Use `gmp_asprintf`.
+- `mpz_millerrabin`: it is internal to GMP; `mpz_probab_prime_p` is the public function.
 
 Direct limb access (`mpz_limbs_read`, `mpz_limbs_write`, `mpz_limbs_modify`, `mpz_limbs_finish`,
 `mpz_roinit_n` and `MPZ_ROINIT_N`) is also left out on purpose. Lean values are shared, not
