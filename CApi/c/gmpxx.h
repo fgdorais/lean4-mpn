@@ -65,42 +65,42 @@ inline std::string take(char *s) {
 /* mpz_class                                                                                */
 
 class mpz_class {
-  mpz_t mp;
+  mpz_t v_;
 
   template <class T> void set_builtin(T v) {
-    if (std::is_floating_point<T>::value) mpz_set_d(mp, (double)v);
-    else if (std::is_signed<T>::value) mpz_set_si(mp, (long)v);
-    else mpz_set_ui(mp, (unsigned long)v);
+    if (std::is_floating_point<T>::value) mpz_set_d(v_, (double)v);
+    else if (std::is_signed<T>::value) mpz_set_si(v_, (long)v);
+    else mpz_set_ui(v_, (unsigned long)v);
   }
 
 public:
-  mpz_class() { mpz_init(mp); }
-  mpz_class(const mpz_class &a) { mpz_init_set(mp, a.mp); }
+  mpz_class() { mpz_init(v_); }
+  mpz_class(const mpz_class &a) { mpz_init_set(v_, a.v_); }
   mpz_class(mpz_class &&a) noexcept {
-    mpz_init(mp);
-    mpz_swap(mp, a.mp);
+    mpz_init(v_);
+    mpz_swap(v_, a.v_);
   }
   template <class T, LMPN_IF_BUILTIN(T)> mpz_class(T v) {
-    mpz_init(mp);
+    mpz_init(v_);
     set_builtin(v);
   }
-  explicit mpz_class(mpz_srcptr z) { mpz_init_set(mp, z); }
+  explicit mpz_class(mpz_srcptr z) { mpz_init_set(v_, z); }
   explicit mpz_class(const mpq_class &q);
   explicit mpz_class(const char *s, int base = 0) {
-    if (mpz_init_set_str(mp, s, base) != 0) {
-      mpz_clear(mp);
+    if (mpz_init_set_str(v_, s, base) != 0) {
+      mpz_clear(v_);
       lmpn_detail::invalid("mpz_set_str");
     }
   }
   explicit mpz_class(const std::string &s, int base = 0) : mpz_class(s.c_str(), base) {}
-  ~mpz_class() { mpz_clear(mp); }
+  ~mpz_class() { mpz_clear(v_); }
 
   mpz_class &operator=(const mpz_class &a) {
-    mpz_set(mp, a.mp);
+    mpz_set(v_, a.v_);
     return *this;
   }
   mpz_class &operator=(mpz_class &&a) noexcept {
-    mpz_swap(mp, a.mp);
+    mpz_swap(v_, a.v_);
     return *this;
   }
   template <class T, LMPN_IF_BUILTIN(T)> mpz_class &operator=(T v) {
@@ -108,29 +108,29 @@ public:
     return *this;
   }
   mpz_class &operator=(const char *s) {
-    if (mpz_set_str(mp, s, 0) != 0) lmpn_detail::invalid("mpz_set_str");
+    if (mpz_set_str(v_, s, 0) != 0) lmpn_detail::invalid("mpz_set_str");
     return *this;
   }
   mpz_class &operator=(const std::string &s) { return *this = s.c_str(); }
 
-  mpz_ptr get_mpz_t() { return mp; }
-  mpz_srcptr get_mpz_t() const { return mp; }
+  mpz_ptr get_mpz_t() { return v_; }
+  mpz_srcptr get_mpz_t() const { return v_; }
 
-  int set_str(const char *s, int base) { return mpz_set_str(mp, s, base); }
-  int set_str(const std::string &s, int base) { return mpz_set_str(mp, s.c_str(), base); }
+  int set_str(const char *s, int base) { return mpz_set_str(v_, s, base); }
+  int set_str(const std::string &s, int base) { return mpz_set_str(v_, s.c_str(), base); }
   std::string get_str(int base = 10) const {
-    return lmpn_detail::take(mpz_get_str(NULL, base, mp));
+    return lmpn_detail::take(mpz_get_str(NULL, base, v_));
   }
-  long get_si() const { return mpz_get_si(mp); }
-  unsigned long get_ui() const { return mpz_get_ui(mp); }
-  double get_d() const { return mpz_get_d(mp); }
-  bool fits_sint_p() const { return mpz_fits_sint_p(mp); }
-  bool fits_uint_p() const { return mpz_fits_uint_p(mp); }
-  bool fits_sshort_p() const { return mpz_fits_sshort_p(mp); }
-  bool fits_ushort_p() const { return mpz_fits_ushort_p(mp); }
-  bool fits_slong_p() const { return mpz_fits_slong_p(mp); }
-  bool fits_ulong_p() const { return mpz_fits_ulong_p(mp); }
-  void swap(mpz_class &a) noexcept { mpz_swap(mp, a.mp); }
+  long get_si() const { return mpz_get_si(v_); }
+  unsigned long get_ui() const { return mpz_get_ui(v_); }
+  double get_d() const { return mpz_get_d(v_); }
+  bool fits_sint_p() const { return mpz_fits_sint_p(v_); }
+  bool fits_uint_p() const { return mpz_fits_uint_p(v_); }
+  bool fits_sshort_p() const { return mpz_fits_sshort_p(v_); }
+  bool fits_ushort_p() const { return mpz_fits_ushort_p(v_); }
+  bool fits_slong_p() const { return mpz_fits_slong_p(v_); }
+  bool fits_ulong_p() const { return mpz_fits_ulong_p(v_); }
+  void swap(mpz_class &a) noexcept { mpz_swap(v_, a.v_); }
 
   /* Compound assignments, by the binary operators below. */
   template <class U> mpz_class &operator+=(const U &b);
@@ -142,19 +142,19 @@ public:
   template <class U> mpz_class &operator|=(const U &b);
   template <class U> mpz_class &operator^=(const U &b);
   mpz_class &operator<<=(mp_bitcnt_t n) {
-    mpz_mul_2exp(mp, mp, n);
+    mpz_mul_2exp(v_, v_, n);
     return *this;
   }
   mpz_class &operator>>=(mp_bitcnt_t n) {
-    mpz_fdiv_q_2exp(mp, mp, n);
+    mpz_fdiv_q_2exp(v_, v_, n);
     return *this;
   }
   mpz_class &operator++() {
-    mpz_add_ui(mp, mp, 1);
+    mpz_add_ui(v_, v_, 1);
     return *this;
   }
   mpz_class &operator--() {
-    mpz_sub_ui(mp, mp, 1);
+    mpz_sub_ui(v_, v_, 1);
     return *this;
   }
   mpz_class operator++(int) {
@@ -392,31 +392,31 @@ template <class T> inline mpz_class mpz_class::fibonacci(const T &n) { return ::
 /* mpq_class                                                                                */
 
 class mpq_class {
-  mpq_t mp;
+  mpq_t v_;
 
   template <class T> void set_builtin(T v) {
-    if (std::is_floating_point<T>::value) mpq_set_d(mp, (double)v);
-    else if (std::is_signed<T>::value) mpq_set_si(mp, (long)v, 1);
-    else mpq_set_ui(mp, (unsigned long)v, 1);
+    if (std::is_floating_point<T>::value) mpq_set_d(v_, (double)v);
+    else if (std::is_signed<T>::value) mpq_set_si(v_, (long)v, 1);
+    else mpq_set_ui(v_, (unsigned long)v, 1);
   }
   template <class T> static mpz_class as_z(const T &v) { return mpz_class(v); }
 
 public:
-  mpq_class() { mpq_init(mp); }
+  mpq_class() { mpq_init(v_); }
   mpq_class(const mpq_class &a) {
-    mpq_init(mp);
-    mpq_set(mp, a.mp);
+    mpq_init(v_);
+    mpq_set(v_, a.v_);
   }
   mpq_class(mpq_class &&a) noexcept {
-    mpq_init(mp);
-    mpq_swap(mp, a.mp);
+    mpq_init(v_);
+    mpq_swap(v_, a.v_);
   }
   mpq_class(const mpz_class &a) {
-    mpq_init(mp);
-    mpq_set_z(mp, a.get_mpz_t());
+    mpq_init(v_);
+    mpq_set_z(v_, a.get_mpz_t());
   }
   template <class T, LMPN_IF_BUILTIN(T)> mpq_class(T v) {
-    mpq_init(mp);
+    mpq_init(v_);
     set_builtin(v);
   }
   /* num/den as given: call canonicalize() unless they are in lowest terms with den > 0. */
@@ -427,34 +427,34 @@ public:
                                          std::is_same<D, mpz_class>::value),
                                     int>::type = 0>
   mpq_class(const N &num, const D &den) {
-    mpq_init(mp);
-    mpz_set(mpq_numref(mp), as_z(num).get_mpz_t());
-    mpz_set(mpq_denref(mp), as_z(den).get_mpz_t());
+    mpq_init(v_);
+    mpz_set(mpq_numref(v_), as_z(num).get_mpz_t());
+    mpz_set(mpq_denref(v_), as_z(den).get_mpz_t());
   }
   explicit mpq_class(mpq_srcptr q) {
-    mpq_init(mp);
-    mpq_set(mp, q);
+    mpq_init(v_);
+    mpq_set(v_, q);
   }
   explicit mpq_class(const char *s, int base = 0) {
-    mpq_init(mp);
-    if (mpq_set_str(mp, s, base) != 0) {
-      mpq_clear(mp);
+    mpq_init(v_);
+    if (mpq_set_str(v_, s, base) != 0) {
+      mpq_clear(v_);
       lmpn_detail::invalid("mpq_set_str");
     }
   }
   explicit mpq_class(const std::string &s, int base = 0) : mpq_class(s.c_str(), base) {}
-  ~mpq_class() { mpq_clear(mp); }
+  ~mpq_class() { mpq_clear(v_); }
 
   mpq_class &operator=(const mpq_class &a) {
-    mpq_set(mp, a.mp);
+    mpq_set(v_, a.v_);
     return *this;
   }
   mpq_class &operator=(mpq_class &&a) noexcept {
-    mpq_swap(mp, a.mp);
+    mpq_swap(v_, a.v_);
     return *this;
   }
   mpq_class &operator=(const mpz_class &a) {
-    mpq_set_z(mp, a.get_mpz_t());
+    mpq_set_z(v_, a.get_mpz_t());
     return *this;
   }
   template <class T, LMPN_IF_BUILTIN(T)> mpq_class &operator=(T v) {
@@ -462,42 +462,42 @@ public:
     return *this;
   }
   mpq_class &operator=(const char *s) {
-    if (mpq_set_str(mp, s, 0) != 0) lmpn_detail::invalid("mpq_set_str");
+    if (mpq_set_str(v_, s, 0) != 0) lmpn_detail::invalid("mpq_set_str");
     return *this;
   }
   mpq_class &operator=(const std::string &s) { return *this = s.c_str(); }
 
-  mpq_ptr get_mpq_t() { return mp; }
-  mpq_srcptr get_mpq_t() const { return mp; }
+  mpq_ptr get_mpq_t() { return v_; }
+  mpq_srcptr get_mpq_t() const { return v_; }
   /* The numerator and denominator themselves, as in GMP: changing them changes the number. */
-  mpz_class &get_num() { return reinterpret_cast<mpz_class &>(*mpq_numref(mp)); }
-  const mpz_class &get_num() const { return reinterpret_cast<const mpz_class &>(*mpq_numref(mp)); }
-  mpz_class &get_den() { return reinterpret_cast<mpz_class &>(*mpq_denref(mp)); }
-  const mpz_class &get_den() const { return reinterpret_cast<const mpz_class &>(*mpq_denref(mp)); }
-  mpz_ptr get_num_mpz_t() { return mpq_numref(mp); }
-  mpz_srcptr get_num_mpz_t() const { return mpq_numref(mp); }
-  mpz_ptr get_den_mpz_t() { return mpq_denref(mp); }
-  mpz_srcptr get_den_mpz_t() const { return mpq_denref(mp); }
+  mpz_class &get_num() { return reinterpret_cast<mpz_class &>(*mpq_numref(v_)); }
+  const mpz_class &get_num() const { return reinterpret_cast<const mpz_class &>(*mpq_numref(v_)); }
+  mpz_class &get_den() { return reinterpret_cast<mpz_class &>(*mpq_denref(v_)); }
+  const mpz_class &get_den() const { return reinterpret_cast<const mpz_class &>(*mpq_denref(v_)); }
+  mpz_ptr get_num_mpz_t() { return mpq_numref(v_); }
+  mpz_srcptr get_num_mpz_t() const { return mpq_numref(v_); }
+  mpz_ptr get_den_mpz_t() { return mpq_denref(v_); }
+  mpz_srcptr get_den_mpz_t() const { return mpq_denref(v_); }
 
-  void canonicalize() { mpq_canonicalize(mp); }
-  int set_str(const char *s, int base) { return mpq_set_str(mp, s, base); }
-  int set_str(const std::string &s, int base) { return mpq_set_str(mp, s.c_str(), base); }
+  void canonicalize() { mpq_canonicalize(v_); }
+  int set_str(const char *s, int base) { return mpq_set_str(v_, s, base); }
+  int set_str(const std::string &s, int base) { return mpq_set_str(v_, s.c_str(), base); }
   std::string get_str(int base = 10) const {
-    return lmpn_detail::take(mpq_get_str(NULL, base, mp));
+    return lmpn_detail::take(mpq_get_str(NULL, base, v_));
   }
-  double get_d() const { return mpq_get_d(mp); }
-  void swap(mpq_class &a) noexcept { mpq_swap(mp, a.mp); }
+  double get_d() const { return mpq_get_d(v_); }
+  void swap(mpq_class &a) noexcept { mpq_swap(v_, a.v_); }
 
   template <class U> mpq_class &operator+=(const U &b);
   template <class U> mpq_class &operator-=(const U &b);
   template <class U> mpq_class &operator*=(const U &b);
   template <class U> mpq_class &operator/=(const U &b);
   mpq_class &operator<<=(mp_bitcnt_t n) {
-    mpq_mul_2exp(mp, mp, n);
+    mpq_mul_2exp(v_, v_, n);
     return *this;
   }
   mpq_class &operator>>=(mp_bitcnt_t n) {
-    mpq_div_2exp(mp, mp, n);
+    mpq_div_2exp(v_, v_, n);
     return *this;
   }
   mpq_class &operator++() { return *this += 1; }
@@ -515,8 +515,8 @@ public:
 };
 
 inline mpz_class::mpz_class(const mpq_class &q) {
-  mpz_init(mp);
-  mpz_set_q(mp, q.get_mpq_t());
+  mpz_init(v_);
+  mpz_set_q(v_, q.get_mpq_t());
 }
 
 /* Binary operators of mpq_class: an mpz_class or a built-in number (a double exactly) is first
@@ -815,6 +815,30 @@ public:
 inline mpz_class operator"" _mpz(const char *s) { return mpz_class(s); }
 inline mpq_class operator"" _mpq(const char *s) { return mpq_class(mpz_class(s)); }
 
+namespace lmpn_detail {
+/* std::numeric_limits of an exact, signed type without bounds (mpz_class, mpq_class). */
+template <class T, bool Integer> struct unbounded_limits {
+  static constexpr bool is_specialized = true, is_signed = true, is_exact = true;
+  static constexpr bool is_integer = Integer;
+  static constexpr bool is_bounded = false, is_modulo = false, is_iec559 = false;
+  static constexpr bool has_infinity = false, has_quiet_NaN = false, has_signaling_NaN = false;
+  static constexpr bool has_denorm_loss = false, traps = false, tinyness_before = false;
+  static constexpr std::float_denorm_style has_denorm = std::denorm_absent;
+  static constexpr std::float_round_style round_style = std::round_toward_zero;
+  static constexpr int radix = 2, digits = 0, digits10 = 0, max_digits10 = 0;
+  static constexpr int min_exponent = 0, min_exponent10 = 0, max_exponent = 0, max_exponent10 = 0;
+  static T min() { return T(); }
+  static T max() { return T(); }
+  static T lowest() { return T(); }
+  static T epsilon() { return T(); }
+  static T round_error() { return T(); }
+  static T infinity() { return T(); }
+  static T quiet_NaN() { return T(); }
+  static T signaling_NaN() { return T(); }
+  static T denorm_min() { return T(); }
+};
+}  // namespace lmpn_detail
+
 namespace std {
 template <> inline void swap<mpz_class>(mpz_class &a, mpz_class &b) noexcept { a.swap(b); }
 template <> inline void swap<mpq_class>(mpq_class &a, mpq_class &b) noexcept { a.swap(b); }
@@ -834,77 +858,9 @@ template <> struct hash<mpq_class> {
   }
 };
 
-template <> class numeric_limits<mpz_class> {
-public:
-  static const bool is_specialized = true;
-  static mpz_class min() { return mpz_class(); }
-  static mpz_class max() { return mpz_class(); }
-  static mpz_class lowest() { return mpz_class(); }
-  static const int digits = 0;
-  static const int digits10 = 0;
-  static const int max_digits10 = 0;
-  static const bool is_signed = true;
-  static const bool is_integer = true;
-  static const bool is_exact = true;
-  static const int radix = 2;
-  static mpz_class epsilon() { return mpz_class(); }
-  static mpz_class round_error() { return mpz_class(); }
-  static const int min_exponent = 0;
-  static const int min_exponent10 = 0;
-  static const int max_exponent = 0;
-  static const int max_exponent10 = 0;
-  static const bool has_infinity = false;
-  static const bool has_quiet_NaN = false;
-  static const bool has_signaling_NaN = false;
-  static const float_denorm_style has_denorm = denorm_absent;
-  static const bool has_denorm_loss = false;
-  static mpz_class infinity() { return mpz_class(); }
-  static mpz_class quiet_NaN() { return mpz_class(); }
-  static mpz_class signaling_NaN() { return mpz_class(); }
-  static mpz_class denorm_min() { return mpz_class(); }
-  static const bool is_iec559 = false;
-  static const bool is_bounded = false;
-  static const bool is_modulo = false;
-  static const bool traps = false;
-  static const bool tinyness_before = false;
-  static const float_round_style round_style = round_toward_zero;
-};
-
-template <> class numeric_limits<mpq_class> {
-public:
-  static const bool is_specialized = true;
-  static mpq_class min() { return mpq_class(); }
-  static mpq_class max() { return mpq_class(); }
-  static mpq_class lowest() { return mpq_class(); }
-  static const int digits = 0;
-  static const int digits10 = 0;
-  static const int max_digits10 = 0;
-  static const bool is_signed = true;
-  static const bool is_integer = false;
-  static const bool is_exact = true;
-  static const int radix = 2;
-  static mpq_class epsilon() { return mpq_class(); }
-  static mpq_class round_error() { return mpq_class(); }
-  static const int min_exponent = 0;
-  static const int min_exponent10 = 0;
-  static const int max_exponent = 0;
-  static const int max_exponent10 = 0;
-  static const bool has_infinity = false;
-  static const bool has_quiet_NaN = false;
-  static const bool has_signaling_NaN = false;
-  static const float_denorm_style has_denorm = denorm_absent;
-  static const bool has_denorm_loss = false;
-  static mpq_class infinity() { return mpq_class(); }
-  static mpq_class quiet_NaN() { return mpq_class(); }
-  static mpq_class signaling_NaN() { return mpq_class(); }
-  static mpq_class denorm_min() { return mpq_class(); }
-  static const bool is_iec559 = false;
-  static const bool is_bounded = false;
-  static const bool is_modulo = false;
-  static const bool traps = false;
-  static const bool tinyness_before = false;
-  static const float_round_style round_style = round_toward_zero;
-};
+/* Both are exact, signed and unbounded: the functions give 0 and the sizes are 0. */
+template <> class numeric_limits<mpz_class> : public lmpn_detail::unbounded_limits<mpz_class, true> {};
+template <> class numeric_limits<mpq_class> : public lmpn_detail::unbounded_limits<mpq_class, false> {};
 }  // namespace std
 
 #undef LMPN_IF_BUILTIN
