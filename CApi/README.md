@@ -123,15 +123,18 @@ operands start from it. When the numerator or the denominator changed through `m
 an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
 result anyway.
 
-Not yet: positional arguments (`%2$d`) in `gmp_printf`, and nails. `mpz_powm_sec` is left out on
-purpose: lmpn cannot promise that any operation runs in constant time.
+Not yet: positional arguments (`%2$d`) in `gmp_printf`, and nails.
+
+Possible but not planned: the `gmp_scanf` family (`gmp_scanf`, `gmp_vscanf`, `gmp_fscanf`,
+`gmp_vfscanf`, `gmp_sscanf`, `gmp_vsscanf`). It would be C glue only, with nothing to prove, and
+would have to follow the whole of `scanf`'s format syntax. Meanwhile, use `mpz_inp_str`, or read
+a string and call `mpz_set_str`.
+
+`mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation runs in constant
+time.
 
 Also left out on purpose:
 
-- The `gmp_scanf` family (`gmp_scanf`, `gmp_vscanf`, `gmp_fscanf`, `gmp_vfscanf`, `gmp_sscanf`,
-  `gmp_vsscanf`): they read and change a C stream while following the whole of `scanf`'s format
-  syntax, so they would be C glue with nothing to prove. Use `mpz_inp_str`, or read a string and
-  call `mpz_set_str`.
 - `gmp_obstack_printf` and `gmp_obstack_vprintf`: obstacks are a glibc feature that macOS does not
   have. Use `gmp_asprintf`.
 - `mpz_millerrabin`: it is internal to GMP; `mpz_probab_prime_p` is the public function.
