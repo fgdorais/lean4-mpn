@@ -21,6 +21,42 @@ down to about 3–5 MB. The library
 starts Lean's runtime by itself before `main` (define `LMPN_NO_AUTO_INIT` when compiling `lmpn.c`
 to call `lmpn_initialize()` yourself).
 
+## C++ classes
+
+`gmpxx.h`, installed next to `gmp.h`, gives GMP's C++ classes `mpz_class`, `mpq_class` and
+`gmp_randclass` as GMP's manual describes them, over the C functions: constructors from built-in
+numbers, strings and `mpz_t`/`mpq_t`; the arithmetic, bitwise, shift and comparison operators
+with each other and with built-in numbers (an `mpz_class` with an `mpq_class` gives an
+`mpq_class`); compound assignment, `++` and `--`; `get_str`, `set_str`, `get_si`, `get_ui`,
+`get_d`, the `fits` tests, `get_mpz_t`, `get_mpq_t`, `get_num` and `get_den` (references to the
+numerator and denominator themselves), `canonicalize`; the functions `abs`, `sgn`, `cmp`, `sqrt`,
+`gcd`, `lcm`, `swap`, `factorial`, `primorial` and `fibonacci` (also as static members of
+`mpz_class`); the stream operators `<<` and `>>` for the classes and for `mpz_t` and `mpq_t`,
+which follow the stream's flags (base, `showbase`, `showpos`, `uppercase`, width, fill and
+adjustment) as GMP's do; the literals `_mpz` and `_mpq`; `std::numeric_limits`; and
+`gmp_randclass`'s constructors, `seed`, `get_z_bits` and `get_z_range`. It is header-only (no
+`libgmpxx`) and needs C++11. It is tested with g++ and clang++ on Linux (libstdc++), not yet
+on macOS:
+
+```sh
+c++ -std=c++11 -O2 -I.lake/build/capi/include prog.cpp .lake/build/capi/lib/liblmpn.a -lpthread -ldl -lm -Wl,--gc-sections
+```
+
+It is written from GMP's manual, not from GMP's header, and differs from GMP's classes in these
+ways:
+
+- No `mpf_class`, as there is no `mpf_t`.
+- The operators return values, not GMP's expression templates: `auto e = a + b` is an
+  `mpz_class`, and code that names GMP's internal types (`__gmp_expr`) does not compile. Each
+  operation makes its own result, where GMP avoids some temporaries.
+- `operator<<` and `operator>>` for `mpz_t` and `mpq_t` come with `gmpxx.h`; with GMP,
+  `gmp.h` declares them.
+- A few additions: operands of type `long long` and `unsigned long long`, `std::hash` for both
+  classes, and `factorial`, `primorial` and `fibonacci` of built-in numbers as free functions.
+- Where GMP traps, as when dividing by zero, the C functions' results apply (below). GMP's own
+  classes also trap on `LONG_MIN / a` and `LONG_MIN % a` when `a` is -1; these give the right
+  answer here.
+
 ## What it is, and is not
 
 Source-compatible, not ABI-compatible. An `mpz_t` holds a reference to an immutable Lean object,
@@ -87,11 +123,23 @@ operands start from it. When the numerator or the denominator changed through `m
 an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
 result anyway.
 
-Not yet: `mpf_*`, `mpz_millerrabin`, direct limb access (`mpz_limbs_read` and
-the like, `mpz_roinit_n`), `gmp_scanf`, `%F` in
-`gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in `gmp_printf`, custom allocation
-functions, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
+Not yet: `mpf_*`, `mpz_millerrabin`, `gmp_scanf`, `%F` in
+`gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in `gmp_printf`, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
 runs in constant time.
+
+Direct limb access (`mpz_limbs_read`, `mpz_limbs_write`, `mpz_limbs_modify`, `mpz_limbs_finish`,
+`mpz_roinit_n` and `MPZ_ROINIT_N`) is also left out on purpose. Lean values are shared, not
+copied (`mpz_set` shares the object), so a pointer into a number's limbs that C could write to
+would change every variable holding it, and could leave high zero limbs that the proofs rule out.
+A safe version would go through a private buffer and a copy, which loses the point of these
+functions; `mpz_roinit_n` would also have to copy the caller's limbs into an object that GMP never
+asks to be cleared. They mostly serve to mix `mpz_*` with `mpn_*`, which lmpn does not have; use
+`mpz_import` and `mpz_export` to move limbs in and out.
+
+`mp_set_memory_functions` is left out on purpose too: Lean's runtime allocates the numbers, so a
+custom allocator would never see them, and accepting it silently would mislead programs that use it
+to wipe secrets or count memory. `mp_get_memory_functions` is there, and returns `malloc`, `realloc`
+and `free` behind GMP's signatures, which is how lmpn allocates the strings and arrays it hands out.
 
 Differences from GMP, all where GMP's behaviour is undefined or traps:
 
@@ -144,7 +192,11 @@ pseudo-random operands of up to 120 limbs (and a few of thousands), of both sign
 and 1 bits, and rational numbers of up to 60 limbs over up to 60 limbs; `gmp_printf` with every combination of
 flags, width, precision and conversion on `mpz_t` and `mpq_t` operands, mixed with C's own
 directives; the stream functions on tricky input; and the combinatorial functions up to
-`20000!`, about 35,000 lines. It then builds `c/test_rand.c` against both, which checks properties
+`20000!`, about 35,000 lines. `c/testxx.cpp`, written for GMP's `<gmpxx.h>`, is checked the
+same way against GMP's C++ classes: every operator on pairs of integers and of rational numbers
+and with every built-in type, the functions, strings, exceptions, and the stream operators with
+every combination of flags, on output and on tricky input, about 8,800 lines. It then builds
+`c/test_rand.c` against both, which checks properties
 of the random numbers rather than their values: ranges and sizes, repeatability from a seed, every
 value and bit coming up about as often, and, against lmpn, MT19937's reference outputs. CI runs it
 on Linux.

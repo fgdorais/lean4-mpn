@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the GMP-style C API (CApi/README.md) into .lake/build/capi:
 #   include/lmpn.h, include/gmp.h   the header, under GMP's name too
+#   include/gmpxx.h                  the C++ classes (header-only)
 #   lib/liblmpn.a                    the shim, lean4-mpn, scalar-arrays and Lean's runtime, in one
 # A program then links with `cc ... -I<dir>/include <dir>/lib/liblmpn.a -lpthread -lm`, plus
 # `-ldl -Wl,--gc-sections` on Linux or `-lc++ -Wl,-dead_strip` on macOS; see CApi/README.md.
@@ -13,7 +14,7 @@ lake build CApi:static MPN:static MPN64:static MPN.Default:static \
 lean_prefix=$(lean --print-prefix)
 out=.lake/build/capi
 mkdir -p "$out/include" "$out/lib" "$out/obj"
-cp CApi/c/lmpn.h CApi/c/gmp.h "$out/include/"
+cp CApi/c/lmpn.h CApi/c/gmp.h CApi/c/gmpxx.h "$out/include/"
 
 cc=${CC:-cc}
 "$cc" -O2 -fPIC -I"$lean_prefix/include" -ICApi/c -c CApi/c/lmpn.c -o "$out/obj/lmpn.o"

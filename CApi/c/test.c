@@ -565,6 +565,8 @@ int main(void) {
     mpz_mul(a, a, a); mpz_mul(a, a, a);
     mpz_rootrem(c, d, a, 4); show("big root4", c); show("big rootrem4", d); }
   char *s = mpz_get_str(NULL, 10, a); mpz_set_str(c, s, 10); printf("big dec %zu %d\n", strlen(s), SG(mpz_cmp(a, c))); free(s);
+  { void (*fr)(void *, size_t); mp_get_memory_functions(NULL, NULL, &fr);
+    s = mpz_get_str(NULL, 16, a); printf("memfn free %zu\n", strlen(s)); fr(s, strlen(s) + 1); }
 
   /* primes: small numbers, both sides of 10^6, 35*2^46 and 2^64, pseudoprimes, random odd numbers */
   { static const char *ps[] = {"0", "1", "2", "3", "4", "97", "561", "-7", "-1000003", "999983", "1000000",
