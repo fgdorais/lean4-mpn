@@ -39,6 +39,9 @@ The fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`, Lean
 on an Apple M2 under macOS 27.2 with Homebrew's GMP, and on an AMD Ryzen 5 5600X (Zen 3) under
 Pop!\_OS 24.04 (Linux 7.2) with Ubuntu's, pinned to one core with `taskset`, on 2026-12-21. The
 sizes are those of each operand (of the divisor for division).
+The square root at 64 and 256 limbs is slower than these tables show since #58, which dropped an
+in-place square root that followed GMP's code too closely: on cloud x86, 2.2× slower at 64 limbs and
+1.4× at 256, unchanged from 1024.
 [MPN64/BENCH.md](MPN64/BENCH.md) has every operation and size, and how to run the benches;
 [MPN32/BENCH.md](MPN32/BENCH.md) keeps the 32-bit tables of 2026-11, when `Nat` was GMP's.
 
