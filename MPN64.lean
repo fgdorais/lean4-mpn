@@ -31,3 +31,14 @@ public import MPN64.Nat
 public import MPN64.Int
 public import MPN64.Root
 public import MPN64.Rat
+
+/-!
+# MPN64
+
+Multi-precision arithmetic on `UInt64` limbs (namespace `MPN.W64`): the 64-bit kernels, the
+size thresholds (`MPN.W64.Config`) and the instances of `MPN`'s classes, which give the natural
+numbers `MPN.W64.Nat`, the integers `MPN.W64.Int` and the rational numbers `MPN.W64.Rat`. Plain
+Lean throughout: the high words of products and the division of two words by one are core's
+`UInt64.mulHi` and `UInt64.divWide`. `MPN.Default` makes these the default `MPN.Nat`, `MPN.Int`
+and `MPN.Rat`.
+-/

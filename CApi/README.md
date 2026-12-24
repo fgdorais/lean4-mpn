@@ -82,7 +82,8 @@ two's-complement logic and bit functions (`and`, `ior`, `xor` or `eor`, `com`, `
 `export`, `size`, `getlimbn`, `sizeinbase` and `dump`; `realloc`, `array_init`, and the
 constants `gmp_version` (`"6.3.0"`, the version of GMP's interface that lmpn follows; lmpn's own is
 `LMPN_VERSION`), `mp_bits_per_limb`, `gmp_errno` (never set), `__GNU_MP_VERSION` and its minor and
-patch level, and `GMP_LIMB_BITS`. For rational numbers: `mpq_init`, `inits`, `clear`,
+patch level, `GMP_LIMB_BITS`, `GMP_NUMB_BITS`, `GMP_NAIL_BITS`, `GMP_NUMB_MASK`, `GMP_NAIL_MASK` and
+`GMP_NUMB_MAX`. For rational numbers: `mpq_init`, `inits`, `clear`,
 `clears`, `set`, `set_z`, `set_ui`, `set_si`, `set_str`, `set_d`, `swap`, `canonicalize`, `get_d`,
 `get_str`, `out_str`, `inp_str`, `mpz_set_q`, `numref`, `denref`, `get_num`, `get_den`, `set_num`,
 `set_den`, `add`, `sub`, `mul`, `div`, `mul_2exp`, `div_2exp`, `neg`, `abs`, `inv`, `cmp`, `cmp_z`,
