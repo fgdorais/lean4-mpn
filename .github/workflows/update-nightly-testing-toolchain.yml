@@ -1,0 +1,144 @@
+name: Update Nightly Toolchain
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 10 * * *"
+
+concurrency:
+  group: update-nightly-testing
+  cancel-in-progress: false
+
+jobs:
+  update-nightly-testing:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout nightly-testing
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: nightly-testing
+          token: ${{ secrets.BATTERIES_CELL_TOKEN }}
+
+      - name: Gather revisions
+        id: toolchain
+        run: |
+          CURRENT_TOOLCHAIN=$(tr -d '\n' < lean-toolchain)
+
+          # Batteries on Lean nightlies comes from the `green` branch of leanprover/downstream-lean4,
+          # the latest commit there on which Batteries and the other critical packages build.
+          GREEN_REV=$(git ls-remote --exit-code \
+            https://github.com/leanprover/downstream-lean4.git \
+            refs/heads/green | cut -f1)
+          REQUESTED_TOOLCHAIN=$(curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/leanprover/downstream-lean4/${GREEN_REV}/lean-toolchain" | tr -d '\n')
+          if [[ "$REQUESTED_TOOLCHAIN" != leanprover/lean4:* ]]; then
+            echo "::error::Unexpected downstream-lean4 toolchain: ${REQUESTED_TOOLCHAIN}"
+            exit 1
+          fi
+
+          # Only ever move forward. Releases compare as versions, the way Lean's release
+          # scripts do (v4.37.1 < v4.38.0-rc1 < v4.38.0), and nightlies by date. Anything
+          # else, such as a release against a nightly, needs a manual update.
+          RELEASE='^leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$'
+          NIGHTLY='^leanprover/lean4:nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}(-rev[0-9]+)?$'
+          if [ "$CURRENT_TOOLCHAIN" != "$REQUESTED_TOOLCHAIN" ]; then
+            if ! { [[ "$CURRENT_TOOLCHAIN" =~ $RELEASE && "$REQUESTED_TOOLCHAIN" =~ $RELEASE ]] ||
+                   [[ "$CURRENT_TOOLCHAIN" =~ $NIGHTLY && "$REQUESTED_TOOLCHAIN" =~ $NIGHTLY ]]; }; then
+              echo "::warning::Can't compare ${CURRENT_TOOLCHAIN} with ${REQUESTED_TOOLCHAIN}; update manually"
+              echo "updated=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            # In version order, `~` sorts before anything, so v4.38.0~rc1 < v4.38.0.
+            HIGHEST=$(printf '%s\n' "${CURRENT_TOOLCHAIN/-rc/~rc}" "${REQUESTED_TOOLCHAIN/-rc/~rc}" |
+              sort -V | tail -n 1)
+            if [ "$HIGHEST" != "${REQUESTED_TOOLCHAIN/-rc/~rc}" ]; then
+              echo "::notice::Not moving down from ${CURRENT_TOOLCHAIN} to ${REQUESTED_TOOLCHAIN}"
+              echo "updated=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          # Dependencies whose tracked branch has moved past the pinned revision.
+          STALE=$(jq -r \
+            '.packages[] | select(.type == "git") | "\(.url) \(.inputRev) \(.rev)"' \
+            lake-manifest.json |
+            while read -r URL REF REV; do
+              TIP=$(git ls-remote "$URL" "refs/heads/$REF" | head -n 1 | cut -f1)
+              if [ -n "$TIP" ] && [ "$TIP" != "$REV" ]; then echo "$URL"; fi
+            done)
+
+          if [ "$CURRENT_TOOLCHAIN" = "$REQUESTED_TOOLCHAIN" ] && [ -z "$STALE" ]; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -n "$STALE" ]; then echo "Stale dependencies:"; echo "$STALE"; fi
+
+          echo "$REQUESTED_TOOLCHAIN" > lean-toolchain
+          echo "current_toolchain=$CURRENT_TOOLCHAIN" >> "$GITHUB_OUTPUT"
+          echo "green_rev=$GREEN_REV" >> "$GITHUB_OUTPUT"
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+      - name: Install Lean
+        if: steps.toolchain.outputs.updated == 'true'
+        uses: leanprover/lean-action@f061402b660e0c34644504b324e830f2991d4865 # v1.6.1
+        with:
+          auto-config: false
+          use-github-cache: false
+
+      - name: Update manifest
+        id: manifest
+        if: steps.toolchain.outputs.updated == 'true'
+        env:
+          CURRENT_TOOLCHAIN: ${{ steps.toolchain.outputs.current_toolchain }}
+          GREEN_REV: ${{ steps.toolchain.outputs.green_rev }}
+        run: |
+          lake update --keep-toolchain
+          # `green` may have moved on since the toolchain was read: take the toolchain of the
+          # revision that lake checked out. A half-cell doesn't require Batteries, so it keeps the
+          # toolchain of the `green` revision read above.
+          BATTERIES_REV=$(jq -r '.packages[] | select(.name == "batteries") | .rev' lake-manifest.json)
+          BATTERIES_REV=${BATTERIES_REV:-$GREEN_REV}
+          TOOLCHAIN=$(curl --fail --silent --show-error --location \
+            "https://raw.githubusercontent.com/leanprover/downstream-lean4/${BATTERIES_REV}/lean-toolchain" | tr -d '\n')
+          if [[ "$TOOLCHAIN" != leanprover/lean4:* ]]; then
+            echo "::error::Unexpected downstream-lean4 toolchain: ${TOOLCHAIN}"
+            exit 1
+          fi
+          # Never move down, even if `green` has, and never switch between releases and nightlies.
+          RELEASE='^leanprover/lean4:v[0-9]+\.[0-9]+\.[0-9]+(-rc[0-9]+)?$'
+          NIGHTLY='^leanprover/lean4:nightly-[0-9]{4}-[0-9]{2}-[0-9]{2}(-rev[0-9]+)?$'
+          if [ "$TOOLCHAIN" != "$CURRENT_TOOLCHAIN" ]; then
+            if ! { [[ "$CURRENT_TOOLCHAIN" =~ $RELEASE && "$TOOLCHAIN" =~ $RELEASE ]] ||
+                   [[ "$CURRENT_TOOLCHAIN" =~ $NIGHTLY && "$TOOLCHAIN" =~ $NIGHTLY ]]; }; then
+              echo "::error::Can't compare ${CURRENT_TOOLCHAIN} with ${TOOLCHAIN}; update manually"
+              exit 1
+            fi
+            HIGHEST=$(printf '%s\n' "${CURRENT_TOOLCHAIN/-rc/~rc}" "${TOOLCHAIN/-rc/~rc}" |
+              sort -V | tail -n 1)
+            if [ "$HIGHEST" != "${TOOLCHAIN/-rc/~rc}" ]; then
+              echo "::error::Not moving down from ${CURRENT_TOOLCHAIN} to ${TOOLCHAIN}"
+              exit 1
+            fi
+          fi
+          echo "$TOOLCHAIN" > lean-toolchain
+          if [ "$TOOLCHAIN" = "$CURRENT_TOOLCHAIN" ]; then
+            TITLE="chore: update dependencies"
+          else
+            TITLE="chore: update toolchain to ${TOOLCHAIN#leanprover/lean4:}"
+          fi
+          echo "title=$TITLE" >> "$GITHUB_OUTPUT"
+
+      - name: Commit update
+        if: steps.toolchain.outputs.updated == 'true'
+        env:
+          TITLE: ${{ steps.manifest.outputs.title }}
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+          git add lean-toolchain lake-manifest.json
+          if git diff --cached --quiet; then
+            echo "Nothing to update."
+            exit 0
+          fi
+          git commit -m "$TITLE"
+          git push origin nightly-testing
