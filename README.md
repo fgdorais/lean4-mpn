@@ -93,8 +93,13 @@ widths build in one environment, and the tests (`lake test`) check both. The bra
 ## Using it
 
 The package needs Lean and lean4-scalar-arrays, and lean4-random for its Mersenne Twister,
-which only the C API's random numbers (`CApi/`) import. The `main` branch follows the newest
-Lean release, including release candidates, as lean4-scalar-arrays does; each release names its
+which only the C API's random numbers (`CApi/`) import. It is a half-cell of the
+[Batteries Cell Network](https://github.com/leanprover-community/batteries-cell-template): it
+follows the toolchains of [Batteries](https://github.com/leanprover-community/batteries) and can
+be safely imported together with Batteries and the cells, but it doesn't require Batteries. The
+`main` branch follows the toolchain of Batteries `main`, and requires the `main` branches of
+lean4-scalar-arrays and lean4-random; the `nightly-testing` branch follows the Lean nightly on
+which Batteries builds, and requires their `nightly-testing` branches. Each release names its
 toolchain in `lean-toolchain`. Releases are tagged `vX.Y.Z`. Add one to your `lakefile.toml`, or
 `main` for the latest changes:
 
