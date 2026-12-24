@@ -34,6 +34,14 @@ extern "C" {
 /* "6.3.0", the GMP version whose interface lmpn follows (LMPN_VERSION is lmpn's own), and 64. */
 extern const char *const gmp_version;
 extern const int mp_bits_per_limb;
+
+/*
+ * The functions that allocate the strings and arrays lmpn hands out (mpz_get_str and mpq_get_str
+ * with a NULL buffer, mpz_export with a NULL array): malloc, realloc and free behind GMP's
+ * signatures. mp_set_memory_functions is not provided: Lean's runtime allocates the numbers.
+ */
+void mp_get_memory_functions(void *(**)(size_t), void *(**)(void *, size_t, size_t),
+                             void (**)(void *, size_t));
 /* Kept for source compatibility: lmpn never sets it. */
 extern int gmp_errno;
 
