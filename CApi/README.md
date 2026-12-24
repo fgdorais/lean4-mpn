@@ -45,7 +45,7 @@ c++ -std=c++11 -O2 -I.lake/build/capi/include prog.cpp .lake/build/capi/lib/libl
 It is written from GMP's manual, not from GMP's header, and differs from GMP's classes in these
 ways:
 
-- No `mpf_class`, as there is no `mpf_t`.
+- No `mpf_class`, as there is no `mpf_t` (see below).
 - The operators return values, not GMP's expression templates: `auto e = a + b` is an
   `mpz_class`, and code that names GMP's internal types (`__gmp_expr`) does not compile. Each
   operation makes its own result, where GMP avoids some temporaries.
@@ -123,8 +123,7 @@ operands start from it. When the numerator or the denominator changed through `m
 an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn gives the reduced
 result anyway.
 
-Not yet: `mpf_*`, `mpz_millerrabin`, `gmp_scanf`, `%F` in
-`gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in `gmp_printf`, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
+Not yet: `mpz_millerrabin`, `gmp_scanf`, positional arguments (`%2$d`) in `gmp_printf`, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
 runs in constant time.
 
 Direct limb access (`mpz_limbs_read`, `mpz_limbs_write`, `mpz_limbs_modify`, `mpz_limbs_finish`,
@@ -141,6 +140,12 @@ caller owns, while lmpn's numbers are immutable Lean objects, so each call would
 limbs in and copy the result out, losing the speed that is the reason to use that layer. Move limbs
 with `mpz_import` and `mpz_export` instead. A single `mpn_*` function may still be added if a real
 program needs it.
+
+The `mpf_*` layer is left out on purpose, and with it everything that needs `mpf_t`: `mpz_set_f`,
+`mpq_set_f`, `%F` in `gmp_printf` and `mpf_class`. GMP does not say exactly how `mpf` rounds (a
+result only has at least the precision asked for), so there is little to state or prove about it.
+Correctly rounded floats in the style of MPFR, where each result is the exact value rounded in a
+chosen direction, would fit better, in a separate package.
 
 `mp_set_memory_functions` is left out on purpose too: Lean's runtime allocates the numbers, so a
 custom allocator would never see them, and accepting it silently would mislead programs that use it
