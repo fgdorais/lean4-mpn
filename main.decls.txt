@@ -1,0 +1,4693 @@
+ByteArray.uset.congr_simp	602865390354678578
+GetElem.getElem.hcongr_8	12569263515323167511
+GetElem.getElem.hcongr_8	12569263515323167511
+MPN.Bridge
+MPN.Bridge.B_eq	15783978852338703010
+MPN.Bridge.casesOn
+MPN.Bridge.ctorIdx
+MPN.Bridge.gcdExt	14823726846232706548
+MPN.Bridge.gcdExt_spec	15528066713799910766
+MPN.Bridge.gcd_hgcd	10041350329365300584
+MPN.Bridge.gcd_lehmer	15914596383518882155
+MPN.Bridge.hgcd	13101403745385550631
+MPN.Bridge.lehmer	1882203298306082631
+MPN.Bridge.lucasV	8106089148491050486
+MPN.Bridge.lucasV_spec	14647257681807799303
+MPN.Bridge.mk
+MPN.Bridge.mk.inj	10389588537949440433
+MPN.Bridge.mk.injEq	8829211474384718489
+MPN.Bridge.mk.noConfusion
+MPN.Bridge.mk.sizeOf_spec	15057564395395811099
+MPN.Bridge.newtonBase	10487887461538889990
+MPN.Bridge.newtonBase_spec	18048567035236468080
+MPN.Bridge.noConfusion
+MPN.Bridge.noConfusionType
+MPN.Bridge.o
+MPN.Bridge.ofO
+MPN.Bridge.one_le_w	14552087127283417030
+MPN.Bridge.powMod	10780752147426095725
+MPN.Bridge.rec
+MPN.Bridge.recOn
+MPN.Bridge.sqrtRem	16461800447768655693
+MPN.Bridge.sqrtRemZ	12549834299493664599
+MPN.Bridge.sqrtZ	13731829638592342820
+MPN.Bridge.toNat_ofO	1209741064793819931
+MPN.Bridge.toNat_powMod	2722261475734847471
+MPN.Bridge.toNat_sqrtRem	8877855246608327651
+MPN.Bridge.toNat_sqrtRemZ	1361524149893559730
+MPN.Bridge.toNat_sqrtZ	1642360172489943211
+MPN.Bridge.toO
+MPN.Bridge.val_toO	15430274102837343807
+MPN.Bridge.w
+MPN.Cofactors
+MPN.Cofactors.A
+MPN.Cofactors.B
+MPN.Cofactors.C
+MPN.Cofactors.D
+MPN.Cofactors.casesOn
+MPN.Cofactors.ctorIdx
+MPN.Cofactors.mk
+MPN.Cofactors.mk.inj	1936278392123582838
+MPN.Cofactors.mk.injEq	5121406225653363981
+MPN.Cofactors.mk.noConfusion
+MPN.Cofactors.mk.sizeOf_spec	8731319215304266005
+MPN.Cofactors.noConfusion
+MPN.Cofactors.noConfusionType
+MPN.Cofactors.rec
+MPN.Cofactors.recOn
+MPN.Comb.apProd	12214637450561935336
+MPN.Comb.apProd_add	15579273286791232959
+MPN.Comb.apProd_eq_choose	13124494066729887743
+MPN.Comb.choose	15843296768686917223
+MPN.Comb.choose_eq_zero	14771014819886376008
+MPN.Comb.choose_mul_factorial	4589287510764434832
+MPN.Comb.choose_symm	4000271051055739442
+MPN.Comb.cross
+MPN.Comb.cross.eq_def	15208178536136066720
+MPN.Comb.factorial	10801890633847816014
+MPN.Comb.factorial_eq_apProd	14257372451009826908
+MPN.Comb.factorial_pos	16722349855248731908
+MPN.Comb.fib	10801890633847816014
+MPN.Comb.fib_add	9268945247598273898
+MPN.Comb.fib_two_mul	15558530216548974542
+MPN.Comb.fib_two_mul_add_one	3680672004205500442
+MPN.Comb.filterProd	7814747411276404580
+MPN.Comb.filterProd_add	4939657993503414269
+MPN.Comb.lucas	10801890633847816014
+MPN.Comb.lucas_add_fib	12013863792672367754
+MPN.Comb.mfac	15843296768686917223
+MPN.Comb.primorial	10801890633847816014
+MPN.Comb.pushOnes
+MPN.Comb.sieve
+MPN.Comb.sieveLoop
+MPN.Comb.sieveLoop.eq_def	6438288112410263248
+MPN.DecChunks.DigitBuf
+MPN.DecChunks.DigitBuf.ascii	5720125622551313248
+MPN.DecChunks.DigitBuf.bytes
+MPN.DecChunks.DigitBuf.casesOn
+MPN.DecChunks.DigitBuf.ctorIdx
+MPN.DecChunks.DigitBuf.mk
+MPN.DecChunks.DigitBuf.mk.inj	7790778029567360041
+MPN.DecChunks.DigitBuf.mk.injEq	15072285115286070768
+MPN.DecChunks.DigitBuf.mk.noConfusion
+MPN.DecChunks.DigitBuf.mk.sizeOf_spec	16999599940012408899
+MPN.DecChunks.DigitBuf.noConfusion
+MPN.DecChunks.DigitBuf.noConfusionType
+MPN.DecChunks.DigitBuf.rec
+MPN.DecChunks.DigitBuf.recOn
+MPN.DecChunks.DigitBuf.toString
+MPN.DecChunks.DigitBuf.write
+MPN.DecChunks.DigitBuf.zeros
+MPN.DecChunks.charByte
+MPN.DecChunks.chunksLoop
+MPN.DecChunks.chunksLoop.eq_def	2660863053789706280
+MPN.DecChunks.chunksLoopW
+MPN.DecChunks.chunksLoopW.eq_def	12736173114687164694
+MPN.DecChunks.decBase
+MPN.DecChunks.digitByte
+MPN.DecChunks.digitString
+MPN.DecChunks.digitW
+MPN.DecChunks.doubleTo
+MPN.DecChunks.doubleTo.eq_def	3000599910869312643
+MPN.DecChunks.finish
+MPN.DecChunks.hasUnderscore
+MPN.DecChunks.hasUnderscore.eq_def	16428590717638043903
+MPN.DecChunks.init
+MPN.DecChunks.isValidUTF8_of_ascii	1638281372997745735
+MPN.DecChunks.numDigits
+MPN.DecChunks.numDigits.eq_def	8744101459012248492
+MPN.DecChunks.ofChunks
+MPN.DecChunks.ofDecimalWith
+MPN.DecChunks.ofDecimalWith_spec	4335300414335911226
+MPN.DecChunks.parseBase
+MPN.DecChunks.pushDigits
+MPN.DecChunks.pushDigitsW
+MPN.DecChunks.pushDigitsW_eq	15127723276574740642
+MPN.DecChunks.readBI
+MPN.DecChunks.readBI.eq_def	15622546086078918553
+MPN.DecChunks.renderChunks
+MPN.DecChunks.renderChunksW
+MPN.DecChunks.step
+MPN.DecChunks.toDecLoop
+MPN.DecChunks.toDecLoop.eq_def	16919909706323419498
+MPN.DecChunks.toDecimal
+MPN.DecChunks.toDecimalL
+MPN.DecChunks.toDecimalL_eq	5214200382729606856
+MPN.DecChunks.toDecimalWith
+MPN.DecChunks.toDecimalWith_eq	13793503476141560532
+MPN.DecChunks.toDecimal_eq	6155939495604664293
+MPN.DecChunks.toList_pushDigits	8400204264364445208
+MPN.DecChunks.vA
+MPN.DecChunks.vA_finish_foldl	14578688032479827565
+MPN.DecChunks.writeDigits
+MPN.DecChunks.writeDigits.congr_simp	15731569909151422920
+MPN.DecOps
+MPN.DecOps.St
+MPN.DecOps.acc
+MPN.DecOps.acc_mkSt	11062596767588949299
+MPN.DecOps.alloc
+MPN.DecOps.base
+MPN.DecOps.casesOn
+MPN.DecOps.chunk
+MPN.DecOps.chunk0
+MPN.DecOps.chunkWord
+MPN.DecOps.chunk_mkSt	13876813690219728473
+MPN.DecOps.count
+MPN.DecOps.count_mkSt	13191367487665812514
+MPN.DecOps.ctorIdx
+MPN.DecOps.divRem
+MPN.DecOps.divRem_spec	4972936157000985810
+MPN.DecOps.empty
+MPN.DecOps.isZero
+MPN.DecOps.isZero_iff	6764857783631559913
+MPN.DecOps.k
+MPN.DecOps.kU
+MPN.DecOps.kU2
+MPN.DecOps.k_lt	4816434713812721751
+MPN.DecOps.mk
+MPN.DecOps.mk.noConfusion
+MPN.DecOps.mkSt
+MPN.DecOps.mulAdd
+MPN.DecOps.mulAddIn
+MPN.DecOps.mulAddIn2
+MPN.DecOps.mulAddIn2_spec	13683718589763182654
+MPN.DecOps.mulAddIn_spec	17959276208044328996
+MPN.DecOps.noConfusion
+MPN.DecOps.noConfusionType
+MPN.DecOps.one_le_k	12117958067269159512
+MPN.DecOps.pow10
+MPN.DecOps.push
+MPN.DecOps.rec
+MPN.DecOps.recOn
+MPN.DecOps.size_alloc	7786565940104115277
+MPN.DecOps.toNat_chunkWord	10846932300816397871
+MPN.DecOps.toNat_kU	1998764881073810195
+MPN.DecOps.toNat_kU2	7230163065316978816
+MPN.DecOps.trim
+MPN.DecOps.vA_empty	489039617379986469
+MPN.DecOps.vA_mulAdd	5768796992985218635
+MPN.DecOps.vA_trim	7353752260367547352
+MPN.DecOps.val_base	1851506872135287076
+MPN.DecOps.val_chunk0	2875354267377958446
+MPN.DecOps.val_get_alloc	9803431297580798888
+MPN.DecOps.val_pow10	997142625587690443
+MPN.DecOps.val_push	12269596414947011846
+MPN.Dispatch.DivConfig
+MPN.Dispatch.DivConfig.casesOn
+MPN.Dispatch.DivConfig.ctorIdx
+MPN.Dispatch.DivConfig.divDC
+MPN.Dispatch.DivConfig.divMu
+MPN.Dispatch.DivConfig.divQMu
+MPN.Dispatch.DivConfig.mk
+MPN.Dispatch.DivConfig.mk.inj	10380597557285599990
+MPN.Dispatch.DivConfig.mk.injEq	13276497150772577802
+MPN.Dispatch.DivConfig.mk.noConfusion
+MPN.Dispatch.DivConfig.mk.sizeOf_spec	18113378612449036648
+MPN.Dispatch.DivConfig.noConfusion
+MPN.Dispatch.DivConfig.noConfusionType
+MPN.Dispatch.DivConfig.rec
+MPN.Dispatch.DivConfig.recOn
+MPN.Dispatch.MulConfig
+MPN.Dispatch.MulConfig.casesOn
+MPN.Dispatch.MulConfig.ctorIdx
+MPN.Dispatch.MulConfig.fftKFactor
+MPN.Dispatch.MulConfig.mk
+MPN.Dispatch.MulConfig.mk.inj	5322097930096420797
+MPN.Dispatch.MulConfig.mk.injEq	10084718656624006328
+MPN.Dispatch.MulConfig.mk.noConfusion
+MPN.Dispatch.MulConfig.mk.sizeOf_spec	9699211949959279723
+MPN.Dispatch.MulConfig.mulChunkMax
+MPN.Dispatch.MulConfig.mulFFT
+MPN.Dispatch.MulConfig.mulFFTMin
+MPN.Dispatch.MulConfig.mulFFTUnbal
+MPN.Dispatch.MulConfig.mulNTT
+MPN.Dispatch.MulConfig.mulUnbalanced
+MPN.Dispatch.MulConfig.noConfusion
+MPN.Dispatch.MulConfig.noConfusionType
+MPN.Dispatch.MulConfig.one_le_mulUnbalanced	1378497138294534838
+MPN.Dispatch.MulConfig.rec
+MPN.Dispatch.MulConfig.recOn
+MPN.Dispatch.MulConfig.sqrFFT
+MPN.Dispatch.MulConfig.sqrNTT
+MPN.Dispatch.MulConfig.toConfig
+MPN.Dispatch.SqrtConfig
+MPN.Dispatch.SqrtConfig.casesOn
+MPN.Dispatch.SqrtConfig.ctorIdx
+MPN.Dispatch.SqrtConfig.mk
+MPN.Dispatch.SqrtConfig.mk.inj	5140536535527602840
+MPN.Dispatch.SqrtConfig.mk.injEq	17322251529903430392
+MPN.Dispatch.SqrtConfig.mk.noConfusion
+MPN.Dispatch.SqrtConfig.mk.sizeOf_spec	1797094612824507034
+MPN.Dispatch.SqrtConfig.noConfusion
+MPN.Dispatch.SqrtConfig.noConfusionType
+MPN.Dispatch.SqrtConfig.rec
+MPN.Dispatch.SqrtConfig.recOn
+MPN.Dispatch.SqrtConfig.sqrtBase
+MPN.Dispatch.SqrtConfig.sqrtZimmermann
+MPN.Dispatch.chunkLoop
+MPN.Dispatch.chunkLoop_spec	5486671362504182158
+MPN.Dispatch.divN	1156755242319518785
+MPN.Dispatch.divN_scaled	11398095965389604108
+MPN.Dispatch.divN_spec	2980291892081430797
+MPN.Dispatch.divQN	17585187624406676724
+MPN.Dispatch.divQN_scaled	17156977533976137405
+MPN.Dispatch.divQN_spec	6241038955164302925
+MPN.Dispatch.fftDepth	2398377018291684143
+MPN.Dispatch.fftK	15843296768686917223
+MPN.Dispatch.fftMulW
+MPN.Dispatch.fftMulW_spec	3167557852772944011
+MPN.Dispatch.fftSqrW
+MPN.Dispatch.fftSqrW_spec	7847393929104074970
+MPN.Dispatch.instReprDivConfig
+MPN.Dispatch.instReprDivConfig.repr	9809022768842062775
+MPN.Dispatch.instReprMulConfig
+MPN.Dispatch.instReprMulConfig.repr	4960914294758046566
+MPN.Dispatch.instReprSqrtConfig
+MPN.Dispatch.instReprSqrtConfig.repr	8232278310476071394
+MPN.Dispatch.isMulP	7771904702344370574
+MPN.Dispatch.isMulPD	6543529214756586836
+MPN.Dispatch.isSqrP	11472937181698926994
+MPN.Dispatch.isSqrPD	8906654826708102323
+MPN.Dispatch.le_modSize	5134211364263026822
+MPN.Dispatch.modSize
+MPN.Dispatch.mul
+MPN.Dispatch.mulBal
+MPN.Dispatch.mulBal_spec	7325792340497818554
+MPN.Dispatch.mulChunked
+MPN.Dispatch.mulChunked_spec	12058186406262932152
+MPN.Dispatch.mulModW
+MPN.Dispatch.mulModW_spec	10589418595561644600
+MPN.Dispatch.mulP
+MPN.Dispatch.mulPD
+MPN.Dispatch.mulU
+MPN.Dispatch.mulU_spec	14793448756486127821
+MPN.Dispatch.mul_spec	1573511186764852854
+MPN.Dispatch.nttMulW
+MPN.Dispatch.nttMulW_spec	8195318557385137140
+MPN.Dispatch.sqr
+MPN.Dispatch.sqrP
+MPN.Dispatch.sqrPD
+MPN.Dispatch.sqr_spec	11213288559170410102
+MPN.Dispatch.sqrtBy	5210604946285134954
+MPN.Dispatch.toNat_sqrtBy	3010017161770506081
+MPN.Div.DriverOK
+MPN.Div.DriverOK.B_eq	3246885936542879317
+MPN.Div.DriverOK.base_ok	2586553373664620864
+MPN.Div.DriverOK.casesOn
+MPN.Div.DriverOK.mk
+MPN.Div.DriverOK.rec
+MPN.Div.DriverOK.recOn
+MPN.Div.DriverOK.val_ofα	1563200308661690288
+MPN.Div.DriverOK.val_toα	3997202166349369158
+MPN.Div.Fits
+MPN.Div.Fits.bounds	13936404402167987742
+MPN.Div.divQG
+MPN.Div.divQG_spec	2207953147937760456
+MPN.Div.divRG
+MPN.Div.divRG_spec	3259150871097561918
+MPN.Div.divRemG
+MPN.Div.divRemG_spec	16041821692822702211
+MPN.Div.normBits
+MPN.FFT.FFTOps
+MPN.FFT.FFTOps.FFTCheck
+MPN.FFT.FFTOps.FFTCheck.params	12326510971247835568
+MPN.FFT.FFTOps.FFTModCheck
+MPN.FFT.FFTOps.FFTModCheck.params	17615264855114518889
+MPN.FFT.FFTOps.FFTModParams
+MPN.FFT.FFTOps.FFTModParams.casesOn
+MPN.FFT.FFTOps.FFTModParams.hS	4615646130388521550
+MPN.FFT.FFTOps.FFTModParams.ha	4245832739109104324
+MPN.FFT.FFTOps.FFTModParams.haS	2763510700664248991
+MPN.FFT.FFTOps.FFTModParams.hab	12568713034748474472
+MPN.FFT.FFTOps.FFTModParams.hb	14317124252488916700
+MPN.FFT.FFTOps.FFTModParams.hbS	12319900445053831694
+MPN.FFT.FFTOps.FFTModParams.hbb	2887297973177792949
+MPN.FFT.FFTOps.FFTModParams.hbits	13243526970868313825
+MPN.FFT.FFTOps.FFTModParams.hdiv	5641328397348630911
+MPN.FFT.FFTOps.FFTModParams.hk	7423187277965590560
+MPN.FFT.FFTOps.FFTModParams.hla	227321068414784833
+MPN.FFT.FFTOps.FFTModParams.hlb	10390359529904791711
+MPN.FFT.FFTOps.FFTModParams.hm	5124739380537201124
+MPN.FFT.FFTOps.FFTModParams.hmn	17515290359842934740
+MPN.FFT.FFTOps.FFTModParams.hn	4478781420819477720
+MPN.FFT.FFTOps.FFTModParams.hr	13208515100344370194
+MPN.FFT.FFTOps.FFTModParams.hrS	6098394751538315660
+MPN.FFT.FFTOps.FFTModParams.hw	18393164795631985024
+MPN.FFT.FFTOps.FFTModParams.mk
+MPN.FFT.FFTOps.FFTModParams.rec
+MPN.FFT.FFTOps.FFTModParams.recOn
+MPN.FFT.FFTOps.FFTParams
+MPN.FFT.FFTOps.FFTParams.casesOn
+MPN.FFT.FFTOps.FFTParams.hS	16899119933520562726
+MPN.FFT.FFTOps.FFTParams.ha	7632466388615510202
+MPN.FFT.FFTOps.FFTParams.haS	10476930544939313247
+MPN.FFT.FFTOps.FFTParams.hab	18131261544607012374
+MPN.FFT.FFTOps.FFTParams.hb	8173460493092453032
+MPN.FFT.FFTOps.FFTParams.hbS	14588342683418807041
+MPN.FFT.FFTOps.FFTParams.hbb	9359269392308002121
+MPN.FFT.FFTOps.FFTParams.hbits	3404548589631314664
+MPN.FFT.FFTOps.FFTParams.hdiv	6699296561462074244
+MPN.FFT.FFTOps.FFTParams.hk	13186778519874522279
+MPN.FFT.FFTOps.FFTParams.hm	12852295762989567191
+MPN.FFT.FFTOps.FFTParams.hmn	13503566856103697680
+MPN.FFT.FFTOps.FFTParams.hn	3780023154532863758
+MPN.FFT.FFTOps.FFTParams.hpieces	12793788375192539183
+MPN.FFT.FFTOps.FFTParams.hr	12517795668134944529
+MPN.FFT.FFTOps.FFTParams.hrS	6193049400601334219
+MPN.FFT.FFTOps.FFTParams.hw	12114023956973400632
+MPN.FFT.FFTOps.FFTParams.mk
+MPN.FFT.FFTOps.FFTParams.rec
+MPN.FFT.FFTOps.FFTParams.recOn
+MPN.FFT.FFTOps.IsMulP
+MPN.FFT.FFTOps.IsSqrP
+MPN.FFT.FFTOps.addCoef
+MPN.FFT.FFTOps.addCoef_spec	6411982648140642244
+MPN.FFT.FFTOps.addRange
+MPN.FFT.FFTOps.addRange_spec	733521170013219318
+MPN.FFT.FFTOps.casesOn
+MPN.FFT.FFTOps.ctorIdx
+MPN.FFT.FFTOps.fftModN	12214637450561935336
+MPN.FFT.FFTOps.fftMulAt
+MPN.FFT.FFTOps.fftMulAt_spec	14362536808587636859
+MPN.FFT.FFTOps.fftMulModAt
+MPN.FFT.FFTOps.fftMulModAt_spec	15035657941949927051
+MPN.FFT.FFTOps.fftParams	11779673124382168563
+MPN.FFT.FFTOps.fftSqrAt
+MPN.FFT.FFTOps.fftSqrAt_spec	11023962919611303494
+MPN.FFT.FFTOps.getD_pieces	840524886600395087
+MPN.FFT.FFTOps.length_pieces	7308543804255439318
+MPN.FFT.FFTOps.loadLoop
+MPN.FFT.FFTOps.loadLoop_spec	1864697156472946172
+MPN.FFT.FFTOps.mk
+MPN.FFT.FFTOps.mk.noConfusion
+MPN.FFT.FFTOps.noConfusion
+MPN.FFT.FFTOps.noConfusionType
+MPN.FFT.FFTOps.piece
+MPN.FFT.FFTOps.piece_eq_zero	16333613186785823496
+MPN.FFT.FFTOps.piece_lt	14332874056636137628
+MPN.FFT.FFTOps.pieces
+MPN.FFT.FFTOps.pointLoop
+MPN.FFT.FFTOps.pointLoop_spec	13429525228492284114
+MPN.FFT.FFTOps.pointSqrLoop
+MPN.FFT.FFTOps.pointSqrLoop_spec	2625286489943552441
+MPN.FFT.FFTOps.polyVal_pieces	6359809061696839422
+MPN.FFT.FFTOps.rec
+MPN.FFT.FFTOps.recLoop
+MPN.FFT.FFTOps.recLoop_spec	11933615288888115135
+MPN.FFT.FFTOps.recOn
+MPN.FFT.FFTOps.reduce
+MPN.FFT.FFTOps.reduce_spec	3903944520419739311
+MPN.FFT.FFTOps.scaleLoop
+MPN.FFT.FFTOps.scaleLoop_spec	473211738573357504
+MPN.FFT.FFTOps.size_zeros	6506796009853367939
+MPN.FFT.FFTOps.valAt_zeros	17441535138142505483
+MPN.FFT.FFTOps.val_get_zeros	3314333377630213067
+MPN.FFT.FFTOps.zeroRange
+MPN.FFT.FFTOps.zeroRange_spec	3486452335522576316
+MPN.FFT.FFTOps.zeros
+MPN.FFT.MEq
+MPN.FFT.MEq.add	18051004809209238840
+MPN.FFT.MEq.mod	10349521332754160717
+MPN.FFT.MEq.mul	15162935716552209320
+MPN.FFT.MEq.of_eq	14283744867627138855
+MPN.FFT.MEq.refl	10638830139679440011
+MPN.FFT.MEq.sum	16259126090131520800
+MPN.FFT.MEq.symm	18396312715747931560
+MPN.FFT.MEq.trans	2955238143687290078
+MPN.FFT.Win
+MPN.FFT.Win.add	17406772148665435902
+MPN.FFT.Win.lb	11247230898312501934
+MPN.FFT.Win.lbAt	11374642896297261371
+MPN.FFT.Win.of_size	15700322477529207347
+MPN.FFT.Win.succ	2095662723621463335
+MPN.FFT.WinOps
+MPN.FFT.WinOps.Block
+MPN.FFT.WinOps.Three
+MPN.FFT.WinOps.addMod
+MPN.FFT.WinOps.addMod_spec	10230214246451654776
+MPN.FFT.WinOps.addSubMod
+MPN.FFT.WinOps.addSubMod_spec	14516258363650144340
+MPN.FFT.WinOps.casesOn
+MPN.FFT.WinOps.coef
+MPN.FFT.WinOps.ctorIdx
+MPN.FFT.WinOps.fwd
+MPN.FFT.WinOps.fwdBfly
+MPN.FFT.WinOps.fwdBfly_spec	13102858302697090078
+MPN.FFT.WinOps.fwdLoop
+MPN.FFT.WinOps.fwdLoop_spec	12465050736221240863
+MPN.FFT.WinOps.fwd_spec	9720573212908383946
+MPN.FFT.WinOps.inv
+MPN.FFT.WinOps.invBfly
+MPN.FFT.WinOps.invBfly_spec	2886328442391688093
+MPN.FFT.WinOps.invLoop
+MPN.FFT.WinOps.invLoop_spec	7460795905806176801
+MPN.FFT.WinOps.inv_spec	10378266333153341270
+MPN.FFT.WinOps.mk
+MPN.FFT.WinOps.mk.noConfusion
+MPN.FFT.WinOps.mulPow2
+MPN.FFT.WinOps.mulPow2_spec	15886337875997203967
+MPN.FFT.WinOps.noConfusion
+MPN.FFT.WinOps.noConfusionType
+MPN.FFT.WinOps.rec
+MPN.FFT.WinOps.recOn
+MPN.FFT.WinOps.subMod
+MPN.FFT.WinOps.subMod_spec	2736837539986916379
+MPN.FFT.WinOps.win
+MPN.FFT.WinOps.win_congr	6545426232842692661
+MPN.FFT.WinOps.win_of_untouched	4437223241103245154
+MPN.FFT.addBorrowAt
+MPN.FFT.addBorrowAt_spec	2157968905344277233
+MPN.FFT.addModAt
+MPN.FFT.addModAt_spec	11724727745197475005
+MPN.FFT.addModG
+MPN.FFT.addModG_spec	477901338347594047
+MPN.FFT.addNorm_spec	14232425866948014526
+MPN.FFT.addStep
+MPN.FFT.addSubModAt
+MPN.FFT.addSubModAt_spec	7672774581054803437
+MPN.FFT.addSubModG
+MPN.FFT.addSubModG_spec	8611320984305960879
+MPN.FFT.cyc
+MPN.FFT.decStep
+MPN.FFT.decrAt
+MPN.FFT.decrAt.eq_def	10956974318746217515
+MPN.FFT.decrAt_spec	16795597014837027079
+MPN.FFT.exists_pow_two_neg_one	12749384248636531641
+MPN.FFT.exists_two_pow_mul_odd	13566941761582233303
+MPN.FFT.fermatW
+MPN.FFT.fermatW_pos	3358806556268842424
+MPN.FFT.fft_coef	8732966462933671002
+MPN.FFT.fft_coef_cyc	12528654510095474827
+MPN.FFT.fwd_even	15036568043054811577
+MPN.FFT.fwd_odd	2704691540718198928
+MPN.FFT.getD_cyc	4458953127651981365
+MPN.FFT.incrAt
+MPN.FFT.incrAt.eq_def	10196258332552535259
+MPN.FFT.incrAt_spec	14933980522369520498
+MPN.FFT.instTransNatMEq	7547081112758665558
+MPN.FFT.inv_first_x	5407956122078076388
+MPN.FFT.inv_first_y	16144282424556262230
+MPN.FFT.inv_hi	13410326239899995392
+MPN.FFT.inv_lo	17472825569777147391
+MPN.FFT.inv_rest_x	9750681496795422210
+MPN.FFT.inv_rest_y	65771873886123171
+MPN.FFT.inverse_mod	9881728050454313422
+MPN.FFT.length_cyc	6423474048295793039
+MPN.FFT.mulPow2At
+MPN.FFT.mulPow2At_spec	7672296445576121793
+MPN.FFT.mulPow2G
+MPN.FFT.mulPow2G_spec	10552606221015858111
+MPN.FFT.negShlStep
+MPN.FFT.negStep
+MPN.FFT.neg_eq	5425903361236636990
+MPN.FFT.normAt
+MPN.FFT.normAt_spec	2220505793183765465
+MPN.FFT.polyVal_cyc	8772272342809122328
+MPN.FFT.pow_N_pow_N	13907260448604230438
+MPN.FFT.pow_period	17983346968465463747
+MPN.FFT.pow_two_N	10957392516713597236
+MPN.FFT.rev
+MPN.FFT.rev_lt	4149251497804388916
+MPN.FFT.rev_succ_hi	18384140861175322586
+MPN.FFT.rev_succ_lo	3969972862650442535
+MPN.FFT.rotAt
+MPN.FFT.rotAt_spec	14572621862050253408
+MPN.FFT.rotShlAt
+MPN.FFT.rotShlAt_spec	17241485891209144863
+MPN.FFT.shlStep
+MPN.FFT.size_normAt	7220975505104814827
+MPN.FFT.size_subFix	2188115955983113952
+MPN.FFT.step_le	17247129257046139467
+MPN.FFT.subFix
+MPN.FFT.subFix_spec	10890476272004176839
+MPN.FFT.subModAt
+MPN.FFT.subModAt_spec	18005746000437655067
+MPN.FFT.subModG
+MPN.FFT.subModG_spec	10902288930248577800
+MPN.FFT.subStep
+MPN.FFT.subTopAt
+MPN.FFT.subTopAt_spec	15585389501636542840
+MPN.FFT.sumRange_pow_two_mod	2151358519835292500
+MPN.FFT.sumRange_pow_two_succ	12540446840992932263
+MPN.FFT.sumRange_rev	4181913610335984892
+MPN.FFT.sum_eq_polyVal	5350535309823510471
+MPN.FFT.valAt_top	14221643910208498705
+MPN.FFT.winOpsW
+MPN.FFT.win_disj	17234025086079613847
+MPN.FFT.win_in	1772056020881406313
+MPN.GInt
+MPN.GInt.Internal.addSigned
+MPN.GInt.Internal.ceilDiv
+MPN.GInt.Internal.gcdExtDiv
+MPN.GInt.Internal.gcdExtDiv_spec	1136338099916878570
+MPN.GInt.Internal.gcdExtMat
+MPN.GInt.Internal.gcdExtMat_spec	13914843368943797012
+MPN.GInt.Internal.notN
+MPN.GInt.Internal.ofSign
+MPN.GInt.Internal.ofSign_false	6181742094001129340
+MPN.GInt.Internal.signed
+MPN.GInt.Internal.signedMod
+MPN.GInt.Internal.signedMod_cong	617188904569949251
+MPN.GInt.Internal.signed_false	9332069897904919668
+MPN.GInt.Internal.signed_true	11334962768773669607
+MPN.GInt.Internal.toInt_addSigned	18422556073659160366
+MPN.GInt.Internal.toInt_eq_signed	17295047988922006035
+MPN.GInt.Internal.toInt_ofSign	238680321807496764
+MPN.GInt.Internal.toNat_ceilDiv	9865321421081439573
+MPN.GInt.abs
+MPN.GInt.add
+MPN.GInt.addW
+MPN.GInt.bit_land	10445638414040532453
+MPN.GInt.bit_lor	16747059637101709782
+MPN.GInt.bit_xor	4239360770465467304
+MPN.GInt.blt
+MPN.GInt.blt_iff	5026210195768508923
+MPN.GInt.casesOn
+MPN.GInt.cdiv
+MPN.GInt.cdivMod
+MPN.GInt.cdivMod_eq	10439652900492304196
+MPN.GInt.choose
+MPN.GInt.cmod
+MPN.GInt.ctorElim
+MPN.GInt.ctorElimType
+MPN.GInt.ctorIdx
+MPN.GInt.decEq
+MPN.GInt.divExactN
+MPN.GInt.divN
+MPN.GInt.ediv
+MPN.GInt.emod
+MPN.GInt.eq_of_bits	13292492712356405489
+MPN.GInt.fdiv
+MPN.GInt.fdivMod
+MPN.GInt.fdivMod_eq	13038357079506924660
+MPN.GInt.fmod
+MPN.GInt.gcd
+MPN.GInt.gcdExt
+MPN.GInt.gcdExt_spec	15920632006371159772
+MPN.GInt.instAdd
+MPN.GInt.instAndOp
+MPN.GInt.instComplement
+MPN.GInt.instDecidableEq
+MPN.GInt.instDecidableLe
+MPN.GInt.instDecidableLt
+MPN.GInt.instDiv
+MPN.GInt.instHShiftLeftNat
+MPN.GInt.instHShiftRightNat
+MPN.GInt.instHashable
+MPN.GInt.instInhabited
+MPN.GInt.instIntCast
+MPN.GInt.instLE
+MPN.GInt.instLT
+MPN.GInt.instMod
+MPN.GInt.instMul
+MPN.GInt.instNatCast
+MPN.GInt.instNeg
+MPN.GInt.instOfNat
+MPN.GInt.instOrOp
+MPN.GInt.instOrd
+MPN.GInt.instPowNat
+MPN.GInt.instRepr
+MPN.GInt.instSub
+MPN.GInt.instToString
+MPN.GInt.instXorOp
+MPN.GInt.isNeg
+MPN.GInt.isNeg_iff	13640360252050940847
+MPN.GInt.isPerfectPowerWith
+MPN.GInt.isPerfectPowerWith_spec	16604017837773296802
+MPN.GInt.isZero
+MPN.GInt.isZero_iff	2387298812999248717
+MPN.GInt.kronecker	7815550807421075192
+MPN.GInt.kronecker_eq	1364228778493917246
+MPN.GInt.land
+MPN.GInt.lcm
+MPN.GInt.le_iff_toInt_le	8963601034017073674
+MPN.GInt.lor
+MPN.GInt.lt_iff_toInt_lt	13390823878563444705
+MPN.GInt.mul
+MPN.GInt.mulN
+MPN.GInt.mulW
+MPN.GInt.natAbs
+MPN.GInt.neg
+MPN.GInt.negative
+MPN.GInt.negative.congr_simp	11910237720448415805
+MPN.GInt.negative.elim
+MPN.GInt.negative.inj	6470304320678436387
+MPN.GInt.negative.injEq	14571476658000673260
+MPN.GInt.negative.noConfusion
+MPN.GInt.negative.sizeOf_spec	15556106686502524434
+MPN.GInt.noConfusion
+MPN.GInt.noConfusionType
+MPN.GInt.nonneg
+MPN.GInt.nonneg.elim
+MPN.GInt.nonneg.inj	17949259595055050
+MPN.GInt.nonneg.injEq	8865696362511767031
+MPN.GInt.nonneg.noConfusion
+MPN.GInt.nonneg.sizeOf_spec	15422594246843493445
+MPN.GInt.not
+MPN.GInt.ofInt
+MPN.GInt.ofInt_toInt	5314152033320623253
+MPN.GInt.ofNat
+MPN.GInt.pow
+MPN.GInt.powMod
+MPN.GInt.rec
+MPN.GInt.recOn
+MPN.GInt.remove
+MPN.GInt.removeSq
+MPN.GInt.removeSq.eq_def	10158956989801561547
+MPN.GInt.remove_spec	13438902395189803697
+MPN.GInt.repr
+MPN.GInt.repr_eq	2051926983088229697
+MPN.GInt.rootExactWith
+MPN.GInt.rootExactWith_spec	14948796382199027331
+MPN.GInt.rootRem
+MPN.GInt.rootRemWith
+MPN.GInt.rootRemWith_spec	12176579114198322585
+MPN.GInt.rootRem_spec	11218634751258228454
+MPN.GInt.scan0
+MPN.GInt.scan0_none	16364937520524436614
+MPN.GInt.scan0_some	3518150176399695468
+MPN.GInt.scan1
+MPN.GInt.scan1_none	14803537919719336474
+MPN.GInt.scan1_some	11771089265603775883
+MPN.GInt.shiftLeft
+MPN.GInt.shiftRight
+MPN.GInt.sign
+MPN.GInt.sign_eq	11191741580962072014
+MPN.GInt.sqr
+MPN.GInt.sub
+MPN.GInt.subW
+MPN.GInt.tdiv
+MPN.GInt.tdivMod
+MPN.GInt.tdivMod_eq	11569960007039919303
+MPN.GInt.testBit
+MPN.GInt.testBit_iff	15275512456548102512
+MPN.GInt.tmod
+MPN.GInt.toInt
+MPN.GInt.toInt_abs	4425772466307579341
+MPN.GInt.toInt_add	672355765945043911
+MPN.GInt.toInt_addW	15848591141763192062
+MPN.GInt.toInt_cdiv	13530197258128366603
+MPN.GInt.toInt_cdiv_mul_add_cmod	299471530676826369
+MPN.GInt.toInt_choose	6822996522718399632
+MPN.GInt.toInt_cmod	6122038304086821769
+MPN.GInt.toInt_divExactN	13266297097543976224
+MPN.GInt.toInt_ediv	15384717354696393077
+MPN.GInt.toInt_emod	6853101991471428921
+MPN.GInt.toInt_fdiv	13517588713734228342
+MPN.GInt.toInt_fmod	1034037062702422737
+MPN.GInt.toInt_hAdd	7008811848887079230
+MPN.GInt.toInt_hDiv	8059345708869946183
+MPN.GInt.toInt_hMod	18041464429898546993
+MPN.GInt.toInt_hMul	1703166105544418425
+MPN.GInt.toInt_hNeg	3986142291339353623
+MPN.GInt.toInt_hPow	1318882474011010961
+MPN.GInt.toInt_hShiftLeft	5181671157470084148
+MPN.GInt.toInt_hShiftRight	10834451439007663215
+MPN.GInt.toInt_hSub	11510216772756828776
+MPN.GInt.toInt_inj	2434770364129068269
+MPN.GInt.toInt_intCast	7209565317886540394
+MPN.GInt.toInt_mul	52292764982935311
+MPN.GInt.toInt_mulN	6785025365374677844
+MPN.GInt.toInt_mulW	17043192629716356657
+MPN.GInt.toInt_natCast	11413237333464372055
+MPN.GInt.toInt_neg	14221206526107120150
+MPN.GInt.toInt_negative	10461563031375803963
+MPN.GInt.toInt_nonneg	15934873118211160523
+MPN.GInt.toInt_not	17705779640628294392
+MPN.GInt.toInt_ofInt	13637086851987447117
+MPN.GInt.toInt_ofNat	3450434214978883911
+MPN.GInt.toInt_ofNat'	1312262468096288476
+MPN.GInt.toInt_one	17515826515323909343
+MPN.GInt.toInt_pow	16813916437462708815
+MPN.GInt.toInt_shiftLeft	6261362444866474284
+MPN.GInt.toInt_shiftRight	17517217153666636900
+MPN.GInt.toInt_sqr	10583158698499849474
+MPN.GInt.toInt_sub	12363510252486913215
+MPN.GInt.toInt_subW	7871421909753317197
+MPN.GInt.toInt_tdiv	12069963826292958003
+MPN.GInt.toInt_tmod	1475280772106550252
+MPN.GInt.toInt_zero	5042348034113740251
+MPN.GInt.toNat_divN	14112250823701471451
+MPN.GInt.toNat_gcd	16489139294676697773
+MPN.GInt.toNat_lcm	17818227202352314137
+MPN.GInt.toNat_natAbs	1544950630402815902
+MPN.GInt.toNat_powMod	15058899615081748662
+MPN.GInt.xor
+MPN.GNat
+MPN.GNat.IsNextFrom	15790782534442196357
+MPN.GNat.IsPrevFrom	15790782534442196357
+MPN.GNat.RootSpec
+MPN.GNat.add
+MPN.GNat.addW
+MPN.GNat.addW_eq	5578632937311936383
+MPN.GNat.apLeaf
+MPN.GNat.apProd
+MPN.GNat.apProd.eq_def	14631025502701759351
+MPN.GNat.blt
+MPN.GNat.blt_iff	10214053842335193643
+MPN.GNat.casesOn
+MPN.GNat.choose
+MPN.GNat.ctorElim
+MPN.GNat.ctorElimType
+MPN.GNat.ctorIdx
+MPN.GNat.ctz
+MPN.GNat.ctz_spec	6241874203666608176
+MPN.GNat.decEq
+MPN.GNat.div
+MPN.GNat.divMod
+MPN.GNat.divMod_eq	14336494955769545014
+MPN.GNat.factorial
+MPN.GNat.fib
+MPN.GNat.fib2
+MPN.GNat.fib2.eq_def	12808365542875459180
+MPN.GNat.fib2_spec	3985265825868121360
+MPN.GNat.fibPair
+MPN.GNat.fibPair_spec	830041156587275704
+MPN.GNat.gcd
+MPN.GNat.gcd2	5619805730172928349
+MPN.GNat.gcdLehmer
+MPN.GNat.gcdLehmer.eq_def	1583029566803200625
+MPN.GNat.gcdWith
+MPN.GNat.gcdWith.eq_def	4026030701889072790
+MPN.GNat.half	16841521681854405262
+MPN.GNat.hgcdOrd
+MPN.GNat.instAdd
+MPN.GNat.instAndOp
+MPN.GNat.instDecidableEq
+MPN.GNat.instDecidableLe
+MPN.GNat.instDecidableLt
+MPN.GNat.instDiv
+MPN.GNat.instHShiftLeftNat
+MPN.GNat.instHShiftRightNat
+MPN.GNat.instHashable
+MPN.GNat.instInhabited
+MPN.GNat.instLE
+MPN.GNat.instLT
+MPN.GNat.instMod
+MPN.GNat.instMul
+MPN.GNat.instOfNat
+MPN.GNat.instOrOp
+MPN.GNat.instOrd
+MPN.GNat.instPowNat
+MPN.GNat.instRepr
+MPN.GNat.instSub
+MPN.GNat.instToString
+MPN.GNat.instXorOp
+MPN.GNat.intMod	46834789266051489
+MPN.GNat.invLift
+MPN.GNat.invLift.eq_def	8663774196732093835
+MPN.GNat.invRootLift
+MPN.GNat.invRootLift.eq_def	9311671817846642214
+MPN.GNat.isOne
+MPN.GNat.isOne_iff	15690419979862045507
+MPN.GNat.isPerfectPowerOfWith
+MPN.GNat.isPerfectPowerOfWith_spec	3732221043827669871
+MPN.GNat.isPerfectPowerWith
+MPN.GNat.isPerfectPowerWith_spec	10249712783446061103
+MPN.GNat.isPowWith
+MPN.GNat.isPowWith_spec	6632460252015412144
+MPN.GNat.isSquare	3650029813705129122
+MPN.GNat.isSquare_eq	5952363327377488226
+MPN.GNat.isZero
+MPN.GNat.isZero_iff	3361759625435006368
+MPN.GNat.jacobi	5152595255461023109
+MPN.GNat.jacobiW	6291330782643447158
+MPN.GNat.jacobiW_eq	4394274553053430604
+MPN.GNat.jacobi_eq	383778391264388400
+MPN.GNat.land
+MPN.GNat.large
+MPN.GNat.large.congr_simp	3686597358006229232
+MPN.GNat.large.elim
+MPN.GNat.large.inj	683366855322394986
+MPN.GNat.large.injEq	15137403702670241384
+MPN.GNat.large.noConfusion
+MPN.GNat.large.sizeOf_spec	8865304206171227523
+MPN.GNat.lcm
+MPN.GNat.le_iff_toNat_le	10232167182576940654
+MPN.GNat.limbs
+MPN.GNat.log2
+MPN.GNat.log2_eq	16372774339682742624
+MPN.GNat.lor
+MPN.GNat.lowBits
+MPN.GNat.lowWord
+MPN.GNat.lt2
+MPN.GNat.lt_iff_toNat_lt	6554517360774290387
+MPN.GNat.lucas
+MPN.GNat.lucasDbl	6787646773530280097
+MPN.GNat.lucasInc	16066444002079250141
+MPN.GNat.lucasLadder	11456269172846782465
+MPN.GNat.lucasPair
+MPN.GNat.lucasPair_spec	8280624722268218328
+MPN.GNat.lucasVLoop	15687292506658832802
+MPN.GNat.mfac
+MPN.GNat.minNat
+MPN.GNat.mod
+MPN.GNat.mul
+MPN.GNat.mul2h
+MPN.GNat.mulModW	4696201721904227154
+MPN.GNat.mulNat
+MPN.GNat.mulW
+MPN.GNat.mulW_eq	17642891475606533280
+MPN.GNat.nextPrime	6595118317463201285
+MPN.GNat.nextPrimeFrom	5087906548635325537
+MPN.GNat.nextPrimeFrom_spec	9299747648663004230
+MPN.GNat.nextPrime_spec	4023592367869444102
+MPN.GNat.noConfusion
+MPN.GNat.noConfusionType
+MPN.GNat.ofLimbs
+MPN.GNat.ofNat
+MPN.GNat.ofNat_toNat	7730667904507024247
+MPN.GNat.ofString?
+MPN.GNat.ofString?_eq	12458102006223938002
+MPN.GNat.pow
+MPN.GNat.pow.eq_def	1135568723213787440
+MPN.GNat.powLow
+MPN.GNat.powLow.eq_def	10672661578382783651
+MPN.GNat.powMod
+MPN.GNat.powModWGo	2977101586677392524
+MPN.GNat.prevPrime	175393549879510819
+MPN.GNat.prevPrimeFrom	5231077184433624114
+MPN.GNat.prevPrimeFrom_spec	14958417789759973297
+MPN.GNat.prevPrime_spec	1671901652643966827
+MPN.GNat.primorial
+MPN.GNat.probabPrime	3046100096912346654
+MPN.GNat.probabPrime_eq	9762008941832102604
+MPN.GNat.q2
+MPN.GNat.rec
+MPN.GNat.recOn
+MPN.GNat.remPow
+MPN.GNat.remPow.eq_def	17142953396147899395
+MPN.GNat.remPowUp
+MPN.GNat.repr
+MPN.GNat.repr_eq	10305112903825365892
+MPN.GNat.root
+MPN.GNat.root2adicN
+MPN.GNat.rootAux
+MPN.GNat.rootAux.eq_def	5940857079247555749
+MPN.GNat.rootEst
+MPN.GNat.rootExactWith
+MPN.GNat.rootExactWith_spec	17711396140316935641
+MPN.GNat.rootFix
+MPN.GNat.rootFix.eq_def	8680826619017773448
+MPN.GNat.rootNext
+MPN.GNat.rootRem
+MPN.GNat.rootRemWith
+MPN.GNat.rootRemWith_spec	3000410434393102622
+MPN.GNat.rootRem_spec	12206715082303199545
+MPN.GNat.rootSmall
+MPN.GNat.rootTop
+MPN.GNat.rootUp
+MPN.GNat.rootUp.eq_def	7645824378845260588
+MPN.GNat.root_spec	10976723324701019705
+MPN.GNat.shiftLeft
+MPN.GNat.shiftRight
+MPN.GNat.sieveLeaf
+MPN.GNat.sieveProd
+MPN.GNat.sieveProd.eq_def	16510030156606433242
+MPN.GNat.slprp	15610702206631564017
+MPN.GNat.slprpPlain	6985321913656563934
+MPN.GNat.slprpPlain_eq	12911842558176835012
+MPN.GNat.slprp_eq	13230843706108923896
+MPN.GNat.small
+MPN.GNat.small.elim
+MPN.GNat.small.inj	9617290576513138982
+MPN.GNat.small.injEq	7304942603077439825
+MPN.GNat.small.noConfusion
+MPN.GNat.small.sizeOf_spec	7178113586923889419
+MPN.GNat.smallValuations
+MPN.GNat.sprp	18039683786667343
+MPN.GNat.sprpLoop	15687292506658832802
+MPN.GNat.sprp_eq	17692274318083181377
+MPN.GNat.sqr
+MPN.GNat.sqrtFix
+MPN.GNat.sqrtFix.eq_def	458110098000556227
+MPN.GNat.sqrtNewton
+MPN.GNat.sqrtNewton.eq_def	15122483025822609232
+MPN.GNat.sub
+MPN.GNat.sub2h
+MPN.GNat.subW
+MPN.GNat.subW_eq	7200072157181701728
+MPN.GNat.testBit_log2_xor_sub_one	12323178544202095528
+MPN.GNat.testBit_sub_one	17615420752630217050
+MPN.GNat.toNat
+MPN.GNat.toNat_add	7653728011894420434
+MPN.GNat.toNat_addW	15453023371453606821
+MPN.GNat.toNat_apProd	155906535900131873
+MPN.GNat.toNat_choose	14982478252390904096
+MPN.GNat.toNat_div	3127988170539831783
+MPN.GNat.toNat_factorial	11991164001972954735
+MPN.GNat.toNat_fib	7178493131485751491
+MPN.GNat.toNat_gcd	14755491247235438888
+MPN.GNat.toNat_gcd2	16011066728608695138
+MPN.GNat.toNat_gcdLehmer	14830446319802538082
+MPN.GNat.toNat_gcdWith	13872844702402629134
+MPN.GNat.toNat_hAdd	6146929609944344997
+MPN.GNat.toNat_hDiv	7181360240404820100
+MPN.GNat.toNat_hMod	4012891735184903415
+MPN.GNat.toNat_hMul	10922845190248442797
+MPN.GNat.toNat_hSub	4903608238614439002
+MPN.GNat.toNat_inj	7512433116528471209
+MPN.GNat.toNat_land	4877779588147778475
+MPN.GNat.toNat_lcm	2144731658427728636
+MPN.GNat.toNat_lor	13221751248053913469
+MPN.GNat.toNat_lucas	2514030329227811640
+MPN.GNat.toNat_mfac	9463070231490219516
+MPN.GNat.toNat_mod	5342090121709247150
+MPN.GNat.toNat_mul	16489408475731777013
+MPN.GNat.toNat_mulNat	6902705999214528270
+MPN.GNat.toNat_mulW	6319500286095795691
+MPN.GNat.toNat_ofLimbs	1037328104987996590
+MPN.GNat.toNat_ofNat	11877138309822983745
+MPN.GNat.toNat_ofNat'	26824282038006279
+MPN.GNat.toNat_pow	15450810987792741960
+MPN.GNat.toNat_powMod	10470261195340732107
+MPN.GNat.toNat_primorial	16986948320041657099
+MPN.GNat.toNat_shiftLeft	1989928841399345465
+MPN.GNat.toNat_shiftRight	11658381979430502941
+MPN.GNat.toNat_small	15583418851948835402
+MPN.GNat.toNat_sqr	15984604796100644477
+MPN.GNat.toNat_sqrtNewton	7490131639158744042
+MPN.GNat.toNat_sub	590500048281429247
+MPN.GNat.toNat_subW	12125313885593662301
+MPN.GNat.toNat_wideOf	17928095514748780055
+MPN.GNat.toNat_xor	12675538684528186795
+MPN.GNat.trimmed_limbs	13719623246304717504
+MPN.GNat.v2
+MPN.GNat.val_limbs	14548716778894102211
+MPN.GNat.valuation
+MPN.GNat.wideOf
+MPN.GNat.xor
+MPN.GRat
+MPN.GRat.Internal.addCore
+MPN.GRat.Internal.addCore_spec	14290090911618315292
+MPN.GRat.Internal.mkOf
+MPN.GRat.Internal.mulCore
+MPN.GRat.Internal.mulCore_spec	4297500789222088821
+MPN.GRat.Internal.subCore
+MPN.GRat.Internal.subCore_spec	12373593262954821291
+MPN.GRat.Internal.toRat_mkOf	7818904895928498924
+MPN.GRat.abs
+MPN.GRat.add
+MPN.GRat.blt
+MPN.GRat.blt_iff	14964485537892232301
+MPN.GRat.casesOn
+MPN.GRat.ceil
+MPN.GRat.ctorIdx
+MPN.GRat.decEq
+MPN.GRat.den
+MPN.GRat.den_nz	10531932796693845573
+MPN.GRat.den_toRat	12748854273259595950
+MPN.GRat.div
+MPN.GRat.floor
+MPN.GRat.instAddOfGcdLimbs
+MPN.GRat.instDecidableEq
+MPN.GRat.instDecidableLe
+MPN.GRat.instDecidableLt
+MPN.GRat.instDivOfGcdLimbs
+MPN.GRat.instHashable
+MPN.GRat.instInhabited
+MPN.GRat.instIntCast
+MPN.GRat.instInv
+MPN.GRat.instLE
+MPN.GRat.instLT
+MPN.GRat.instMulOfGcdLimbs
+MPN.GRat.instNatCast
+MPN.GRat.instNeg
+MPN.GRat.instOfNat
+MPN.GRat.instOrd
+MPN.GRat.instPowInt
+MPN.GRat.instPowNat
+MPN.GRat.instRepr
+MPN.GRat.instSubOfGcdLimbs
+MPN.GRat.instToString
+MPN.GRat.inv
+MPN.GRat.isInt
+MPN.GRat.isInt_eq	5228582722577636829
+MPN.GRat.le_iff_toRat_le	5011773259557020064
+MPN.GRat.lt_iff_toRat_lt	8840107679637629371
+MPN.GRat.mk
+MPN.GRat.mk.inj	17933409464219008748
+MPN.GRat.mk.injEq	15630871518968886635
+MPN.GRat.mk.noConfusion
+MPN.GRat.mk.sizeOf_spec	4994422742549753319
+MPN.GRat.mul
+MPN.GRat.neg
+MPN.GRat.noConfusion
+MPN.GRat.noConfusionType
+MPN.GRat.num
+MPN.GRat.num_toRat	18192907364351576773
+MPN.GRat.ofGInt
+MPN.GRat.ofInt
+MPN.GRat.ofNat
+MPN.GRat.ofRat
+MPN.GRat.ofRat_toRat	1192127798406112470
+MPN.GRat.pow
+MPN.GRat.rec
+MPN.GRat.recOn
+MPN.GRat.reduced	15253594876566655603
+MPN.GRat.repr
+MPN.GRat.repr_eq	8983557297359521416
+MPN.GRat.sub
+MPN.GRat.toInt_ceil	2639031754970632022
+MPN.GRat.toInt_floor	1608489918809352247
+MPN.GRat.toRat
+MPN.GRat.toRat_abs	6682254724323628064
+MPN.GRat.toRat_add	576317726287757927
+MPN.GRat.toRat_div	10616943138837873744
+MPN.GRat.toRat_hAdd	9071771578333419681
+MPN.GRat.toRat_hDiv	11002516984532577268
+MPN.GRat.toRat_hInv	9768055722782527184
+MPN.GRat.toRat_hMul	3837631914018922019
+MPN.GRat.toRat_hNeg	15666159969424744046
+MPN.GRat.toRat_hPow	6552483578857190599
+MPN.GRat.toRat_hSub	8966366223068240944
+MPN.GRat.toRat_hZPow	6135514985887773640
+MPN.GRat.toRat_inj	1883269903203308382
+MPN.GRat.toRat_intCast	6475657458490484356
+MPN.GRat.toRat_inv	17190126435189956761
+MPN.GRat.toRat_mul	3993931470301785631
+MPN.GRat.toRat_natCast	12034880019207705878
+MPN.GRat.toRat_neg	4355386755803414460
+MPN.GRat.toRat_ofGInt	5487133951271868784
+MPN.GRat.toRat_ofInt	8382341537991958968
+MPN.GRat.toRat_ofNat	9090850872598399334
+MPN.GRat.toRat_ofNat'	4752320434061252945
+MPN.GRat.toRat_ofRat	2995434365815231867
+MPN.GRat.toRat_pow	13600430723211374440
+MPN.GRat.toRat_sub	18180149865937787934
+MPN.GRat.toRat_zpow	9593381121639522798
+MPN.GRat.zpow
+MPN.GcdLimbs
+MPN.GcdLimbs.casesOn
+MPN.GcdLimbs.ctorIdx
+MPN.GcdLimbs.fits2
+MPN.GcdLimbs.gcdExt
+MPN.GcdLimbs.gcdExtM
+MPN.GcdLimbs.gcdExtM_spec	17307324201140625905
+MPN.GcdLimbs.gcdExt_spec	7914778674219238225
+MPN.GcdLimbs.gcd_hgcd	18275105105936789017
+MPN.GcdLimbs.gcd_lehmer	15018155219531778898
+MPN.GcdLimbs.half
+MPN.GcdLimbs.hgcd
+MPN.GcdLimbs.hi
+MPN.GcdLimbs.lehmer
+MPN.GcdLimbs.lo
+MPN.GcdLimbs.lucasV
+MPN.GcdLimbs.lucasV_spec	9209768877945184189
+MPN.GcdLimbs.mk
+MPN.GcdLimbs.mk.noConfusion
+MPN.GcdLimbs.mulh
+MPN.GcdLimbs.noConfusion
+MPN.GcdLimbs.noConfusionType
+MPN.GcdLimbs.powMod
+MPN.GcdLimbs.rec
+MPN.GcdLimbs.recOn
+MPN.GcdLimbs.rem2
+MPN.GcdLimbs.size
+MPN.GcdLimbs.toNat_mulh	16031625308584024818
+MPN.GcdLimbs.toNat_powMod	2712196466186390436
+MPN.GcdLimbs.toNat_rem2	10095080848369331149
+MPN.GcdLimbs.val_two	14117086694366158903
+MPN.GcdMat
+MPN.GcdMat.OK
+MPN.GcdMat.casesOn
+MPN.GcdMat.ctorIdx
+MPN.GcdMat.g
+MPN.GcdMat.m11
+MPN.GcdMat.m12
+MPN.GcdMat.m21
+MPN.GcdMat.m22
+MPN.GcdMat.mk
+MPN.GcdMat.mk.inj	17917018542896341291
+MPN.GcdMat.mk.injEq	1230984166884178529
+MPN.GcdMat.mk.noConfusion
+MPN.GcdMat.mk.sizeOf_spec	17186701507100047823
+MPN.GcdMat.neg
+MPN.GcdMat.noConfusion
+MPN.GcdMat.noConfusionType
+MPN.GcdMat.rec
+MPN.GcdMat.recOn
+MPN.Int
+MPN.LeadWords
+MPN.LeadWords.casesOn
+MPN.LeadWords.ctorIdx
+MPN.LeadWords.mk
+MPN.LeadWords.mk.inj	9856311279394156597
+MPN.LeadWords.mk.injEq	6452185614410808339
+MPN.LeadWords.mk.noConfusion
+MPN.LeadWords.mk.sizeOf_spec	2542189948032285508
+MPN.LeadWords.noConfusion
+MPN.LeadWords.noConfusionType
+MPN.LeadWords.rec
+MPN.LeadWords.recOn
+MPN.LeadWords.x
+MPN.LeadWords.y
+MPN.LehmerOps
+MPN.LehmerOps.W
+MPN.LehmerOps.casesOn
+MPN.LehmerOps.cof₁
+MPN.LehmerOps.cof₂
+MPN.LehmerOps.ctorIdx
+MPN.LehmerOps.fused
+MPN.LehmerOps.mk
+MPN.LehmerOps.mk.noConfusion
+MPN.LehmerOps.neg
+MPN.LehmerOps.noConfusion
+MPN.LehmerOps.noConfusionType
+MPN.LehmerOps.ok_wmat	10918820877997269168
+MPN.LehmerOps.rec
+MPN.LehmerOps.recOn
+MPN.LehmerOps.s11
+MPN.LehmerOps.s12
+MPN.LehmerOps.s21
+MPN.LehmerOps.s22
+MPN.LehmerOps.trim
+MPN.LehmerOps.trimmed
+MPN.LehmerOps.trimmed_trim	10456724343348925502
+MPN.LehmerOps.two
+MPN.LehmerOps.vA_trim	17022819343177721720
+MPN.LehmerOps.wmat
+MPN.LehmerStep.OK
+MPN.LehmerStep.applyW
+MPN.LehmerStep.lehmerStep
+MPN.LehmerStep.lehmerStep_spec	8145979054727239495
+MPN.LehmerStep.mulMatW
+MPN.LehmerStep.mulMatW_spec	14487556927534093817
+MPN.LehmerStep.okW
+MPN.LehmerStep.smallSteps
+MPN.LehmerStep.stepW
+MPN.LehmerStep.stepW_spec	7812687659072806016
+MPN.LehmerStep.tryCof
+MPN.LehmerStep.tryNums
+MPN.LehmerStep.vA
+MPN.LimbArray
+MPN.LimbArray.casesOn
+MPN.LimbArray.ctorIdx
+MPN.LimbArray.get
+MPN.LimbArray.get_set_ne	9510170016519092988
+MPN.LimbArray.get_writeNat	13002768677949975624
+MPN.LimbArray.mk
+MPN.LimbArray.mk.noConfusion
+MPN.LimbArray.noConfusion
+MPN.LimbArray.noConfusionType
+MPN.LimbArray.rec
+MPN.LimbArray.recOn
+MPN.LimbArray.set
+MPN.LimbArray.size
+MPN.LimbArray.size_set	16187396160712043003
+MPN.LimbArray.size_writeNat	3792848385581735279
+MPN.LimbArray.testBit_valAt	9606774832570655285
+MPN.LimbArray.val
+MPN.LimbArray.valAt
+MPN.LimbArray.valAtFast
+MPN.LimbArray.valAtFast.eq_def	15351853399260999756
+MPN.LimbArray.valAtFast_eq	11949196067695705640
+MPN.LimbArray.valAt_add	12461259120931755702
+MPN.LimbArray.valAt_congr	138543946274335086
+MPN.LimbArray.valAt_congr_shift	1133191847502486818
+MPN.LimbArray.valAt_eq_valAtFast	10618827721384232842
+MPN.LimbArray.valAt_eq_zero	17375406293938001524
+MPN.LimbArray.valAt_lt	8324603306424969978
+MPN.LimbArray.valAt_mod	5131712702704659492
+MPN.LimbArray.valAt_one	4451405544205869673
+MPN.LimbArray.valAt_succ	15125726755047095899
+MPN.LimbArray.valAt_writeNat	4680855263525758498
+MPN.LimbArray.valAt_zero	17515023586999044688
+MPN.LimbArray.val_get_eq	15059756336367787896
+MPN.LimbArray.val_get_set_self	2395355815787127230
+MPN.LimbArray.val_lt	13562359061898188184
+MPN.LimbArray.w
+MPN.LimbArray.w_pos	2103246122224191133
+MPN.LimbArray.writeNat
+MPN.LinComb.fits_of	12272298287082164523
+MPN.LinComb.limbN
+MPN.LinComb.limbN.congr_simp	183173131551097643
+MPN.LinComb.limbU
+MPN.LinComb.maFold_spec	8769104835855866671
+MPN.LinComb.maStep
+MPN.LinComb.ms2Loop
+MPN.LinComb.ms2Loop.eq_def	9471517771142531622
+MPN.LinComb.ms2Loop_spec	17546632505590530889
+MPN.LinComb.msFold_spec	16537457034162099461
+MPN.LinComb.msStep
+MPN.LinComb.mulAddMul
+MPN.LinComb.mulAddMul_spec	12744330222969379422
+MPN.LinComb.mulSubMul
+MPN.LinComb.mulSubMul2
+MPN.LinComb.mulSubMul2_spec	9659055998717297765
+MPN.LinComb.mulSubMul_spec	14811235399044220158
+MPN.LinComb.sZero
+MPN.LinComb.sv_of_sZero	1280565697091772578
+MPN.LinComb.val_limbN	9455311170067371693
+MPN.LinComb.val_limbU	1779487201401715402
+MPN.LinComb.zeros_bound	520359700962588639
+MPN.LinCombOps
+MPN.LinCombOps.cOK
+MPN.LinCombOps.cOK_zero	9461340929739560248
+MPN.LinCombOps.casesOn
+MPN.LinCombOps.cb
+MPN.LinCombOps.cb_lt	16676813574907225543
+MPN.LinCombOps.ctorIdx
+MPN.LinCombOps.limb
+MPN.LinCombOps.maC
+MPN.LinCombOps.mk
+MPN.LinCombOps.mk.noConfusion
+MPN.LinCombOps.msC
+MPN.LinCombOps.noConfusion
+MPN.LinCombOps.noConfusionType
+MPN.LinCombOps.rec
+MPN.LinCombOps.recOn
+MPN.LinCombOps.s0
+MPN.LinCombOps.sNeg
+MPN.LinCombOps.sNeg_iff	11647600068920772256
+MPN.LinCombOps.sOK
+MPN.LinCombOps.sOK_s0	3969274258413340941
+MPN.LinCombOps.sTop
+MPN.LinCombOps.sv
+MPN.LinCombOps.sv_s0	14526002039545164005
+MPN.LinCombOps.val_limb	11684759888091514032
+MPN.LinCombOps.val_maC	4391294563293954936
+MPN.LinCombOps.val_msC	14898858611482253385
+MPN.LinCombOps.val_sTop	16203669592340921535
+MPN.Mat2
+MPN.Mat2.casesOn
+MPN.Mat2.ctorIdx
+MPN.Mat2.m11
+MPN.Mat2.m12
+MPN.Mat2.m21
+MPN.Mat2.m22
+MPN.Mat2.mk
+MPN.Mat2.mk.inj	13301772727382953240
+MPN.Mat2.mk.injEq	9847295727679389482
+MPN.Mat2.mk.noConfusion
+MPN.Mat2.mk.sizeOf_spec	15593834163262196068
+MPN.Mat2.neg
+MPN.Mat2.noConfusion
+MPN.Mat2.noConfusionType
+MPN.Mat2.rec
+MPN.Mat2.recOn
+MPN.Nat
+MPN.NatLimbs
+MPN.NatLimbs.add
+MPN.NatLimbs.casesOn
+MPN.NatLimbs.ctorIdx
+MPN.NatLimbs.decEq
+MPN.NatLimbs.div
+MPN.NatLimbs.divMod
+MPN.NatLimbs.divW
+MPN.NatLimbs.eq_of_val	13280322424810607794
+MPN.NatLimbs.fits
+MPN.NatLimbs.fits_iff	14496186943493427958
+MPN.NatLimbs.hash
+MPN.NatLimbs.land
+MPN.NatLimbs.log2
+MPN.NatLimbs.log2_eq	9033497266490306006
+MPN.NatLimbs.lor
+MPN.NatLimbs.lt
+MPN.NatLimbs.lt_iff	9542866416958251126
+MPN.NatLimbs.mk
+MPN.NatLimbs.mk.noConfusion
+MPN.NatLimbs.mod
+MPN.NatLimbs.modW
+MPN.NatLimbs.mul
+MPN.NatLimbs.mulAddW
+MPN.NatLimbs.noConfusion
+MPN.NatLimbs.noConfusionType
+MPN.NatLimbs.ofDecimal
+MPN.NatLimbs.ofDecimal_spec	10237777957542329948
+MPN.NatLimbs.ofNat
+MPN.NatLimbs.ofWord
+MPN.NatLimbs.rec
+MPN.NatLimbs.recOn
+MPN.NatLimbs.shl
+MPN.NatLimbs.shr
+MPN.NatLimbs.sqr
+MPN.NatLimbs.sub
+MPN.NatLimbs.subW
+MPN.NatLimbs.toDecimal
+MPN.NatLimbs.toDecimal_eq	6663025515288829618
+MPN.NatLimbs.toWord
+MPN.NatLimbs.trimmed
+MPN.NatLimbs.trimmed_add	3611700586578942978
+MPN.NatLimbs.trimmed_div	11533284589226922253
+MPN.NatLimbs.trimmed_divMod	18244320210632965434
+MPN.NatLimbs.trimmed_divW	787631720289964713
+MPN.NatLimbs.trimmed_land	228435183498739013
+MPN.NatLimbs.trimmed_lor	3122656675298420705
+MPN.NatLimbs.trimmed_mod	11768905826939484715
+MPN.NatLimbs.trimmed_mul	12174525919454662351
+MPN.NatLimbs.trimmed_mulAddW	6501300905751838378
+MPN.NatLimbs.trimmed_ofNat	9637385969891830506
+MPN.NatLimbs.trimmed_ofWord	13767208213211245742
+MPN.NatLimbs.trimmed_shl	17659794023132669736
+MPN.NatLimbs.trimmed_shr	15286048070461079044
+MPN.NatLimbs.trimmed_sqr	1244698619859306356
+MPN.NatLimbs.trimmed_sub	13351395556343171005
+MPN.NatLimbs.trimmed_subW	11568891767999386603
+MPN.NatLimbs.trimmed_xor	18321437131743013541
+MPN.NatLimbs.val
+MPN.NatLimbs.val_add	2200764045420778674
+MPN.NatLimbs.val_div	13017249121771454110
+MPN.NatLimbs.val_divMod	1120846081823191341
+MPN.NatLimbs.val_divW	7495274687786272717
+MPN.NatLimbs.val_land	3377865963667946174
+MPN.NatLimbs.val_lor	7422899145684247331
+MPN.NatLimbs.val_mod	1913041642540910909
+MPN.NatLimbs.val_modW	7015783314442514804
+MPN.NatLimbs.val_mul	12635881311453774545
+MPN.NatLimbs.val_mulAddW	7610722226810387538
+MPN.NatLimbs.val_ofNat	13011177807552196460
+MPN.NatLimbs.val_ofWord	2687109057048041153
+MPN.NatLimbs.val_shl	2381323842824832825
+MPN.NatLimbs.val_shr	16904892662316053020
+MPN.NatLimbs.val_sqr	11252679050278497261
+MPN.NatLimbs.val_sub	15188773332922515666
+MPN.NatLimbs.val_subW	14182625451671676573
+MPN.NatLimbs.val_toWord	2265599264496689801
+MPN.NatLimbs.val_xor	15934754258848719863
+MPN.NatLimbs.wide
+MPN.NatLimbs.wide_spec	143857218127579278
+MPN.NatLimbs.xor
+MPN.NatOps
+MPN.NatOps.B
+MPN.NatOps.ExtInv
+MPN.NatOps.Fwd
+MPN.NatOps.HgcdOK
+MPN.NatOps.IsDivRem
+MPN.NatOps.IsPows
+MPN.NatOps.IsPowsZ
+MPN.NatOps.MontMul
+MPN.NatOps.MontMul.casesOn
+MPN.NatOps.MontMul.ctorIdx
+MPN.NatOps.MontMul.mk
+MPN.NatOps.MontMul.mk.inj	7428818088697048131
+MPN.NatOps.MontMul.mk.injEq	1778794030306990515
+MPN.NatOps.MontMul.mk.noConfusion
+MPN.NatOps.MontMul.mk.sizeOf_spec	2782953787439281222
+MPN.NatOps.MontMul.mul
+MPN.NatOps.MontMul.mul_spec	13307064333550667973
+MPN.NatOps.MontMul.n
+MPN.NatOps.MontMul.noConfusion
+MPN.NatOps.MontMul.noConfusionType
+MPN.NatOps.MontMul.pow
+MPN.NatOps.MontMul.pow_eq	17542199620001561058
+MPN.NatOps.MontMul.rec
+MPN.NatOps.MontMul.recOn
+MPN.NatOps.MontMul.sqr
+MPN.NatOps.MontMul.sqr_spec	5213153478015971032
+MPN.NatOps.MontMul.toM
+MPN.NatOps.MontMul.toM_spec	18299803144534205699
+MPN.NatOps.Redc
+MPN.NatOps.Redc.casesOn
+MPN.NatOps.Redc.ctorIdx
+MPN.NatOps.Redc.lt	14776096408209912884
+MPN.NatOps.Redc.mk
+MPN.NatOps.Redc.mk.inj	15563475695543609388
+MPN.NatOps.Redc.mk.injEq	4834324927277405444
+MPN.NatOps.Redc.mk.noConfusion
+MPN.NatOps.Redc.mk.sizeOf_spec	13773155394269233666
+MPN.NatOps.Redc.n
+MPN.NatOps.Redc.noConfusion
+MPN.NatOps.Redc.noConfusionType
+MPN.NatOps.Redc.rec
+MPN.NatOps.Redc.recOn
+MPN.NatOps.Redc.redc
+MPN.NatOps.Redc.spec	857638074910217231
+MPN.NatOps.Redc.toMont
+MPN.NatOps.SmallSteps
+MPN.NatOps.SmallSteps.W
+MPN.NatOps.SmallSteps.casesOn
+MPN.NatOps.SmallSteps.ctorIdx
+MPN.NatOps.SmallSteps.det_of_ok	4467715707739929424
+MPN.NatOps.SmallSteps.e₁₁
+MPN.NatOps.SmallSteps.e₁₂
+MPN.NatOps.SmallSteps.e₂₁
+MPN.NatOps.SmallSteps.e₂₂
+MPN.NatOps.SmallSteps.geB
+MPN.NatOps.SmallSteps.mk
+MPN.NatOps.SmallSteps.mk.inj	14235215033445002705
+MPN.NatOps.SmallSteps.mk.injEq	3462940977961957940
+MPN.NatOps.SmallSteps.mk.noConfusion
+MPN.NatOps.SmallSteps.mk.sizeOf_spec	6406336372714404660
+MPN.NatOps.SmallSteps.mulMat
+MPN.NatOps.SmallSteps.mulMat_spec	12140208340351677764
+MPN.NatOps.SmallSteps.neg
+MPN.NatOps.SmallSteps.noConfusion
+MPN.NatOps.SmallSteps.noConfusionType
+MPN.NatOps.SmallSteps.ok
+MPN.NatOps.SmallSteps.rec
+MPN.NatOps.SmallSteps.recOn
+MPN.NatOps.SmallSteps.step
+MPN.NatOps.SmallSteps.step_spec	14199114720323218922
+MPN.NatOps.TruncOK
+MPN.NatOps.TruncOK.casesOn
+MPN.NatOps.TruncOK.hA	10419539734882386976
+MPN.NatOps.TruncOK.hB	3386683853522767489
+MPN.NatOps.TruncOK.hd	17664120323327215959
+MPN.NatOps.TruncOK.hk	607868373306351557
+MPN.NatOps.TruncOK.hkn	5411090721468295186
+MPN.NatOps.TruncOK.hnorm	11514403116397954342
+MPN.NatOps.TruncOK.hμ	5576016746282022793
+MPN.NatOps.TruncOK.mk
+MPN.NatOps.TruncOK.rec
+MPN.NatOps.TruncOK.recOn
+MPN.NatOps.Unimodular
+MPN.NatOps.absDiff	8909788433785568804
+MPN.NatOps.add
+MPN.NatOps.addMod	18423676429511621327
+MPN.NatOps.allOnes	5836391359465095227
+MPN.NatOps.applyInv	10095319974777476107
+MPN.NatOps.applyInvC	8192486472659419330
+MPN.NatOps.applySplit	9653429165452022695
+MPN.NatOps.barrettStep	11043527615994471724
+MPN.NatOps.barrettStep_spec	11626076631901033222
+MPN.NatOps.barrettT	2128954921015658683
+MPN.NatOps.barrettT_spec	16502950299498182169
+MPN.NatOps.barrettW	11043527615994471724
+MPN.NatOps.barrettW_spec	9315390395372149826
+MPN.NatOps.baseLoop	6117881950204316849
+MPN.NatOps.baseLoop_ok	11859566891791402661
+MPN.NatOps.casesOn
+MPN.NatOps.chars
+MPN.NatOps.chooseIn
+MPN.NatOps.chunks16	9449765388167243310
+MPN.NatOps.ctorIdx
+MPN.NatOps.dcDigit	15843296768686917223
+MPN.NatOps.dcFix	18300427064192485494
+MPN.NatOps.dcFixQ	5081630267902003251
+MPN.NatOps.dcQLast	17234565027888120907
+MPN.NatOps.decPows	1776682479978558972
+MPN.NatOps.decVal	17969791469499805702
+MPN.NatOps.decVal_spec	7160762096494917158
+MPN.NatOps.digitAt	10313416022747222082
+MPN.NatOps.divBlocks	17994823195506709777
+MPN.NatOps.divBlocksT	4629815316110569074
+MPN.NatOps.divBlocksT_spec	17892317168895815041
+MPN.NatOps.divBlocksW	17994823195506709777
+MPN.NatOps.divBlocksW_spec	6573604895100482489
+MPN.NatOps.divBlocks_spec	8725372363609246931
+MPN.NatOps.divMu	9322172994951864210
+MPN.NatOps.divMuT	9322172994951864210
+MPN.NatOps.divMuT_spec	8805563818584730073
+MPN.NatOps.divMuW	9322172994951864210
+MPN.NatOps.divMuW_spec	13140292457155949854
+MPN.NatOps.divMu_spec	6935517027983681222
+MPN.NatOps.divNorm	15834617805523188947
+MPN.NatOps.divNorm_spec	8312648205623589934
+MPN.NatOps.divQBlocksT	2203045474944755850
+MPN.NatOps.divQBlocksT_spec	742092524139705868
+MPN.NatOps.divQBlocksW	5419550170171743926
+MPN.NatOps.divQBlocksW_spec	16858695417943499859
+MPN.NatOps.divQMuT	8909788433785568804
+MPN.NatOps.divQMuT_spec	2114886052580789651
+MPN.NatOps.divQMuW	8909788433785568804
+MPN.NatOps.divQMuW_spec	354966929452215429
+MPN.NatOps.divQNorm	8730724731577258428
+MPN.NatOps.divQNorm_spec	11835588376387473128
+MPN.NatOps.divRem
+MPN.NatOps.extLoop	13545088429932567134
+MPN.NatOps.extLoop_spec	5450875179299159511
+MPN.NatOps.extReduce	14780078530070453985
+MPN.NatOps.extReduce_ok	11223481270195317543
+MPN.NatOps.fixQuot	11043527615994471724
+MPN.NatOps.fixQuot_spec	2791078778889206097
+MPN.NatOps.fromDec	15415144245106065940
+MPN.NatOps.fromDec_spec	8899901455258145346
+MPN.NatOps.fwd_applyInvC	12440109673537529693
+MPN.NatOps.fwd_applySplit	12567582638895918671
+MPN.NatOps.fwd_matId	2800332217352612008
+MPN.NatOps.fwd_matMul	14004241104673819054
+MPN.NatOps.fwd_orient	4322743302917207225
+MPN.NatOps.gcdExt	6339417908471744784
+MPN.NatOps.gcdExt_of_mat	8644950496326146737
+MPN.NatOps.gcdExt_spec	877418847447629890
+MPN.NatOps.gcd_applyInv	13384207201832322288
+MPN.NatOps.gcd_hgcdReduce	10701953904800104770
+MPN.NatOps.gcd_hgcdReduceP	15604531626106684328
+MPN.NatOps.gcd_of_fwd	15552267433012829004
+MPN.NatOps.gcd_unimodular	10627148140726181305
+MPN.NatOps.hgcd	11071947376614373843
+MPN.NatOps.hgcdReduce	14949109926948193442
+MPN.NatOps.hgcdReduceP	14949109926948193442
+MPN.NatOps.hgcd_ok	1990198574286109400
+MPN.NatOps.hi
+MPN.NatOps.isPowsZ_powsZ	13600837431721974615
+MPN.NatOps.isPows_decPows	18286705537479646210
+MPN.NatOps.join
+MPN.NatOps.le
+MPN.NatOps.le_iff	8151802599778165718
+MPN.NatOps.le_mulModSize	8820093188723892160
+MPN.NatOps.lo
+MPN.NatOps.lucasV	10401223379193832128
+MPN.NatOps.lucasVLadder	6574441368827611169
+MPN.NatOps.lucasVStep	12774647943534508780
+MPN.NatOps.matId	16173761426982985429
+MPN.NatOps.matMul	7715707447708130789
+MPN.NatOps.matStep	14732960133621640641
+MPN.NatOps.matSwap	16173761426982985429
+MPN.NatOps.mk
+MPN.NatOps.mk.inj	624782150038458112
+MPN.NatOps.mk.injEq	11254773212183630327
+MPN.NatOps.mk.noConfusion
+MPN.NatOps.mk.sizeOf_spec	18343651289640348905
+MPN.NatOps.montFix	8909788433785568804
+MPN.NatOps.mul
+MPN.NatOps.mulMod
+MPN.NatOps.mulModSize
+MPN.NatOps.natEuclid	1181967726478259208
+MPN.NatOps.natEuclid_spec	11150553285624206433
+MPN.NatOps.natGcdExt	9511442244428139041
+MPN.NatOps.natGcdExt_spec	3720361766802030992
+MPN.NatOps.natPowMod
+MPN.NatOps.natPowModGo
+MPN.NatOps.natPowModGo.eq_def	3511786127265222223
+MPN.NatOps.natPowModGo_spec	5194331139063502436
+MPN.NatOps.natPowMod_spec	1552450474973973820
+MPN.NatOps.natTail	5349207235215625802
+MPN.NatOps.natTail_ok	1063258289518967504
+MPN.NatOps.noConfusion
+MPN.NatOps.noConfusionType
+MPN.NatOps.one
+MPN.NatOps.one_lt_B	14330949150754524063
+MPN.NatOps.orient	10626344270542195236
+MPN.NatOps.padDec	13823037553194903841
+MPN.NatOps.padDec_spec	5345197152223571791
+MPN.NatOps.pow
+MPN.NatOps.powLoop	2997820209425842041
+MPN.NatOps.powModO	12253607008124148469
+MPN.NatOps.powMont	17330568605394577753
+MPN.NatOps.powTable	17959336109769201050
+MPN.NatOps.powWith	2063518677415666416
+MPN.NatOps.powWith_spec	6220350867321612647
+MPN.NatOps.powsZ	10561750122489658065
+MPN.NatOps.rec
+MPN.NatOps.recOn
+MPN.NatOps.recip	6994174340993883290
+MPN.NatOps.recipG	13518372109666742245
+MPN.NatOps.recipG_spec	4177686612000972276
+MPN.NatOps.rowMul	12105517419673244284
+MPN.NatOps.shl
+MPN.NatOps.size
+MPN.NatOps.size_hi	7831432640760608411
+MPN.NatOps.smallBase	14242352956785331873
+MPN.NatOps.smallBase_ok	2373172146798284270
+MPN.NatOps.smallLoop	11877865586366830585
+MPN.NatOps.smulMod	1572249858931326351
+MPN.NatOps.sqr
+MPN.NatOps.sqrN	5291503516253096853
+MPN.NatOps.sqrtRemAux	10601886449112237300
+MPN.NatOps.sqrtRemAux_spec	616439280499742684
+MPN.NatOps.sqrtTopAux	2369514840898818748
+MPN.NatOps.sqrtTopAux_spec	938744063605036056
+MPN.NatOps.stepBase	16695103559605971328
+MPN.NatOps.stepBase_ok	14251811980478464484
+MPN.NatOps.stripLo	14745303849787117848
+MPN.NatOps.sub
+MPN.NatOps.subMod	18423676429511621327
+MPN.NatOps.toDec	11354706614275923537
+MPN.NatOps.toDec_spec	13986404010777171206
+MPN.NatOps.topD
+MPN.NatOps.topDec	13823037553194903841
+MPN.NatOps.topDec_spec	3945991878138337644
+MPN.NatOps.truncOK
+MPN.NatOps.unimodular_matId	17385293689831600036
+MPN.NatOps.unimodular_matMul	332355431646899729
+MPN.NatOps.unimodular_matStep	15156629104258278538
+MPN.NatOps.unimodular_matSwap	4304882424709052245
+MPN.NatOps.unimodular_orient	8421014226057408398
+MPN.NatOps.val
+MPN.NatOps.val_absDiff	803473138067191494
+MPN.NatOps.val_add	4829043434445790721
+MPN.NatOps.val_addMod	356006275945469072
+MPN.NatOps.val_allOnes	2036104770336048551
+MPN.NatOps.val_divRem	6312909703440808123
+MPN.NatOps.val_hi	8280103165187089528
+MPN.NatOps.val_join	10111602464537052429
+MPN.NatOps.val_lo	13175027114132598306
+MPN.NatOps.val_lt	6316776735603576254
+MPN.NatOps.val_lucasV	3405357389583959915
+MPN.NatOps.val_mul	11981953903328299276
+MPN.NatOps.val_mulMod	7269817400788666246
+MPN.NatOps.val_one	1363360215273237048
+MPN.NatOps.val_pow	6052325726915649765
+MPN.NatOps.val_powModO	12592768267582179307
+MPN.NatOps.val_powMont	15123788308199220785
+MPN.NatOps.val_shl	4136377569126059139
+MPN.NatOps.val_smulMod	8514291970645756425
+MPN.NatOps.val_sqr	6155430844111270211
+MPN.NatOps.val_sub	4891503485289713345
+MPN.NatOps.val_subMod	7532948407138681340
+MPN.NatOps.val_zero	3064425202487859277
+MPN.NatOps.val_zmulMod	10049654081902538173
+MPN.NatOps.windowBits
+MPN.NatOps.wordEuclid	2566983990868219831
+MPN.NatOps.wordEuclid_spec	4010039929388885144
+MPN.NatOps.wordGcdExt	1356071768890782290
+MPN.NatOps.wordGcdExt_spec	17926929981356592649
+MPN.NatOps.zero	13126689783586041730
+MPN.NatOps.zmulMod	13680782311191365657
+MPN.Ntt.EvInv
+MPN.Ntt.Fits
+MPN.Ntt.Fits.add	7743268427084820137
+MPN.Ntt.Fits.le	7477961114477029468
+MPN.Ntt.Fits.lt	2813067072435320105
+MPN.Ntt.Fits.size_lt	18255589113402588543
+MPN.Ntt.Fits.succ	1918359653256682540
+MPN.Ntt.Fits.uset	10638131164073430198
+MPN.Ntt.Fits.usz_toNat	3965464186823617782
+MPN.Ntt.GarnerInv
+MPN.Ntt.NttOps.maxK_lt	8616888490792941158
+MPN.Ntt.NttOps.maxK_lt_w	14822825320771512821
+MPN.Ntt.NttPrime
+MPN.Ntt.NttPrime.addpp	3540303652284767039
+MPN.Ntt.NttPrime.bfHi	1514715100187595888
+MPN.Ntt.NttPrime.bfLo	11306506922302986668
+MPN.Ntt.NttPrime.casesOn
+MPN.Ntt.NttPrime.fp_mont	14949262317045697093
+MPN.Ntt.NttPrime.fp_red2'	8974631867579617778
+MPN.Ntt.NttPrime.fp_redc	11716392750570573307
+MPN.Ntt.NttPrime.fp_redp	14746735690431571383
+MPN.Ntt.NttPrime.ibHi	17828872659502972908
+MPN.Ntt.NttPrime.ibLo	3899355091028152619
+MPN.Ntt.NttPrime.inv	16160628321463241383
+MPN.Ntt.NttPrime.lt	13672878004749067077
+MPN.Ntt.NttPrime.mk
+MPN.Ntt.NttPrime.mont_lt	7895197940422894753
+MPN.Ntt.NttPrime.mont_lt_2p	5766669002544637830
+MPN.Ntt.NttPrime.mont_lt_p	14554088863708568402
+MPN.Ntt.NttPrime.mont_one	16672604848185828682
+MPN.Ntt.NttPrime.mulR	11856995865629678215
+MPN.Ntt.NttPrime.mv_mont	6969058410677163169
+MPN.Ntt.NttPrime.mv_of_fp	1565033655358256369
+MPN.Ntt.NttPrime.mv_redc	9576287297698293930
+MPN.Ntt.NttPrime.p2_val	435102082580591299
+MPN.Ntt.NttPrime.p_lt	15800998270610448026
+MPN.Ntt.NttPrime.pmul	6022841712936570680
+MPN.Ntt.NttPrime.pos	12240107227843847200
+MPN.Ntt.NttPrime.r_rinv	14003831660584724574
+MPN.Ntt.NttPrime.rec
+MPN.Ntt.NttPrime.recOn
+MPN.Ntt.NttPrime.red2_lt	6901434864292978039
+MPN.Ntt.NttPrime.redc_lt	6473534666284545413
+MPN.Ntt.NttPrime.redp_lt	17760042572554851904
+MPN.Ntt.NttPrime.reduce_val	4537031712851493831
+MPN.Ntt.NttPrime.rsub	11327207519021428843
+MPN.Ntt.NttPrime.rsub2	4210352504640591209
+MPN.Ntt.NttPrime.scale_val	3384585775048438092
+MPN.Ntt.NttPrime.sqrN_spec	3110075145952828173
+MPN.Ntt.NttPrime.sub_val	14930366870984573244
+MPN.Ntt.NttPrime.subpp	6429029303697130533
+MPN.Ntt.NttPrime.val_subAdd	12708368140030657376
+MPN.Ntt.PrimeFacts
+MPN.Ntt.PrimeFacts.big	15905877023683894242
+MPN.Ntt.PrimeFacts.casesOn
+MPN.Ntt.PrimeFacts.dvd	8670780778940450480
+MPN.Ntt.PrimeFacts.m_eq	3961674388135879779
+MPN.Ntt.PrimeFacts.m_lt	6631717191857171708
+MPN.Ntt.PrimeFacts.mk
+MPN.Ntt.PrimeFacts.prime	4296893423022239094
+MPN.Ntt.PrimeFacts.q_inv	3128995658223422986
+MPN.Ntt.PrimeFacts.q_lt	3126984020255013881
+MPN.Ntt.PrimeFacts.r2	8846436448551788137
+MPN.Ntt.PrimeFacts.rec
+MPN.Ntt.PrimeFacts.recOn
+MPN.Ntt.PrimeFacts.w_inv	8641934657851807128
+MPN.Ntt.PrimeFacts.w_lt	18003451203958165017
+MPN.Ntt.PrimeFacts.w_order	14600773576375993177
+MPN.Ntt.PrimeFacts.wi_lt	948076847949940268
+MPN.Ntt.Sem
+MPN.Ntt.Sem.congr	13067396719426274170
+MPN.Ntt.Sem.fp_get	13382743051453783424
+MPN.Ntt.Sem.fp_get'	17914165274972101013
+MPN.Ntt.Sem.mono	4829707885008321493
+MPN.Ntt.Sem.set	1619354579948368505
+MPN.Ntt.Sem.val_lt	2855230726185468036
+MPN.Ntt.Sem.zeros	17262017042993599527
+MPN.Ntt.TSem
+MPN.Ntt.Tf
+MPN.Ntt.Tf.eq_def	17323283756661705743
+MPN.Ntt.Tf_add	5889823410382966708
+MPN.Ntt.Tf_mul_inv	9243843923896572813
+MPN.Ntt.Tf_twOK	16468289729271403986
+MPN.Ntt.Tf_zero	5537083272342408446
+MPN.Ntt.TwB
+MPN.Ntt.TwB.get_lt	5735764115113120430
+MPN.Ntt.TwOK
+MPN.Ntt.addTwo
+MPN.Ntt.addTwo_spec	12436753011023341331
+MPN.Ntt.arith2	10692679790735739683
+MPN.Ntt.blk_divmod	14631980552663474
+MPN.Ntt.block_hi	6463703341554165095
+MPN.Ntt.block_lo	3063909416359767568
+MPN.Ntt.carryLoop
+MPN.Ntt.carryLoop.eq_def	10261499848992381007
+MPN.Ntt.carryLoop_spec	6659848572616458452
+MPN.Ntt.carry_val	1078020863984863050
+MPN.Ntt.cfA
+MPN.Ntt.cfA_eq	7561606671227220586
+MPN.Ntt.cfv
+MPN.Ntt.cfv_eq	15265809290670623290
+MPN.Ntt.clog2
+MPN.Ntt.coefN
+MPN.Ntt.coefN_le	4388853955296128400
+MPN.Ntt.coefN_pev	7284693013442852759
+MPN.Ntt.coeffAt
+MPN.Ntt.coeffAt_spec	17117164995447969864
+MPN.Ntt.convAll
+MPN.Ntt.convAll3
+MPN.Ntt.convAll3_dg	13178187616692820210
+MPN.Ntt.convAll_dg	4255955261062291026
+MPN.Ntt.convPrime
+MPN.Ntt.convPrime3
+MPN.Ntt.convPrime3_sem	2295346713688367336
+MPN.Ntt.convPrime3_spec	12459624241725601762
+MPN.Ntt.convPrime_sem	17980436458830658516
+MPN.Ntt.convPrime_spec	2730501223295730699
+MPN.Ntt.convScale_spec	18095850513349495482
+MPN.Ntt.convTw_spec	204187526817487575
+MPN.Ntt.copyAt
+MPN.Ntt.copyAt_dg	14623162331444691079
+MPN.Ntt.crt0
+MPN.Ntt.crt1
+MPN.Ntt.crt2
+MPN.Ntt.crt3Inv_sem	15249132970416924875
+MPN.Ntt.crt3Loop
+MPN.Ntt.crt3Loop.eq_def	11925608042926424564
+MPN.Ntt.crt3Loop_spec	1406898419731824692
+MPN.Ntt.crtF
+MPN.Ntt.crtF_invF_pconv	8944009115016363205
+MPN.Ntt.crtF_s3F	9454670892080639340
+MPN.Ntt.dg
+MPN.Ntt.dg_lt	15538716742021857801
+MPN.Ntt.dg_uset	18395058316743251606
+MPN.Ntt.dg_zeros	5965237906334064169
+MPN.Ntt.div_pow_add	7744632660879490796
+MPN.Ntt.ev
+MPN.Ntt.evInv_lvlF	6412456707474061615
+MPN.Ntt.evInv_top	10238255272723344217
+MPN.Ntt.ev_add	14186526828415147269
+MPN.Ntt.ev_comb	7191857958317296455
+MPN.Ntt.ev_comb_sub	15074513427237675832
+MPN.Ntt.ev_congr	14436722884268244676
+MPN.Ntt.ev_eq_pev	1179496386216513889
+MPN.Ntt.ev_one	12334315547788551919
+MPN.Ntt.fits_fwd4Blocks	1185376803837278880
+MPN.Ntt.fits_fwd4Inner	11510407346444380386
+MPN.Ntt.fits_fwdBlocks	3890725414875142595
+MPN.Ntt.fits_fwdInner	18442224888324240579
+MPN.Ntt.fits_fwdQuad	14802141483084833491
+MPN.Ntt.fits_inv4Blocks	10861273945960265158
+MPN.Ntt.fits_inv4First	11496547335749697719
+MPN.Ntt.fits_inv4Inner	40513075198557379
+MPN.Ntt.fits_invInner	18344358706657058177
+MPN.Ntt.fits_invQuad	11886092453683053697
+MPN.Ntt.fits_of_maxBytes	8551634563923904984
+MPN.Ntt.fits_twFill	14462370193421318359
+MPN.Ntt.fits_zeros	4477877772508460553
+MPN.Ntt.four_usize_toNat	10969184975624536512
+MPN.Ntt.fp
+MPN.Ntt.fp_add	12855539687344031368
+MPN.Ntt.fp_add_mul_self	13431143531125115418
+MPN.Ntt.fp_eq_iff	5958267713996382592
+MPN.Ntt.fp_eq_of_lt	16686758804120831038
+MPN.Ntt.fp_mod	7397856303585135662
+MPN.Ntt.fp_mul	17874935357349589551
+MPN.Ntt.fp_one	13333784647945540130
+MPN.Ntt.fp_pconv	17520010639431795430
+MPN.Ntt.fp_pow	5810679713977034600
+MPN.Ntt.fp_powSq	12665603780443523587
+MPN.Ntt.fp_red	12176815828171432588
+MPN.Ntt.fp_red2	8682733419081346700
+MPN.Ntt.fp_self	15903655693010430363
+MPN.Ntt.fp_sub	3283863197622902354
+MPN.Ntt.fp_two	750270156894505364
+MPN.Ntt.fp_val	16744534140957573199
+MPN.Ntt.fp_zero	14839016943862745495
+MPN.Ntt.fpow_add	14924033147191198995
+MPN.Ntt.fpow_mul	7307390677068596571
+MPN.Ntt.fpow_mul_distrib	14109861952931491724
+MPN.Ntt.fpow_one	7267248946638042697
+MPN.Ntt.fpow_succ	6111711470354180665
+MPN.Ntt.fpow_zero	11198929760510979183
+MPN.Ntt.fwd4Blocks
+MPN.Ntt.fwd4Blocks.eq_def	17356452861432832551
+MPN.Ntt.fwd4Blocks_sem	4526434860870723044
+MPN.Ntt.fwd4Inner
+MPN.Ntt.fwd4Inner.eq_def	5383528623993553715
+MPN.Ntt.fwd4Inner_sem	9673698151017787139
+MPN.Ntt.fwd4Last
+MPN.Ntt.fwd4Last.congr_simp	7199250653223327070
+MPN.Ntt.fwd4Last.eq_def	2553164653758471015
+MPN.Ntt.fwd4Last_sem	10869416860769790137
+MPN.Ntt.fwdBlocks
+MPN.Ntt.fwdBlocks.congr_simp	13941945034058923132
+MPN.Ntt.fwdBlocks.eq_def	11811298499981187094
+MPN.Ntt.fwdBlocks_sem	1369802525749404306
+MPN.Ntt.fwdF
+MPN.Ntt.fwdF_ev	13270188740767946663
+MPN.Ntt.fwdF_pconv_mul	3194989446076245101
+MPN.Ntt.fwdF_two	9517754552110919710
+MPN.Ntt.fwdInner
+MPN.Ntt.fwdInner.eq_def	10496260358618319666
+MPN.Ntt.fwdInner_sem	2986753244015250282
+MPN.Ntt.fwdLevels
+MPN.Ntt.fwdLevels.eq_def	528822191492607966
+MPN.Ntt.fwdLevels_sem	10351899955955049094
+MPN.Ntt.fwdQ
+MPN.Ntt.fwdQ_congr	13432048230417689038
+MPN.Ntt.fwdQuad
+MPN.Ntt.fwdQuad_sem	15470102855017617299
+MPN.Ntt.fwdTop
+MPN.Ntt.fwdTop.congr_simp	14555459227153647070
+MPN.Ntt.fwdTop_sem	6249468074302806902
+MPN.Ntt.fwd_ev	11831633042882916144
+MPN.Ntt.fwd_split_ev	3390567017553944867
+MPN.Ntt.gS
+MPN.Ntt.gS_eq	11118151740721905296
+MPN.Ntt.garnerAll
+MPN.Ntt.garnerAll.eq_def	12051450853273986007
+MPN.Ntt.garnerAll_spec	7685426073012073397
+MPN.Ntt.garnerPrime
+MPN.Ntt.garnerPrime.eq_def	5139115062018030961
+MPN.Ntt.garnerPrime_spec	2579858546709903206
+MPN.Ntt.garnerScale
+MPN.Ntt.garnerScale.congr_simp	1844302132908440339
+MPN.Ntt.garnerScale.eq_def	14675284415568381937
+MPN.Ntt.garnerScale_dg	16522039644206611929
+MPN.Ntt.garnerStep
+MPN.Ntt.garnerStep_spec	17033688447374544402
+MPN.Ntt.garnerSub
+MPN.Ntt.garnerSub.eq_def	10469979991888235427
+MPN.Ntt.garnerSub_dg	1136386742868860156
+MPN.Ntt.gv
+MPN.Ntt.half_fits	7046123514771331496
+MPN.Ntt.hornerAll
+MPN.Ntt.hornerAll_spec	10567739609280223056
+MPN.Ntt.hornerStep
+MPN.Ntt.hsum
+MPN.Ntt.hsum_congr	16179078344711261238
+MPN.Ntt.hsum_gv	12846916310860850562
+MPN.Ntt.ilvlF
+MPN.Ntt.ilvlF_congr_lt	4348764274561007117
+MPN.Ntt.ilvlF_hi	13512349065034894229
+MPN.Ntt.ilvlF_lo	6052903174697220283
+MPN.Ntt.ilvlF_lvlF	10784874280517534153
+MPN.Ntt.ilvlF_smul	5583024167679093614
+MPN.Ntt.inv2_quarter	9356693688180736406
+MPN.Ntt.inv4Blocks
+MPN.Ntt.inv4Blocks.congr_simp	13264454468252332775
+MPN.Ntt.inv4Blocks.eq_def	15851276970265659997
+MPN.Ntt.inv4Blocks_sem	8115500437533075090
+MPN.Ntt.inv4First
+MPN.Ntt.inv4First.congr_simp	16960067149028025531
+MPN.Ntt.inv4First.eq_def	9239470172184102297
+MPN.Ntt.inv4First_sem	912378030436913764
+MPN.Ntt.inv4Inner
+MPN.Ntt.inv4Inner.eq_def	11354804347112982132
+MPN.Ntt.inv4Inner_sem	9532091099694888640
+MPN.Ntt.invBlocks
+MPN.Ntt.invBlocks.congr_simp	8559875131782455587
+MPN.Ntt.invBlocks.eq_def	18032276263409739940
+MPN.Ntt.invBlocks_sem	16122644204086826508
+MPN.Ntt.invF
+MPN.Ntt.invF_congr	17400359064323362318
+MPN.Ntt.invF_congr_lt	7434461756558273250
+MPN.Ntt.invF_fwdF	11776822010870335827
+MPN.Ntt.invF_pconv	10785598450346496770
+MPN.Ntt.invF_smul	12063803575120866368
+MPN.Ntt.invInner
+MPN.Ntt.invInner.eq_def	5960101570518693999
+MPN.Ntt.invInner_sem	18335653840323326795
+MPN.Ntt.invLevels
+MPN.Ntt.invLevels.eq_def	4371770230023798508
+MPN.Ntt.invLevelsTo
+MPN.Ntt.invLevelsTo.eq_def	17165706195297249487
+MPN.Ntt.invLevelsTo_sem	8716032925120988350
+MPN.Ntt.invLevels_sem	3176997967245752002
+MPN.Ntt.invQ
+MPN.Ntt.invQ_congr	15493819934269135749
+MPN.Ntt.invQuad
+MPN.Ntt.invQuad_sem	9897904068165746942
+MPN.Ntt.iquadF
+MPN.Ntt.kap
+MPN.Ntt.kap_pow	8106438753747922815
+MPN.Ntt.kap_sq	17929695128401820550
+MPN.Ntt.le_two_pow_clog2	6849324877898373524
+MPN.Ntt.linvW
+MPN.Ntt.linv_spec	8113667426418987359
+MPN.Ntt.lowBits
+MPN.Ntt.lowBits_val	9225907815497420839
+MPN.Ntt.lvl2_quarter	7154398983000055827
+MPN.Ntt.lvlF
+MPN.Ntt.lvlF_hi	3684854989328623872
+MPN.Ntt.lvlF_lo	15682373054623837135
+MPN.Ntt.maxBytes
+MPN.Ntt.maxBytes_ge	8471660827693664754
+MPN.Ntt.maxBytes_lt	15950274965912017105
+MPN.Ntt.maxBytes_mul16	14062227034068798034
+MPN.Ntt.mod_add_pow	11409770683036154847
+MPN.Ntt.monOne
+MPN.Ntt.mont
+MPN.Ntt.mont_eq_redc	8828634804894875977
+MPN.Ntt.mulAddW
+MPN.Ntt.mulAddW.eq_def	14159421809005864780
+MPN.Ntt.mulAddW_spec	805504675340495502
+MPN.Ntt.mulAddW_zero	17438845271509387178
+MPN.Ntt.mulh_lo	126740442611529653
+MPN.Ntt.mulh_lt	1906575220385931402
+MPN.Ntt.mv
+MPN.Ntt.mv_garnerM	8319958617720140933
+MPN.Ntt.mv_garnerQ	578320645931793359
+MPN.Ntt.not_lt_toNat	4046694073771971488
+MPN.Ntt.ntt3Fits
+MPN.Ntt.ntt3Fits_spec	12041807853363515752
+MPN.Ntt.ntt3PrimesFor
+MPN.Ntt.nttBits
+MPN.Ntt.nttCount
+MPN.Ntt.nttCount_spec	12983793090820242400
+MPN.Ntt.nttFits
+MPN.Ntt.nttFits_spec	15423472017095063807
+MPN.Ntt.nttMul
+MPN.Ntt.nttMul3_core	7325646132500017548
+MPN.Ntt.nttMul_core	2969240041115939667
+MPN.Ntt.nttMul_spec	973107294287062545
+MPN.Ntt.nttParams
+MPN.Ntt.nttPrimesFor
+MPN.Ntt.nttSearch
+MPN.Ntt.nttSearch.eq_def	9074165479546802095
+MPN.Ntt.nttWork
+MPN.Ntt.or_shift_eq_add	11081639497739986908
+MPN.Ntt.packAdd
+MPN.Ntt.packAdd.eq_def	8197405410644823904
+MPN.Ntt.packAdd_spec	6030663568778150469
+MPN.Ntt.pconv
+MPN.Ntt.pconv_cfv	3266135898738487876
+MPN.Ntt.pconv_le	14159764103621627074
+MPN.Ntt.pconv_lt_PP	10242721565257740966
+MPN.Ntt.pconv_scale	2158242244328315450
+MPN.Ntt.pconv_zero_high	10087079062888755620
+MPN.Ntt.pev
+MPN.Ntt.pev_add	348237567010663463
+MPN.Ntt.pev_coeffs	10926542194315472921
+MPN.Ntt.pev_congr	3797232846463593602
+MPN.Ntt.pev_mul_left	16151521290351459755
+MPN.Ntt.pev_pconv	13468526980446638037
+MPN.Ntt.pev_shift	10549064753771491497
+MPN.Ntt.pev_smul	5858366676315651381
+MPN.Ntt.pev_succ_low	1058200173039351978
+MPN.Ntt.pev_zero_fun	16777339293875099788
+MPN.Ntt.pev_zero_tail	12121341879064884943
+MPN.Ntt.pointK
+MPN.Ntt.pointMul
+MPN.Ntt.pointMul.congr_simp	852701412919035830
+MPN.Ntt.pointMul.eq_def	5494674119178281169
+MPN.Ntt.pointMul_sem	7966846535344042149
+MPN.Ntt.pointSqr
+MPN.Ntt.pointSqr.congr_simp	12766079692131578987
+MPN.Ntt.pointSqr.eq_def	18367136204870816781
+MPN.Ntt.pointSqr_sem	11043468454779234074
+MPN.Ntt.pow2USize
+MPN.Ntt.pow2USize_toNat	11960366599789042988
+MPN.Ntt.powSq
+MPN.Ntt.primeProd
+MPN.Ntt.prime_fin	409121461378265908
+MPN.Ntt.prod_pev	4518627422966212582
+MPN.Ntt.quadF
+MPN.Ntt.red
+MPN.Ntt.red_le	4441402563455953899
+MPN.Ntt.red_lt	15464669498577109018
+MPN.Ntt.redc
+MPN.Ntt.redc_spec	774724401561591086
+MPN.Ntt.reduceAt
+MPN.Ntt.reduceLoop
+MPN.Ntt.reduceLoop.eq_def	14011207655127796480
+MPN.Ntt.reduceLoop_dg	14472843306492101906
+MPN.Ntt.rinv
+MPN.Ntt.s3F
+MPN.Ntt.s3F_eq	5737092009258228623
+MPN.Ntt.size_addTwo	15603993284883236382
+MPN.Ntt.size_carryLoop	2843979268512283807
+MPN.Ntt.size_convAll	3525028922898610367
+MPN.Ntt.size_convAll3	9657016074478252667
+MPN.Ntt.size_copyAt	16855135095923766994
+MPN.Ntt.size_crt3Loop	11498798240578752622
+MPN.Ntt.size_fwd4Blocks	16000032121157637577
+MPN.Ntt.size_fwd4Inner	9528308114494052647
+MPN.Ntt.size_fwd4Last	6498687108265912942
+MPN.Ntt.size_fwdBlocks	8262686688144884157
+MPN.Ntt.size_fwdInner	2663418648814898548
+MPN.Ntt.size_fwdLevels	11558891357032389692
+MPN.Ntt.size_fwdQuad	17409060475688193826
+MPN.Ntt.size_fwdTop	3331524521033652942
+MPN.Ntt.size_garnerAll	17701221539333914280
+MPN.Ntt.size_garnerPrime	8363436217726315721
+MPN.Ntt.size_garnerScale	4442409266628307596
+MPN.Ntt.size_garnerStep	12351803831382920211
+MPN.Ntt.size_garnerSub	5380533314215644641
+MPN.Ntt.size_hornerAll	17173762432464937295
+MPN.Ntt.size_hornerStep	14754344379708149723
+MPN.Ntt.size_inv4Blocks	3750442534262469735
+MPN.Ntt.size_inv4First	2979323020021263641
+MPN.Ntt.size_inv4Inner	14225654712823476586
+MPN.Ntt.size_invBlocks	106736906218270361
+MPN.Ntt.size_invInner	6585332333839940820
+MPN.Ntt.size_invLevels	9572568967752058464
+MPN.Ntt.size_invLevelsTo	12323520100303887151
+MPN.Ntt.size_invQuad	5612180846135290859
+MPN.Ntt.size_mulAddW	13961851597015805034
+MPN.Ntt.size_packAdd	12537191248947094098
+MPN.Ntt.size_pointMul	12132841372376719546
+MPN.Ntt.size_pointSqr	2182178743584879431
+MPN.Ntt.size_reduceAt	13713014469828483419
+MPN.Ntt.size_reduceLoop	2139034656977443361
+MPN.Ntt.size_split3Loop	9078343325104087799
+MPN.Ntt.size_splitLoop	8079949271255024798
+MPN.Ntt.size_splitStep	14429359604174257444
+MPN.Ntt.size_twFill	14264653739875209772
+MPN.Ntt.size_twLoop	17607551835530667988
+MPN.Ntt.size_twTable	13444885657874726674
+MPN.Ntt.split3Fwd_sem	17282473243728913445
+MPN.Ntt.split3Loop
+MPN.Ntt.split3Loop.congr_simp	14347165305118926074
+MPN.Ntt.split3Loop.eq_def	6957244330082297536
+MPN.Ntt.split3Loop_spec	14421642250655035158
+MPN.Ntt.splitLoop
+MPN.Ntt.splitLoop.congr_simp	955243049113213895
+MPN.Ntt.splitLoop.eq_def	2676079022663935589
+MPN.Ntt.splitLoop_spec	7212917109300873710
+MPN.Ntt.splitS
+MPN.Ntt.splitS_eq_lvlF	14902582659932231306
+MPN.Ntt.splitStep
+MPN.Ntt.splitStep_sem	14869692299948781087
+MPN.Ntt.split_log2	2885322154589845717
+MPN.Ntt.split_nat	15989028050840521289
+MPN.Ntt.split_shift	6636223746829836754
+MPN.Ntt.sqrN
+MPN.Ntt.sub_mul_mod	12292376124246318395
+MPN.Ntt.toNat_add_of_lt_size	14256058842564460435
+MPN.Ntt.toNat_succ_of_lt	13121205562664648651
+MPN.Ntt.toNat_succ_of_lt_size	6547329825284119884
+MPN.Ntt.toNat_toUInt64_of_lt	13052007487727940791
+MPN.Ntt.tsum
+MPN.Ntt.tsum_end	17429298926115680730
+MPN.Ntt.tsum_step	123804719862724817
+MPN.Ntt.tsum_zero	444379127120909900
+MPN.Ntt.twFill
+MPN.Ntt.twFill.eq_def	2877090233715327350
+MPN.Ntt.twFill_spec	12970109126753606977
+MPN.Ntt.twLoop
+MPN.Ntt.twLoop.eq_def	5984128336618986365
+MPN.Ntt.twLoop_spec	13198764147366488329
+MPN.Ntt.twTable
+MPN.Ntt.twTable_spec	2188016106515741417
+MPN.Ntt.twZ
+MPN.Ntt.two_pow_half_eq	11411172103884275381
+MPN.Ntt.two_usize_toNat	1961461719492907291
+MPN.Ntt.twv
+MPN.Ntt.twv_uget	818000920060313467
+MPN.Ntt.upd
+MPN.Ntt.usize_lit_toNat	14390036329655998141
+MPN.Ntt.usize_ofNat_mul	3459172444256439109
+MPN.Ntt.usize_shr_toNat	17910447188381291926
+MPN.Ntt.usz
+MPN.Ntt.valAt_div_mod	11782069748502507981
+MPN.Ntt.valAt_split	6539451501799857381
+MPN.Ntt.val_add_of_lt	12904768927169889686
+MPN.Ntt.val_lt_of_count	17919814554442815582
+MPN.Ntt.val_red	225923457009089324
+MPN.Ntt.val_uget	9841877439454196694
+MPN.Ntt.vall
+MPN.Ntt.vall_lt	8828953568765394484
+MPN.Ntt.vall_uset	4424920049622509424
+MPN.Ntt.vall_zeros	7426472257717252074
+MPN.Ntt.win_nat	16945583967632389007
+MPN.Ntt.win_val	6210905189697282376
+MPN.Ntt.win_word	18436516884128028516
+MPN.Ntt.wordAt
+MPN.Ntt.wordAt_val	3226268669391627444
+MPN.NttOps
+MPN.NttOps.GM
+MPN.NttOps.GQ
+MPN.NttOps.P
+MPN.NttOps.Pinv
+MPN.NttOps.R2
+MPN.NttOps.W
+MPN.NttOps.Wi
+MPN.NttOps.casesOn
+MPN.NttOps.count
+MPN.NttOps.count_le	14420958318153784537
+MPN.NttOps.ctorIdx
+MPN.NttOps.facts	7657369657969128433
+MPN.NttOps.lgMin
+MPN.NttOps.lgMin_le	11773989030515281739
+MPN.NttOps.lgProd
+MPN.NttOps.maxK
+MPN.NttOps.maxK_le	14402178297372912008
+MPN.NttOps.mk
+MPN.NttOps.mk.noConfusion
+MPN.NttOps.neZero	14624069019354096799
+MPN.NttOps.noConfusion
+MPN.NttOps.noConfusionType
+MPN.NttOps.p_pos	4634173966049476262
+MPN.NttOps.prod_gt	17462529990573189396
+MPN.NttOps.rec
+MPN.NttOps.recOn
+MPN.NttOps.w_le	16214372121415242351
+MPN.Prime.IsPrime	8552110345636355809
+MPN.Prime.LucasD
+MPN.Prime.LucasD.casesOn
+MPN.Prime.LucasD.composite
+MPN.Prime.LucasD.composite.elim
+MPN.Prime.LucasD.composite.sizeOf_spec	1616977274199355528
+MPN.Prime.LucasD.ctorElim
+MPN.Prime.LucasD.ctorElimType
+MPN.Prime.LucasD.ctorIdx
+MPN.Prime.LucasD.found
+MPN.Prime.LucasD.found.elim
+MPN.Prime.LucasD.found.inj	8539362769652535237
+MPN.Prime.LucasD.found.injEq	13587523251358962672
+MPN.Prime.LucasD.found.noConfusion
+MPN.Prime.LucasD.found.sizeOf_spec	3604138790769094736
+MPN.Prime.LucasD.giveUp
+MPN.Prime.LucasD.giveUp.elim
+MPN.Prime.LucasD.giveUp.sizeOf_spec	2689003849381397999
+MPN.Prime.LucasD.noConfusion
+MPN.Prime.LucasD.noConfusionType
+MPN.Prime.LucasD.rec
+MPN.Prime.LucasD.recOn
+MPN.Prime.hasOddDivisor	11500309181753614346
+MPN.Prime.isSLPRP	11738172243049641353
+MPN.Prime.isSPRP	9182882972292870949
+MPN.Prime.jacobi	13232835576777247404
+MPN.Prime.jacobiInt	10518206052855317626
+MPN.Prime.kronecker	11160927627547912233
+MPN.Prime.lucas
+MPN.Prime.lucas_add	14718594339016867503
+MPN.Prime.lucas_double	3440237237135100755
+MPN.Prime.lucas_fst_add_two	5738419662276092471
+MPN.Prime.lucas_norm	16576579028051601381
+MPN.Prime.lucas_odd	5772996745587796444
+MPN.Prime.lucas_one	15995066147024820031
+MPN.Prime.lucas_snd_add_two	6862580138405910463
+MPN.Prime.lucas_succ	5117399983666319097
+MPN.Prime.lucas_zero	16684990037114678280
+MPN.Prime.noDivFrom	9182882972292870949
+MPN.Prime.probabPrime	15843296768686917223
+MPN.Prime.selfridge	16144847015208065200
+MPN.Prime.selfridgeD	14542747827251995556
+MPN.Prime.trialPrime	1827280486888282611
+MPN.Prime.trialPrime_iff	567532979136226617
+MPN.Prime.twoAdic	10801890633847816014
+MPN.Rat
+MPN.Root.fixDown
+MPN.Root.fixDown.eq_def	4963170758747296283
+MPN.Root.fixUp
+MPN.Root.fixUp.eq_def	10744728356604109734
+MPN.Root.invW
+MPN.Root.lt_step	17104622092169156646
+MPN.Root.powW
+MPN.Root.powW.eq_def	12459670812048872510
+MPN.Root.pow_add_ge	13030161221368294545
+MPN.Root.root2adic
+MPN.Root.root2adic.go
+MPN.Root.wordRoot
+MPN.Root.wordRoot_spec	2778025281497433532
+MPN.Schoolbook.WinB
+MPN.Schoolbook.WinB.of_size	14188460395947994104
+MPN.Schoolbook.WinB.top	1686914901876109314
+MPN.Schoolbook.WinB2
+MPN.Schoolbook.WinB2.of_size	6421415116157343549
+MPN.Schoolbook.WinB2.top	1029880452792954137
+MPN.Schoolbook.addBack
+MPN.Schoolbook.addBack.eq_def	10155107734093864879
+MPN.Schoolbook.addBack2
+MPN.Schoolbook.addBack2.eq_def	6851616091395481860
+MPN.Schoolbook.addVFold_spec	13243624661699433051
+MPN.Schoolbook.addVStep
+MPN.Schoolbook.addVStep.congr_simp	2691775497445942128
+MPN.Schoolbook.arr_bound	15559416107295967047
+MPN.Schoolbook.carry
+MPN.Schoolbook.coreW_spec	18023314393538048632
+MPN.Schoolbook.div32Ok
+MPN.Schoolbook.div32R
+MPN.Schoolbook.divLoop2In
+MPN.Schoolbook.divLoop2In.eq_def	3772305671004495899
+MPN.Schoolbook.divLoop2In_spec	6246018474487227787
+MPN.Schoolbook.divLoopIn
+MPN.Schoolbook.divLoopIn.congr_simp	5436965495557649339
+MPN.Schoolbook.divLoopIn.eq_def	5604726672034221644
+MPN.Schoolbook.divLoopIn_spec	11819676748419296773
+MPN.Schoolbook.divQN
+MPN.Schoolbook.divQN_spec	15151963299471422695
+MPN.Schoolbook.divRemN
+MPN.Schoolbook.divRemN_spec	5478817370939265715
+MPN.Schoolbook.divStep2Core
+MPN.Schoolbook.divStep2In
+MPN.Schoolbook.divStep2In.congr_simp	3908506645177568759
+MPN.Schoolbook.divStepIn
+MPN.Schoolbook.divStepIn.congr_simp	14114493329125766264
+MPN.Schoolbook.gt2
+MPN.Schoolbook.gt3
+MPN.Schoolbook.loopN
+MPN.Schoolbook.loopN_spec	1295973286411264183
+MPN.Schoolbook.modN
+MPN.Schoolbook.modN_spec	16755404306579307601
+MPN.Schoolbook.moveDown
+MPN.Schoolbook.moveDown.eq_def	2465811719586858617
+MPN.Schoolbook.moveDown_spec	8285189034996703153
+MPN.Schoolbook.popTo
+MPN.Schoolbook.popTo.eq_def	4704846145357275355
+MPN.Schoolbook.popTo_spec	4649405347169190948
+MPN.Schoolbook.qEst
+MPN.Schoolbook.qEst2
+MPN.Schoolbook.qEst2R
+MPN.Schoolbook.qEst2R_ge	4325946341893895274
+MPN.Schoolbook.qEst2_ge	10760993688856794958
+MPN.Schoolbook.qEstD
+MPN.Schoolbook.qEstD_ge	17942056935718137036
+MPN.Schoolbook.qEstR
+MPN.Schoolbook.qEstR_ge	1691289075178600651
+MPN.Schoolbook.qEst_ge	11611233561893003150
+MPN.Schoolbook.quotIn
+MPN.Schoolbook.quotIn_spec	14274279825401697007
+MPN.Schoolbook.quotN
+MPN.Schoolbook.quotN_spec	1626336433757914570
+MPN.Schoolbook.remN
+MPN.Schoolbook.remN_spec	12159127308710353866
+MPN.Schoolbook.resultsN
+MPN.Schoolbook.resultsN_spec	13146084911245586376
+MPN.Schoolbook.shiftN
+MPN.Schoolbook.shlFit
+MPN.Schoolbook.shlFit_spec	10656049420453323505
+MPN.Schoolbook.shlTop
+MPN.Schoolbook.shlTop_spec	10191616169629021975
+MPN.Schoolbook.shrArr
+MPN.Schoolbook.shrArr_spec	8431546380777639289
+MPN.Schoolbook.shrNew
+MPN.Schoolbook.shrNew_spec	1252808356411629762
+MPN.Schoolbook.size_addBack	2877432526102907610
+MPN.Schoolbook.size_addBack2	16878546778260279811
+MPN.Schoolbook.size_shlFit	9621773766536135683
+MPN.Schoolbook.subMul2Fold_spec	10697800395386010893
+MPN.Schoolbook.subMul2Step
+MPN.Schoolbook.subMulFold_spec	15399657051882448621
+MPN.Schoolbook.subMulStep
+MPN.Schoolbook.toNat_add_sub	3673828040772691997
+MPN.Schoolbook.toNat_k	3758243458708644969
+MPN.Schoolbook.toNat_three	16600384492424269121
+MPN.Schoolbook.toNat_two	1961461719492907291
+MPN.Schoolbook.top3	11647718808717422610
+MPN.Schoolbook.top5	8710255723933289564
+MPN.Schoolbook.top_bounds	4513422790245056035
+MPN.Schoolbook.usub_lt	9794563923589618078
+MPN.Schoolbook.workN_spec	3279682704722846850
+MPN.Schoolbook.workS
+MPN.Schoolbook.zeros_bound	8940593748663387883
+MPN.SqrtSmall.arr2
+MPN.SqrtSmall.arr3
+MPN.SqrtSmall.getZ
+MPN.SqrtSmall.setW
+MPN.SqrtSmall.setW_spec	7361673478965646918
+MPN.SqrtSmall.sqrtRemSmall
+MPN.SqrtSmall.sqrtRemSmallOr
+MPN.SqrtSmall.sqrtRemSmallOr_spec	1141257837080721684
+MPN.SqrtSmall.sqrtRemSmall_spec	7189676766292464800
+MPN.SqrtSmall.valAt_arr2	15349170923057024457
+MPN.SqrtSmall.valAt_arr3	10838454540721576041
+MPN.SqrtSmall.val_getZ	6603131254589895976
+MPN.SqrtW.addOdd
+MPN.SqrtW.addOdd_spec	13453303958953926106
+MPN.SqrtW.arr2
+MPN.SqrtW.arr3
+MPN.SqrtW.base1
+MPN.SqrtW.base1_spec	7520833718712450115
+MPN.SqrtW.copyIn_spec	2411064176505377835
+MPN.SqrtW.corrW
+MPN.SqrtW.corrW_spec	1307065041117652692
+MPN.SqrtW.dcW
+MPN.SqrtW.dcW.eq_def	17034198921921713443
+MPN.SqrtW.dcW_spec	9744671118387209999
+MPN.SqrtW.decrW
+MPN.SqrtW.decrW_spec	702826084409191731
+MPN.SqrtW.divTop
+MPN.SqrtW.divTop_spec	178470934665384698
+MPN.SqrtW.divW
+MPN.SqrtW.divW_spec	4694637556262740313
+MPN.SqrtW.fixW
+MPN.SqrtW.fixW_spec	2759272141532115392
+MPN.SqrtW.getZ
+MPN.SqrtW.incrW
+MPN.SqrtW.incrW_spec	17305727952225097046
+MPN.SqrtW.rem_renorm	1098633954548627446
+MPN.SqrtW.setW
+MPN.SqrtW.setW_spec	11982633957042447168
+MPN.SqrtW.shlIn
+MPN.SqrtW.shlIn_spec	6908422071456867840
+MPN.SqrtW.sqrIn
+MPN.SqrtW.sqrIn_spec	9286300929281934670
+MPN.SqrtW.sqrtRemDC
+MPN.SqrtW.sqrtRemDC_spec	11779078225284649665
+MPN.SqrtW.sqrtRemSmall
+MPN.SqrtW.sqrtRemSmall_spec	13638616951957569340
+MPN.SqrtW.sqrtRemW
+MPN.SqrtW.sqrtRemW_spec	5235241793044542517
+MPN.SqrtW.valAt_arr2	10085807676164087476
+MPN.SqrtW.valAt_arr3	4047483947608909051
+MPN.SqrtW.valAt_low_of_lt	16716942748236578651
+MPN.SqrtW.valAt_of_vals_zero	5595076638396315568
+MPN.SqrtW.valAt_shift	17711562396752342225
+MPN.SqrtW.val_getZ	10195447105497654019
+MPN.Toom.Config
+MPN.Toom.Config.casesOn
+MPN.Toom.Config.ctorIdx
+MPN.Toom.Config.four_le_mulKaratsuba	8152991689026153212
+MPN.Toom.Config.four_le_sqrKaratsuba	7171847599989443619
+MPN.Toom.Config.mk
+MPN.Toom.Config.mk.inj	16051705002360201484
+MPN.Toom.Config.mk.injEq	17378422293984070808
+MPN.Toom.Config.mk.noConfusion
+MPN.Toom.Config.mk.sizeOf_spec	7031105300216618259
+MPN.Toom.Config.mulKaratsuba
+MPN.Toom.Config.mulToom3
+MPN.Toom.Config.mulToom32
+MPN.Toom.Config.mulToom4
+MPN.Toom.Config.mulToom42
+MPN.Toom.Config.mulToom43
+MPN.Toom.Config.mulToom6
+MPN.Toom.Config.mulToom8
+MPN.Toom.Config.noConfusion
+MPN.Toom.Config.noConfusionType
+MPN.Toom.Config.rec
+MPN.Toom.Config.recOn
+MPN.Toom.Config.sixtyfour_le_mulToom8	6486330440515434182
+MPN.Toom.Config.sixtyfour_le_sqrToom8	10287288694397223927
+MPN.Toom.Config.sqrKaratsuba
+MPN.Toom.Config.sqrToom3
+MPN.Toom.Config.sqrToom4
+MPN.Toom.Config.sqrToom6
+MPN.Toom.Config.sqrToom8
+MPN.Toom.Config.thirtytwo_le_mulToom4	14186751612450410104
+MPN.Toom.Config.thirtytwo_le_mulToom43	5859166481030248745
+MPN.Toom.Config.thirtytwo_le_mulToom6	12261053393320946425
+MPN.Toom.Config.thirtytwo_le_sqrToom4	8040056398756452406
+MPN.Toom.Config.thirtytwo_le_sqrToom6	4555272158736403451
+MPN.Toom.Config.twelve_le_mulToom3	5798697497452365322
+MPN.Toom.Config.twelve_le_mulToom32	13233159948033409594
+MPN.Toom.Config.twelve_le_mulToom42	3337624679574740780
+MPN.Toom.Config.twelve_le_sqrToom3	13039373700885400857
+MPN.Toom.IsMul
+MPN.Toom.IsSqr
+MPN.Toom.MulFn
+MPN.Toom.Shape32
+MPN.Toom.Shape33
+MPN.Toom.Shape3S
+MPN.Toom.Shape42
+MPN.Toom.Shape43
+MPN.Toom.Shape44
+MPN.Toom.Shape4S
+MPN.Toom.Shape66
+MPN.Toom.Shape6S
+MPN.Toom.Shape88
+MPN.Toom.Shape8S
+MPN.Toom.SqrFn
+MPN.Toom.ToomBase
+MPN.Toom.ToomBase.casesOn
+MPN.Toom.ToomBase.ctorIdx
+MPN.Toom.ToomBase.mid
+MPN.Toom.ToomBase.mid_spec	3944270218619939295
+MPN.Toom.ToomBase.mk
+MPN.Toom.ToomBase.mk.noConfusion
+MPN.Toom.ToomBase.mulBase
+MPN.Toom.ToomBase.mulBase_spec	2516657514555960484
+MPN.Toom.ToomBase.noConfusion
+MPN.Toom.ToomBase.noConfusionType
+MPN.Toom.ToomBase.rec
+MPN.Toom.ToomBase.recOn
+MPN.Toom.ToomBase.sqrBase
+MPN.Toom.ToomBase.sqrBase_spec	5174365580686958326
+MPN.Toom.ToomBase.w_ge	14032054598300876768
+MPN.Toom.ToomOps
+MPN.Toom.ToomOps.addInto
+MPN.Toom.ToomOps.addInto_spec	2615217100229938885
+MPN.Toom.ToomOps.addMulInto
+MPN.Toom.ToomOps.addMulInto_spec	5478201051507307470
+MPN.Toom.ToomOps.casesOn
+MPN.Toom.ToomOps.ctorIdx
+MPN.Toom.ToomOps.divExact
+MPN.Toom.ToomOps.divExact_spec	14704012073774049149
+MPN.Toom.ToomOps.evals3
+MPN.Toom.ToomOps.evals3_spec	785372581619206861
+MPN.Toom.ToomOps.mid
+MPN.Toom.ToomOps.mid_spec	231393199096426906
+MPN.Toom.ToomOps.mk
+MPN.Toom.ToomOps.mk.noConfusion
+MPN.Toom.ToomOps.mulBase
+MPN.Toom.ToomOps.mulBase_spec	3894639564969020402
+MPN.Toom.ToomOps.noConfusion
+MPN.Toom.ToomOps.noConfusionType
+MPN.Toom.ToomOps.rec
+MPN.Toom.ToomOps.recOn
+MPN.Toom.ToomOps.shlTop
+MPN.Toom.ToomOps.shlTop_spec	1048990449987450505
+MPN.Toom.ToomOps.shr
+MPN.Toom.ToomOps.shr_spec	6632978509247342944
+MPN.Toom.ToomOps.size_zeros	14555313692548984798
+MPN.Toom.ToomOps.sqrBase
+MPN.Toom.ToomOps.sqrBase_spec	4312765625512679294
+MPN.Toom.ToomOps.sub3Chain
+MPN.Toom.ToomOps.sub3Chain_spec	16525305945421837901
+MPN.Toom.ToomOps.sub3Lin
+MPN.Toom.ToomOps.sub3Lin_spec	16548718953425399351
+MPN.Toom.ToomOps.subInto
+MPN.Toom.ToomOps.subInto_spec	16542073216355758702
+MPN.Toom.ToomOps.subMulInto
+MPN.Toom.ToomOps.subMulInto_spec	9949795777763914350
+MPN.Toom.ToomOps.subMulWin
+MPN.Toom.ToomOps.subMulWin_spec	10694778446152310076
+MPN.Toom.ToomOps.sum
+MPN.Toom.ToomOps.sum_spec	8286839248888491533
+MPN.Toom.ToomOps.toom3Stage
+MPN.Toom.ToomOps.toom3Stage_spec	8952578006254183897
+MPN.Toom.ToomOps.val_get_zeros	12114653777593863091
+MPN.Toom.ToomOps.w_ge	16186449331925823025
+MPN.Toom.ToomOps.zeroInto
+MPN.Toom.ToomOps.zeroInto_spec	3565563359273206410
+MPN.Toom.ToomOps.zeros
+MPN.Toom.Writes
+MPN.Toom.Writes.mono	11408926411957063374
+MPN.Toom.Writes.refl	8811335630631655254
+MPN.Toom.Writes.trans	5416076441781969494
+MPN.Toom.Writes.valAt_eq	11309572114904540199
+MPN.Toom.Writes.valAt_whole	8490855488570091591
+MPN.Toom.add_coef	14835979108111725543
+MPN.Toom.c1Step
+MPN.Toom.c2Step
+MPN.Toom.c3Step
+MPN.Toom.chainStep
+MPN.Toom.coeff_lt	8858167472269291915
+MPN.Toom.decrWin
+MPN.Toom.divW_val	18107159485423073111
+MPN.Toom.eval3Step
+MPN.Toom.evalInto
+MPN.Toom.evalInto_spec	2638943690764760048
+MPN.Toom.evalLoopW
+MPN.Toom.evalLoopW.eq_def	14900010314322967727
+MPN.Toom.evals3K	11459740041868426519
+MPN.Toom.evals3K_spec	13976528916190328081
+MPN.Toom.evalsLoop
+MPN.Toom.evalsLoop.eq_def	16241730217349933168
+MPN.Toom.evalsLoop_spec	5978338011831201084
+MPN.Toom.evalsW
+MPN.Toom.evalsW_spec	14724388160779492027
+MPN.Toom.halfW_val	11995950214258015716
+MPN.Toom.incrWin
+MPN.Toom.instReprConfig
+MPN.Toom.instReprConfig.repr	11465448373431943699
+MPN.Toom.interp10W
+MPN.Toom.interp10W_spec	583225054862029834
+MPN.Toom.interp14W
+MPN.Toom.interp14W_spec	13707220199137099739
+MPN.Toom.interp3W
+MPN.Toom.interp3W_spec	18342545649525342019
+MPN.Toom.interp4W
+MPN.Toom.interp4W_spec	17697677454081179934
+MPN.Toom.interp5W
+MPN.Toom.interp5W_spec	6761723717181979009
+MPN.Toom.interp6W
+MPN.Toom.interp6W_spec	14197023669356815846
+MPN.Toom.lin3Step
+MPN.Toom.lowW_val	8647829533187398781
+MPN.Toom.lt_limb	4174817570905693669
+MPN.Toom.mulKaratsuba
+MPN.Toom.mulKaratsuba.eq_def	2763065947020437964
+MPN.Toom.mulKaratsuba_spec	12884226978212841011
+MPN.Toom.mulToom
+MPN.Toom.mulToomAux
+MPN.Toom.mulToomAux.eq_def	6452955364478471421
+MPN.Toom.mulToom_spec	16589054769185545112
+MPN.Toom.mul_lt	543805069153866321
+MPN.Toom.piece
+MPN.Toom.piece_full	15963983327018830525
+MPN.Toom.piece_lt	2416922085028053424
+MPN.Toom.piece_top	7146447004799299143
+MPN.Toom.pointsSqrW
+MPN.Toom.pointsSqrW_spec	13054656078723327948
+MPN.Toom.pointsW
+MPN.Toom.pointsW_spec	14291000364440617385
+MPN.Toom.pow_mul_k	17584538672097173800
+MPN.Toom.prodsLoop
+MPN.Toom.prodsLoop.eq_def	11304850176061816259
+MPN.Toom.prodsLoop_spec	14077403854378965402
+MPN.Toom.shrW_val	4715249734301785363
+MPN.Toom.sqrKaratsuba
+MPN.Toom.sqrKaratsuba.eq_def	17316354227465602750
+MPN.Toom.sqrKaratsuba_spec	15445969398624312053
+MPN.Toom.sqrToom
+MPN.Toom.sqrToom.eq_def	9727153596219729033
+MPN.Toom.sqrToom_spec	14517718543014528504
+MPN.Toom.sqrsLoop
+MPN.Toom.sqrsLoop.eq_def	11995736884125620859
+MPN.Toom.sqrsLoop_spec	4457568524504427812
+MPN.Toom.sub3ChainK	6671923237736001992
+MPN.Toom.sub3ChainK_spec	6536773101508626054
+MPN.Toom.sub3ChainW_val	4453479578117882491
+MPN.Toom.sub3LinK	17279174076724071682
+MPN.Toom.sub3LinK_spec	190932004063477456
+MPN.Toom.sub3W_val	5570802453377371159
+MPN.Toom.subMulW_val	7414355746469764191
+MPN.Toom.subMulWin_val	13370873807996573176
+MPN.Toom.subW_val	493386242925812484
+MPN.Toom.toom32
+MPN.Toom.toom32.congr_simp	12970376050725871437
+MPN.Toom.toom32_spec	13363502944571647462
+MPN.Toom.toom33
+MPN.Toom.toom33.congr_simp	8602048135244176556
+MPN.Toom.toom33_spec	4251348227230717813
+MPN.Toom.toom3Sqr
+MPN.Toom.toom3Sqr.congr_simp	2023175318102339508
+MPN.Toom.toom3Sqr_spec	6857370869492633715
+MPN.Toom.toom3StageK	17490866937671156039
+MPN.Toom.toom3StageK_spec	14252648603105785538
+MPN.Toom.toom42
+MPN.Toom.toom42.congr_simp	1931999106957220752
+MPN.Toom.toom42_spec	7011975263032207847
+MPN.Toom.toom43
+MPN.Toom.toom43.congr_simp	14400201184447981944
+MPN.Toom.toom43_spec	13458563874103217574
+MPN.Toom.toom44
+MPN.Toom.toom44.congr_simp	5531995138997952240
+MPN.Toom.toom44_spec	3377093350240825248
+MPN.Toom.toom4Sqr
+MPN.Toom.toom4Sqr.congr_simp	12497640205240141776
+MPN.Toom.toom4Sqr_spec	8565447507141108878
+MPN.Toom.toom66
+MPN.Toom.toom66.congr_simp	17127805732627147997
+MPN.Toom.toom66_spec	13337057053700617810
+MPN.Toom.toom6Sqr
+MPN.Toom.toom6Sqr.congr_simp	14375568503832706591
+MPN.Toom.toom6Sqr_spec	13952668341404610362
+MPN.Toom.toom88
+MPN.Toom.toom88.congr_simp	5010015098817329574
+MPN.Toom.toom88_spec	1428442098090964780
+MPN.Toom.toom8Sqr
+MPN.Toom.toom8Sqr.congr_simp	6150810076179121672
+MPN.Toom.toom8Sqr_spec	14111396902882240158
+MPN.Toom.toomMin
+MPN.Toom.toomOpsW
+MPN.Toom.twelve_le_toomMin	7484688148495425217
+MPN.Toom.valAt_eq_pieces	3406827153567651962
+MPN.Toom.valAt_split	16404081018527738318
+MPN.Toom.win_lt	14657595342279954787
+MPN.Toom.win_ne	10436193655160431028
+MPN.Toom.writes_writeNat	10742632986369536307
+MPN.Toom.zero_mid	16580085668228258439
+MPN.W32.CombaOK
+MPN.W32.Config
+MPN.W32.Config.casesOn
+MPN.W32.Config.ctorIdx
+MPN.W32.Config.div1Recip
+MPN.W32.Config.div1Unnorm
+MPN.W32.Config.div2Rows
+MPN.W32.Config.div32Recip
+MPN.W32.Config.four_le_divDC	3894298247998809391
+MPN.W32.Config.gcdHalf
+MPN.W32.Config.mk
+MPN.W32.Config.mk.inj	7521445064374146076
+MPN.W32.Config.mk.injEq	2920277727258009542
+MPN.W32.Config.mk.noConfusion
+MPN.W32.Config.mk.sizeOf_spec	1038665332181813054
+MPN.W32.Config.mul
+MPN.W32.Config.mulCombaW
+MPN.W32.Config.mulRows
+MPN.W32.Config.noConfusion
+MPN.W32.Config.noConfusionType
+MPN.W32.Config.parseDC
+MPN.W32.Config.rec
+MPN.W32.Config.recOn
+MPN.W32.Config.sqrBasecase
+MPN.W32.Config.sqrRows
+MPN.W32.Config.strDC
+MPN.W32.Config.toDivConfig
+MPN.W32.Config.toMulConfig
+MPN.W32.Config.toSqrtConfig
+MPN.W32.Config.toom
+MPN.W32.DecState
+MPN.W32.DecState.acc
+MPN.W32.DecState.casesOn
+MPN.W32.DecState.chunk
+MPN.W32.DecState.count
+MPN.W32.DecState.ctorIdx
+MPN.W32.DecState.mk
+MPN.W32.DecState.mk.inj	397444148838240005
+MPN.W32.DecState.mk.injEq	4223690914252541974
+MPN.W32.DecState.mk.noConfusion
+MPN.W32.DecState.mk.sizeOf_spec	7357148654607548151
+MPN.W32.DecState.noConfusion
+MPN.W32.DecState.noConfusionType
+MPN.W32.DecState.rec
+MPN.W32.DecState.recOn
+MPN.W32.Int
+MPN.W32.Int.ofInt
+MPN.W32.Int.ofNat
+MPN.W32.IsMul
+MPN.W32.IsMul.casesOn
+MPN.W32.IsMul.mk
+MPN.W32.IsMul.rec
+MPN.W32.IsMul.recOn
+MPN.W32.IsMul.size_eq	7182203426944107285
+MPN.W32.IsMul.toNat_eq	10302131414155574615
+MPN.W32.Nat
+MPN.W32.Nat.WMat
+MPN.W32.Nat.WMat.casesOn
+MPN.W32.Nat.WMat.ctorIdx
+MPN.W32.Nat.WMat.mk
+MPN.W32.Nat.WMat.mk.inj	1475802291405585450
+MPN.W32.Nat.WMat.mk.injEq	1423192392728671060
+MPN.W32.Nat.WMat.mk.noConfusion
+MPN.W32.Nat.WMat.mk.sizeOf_spec	7654218188429048018
+MPN.W32.Nat.WMat.neg
+MPN.W32.Nat.WMat.noConfusion
+MPN.W32.Nat.WMat.noConfusionType
+MPN.W32.Nat.WMat.rec
+MPN.W32.Nat.WMat.recOn
+MPN.W32.Nat.WMat.s11
+MPN.W32.Nat.WMat.s12
+MPN.W32.Nat.WMat.s21
+MPN.W32.Nat.WMat.s22
+MPN.W32.Nat.absW	16990460481596415369
+MPN.W32.Nat.bridge32
+MPN.W32.Nat.bridge32_o	10181487832721195080
+MPN.W32.Nat.decBaseSize	2398377018291684143
+MPN.W32.Nat.divRem128	4828737783732003442
+MPN.W32.Nat.divRem128L	13089039143821935704
+MPN.W32.Nat.divRem128L_spec	14695808281822282867
+MPN.W32.Nat.divRem128_spec	13739239178537678751
+MPN.W32.Nat.divRemWord	1894255309651190162
+MPN.W32.Nat.divRemWord_spec	18076210574336311258
+MPN.W32.Nat.divW	1292350142634061017
+MPN.W32.Nat.divWord	1292350142634061017
+MPN.W32.Nat.divWord_eq	1567346070944933974
+MPN.W32.Nat.div_of_scaled	2817487197345420126
+MPN.W32.Nat.fits2	3845359590671422859
+MPN.W32.Nat.gcdExtNat	17329189523625125412
+MPN.W32.Nat.gcdExtNat_spec	6131913459570651064
+MPN.W32.Nat.gcdLimbs32
+MPN.W32.Nat.gcd_hgcdNat	9336880148532787728
+MPN.W32.Nat.gcd_lehmer	13942330534260444538
+MPN.W32.Nat.hgcdBase	2398377018291684143
+MPN.W32.Nat.hgcdNat	9652305860000043118
+MPN.W32.Nat.hiWord	17293508056753303783
+MPN.W32.Nat.leadWords	5211409829668583874
+MPN.W32.Nat.lehmer	14203298349505079018
+MPN.W32.Nat.lehmer32
+MPN.W32.Nat.limbs4	11120752114579177455
+MPN.W32.Nat.limbs4_spec	3353738955844662520
+MPN.W32.Nat.loWord	17293508056753303783
+MPN.W32.Nat.log2A	7869036105920464358
+MPN.W32.Nat.log2A_eq	18057514608965062401
+MPN.W32.Nat.modW	184115127019556177
+MPN.W32.Nat.ofDecimalWith	3768795428954410326
+MPN.W32.Nat.ofDecimalWith_spec	15801606106625767443
+MPN.W32.Nat.ofNat
+MPN.W32.Nat.ofString?
+MPN.W32.Nat.ofStringWith	16939058982091123380
+MPN.W32.Nat.ofStringWith_eq	2089886890106752551
+MPN.W32.Nat.ok_wmat32	10858931362380372465
+MPN.W32.Nat.parseBaseSize	2398377018291684143
+MPN.W32.Nat.powModNat	17065183977528060252
+MPN.W32.Nat.rem2	1782748979771101979
+MPN.W32.Nat.sizeL	2631591579212275046
+MPN.W32.Nat.sqrt	14147944277184280651
+MPN.W32.Nat.sqrtBase	14769286783138297504
+MPN.W32.Nat.sqrtTwo	14769286783138297504
+MPN.W32.Nat.sqrtWith	10231808626083623540
+MPN.W32.Nat.sqrtZimmermann	17257127570273869239
+MPN.W32.Nat.steps32	2123427731644423371
+MPN.W32.Nat.toDecimalWith	16412572659627664115
+MPN.W32.Nat.toDecimalWith_eq	1160825027682621573
+MPN.W32.Nat.toNat_four	12289815158971399323
+MPN.W32.Nat.toNat_limbs	4062851637411349044
+MPN.W32.Nat.toNat_mulWide_snd	5665533307816237660
+MPN.W32.Nat.toNat_ofLimbs	546098548181480971
+MPN.W32.Nat.toNat_powModNat	4534102965161320680
+MPN.W32.Nat.toNat_rem2	14667936516389814281
+MPN.W32.Nat.toNat_sqrt	7233275648539470470
+MPN.W32.Nat.toNat_sqrtWith	12536821307895586710
+MPN.W32.Nat.v2_words	10518672191047138131
+MPN.W32.Nat.vA_eq	5378442861078193095
+MPN.W32.Nat.wmat32	14954478902819593376
+MPN.W32.Nat.word2	2687960833898220171
+MPN.W32.Rat
+MPN.W32.Rat.ofInt
+MPN.W32.Rat.ofNat
+MPN.W32.Rat.ofRat
+MPN.W32.RowsOK
+MPN.W32.SqrOK
+MPN.W32.SqrRowsOK
+MPN.W32.accVal
+MPN.W32.accVal_congr	3326346169070917220
+MPN.W32.accVal_replicate_zero	3387837905905866883
+MPN.W32.accVal_succ	15558419498568666559
+MPN.W32.add	10667019548888711248
+MPN.W32.addLimbs	10667019548888711248
+MPN.W32.addMul1	5376664524119933488
+MPN.W32.addMul1Set	6668350771757397648
+MPN.W32.addMul1Set.congr_simp	1375839948540564314
+MPN.W32.addMul1SetPre	12862562464313447163
+MPN.W32.addMul1SetPre.congr_simp	16581819222130592388
+MPN.W32.addMul1SetW	3432842589166149608
+MPN.W32.addMul1_spec	9312377216912117318
+MPN.W32.addRow	12593170375687089150
+MPN.W32.addRow_spec	7941793504344643266
+MPN.W32.chunkBase
+MPN.W32.colPart	190872379252279616
+MPN.W32.colSum	17403969365637998970
+MPN.W32.colSum_sq	12505835236861595016
+MPN.W32.combaMul	8336817588291610058
+MPN.W32.combaMul_spec	13785449445835574902
+MPN.W32.config	1450835552011914485
+MPN.W32.copyPadded	17594836070131060987
+MPN.W32.csqMul	1364483770300152504
+MPN.W32.csqMul_spec	3964502753418042501
+MPN.W32.cut	5225312051640609603
+MPN.W32.dec32
+MPN.W32.decVA_eq	16374711695771303950
+MPN.W32.div	10667019548888711248
+MPN.W32.div1RecipU	315620275317086747
+MPN.W32.div1UnnormU	315620275317086747
+MPN.W32.div2	11504959045578192685
+MPN.W32.div2Est	6695645911701626824
+MPN.W32.div2Fix	16642589837182659521
+MPN.W32.div2RowsU	315620275317086747
+MPN.W32.div2Step	388595228919115159
+MPN.W32.div2Step_spec	3119277115654369955
+MPN.W32.div2_eq	1536718717975989069
+MPN.W32.div32RecipU	315620275317086747
+MPN.W32.div32Step	13863789204941025271
+MPN.W32.div32Step_spec	2066390323847775454
+MPN.W32.divBase32	1622694307191863313
+MPN.W32.divMod	17325324861891452867
+MPN.W32.divModLimbsWith	12269892768398520723
+MPN.W32.divModLimbsWith_spec	14272254948491256868
+MPN.W32.divModSlow	17325324861891452867
+MPN.W32.divQLimbsWith	12369936821354626246
+MPN.W32.divRem1	12649434358206640300
+MPN.W32.divRem1With	8576019915851916532
+MPN.W32.divRem1With_spec	31799475873251290
+MPN.W32.divRem1_spec	3676673085531102894
+MPN.W32.divRem2	9819738469741918955
+MPN.W32.divRem2_spec	4045762136962136294
+MPN.W32.divRemBasecase	648493525453435141
+MPN.W32.divRemBasecase_spec	7619654792988134235
+MPN.W32.divSlow	10667019548888711248
+MPN.W32.foldUInPlace_congr	5838735302502802689
+MPN.W32.foldUInPlace_lt0	4069237939616948011
+MPN.W32.getD_topSize_ne_zero	2221669587534056650
+MPN.W32.getElem!_set64	3287260558832580868
+MPN.W32.getElem_top_ne_zero	8526224440787593028
+MPN.W32.instDecidableCombaOK
+MPN.W32.instDecidableRowsOK
+MPN.W32.instDecidableSqrOK
+MPN.W32.instDecidableSqrRowsOK
+MPN.W32.instReprConfig
+MPN.W32.instReprConfig.repr	621705887574482123
+MPN.W32.isMul_mulBasecase	312058023349325918
+MPN.W32.isMul_mulLimbs	12083346496696070100
+MPN.W32.isMul_mulLimbsWith	16460387004523117719
+MPN.W32.isTrimmed	15628141240997307659
+MPN.W32.isTrimmed_add	9601756848520162483
+MPN.W32.isTrimmed_div	628945735006558397
+MPN.W32.isTrimmed_empty	4945274717656435096
+MPN.W32.isTrimmed_land	4466955362061316050
+MPN.W32.isTrimmed_lor	12893906095304157887
+MPN.W32.isTrimmed_mod	10291868062902005245
+MPN.W32.isTrimmed_mul	11374572446974731185
+MPN.W32.isTrimmed_ofNat	5207264828781685126
+MPN.W32.isTrimmed_ofWord64	8111566180332787569
+MPN.W32.isTrimmed_of_isTrimmedTo	809589789169723230
+MPN.W32.isTrimmed_push	18411741450483852031
+MPN.W32.isTrimmed_shiftLeft	4004395697256956330
+MPN.W32.isTrimmed_shiftRight	10202382017615021117
+MPN.W32.isTrimmed_sqr	13754491856202196711
+MPN.W32.isTrimmed_trim	694844248687142008
+MPN.W32.isTrimmed_xor	9932090362809899409
+MPN.W32.land	7474711628966706744
+MPN.W32.limbArray
+MPN.W32.limbD	12979574680800457884
+MPN.W32.limbU	15864516910754763530
+MPN.W32.limbU.congr_simp	10480204962426115595
+MPN.W32.limbU_bound	11022231075416463698
+MPN.W32.limbU_eq	16702578073725521369
+MPN.W32.limbU_eq'	16095986245857800729
+MPN.W32.limbU_eq_getElem	7073337555124965116
+MPN.W32.limbsOfWord	10039305955848939562
+MPN.W32.limbsOfWord_spec	74841801956333662
+MPN.W32.linComb32
+MPN.W32.loopBound_win	7778824791597512291
+MPN.W32.lor	7474711628966706744
+MPN.W32.lt	17861914773972881646
+MPN.W32.ltA	8552974734265212263
+MPN.W32.ltA_iff	16049175700764967342
+MPN.W32.lt_iff	16271599622408098620
+MPN.W32.lt_usizeSize	8003138718486024107
+MPN.W32.mod	10667019548888711248
+MPN.W32.modLimbsWith	12369936821354626246
+MPN.W32.mpn.w32.div1Recip	6888926142027473978
+MPN.W32.mpn.w32.div1Unnorm	6888926142027473978
+MPN.W32.mpn.w32.div2Rows	6888926142027473978
+MPN.W32.mpn.w32.div32Recip	6888926142027473978
+MPN.W32.mpn.w32.divDC	6888926142027473978
+MPN.W32.mpn.w32.divMu	6888926142027473978
+MPN.W32.mpn.w32.divQMu	6888926142027473978
+MPN.W32.mpn.w32.fftKFactor	6888926142027473978
+MPN.W32.mpn.w32.gcdHalf	6888926142027473978
+MPN.W32.mpn.w32.mulChunkMax	6888926142027473978
+MPN.W32.mpn.w32.mulCombaW	6888926142027473978
+MPN.W32.mpn.w32.mulFFT	6888926142027473978
+MPN.W32.mpn.w32.mulFFTMin	6888926142027473978
+MPN.W32.mpn.w32.mulFFTUnbal	6888926142027473978
+MPN.W32.mpn.w32.mulKaratsuba	6888926142027473978
+MPN.W32.mpn.w32.mulNTT	6888926142027473978
+MPN.W32.mpn.w32.mulRows	6888926142027473978
+MPN.W32.mpn.w32.mulToom3	6888926142027473978
+MPN.W32.mpn.w32.mulToom32	6888926142027473978
+MPN.W32.mpn.w32.mulToom4	6888926142027473978
+MPN.W32.mpn.w32.mulToom42	6888926142027473978
+MPN.W32.mpn.w32.mulToom43	6888926142027473978
+MPN.W32.mpn.w32.mulToom6	6888926142027473978
+MPN.W32.mpn.w32.mulToom8	6888926142027473978
+MPN.W32.mpn.w32.mulUnbalanced	6888926142027473978
+MPN.W32.mpn.w32.parseDC	6888926142027473978
+MPN.W32.mpn.w32.sqrBasecase	6888926142027473978
+MPN.W32.mpn.w32.sqrFFT	6888926142027473978
+MPN.W32.mpn.w32.sqrKaratsuba	6888926142027473978
+MPN.W32.mpn.w32.sqrNTT	6888926142027473978
+MPN.W32.mpn.w32.sqrRows	6888926142027473978
+MPN.W32.mpn.w32.sqrToom3	6888926142027473978
+MPN.W32.mpn.w32.sqrToom4	6888926142027473978
+MPN.W32.mpn.w32.sqrToom6	6888926142027473978
+MPN.W32.mpn.w32.sqrToom8	6888926142027473978
+MPN.W32.mpn.w32.sqrtBase	6888926142027473978
+MPN.W32.mpn.w32.sqrtZimmermann	6888926142027473978
+MPN.W32.mpn.w32.strDC	6888926142027473978
+MPN.W32.mul	10667019548888711248
+MPN.W32.mul1	12649434358206640300
+MPN.W32.mulAddMulStep
+MPN.W32.mulAddMulStep_spec	11097084479686261165
+MPN.W32.mulBaseT	14853142942890080708
+MPN.W32.mulBaseT_spec	8851765122207162439
+MPN.W32.mulBasecase	10667019548888711248
+MPN.W32.mulBasecaseFast	10667019548888711248
+MPN.W32.mulBasecaseWith	15918562304398854606
+MPN.W32.mulBasecase_eq_mulBasecaseFast	11489165343561027110
+MPN.W32.mulBasecase_eq_mulBasecaseWith	1489283040671589759
+MPN.W32.mulLimbs	10667019548888711248
+MPN.W32.mulLimbsWith	10731990587708312890
+MPN.W32.mulRow	8034537684354164388
+MPN.W32.mulSubMulStep
+MPN.W32.mulSubMulStep_spec	6058986765112677019
+MPN.W32.natLimbs32
+MPN.W32.nttOps32
+MPN.W32.numOps32
+MPN.W32.ofNat	5196898191982890148
+MPN.W32.ofNat_toNat	11453522997914529087
+MPN.W32.ofWord64	10039305955848939562
+MPN.W32.ops32
+MPN.W32.ops32B
+MPN.W32.ops32B_B	5272304749897005675
+MPN.W32.ops32B_val	5417987827584032044
+MPN.W32.ops32With
+MPN.W32.ops32_val	1043618753204757300
+MPN.W32.padZeros	17236081865801319528
+MPN.W32.pow10U	14632595372179787613
+MPN.W32.pow_le_toNat_of_isTrimmed	8082756061083046299
+MPN.W32.put	9359648018125635347
+MPN.W32.qEstimate
+MPN.W32.qEstimate3
+MPN.W32.qEstimate3_ge	6618055686434994784
+MPN.W32.qRefine
+MPN.W32.recip32	17653051056599688017
+MPN.W32.rowStep	2513581136750039956
+MPN.W32.rowsMul	16080731474677861397
+MPN.W32.rowsMul_spec	10271849359614350688
+MPN.W32.shiftLeft	17594836070131060987
+MPN.W32.shiftLimbs	17236081865801319528
+MPN.W32.shiftRight	17594836070131060987
+MPN.W32.shlStep	5868780307255919962
+MPN.W32.shlStep_spec	16859085657007548704
+MPN.W32.size_addLimbs	11305796188774214629
+MPN.W32.size_addMul1	4976585436860263194
+MPN.W32.size_addMul1Set	18388114784980590607
+MPN.W32.size_addMul1SetPre	5946634209094913098
+MPN.W32.size_addMul1SetW	11833308218085586216
+MPN.W32.size_addRow	13261793471051600959
+MPN.W32.size_copyPadded	10833524104831700387
+MPN.W32.size_eq_of_toNat_eq	8027608780325751260
+MPN.W32.size_limbArray	7686261841783479241
+MPN.W32.size_mul1	7942952467605355041
+MPN.W32.size_mulBasecase	13908066806787438666
+MPN.W32.size_mulRow	17926698117364108857
+MPN.W32.size_padZeros	11162500090717956
+MPN.W32.size_subLimbs	17693039253724129816
+MPN.W32.size_subVal	13741826735042940697
+MPN.W32.size_trim_le	14689011411210027797
+MPN.W32.sqDiag
+MPN.W32.sqDiagCol	12979574680800457884
+MPN.W32.sqDiag_succ	5829665187750306222
+MPN.W32.sqr	975444497173873167
+MPN.W32.sqrAddDiag	17070307581998962680
+MPN.W32.sqrAddDiagFast	17070307581998962680
+MPN.W32.sqrAddDiag_eq_sqrAddDiagFast	5709663625572737295
+MPN.W32.sqrBaseT	3542858638805134209
+MPN.W32.sqrBaseT_spec	4245506049873141184
+MPN.W32.sqrBasecase	975444497173873167
+MPN.W32.sqrBasecaseFast	975444497173873167
+MPN.W32.sqrBasecaseWith	17009577734987063403
+MPN.W32.sqrBasecase_eq_sqrBasecaseFast	5362353019630542954
+MPN.W32.sqrBasecase_eq_sqrBasecaseWith	6035295177884496121
+MPN.W32.sqrBasecase_spec	2063949013122408116
+MPN.W32.sqrLimbs	975444497173873167
+MPN.W32.sqrLimbsWith	8239718228211800957
+MPN.W32.sqrLimbsWith_spec	8470824320408288239
+MPN.W32.sqrRowsMul	7791848909731153041
+MPN.W32.sqrRowsMul_spec	13934114900374037292
+MPN.W32.subLimbs	10667019548888711248
+MPN.W32.subVal	7474711628966706744
+MPN.W32.toDecimal	16670355101232583237
+MPN.W32.toDecimal_eq	18105074629227909981
+MPN.W32.toList_copyPadded	3301384072088875956
+MPN.W32.toNat
+MPN.W32.toNatFast	11590416826490895285
+MPN.W32.toNat_add	1409035185169919573
+MPN.W32.toNat_addLimbs	9222073726684119436
+MPN.W32.toNat_addMul1Set	13131802601327705414
+MPN.W32.toNat_addMul1SetPre	11492577311618242961
+MPN.W32.toNat_addMul1SetW	2513033779169315288
+MPN.W32.toNat_add_usize	14256058842564460435
+MPN.W32.toNat_array_eq_valAt	9465849911814461283
+MPN.W32.toNat_copy	630416357070011421
+MPN.W32.toNat_copyPadded	15860289127908513408
+MPN.W32.toNat_div	6129974750476302770
+MPN.W32.toNat_divMod	14939032395852447209
+MPN.W32.toNat_divModSlow	2245930783185905904
+MPN.W32.toNat_divQLimbsWith	14056389295545182062
+MPN.W32.toNat_empty	1989971455375662547
+MPN.W32.toNat_eq_toNatFast	16801753315881674548
+MPN.W32.toNat_eq_valAt	4606653817605604673
+MPN.W32.toNat_extract	853969963390466164
+MPN.W32.toNat_finish_foldl	15489602543668323584
+MPN.W32.toNat_land	14257516701720861615
+MPN.W32.toNat_limbArray	1964164101453805294
+MPN.W32.toNat_lor	4565446472362395331
+MPN.W32.toNat_lt	17756486129322221768
+MPN.W32.toNat_lt_of_zero_from	2640072834286272386
+MPN.W32.toNat_mod	10476508193266820316
+MPN.W32.toNat_modLimbsWith	6223781098544752719
+MPN.W32.toNat_mul	10167930988964923300
+MPN.W32.toNat_mul1	10916836941142081827
+MPN.W32.toNat_mulBasecase	13833417546505856426
+MPN.W32.toNat_mulRow	13204973467304428138
+MPN.W32.toNat_ofNat	1170474381707879415
+MPN.W32.toNat_ofWord64	4341508840640178490
+MPN.W32.toNat_of_size_eq_one	17610705560157899450
+MPN.W32.toNat_of_size_eq_two	12801902600799935848
+MPN.W32.toNat_of_size_eq_zero	5910747887059643906
+MPN.W32.toNat_padZeros	13880365853961945593
+MPN.W32.toNat_pow10U	4650134778125445330
+MPN.W32.toNat_push	439506868581211113
+MPN.W32.toNat_shiftLeft	12063443195806292596
+MPN.W32.toNat_shiftLimbs	13770255190872323921
+MPN.W32.toNat_shiftRight	13172908211157117359
+MPN.W32.toNat_slice	10513880704963248084
+MPN.W32.toNat_slice_add_toNat_slice	3133248230365469858
+MPN.W32.toNat_slice_split	2312599009152058995
+MPN.W32.toNat_slice_topSize	433041889663406812
+MPN.W32.toNat_split	16496584496654611669
+MPN.W32.toNat_sqr	9734260430594432233
+MPN.W32.toNat_sqrLimbs	10776687058919581007
+MPN.W32.toNat_subLimbs	10599049390616257206
+MPN.W32.toNat_subVal	5177082764392852875
+MPN.W32.toNat_toSlice	1644593861143302880
+MPN.W32.toNat_toSlice_of_lt	1624698491838479509
+MPN.W32.toNat_toUSize	14886478096295099289
+MPN.W32.toNat_trim	15996623796979789610
+MPN.W32.toNat_window	14289282164114964677
+MPN.W32.toNat_wordOfLimbs	7502524891909875380
+MPN.W32.toNat_xor	17339602174924178977
+MPN.W32.toNat_zeros	1439143899094670192
+MPN.W32.toomBase32
+MPN.W32.topSize	11590416826490895285
+MPN.W32.topSize_le	6643777822847573140
+MPN.W32.top_limb_le	8665419543747872936
+MPN.W32.trim	10765403757103935372
+MPN.W32.uget_eq_getElem	5250754960778504379
+MPN.W32.uset_eq_set	13414350472363136050
+MPN.W32.vA_eq_toNat	4233944246625245339
+MPN.W32.valAt_from	9679006679784658125
+MPN.W32.valAt_from_of_le	14307441734873658319
+MPN.W32.valAt_from_of_lt	18396125255227291974
+MPN.W32.valAt_shift	14765403728229555165
+MPN.W32.val_divBase32	17237902661616194343
+MPN.W32.weighted	17403969365637998970
+MPN.W32.weighted_eq	16046698646223325335
+MPN.W32.winL	3032718055900770189
+MPN.W32.wordOfLimbs	18294452561837875559
+MPN.W32.xor	7474711628966706744
+MPN.W64.Config
+MPN.W64.Config.casesOn
+MPN.W64.Config.ctorIdx
+MPN.W64.Config.div1Recip
+MPN.W64.Config.div1Unnorm
+MPN.W64.Config.div2Rows
+MPN.W64.Config.div32Recip
+MPN.W64.Config.gcdHalf
+MPN.W64.Config.mk
+MPN.W64.Config.mk.inj	9590176534527070271
+MPN.W64.Config.mk.injEq	6106737877103994768
+MPN.W64.Config.mk.noConfusion
+MPN.W64.Config.mk.sizeOf_spec	1551261184376499316
+MPN.W64.Config.mul
+MPN.W64.Config.noConfusion
+MPN.W64.Config.noConfusionType
+MPN.W64.Config.parseDC
+MPN.W64.Config.rec
+MPN.W64.Config.recOn
+MPN.W64.Config.sqrtRemRenorm
+MPN.W64.Config.strDC
+MPN.W64.Config.toDivConfig
+MPN.W64.Config.toMulConfig
+MPN.W64.Config.toSqrtConfig
+MPN.W64.Config.toom
+MPN.W64.DecState
+MPN.W64.DecState.acc
+MPN.W64.DecState.casesOn
+MPN.W64.DecState.chunk
+MPN.W64.DecState.count
+MPN.W64.DecState.ctorIdx
+MPN.W64.DecState.mk
+MPN.W64.DecState.mk.inj	16009783036353425840
+MPN.W64.DecState.mk.injEq	829103407050982351
+MPN.W64.DecState.mk.noConfusion
+MPN.W64.DecState.mk.sizeOf_spec	14312640170827911187
+MPN.W64.DecState.noConfusion
+MPN.W64.DecState.noConfusionType
+MPN.W64.DecState.rec
+MPN.W64.DecState.recOn
+MPN.W64.Ext22.Inv
+MPN.W64.Ext22.QR
+MPN.W64.Ext22.QR.casesOn
+MPN.W64.Ext22.QR.ctorIdx
+MPN.W64.Ext22.QR.mk
+MPN.W64.Ext22.QR.mk.inj	17283556148285787618
+MPN.W64.Ext22.QR.mk.injEq	18403313833251327396
+MPN.W64.Ext22.QR.mk.noConfusion
+MPN.W64.Ext22.QR.mk.sizeOf_spec	6397334903121710221
+MPN.W64.Ext22.QR.noConfusion
+MPN.W64.Ext22.QR.noConfusionType
+MPN.W64.Ext22.QR.qh
+MPN.W64.Ext22.QR.ql
+MPN.W64.Ext22.QR.rec
+MPN.W64.Ext22.QR.recOn
+MPN.W64.Ext22.QR.rh
+MPN.W64.Ext22.QR.rl
+MPN.W64.Ext22.R
+MPN.W64.Ext22.R.ah
+MPN.W64.Ext22.R.al
+MPN.W64.Ext22.R.bh
+MPN.W64.Ext22.R.bl
+MPN.W64.Ext22.R.casesOn
+MPN.W64.Ext22.R.ch
+MPN.W64.Ext22.R.cl
+MPN.W64.Ext22.R.ctorIdx
+MPN.W64.Ext22.R.dh
+MPN.W64.Ext22.R.dl
+MPN.W64.Ext22.R.gh
+MPN.W64.Ext22.R.gl
+MPN.W64.Ext22.R.mk
+MPN.W64.Ext22.R.mk.inj	15542908646818841914
+MPN.W64.Ext22.R.mk.injEq	13526149344024126051
+MPN.W64.Ext22.R.mk.noConfusion
+MPN.W64.Ext22.R.mk.sizeOf_spec	9812283867598801118
+MPN.W64.Ext22.R.neg
+MPN.W64.Ext22.R.noConfusion
+MPN.W64.Ext22.R.noConfusionType
+MPN.W64.Ext22.R.ok
+MPN.W64.Ext22.R.rec
+MPN.W64.Ext22.R.recOn
+MPN.W64.Ext22.carry
+MPN.W64.Ext22.ext22	3720416543628266354
+MPN.W64.Ext22.ext22_spec	8199880992614888637
+MPN.W64.Ext22.lt
+MPN.W64.Ext22.lt_iff	15934037374550310980
+MPN.W64.Ext22.mulAddH
+MPN.W64.Ext22.mulAddL
+MPN.W64.Ext22.qEst
+MPN.W64.Ext22.qr
+MPN.W64.Ext22.qr_spec	2819551375943960347
+MPN.W64.Ext22.subH
+MPN.W64.Ext22.v
+MPN.W64.Ext22.v_lt	5168073205867320395
+MPN.W64.Ext22.v_mulAdd	13632362454479903086
+MPN.W64.Ext22.v_mulAdd_of_lt	10360546361805419895
+MPN.W64.Ext22.v_pos	13214139825427022858
+MPN.W64.Ext22.v_sub	14250271584713802042
+MPN.W64.Ext22.v_zero	3979964488176570103
+MPN.W64.FFT.FFTCheck
+MPN.W64.FFT.fftK	10801890633847816014
+MPN.W64.FFT.fftModN	15843296768686917223
+MPN.W64.FFT.fftMul	8648446095974783405
+MPN.W64.FFT.fftParams	10082316165099732081
+MPN.W64.FFT.fftSqr	13339016807536651465
+MPN.W64.Fits
+MPN.W64.Fits.lt	6655022437699453291
+MPN.W64.Int
+MPN.W64.Int.isPerfectPower	14073988101989880827
+MPN.W64.Int.isPerfectPower_iff	8073370956348544782
+MPN.W64.Int.ofInt
+MPN.W64.Int.ofNat
+MPN.W64.Int.rootExact	11270533746386949596
+MPN.W64.Int.rootExact_spec	10174785223081715663
+MPN.W64.Int.rootRem	15676168406431929095
+MPN.W64.Int.rootRem_spec	3502860108104058589
+MPN.W64.Limbs64.ExtA
+MPN.W64.Limbs64.ExtA.OK
+MPN.W64.Limbs64.ExtA.casesOn
+MPN.W64.Limbs64.ExtA.ctorIdx
+MPN.W64.Limbs64.ExtA.g
+MPN.W64.Limbs64.ExtA.mk
+MPN.W64.Limbs64.ExtA.mk.inj	12207439344359214133
+MPN.W64.Limbs64.ExtA.mk.injEq	1569680250896220810
+MPN.W64.Limbs64.ExtA.mk.noConfusion
+MPN.W64.Limbs64.ExtA.mk.sizeOf_spec	378982837482927614
+MPN.W64.Limbs64.ExtA.neg
+MPN.W64.Limbs64.ExtA.noConfusion
+MPN.W64.Limbs64.ExtA.noConfusionType
+MPN.W64.Limbs64.ExtA.p₁
+MPN.W64.Limbs64.ExtA.p₂
+MPN.W64.Limbs64.ExtA.rec
+MPN.W64.Limbs64.ExtA.recOn
+MPN.W64.Limbs64.ExtA.r₁
+MPN.W64.Limbs64.ExtA.r₂
+MPN.W64.Limbs64.ExtMat
+MPN.W64.Limbs64.ExtMat.euclid	11969494210050886054
+MPN.W64.Limbs64.ExtMat.step	2448494819322197334
+MPN.W64.Limbs64.add	14023650375352422546
+MPN.W64.Limbs64.bridge64
+MPN.W64.Limbs64.comb	10517405832770208941
+MPN.W64.Limbs64.comb22	7497239900107757681
+MPN.W64.Limbs64.div	14023650375352422546
+MPN.W64.Limbs64.divMod	6366287065535650446
+MPN.W64.Limbs64.eq_of_toNat	12385497895754781057
+MPN.W64.Limbs64.ext22Id	7779598116199865553
+MPN.W64.Limbs64.ext22Id_spec	12188977764537919062
+MPN.W64.Limbs64.extLoopA	119420263204712261
+MPN.W64.Limbs64.extLoopA_spec	9364515353116184452
+MPN.W64.Limbs64.extTail22	18063452836790941807
+MPN.W64.Limbs64.extTail22_spec	14229632213391616821
+MPN.W64.Limbs64.extTailN	119420263204712261
+MPN.W64.Limbs64.extTailN_spec	15814317298958422447
+MPN.W64.Limbs64.fits2	4538801245477837294
+MPN.W64.Limbs64.gcdExt	12586782884043096623
+MPN.W64.Limbs64.gcdExtA	13587404221977100803
+MPN.W64.Limbs64.gcdExtAMax	2398377018291684143
+MPN.W64.Limbs64.gcdExtA_spec	14295716813467824215
+MPN.W64.Limbs64.gcdExtM	4093097272514977534
+MPN.W64.Limbs64.gcdExtM_spec	16154085525908656458
+MPN.W64.Limbs64.gcdExt_spec	2108562624581955621
+MPN.W64.Limbs64.gcd_hgcd	4360867756663642510
+MPN.W64.Limbs64.gcd_lehmer	10748038100541011697
+MPN.W64.Limbs64.hgcd	12820284641837937142
+MPN.W64.Limbs64.hi	8929129254434347778
+MPN.W64.Limbs64.isTrim	9432700693909210378
+MPN.W64.Limbs64.isTrim_divMod	108482557849690653
+MPN.W64.Limbs64.isTrim_land	12412207859677636325
+MPN.W64.Limbs64.isTrim_lor	13698141613639501745
+MPN.W64.Limbs64.isTrim_norm	7258352304506828844
+MPN.W64.Limbs64.isTrim_xor	2399327130031719053
+MPN.W64.Limbs64.land	14023650375352422546
+MPN.W64.Limbs64.lehmer	5174690616888567716
+MPN.W64.Limbs64.lo	8929129254434347778
+MPN.W64.Limbs64.log2	8386073933397402343
+MPN.W64.Limbs64.log2_eq'	3488459836681255279
+MPN.W64.Limbs64.lor	14023650375352422546
+MPN.W64.Limbs64.lt	4809195894247309362
+MPN.W64.Limbs64.lt_iff	11488148019455010111
+MPN.W64.Limbs64.lucasV
+MPN.W64.Limbs64.mod	14023650375352422546
+MPN.W64.Limbs64.mont64	7459673441538575133
+MPN.W64.Limbs64.mul	14023650375352422546
+MPN.W64.Limbs64.norm	5596959219654305265
+MPN.W64.Limbs64.ofDecimal	10064675224937541191
+MPN.W64.Limbs64.ofDecimal_spec	15411369982453449387
+MPN.W64.Limbs64.ofV	13448602708151180342
+MPN.W64.Limbs64.pos_of_top	570087510508325131
+MPN.W64.Limbs64.powMod	8451284000178587472
+MPN.W64.Limbs64.pow_le_of_isTrim	17182685405575684575
+MPN.W64.Limbs64.shl	17323541819628913656
+MPN.W64.Limbs64.shr	17323541819628913656
+MPN.W64.Limbs64.size	14919127267685048979
+MPN.W64.Limbs64.size_one_iff	16117390997525847778
+MPN.W64.Limbs64.sqr	5596959219654305265
+MPN.W64.Limbs64.sub	14023650375352422546
+MPN.W64.Limbs64.toGNat	987896716010264645
+MPN.W64.Limbs64.toNat_add	12546335011964056945
+MPN.W64.Limbs64.toNat_comb	12608716673452803716
+MPN.W64.Limbs64.toNat_comb22	18143664556220718571
+MPN.W64.Limbs64.toNat_div	4909222409879924034
+MPN.W64.Limbs64.toNat_divMod	9584227696210882830
+MPN.W64.Limbs64.toNat_land	16940718287671857385
+MPN.W64.Limbs64.toNat_limbAt_of_size_le	4071708482695918523
+MPN.W64.Limbs64.toNat_lor	6145627438506463434
+MPN.W64.Limbs64.toNat_mod	1992987516318718001
+MPN.W64.Limbs64.toNat_mul	5928733360029365069
+MPN.W64.Limbs64.toNat_norm	13288762372684289884
+MPN.W64.Limbs64.toNat_ofV	9833297272780620767
+MPN.W64.Limbs64.toNat_powMod	10478337545834339129
+MPN.W64.Limbs64.toNat_shl	9199382282940171871
+MPN.W64.Limbs64.toNat_shr	3695443922163459526
+MPN.W64.Limbs64.toNat_sqr	15626919183289297136
+MPN.W64.Limbs64.toNat_sub	460975778349650664
+MPN.W64.Limbs64.toNat_toGNat	10473100389358072942
+MPN.W64.Limbs64.toNat_toWord	10020650190023309099
+MPN.W64.Limbs64.toNat_xor	18446059449181193706
+MPN.W64.Limbs64.toWord	12940239239208434534
+MPN.W64.Limbs64.v_of_size_le_two	9121326970463275779
+MPN.W64.Limbs64.val_two	5260608240779625671
+MPN.W64.Limbs64.xor	14023650375352422546
+MPN.W64.Limbs64.zero	1925861696241851102
+MPN.W64.MulBound
+MPN.W64.Nat
+MPN.W64.Nat.isPerfectPower	11912817737624342371
+MPN.W64.Nat.isPerfectPower_iff	6024668600619759902
+MPN.W64.Nat.ofNat
+MPN.W64.Nat.ofString?
+MPN.W64.Nat.root	7816468892560208487
+MPN.W64.Nat.rootExact	8583251135191007371
+MPN.W64.Nat.rootExact_spec	18226897406814710811
+MPN.W64.Nat.rootRem	2397214606281581994
+MPN.W64.Nat.rootRem_spec	8623097900962269205
+MPN.W64.Nat.root_spec	535776105057351655
+MPN.W64.Nat.sqrt	9488665964987176065
+MPN.W64.Nat.sqrtBaseN	9492731659770333847
+MPN.W64.Nat.sqrtWith	8389667758813459864
+MPN.W64.Nat.toNat_ofLimbs	12221540352741265586
+MPN.W64.Nat.toNat_sqrt	5560777395795260372
+MPN.W64.Nat.toNat_sqrtWith	2590756086077554255
+MPN.W64.Num.add	14023650375352422546
+MPN.W64.Num.allOnes	15896056619915744008
+MPN.W64.Num.div	14023650375352422546
+MPN.W64.Num.divMod	6366287065535650446
+MPN.W64.Num.divModBase	6366287065535650446
+MPN.W64.Num.divModBase_spec	1361720366520666591
+MPN.W64.Num.divModT	6366287065535650446
+MPN.W64.Num.divT	14023650375352422546
+MPN.W64.Num.fitTo	17323541819628913656
+MPN.W64.Num.fitTo_spec	313206088762700177
+MPN.W64.Num.foldB	17323541819628913656
+MPN.W64.Num.gcd	14023650375352422546
+MPN.W64.Num.limbAt	3010515458800555808
+MPN.W64.Num.limbAt_eq	2709469089356362906
+MPN.W64.Num.low	17323541819628913656
+MPN.W64.Num.lt	4809195894247309362
+MPN.W64.Num.lt_iff	11977368461846250352
+MPN.W64.Num.mod	14023650375352422546
+MPN.W64.Num.modB	17323541819628913656
+MPN.W64.Num.modT	14023650375352422546
+MPN.W64.Num.mul	14023650375352422546
+MPN.W64.Num.mulModB	1395760495172957421
+MPN.W64.Num.mulSchoolMax	2398377018291684143
+MPN.W64.Num.ofDecimal?	1036503257178820830
+MPN.W64.Num.ofDecimal?_eq	11728062083300196208
+MPN.W64.Num.shl	17323541819628913656
+MPN.W64.Num.shr	17323541819628913656
+MPN.W64.Num.size_add	17367809538823116119
+MPN.W64.Num.size_allOnes	1126080729413524835
+MPN.W64.Num.size_divMod	2859413472177010854
+MPN.W64.Num.size_divModBase	3833191749118907954
+MPN.W64.Num.size_low	14741147277659742850
+MPN.W64.Num.size_mul_le	10327222750306475496
+MPN.W64.Num.size_shl	13608534388782093973
+MPN.W64.Num.size_shr	3114091027236657610
+MPN.W64.Num.size_sqr_le	16399802058500499315
+MPN.W64.Num.size_sub	99771681431341568
+MPN.W64.Num.sqr	5596959219654305265
+MPN.W64.Num.sqrSchoolMax	2398377018291684143
+MPN.W64.Num.sub	14023650375352422546
+MPN.W64.Num.toDecimal	10963696903254779039
+MPN.W64.Num.toDecimal_eq	7088643297912560552
+MPN.W64.Num.toNat_add	17729455664482615505
+MPN.W64.Num.toNat_allOnes	3056197630215913329
+MPN.W64.Num.toNat_div	5638221003913089585
+MPN.W64.Num.toNat_divMod	8954774505625911657
+MPN.W64.Num.toNat_divModBase	4399766781123965020
+MPN.W64.Num.toNat_divModT	17080152559046221620
+MPN.W64.Num.toNat_divT	6395234760466361520
+MPN.W64.Num.toNat_gcd	4562595816227013285
+MPN.W64.Num.toNat_low	18403785243246313234
+MPN.W64.Num.toNat_mod	15098232832916686766
+MPN.W64.Num.toNat_modB	3056571584287514786
+MPN.W64.Num.toNat_modT	17634166951095151340
+MPN.W64.Num.toNat_mul	15019629957285733229
+MPN.W64.Num.toNat_mulModB	12485955712068151411
+MPN.W64.Num.toNat_shl	5717965515278442590
+MPN.W64.Num.toNat_shr	3332105033756686615
+MPN.W64.Num.toNat_sqr	12536862927563487742
+MPN.W64.Num.toNat_sub	8221182955891918103
+MPN.W64.Num.valAt_ge	17770986078197312671
+MPN.W64.Rat
+MPN.W64.Rat.ofInt
+MPN.W64.Rat.ofNat
+MPN.W64.Rat.ofRat
+MPN.W64.WMat
+MPN.W64.WMat.casesOn
+MPN.W64.WMat.ctorIdx
+MPN.W64.WMat.mk
+MPN.W64.WMat.mk.inj	12370418078215393147
+MPN.W64.WMat.mk.injEq	6245792094090751605
+MPN.W64.WMat.mk.noConfusion
+MPN.W64.WMat.mk.sizeOf_spec	10086451765821426888
+MPN.W64.WMat.neg
+MPN.W64.WMat.noConfusion
+MPN.W64.WMat.noConfusionType
+MPN.W64.WMat.rec
+MPN.W64.WMat.recOn
+MPN.W64.WMat.s11
+MPN.W64.WMat.s12
+MPN.W64.WMat.s21
+MPN.W64.WMat.s22
+MPN.W64.addMul1	6133458766212925887
+MPN.W64.addMul1Loop	14127833549119954687
+MPN.W64.addMul1Loop.congr_simp	14769572956137210701
+MPN.W64.addMul1LoopFast	14127833549119954687
+MPN.W64.addMul1LoopK
+MPN.W64.addMul1LoopK_eq	18166884127177270567
+MPN.W64.addMul1Loop_csimp	16986622633561801543
+MPN.W64.addMul1Loop_spec	17743058151370237653
+MPN.W64.addMul1Step
+MPN.W64.addMul2Loop	11963364063979359604
+MPN.W64.addMul2Loop_spec	5911474934915265401
+MPN.W64.addMul2Step
+MPN.W64.addMul2Step.congr_simp	12848932173642196013
+MPN.W64.addMul2Word
+MPN.W64.addMul2_word	6761480221052032797
+MPN.W64.baseW	5663710804522050726
+MPN.W64.baseW_ok	15082135716381838158
+MPN.W64.cofactors2	8646414602703082499
+MPN.W64.config	4746501619425162627
+MPN.W64.dec64
+MPN.W64.decBaseSize	2398377018291684143
+MPN.W64.decVA_eq	10843584625092565862
+MPN.W64.div1RecipU	315620275317086747
+MPN.W64.div1UnnormU	315620275317086747
+MPN.W64.div2RowsU	315620275317086747
+MPN.W64.div32RecipU	315620275317086747
+MPN.W64.divBase64	6366287065535650446
+MPN.W64.divRem	5716499588075913903
+MPN.W64.divRem1	15075344975419991097
+MPN.W64.divRem1With	10972023276008204802
+MPN.W64.divRem64	6366287065535650446
+MPN.W64.divRemWith	6313691406561210941
+MPN.W64.divRemWith_spec	11683976689284641372
+MPN.W64.divRem_spec	17145977147316146336
+MPN.W64.fits	1827280486888282611
+MPN.W64.gcdLimbs64
+MPN.W64.gcdWith	1449625495582092567
+MPN.W64.getElem!_addMul1	2218024010222951286
+MPN.W64.getElem!_divRem1	9598948330093600028
+MPN.W64.getElem!_divRem1With	3448318389383885119
+MPN.W64.getElem!_mul	3792608455771306014
+MPN.W64.getElem!_mul1	13862339797638678817
+MPN.W64.getElem!_mulBasecase	16583547936495655393
+MPN.W64.getElem!_mulKaratsuba	17741536822173783739
+MPN.W64.getElem!_mulToom	4322836536023318993
+MPN.W64.getElem!_sqr	12122182825184222115
+MPN.W64.getElem!_sqrBasecase	412276499233527003
+MPN.W64.getElem!_sqrKaratsuba	14359207270244429265
+MPN.W64.getElem!_sqrToom	753046516482838597
+MPN.W64.getElem!_subMul1	7664787276403947138
+MPN.W64.hgcdBase	2398377018291684143
+MPN.W64.instReprConfig
+MPN.W64.instReprConfig.repr	896511141523059965
+MPN.W64.leadWords	8932210192868201303
+MPN.W64.lehmer64
+MPN.W64.linComb64
+MPN.W64.log2	1347072562832930432
+MPN.W64.log2_eq	12889122840833788755
+MPN.W64.lt_of_fits	9510701099550725535
+MPN.W64.maWord
+MPN.W64.mpn.w64.div1Recip	6888926142027473978
+MPN.W64.mpn.w64.div1Unnorm	6888926142027473978
+MPN.W64.mpn.w64.div2Rows	6888926142027473978
+MPN.W64.mpn.w64.div32Recip	6888926142027473978
+MPN.W64.mpn.w64.divDC	6888926142027473978
+MPN.W64.mpn.w64.divMu	6888926142027473978
+MPN.W64.mpn.w64.divQMu	6888926142027473978
+MPN.W64.mpn.w64.fftKFactor	6888926142027473978
+MPN.W64.mpn.w64.gcdHalf	6888926142027473978
+MPN.W64.mpn.w64.mulChunkMax	6888926142027473978
+MPN.W64.mpn.w64.mulFFT	6888926142027473978
+MPN.W64.mpn.w64.mulFFTMin	6888926142027473978
+MPN.W64.mpn.w64.mulFFTUnbal	6888926142027473978
+MPN.W64.mpn.w64.mulKaratsuba	6888926142027473978
+MPN.W64.mpn.w64.mulNTT	6888926142027473978
+MPN.W64.mpn.w64.mulToom3	6888926142027473978
+MPN.W64.mpn.w64.mulToom32	6888926142027473978
+MPN.W64.mpn.w64.mulToom4	6888926142027473978
+MPN.W64.mpn.w64.mulToom42	6888926142027473978
+MPN.W64.mpn.w64.mulToom43	6888926142027473978
+MPN.W64.mpn.w64.mulToom6	6888926142027473978
+MPN.W64.mpn.w64.mulToom8	6888926142027473978
+MPN.W64.mpn.w64.mulUnbalanced	6888926142027473978
+MPN.W64.mpn.w64.parseDC	6888926142027473978
+MPN.W64.mpn.w64.sqrFFT	6888926142027473978
+MPN.W64.mpn.w64.sqrKaratsuba	6888926142027473978
+MPN.W64.mpn.w64.sqrNTT	6888926142027473978
+MPN.W64.mpn.w64.sqrToom3	6888926142027473978
+MPN.W64.mpn.w64.sqrToom4	6888926142027473978
+MPN.W64.mpn.w64.sqrToom6	6888926142027473978
+MPN.W64.mpn.w64.sqrToom8	6888926142027473978
+MPN.W64.mpn.w64.sqrtBase	6888926142027473978
+MPN.W64.mpn.w64.sqrtRemRenorm	6888926142027473978
+MPN.W64.mpn.w64.sqrtZimmermann	6888926142027473978
+MPN.W64.mpn.w64.strDC	6888926142027473978
+MPN.W64.msWord
+MPN.W64.mul	14414378423548955941
+MPN.W64.mul1	6133458766212925887
+MPN.W64.mul1Loop	14127833549119954687
+MPN.W64.mul1Loop.congr_simp	1417443345574280660
+MPN.W64.mul1LoopFast	14127833549119954687
+MPN.W64.mul1Loop_csimp	2735423213551061127
+MPN.W64.mul1Loop_spec	8364984314392043218
+MPN.W64.mul1Step
+MPN.W64.mulAddMul	17917265756241660557
+MPN.W64.mulBaseT	14285305318048916375
+MPN.W64.mulBaseT_spec	18435464525152787150
+MPN.W64.mulBasecase	7948309618437497079
+MPN.W64.mulKaratsuba	14414378423548955941
+MPN.W64.mulSubMul	2465714899274519368
+MPN.W64.mulToom	14414378423548955941
+MPN.W64.natLimbs64
+MPN.W64.nttGarnerM
+MPN.W64.nttGarnerQ
+MPN.W64.nttOps64
+MPN.W64.nttP
+MPN.W64.nttPinv
+MPN.W64.nttR2
+MPN.W64.nttW
+MPN.W64.nttWi
+MPN.W64.numOps64
+MPN.W64.ofDecimalWith	140721972682960081
+MPN.W64.ofDecimalWithT	737666147785225498
+MPN.W64.ofDecimalWith_eq	16801875124843633824
+MPN.W64.ofNat	15896056619915744008
+MPN.W64.ofNatN	16633471383730594017
+MPN.W64.ok_wmatOf	14526692401725389417
+MPN.W64.ops64
+MPN.W64.ops64B
+MPN.W64.ops64B_B	2244224907281901151
+MPN.W64.ops64B_val	5060671413086375653
+MPN.W64.ops64With
+MPN.W64.ops64_val	13215235356429775501
+MPN.W64.pair	13448602708151180342
+MPN.W64.parseBaseSize	2398377018291684143
+MPN.W64.pow10U	12286690322667601151
+MPN.W64.recip21	17653051056599688017
+MPN.W64.recip32	3040731370615882599
+MPN.W64.run_addMul2Loop	12850462942781611203
+MPN.W64.sel4
+MPN.W64.size_addMul1	1030748921558400330
+MPN.W64.size_addMul1Loop	13808782891940950007
+MPN.W64.size_divRem1	17325373880436188439
+MPN.W64.size_divRem1With	15989817517754639065
+MPN.W64.size_mul	14281261823887589679
+MPN.W64.size_mul1	16781986082314859705
+MPN.W64.size_mul1Loop	4938323571000251513
+MPN.W64.size_mulBasecase	1298136282386667287
+MPN.W64.size_mulKaratsuba	5203281804839779946
+MPN.W64.size_mulToom	16347420621296463479
+MPN.W64.size_ofNatN	2615802729403917716
+MPN.W64.size_sqr	3258334781390517166
+MPN.W64.size_sqrBasecase	12646954066708450196
+MPN.W64.size_sqrKaratsuba	2394331942436345134
+MPN.W64.size_sqrToom	15670304435375341167
+MPN.W64.size_subMul1	17362082096689787309
+MPN.W64.size_trimA_le	18044075189781747609
+MPN.W64.sqr	2394132740655808089
+MPN.W64.sqrBaseT	4820550587244606597
+MPN.W64.sqrBaseT_spec	7811519241201931931
+MPN.W64.sqrBasecase	11584058852561871680
+MPN.W64.sqrDiagStep
+MPN.W64.sqrKaratsuba	2394132740655808089
+MPN.W64.sqrToom	2394132740655808089
+MPN.W64.sqrt2	3040731370615882599
+MPN.W64.sqrtBase	9492731659770333847
+MPN.W64.sqrtBase_spec	10609675198036956953
+MPN.W64.sqrtRem	9492731659770333847
+MPN.W64.sqrtRem2	18124861063595924692
+MPN.W64.sqrtRem2_spec	10698344406887752425
+MPN.W64.steps64	6052787449388402181
+MPN.W64.subMul1	6133458766212925887
+MPN.W64.subMul1Loop	14127833549119954687
+MPN.W64.subMul1LoopFast	14127833549119954687
+MPN.W64.subMul1Loop_csimp	3525748674780322861
+MPN.W64.subMul1Loop_eq_fold	10005644637468385900
+MPN.W64.subMul1Loop_spec	17032459047462839742
+MPN.W64.subMul1Step
+MPN.W64.sval
+MPN.W64.toDecimal	10963696903254779039
+MPN.W64.toDecimalWith	6962620438360213063
+MPN.W64.toDecimalWith_eq	13008400059171646390
+MPN.W64.toDecimal_eq	10889567595245420718
+MPN.W64.toNat_divRem1With_snd	15628397650930161822
+MPN.W64.toNat_divRem1_snd	14381576245341504269
+MPN.W64.toNat_finish_foldl	10562279118225378740
+MPN.W64.toNat_gcdWith	2656497546362293980
+MPN.W64.toNat_lt_pow	11005624640214591774
+MPN.W64.toNat_mulAddMul	5765558075959264577
+MPN.W64.toNat_mulSubMul	14380923351352248713
+MPN.W64.toNat_ofNat	1757804577460435474
+MPN.W64.toNat_ofNatN	15016391669651314803
+MPN.W64.toNat_pow10U	11321570194831636044
+MPN.W64.toNat_sqrt2	17964687733003732376
+MPN.W64.toNat_sqrtRem	15132571144293770932
+MPN.W64.toNat_trimA	15796088042501725591
+MPN.W64.toomBase64
+MPN.W64.trimA	5596959219654305265
+MPN.W64.trimA_top	13954903030585895581
+MPN.W64.trimA_trimmed	16263850825449725215
+MPN.W64.uslice_same	4870902312224777117
+MPN.W64.vA_eq	16419719531976256034
+MPN.W64.vA_eq_toNat	9643389538804468173
+MPN.W64.valAt_addMul1	5349290000512112409
+MPN.W64.valAt_divRem1	14158401988452934088
+MPN.W64.valAt_divRem1With	5939118274661285302
+MPN.W64.valAt_mul	17586414649665440031
+MPN.W64.valAt_mul1	18080192113035101863
+MPN.W64.valAt_mulBasecase	11082319908155841985
+MPN.W64.valAt_mulKaratsuba	8811488377430866090
+MPN.W64.valAt_mulToom	6203168427575345411
+MPN.W64.valAt_sqr	1622671395394799891
+MPN.W64.valAt_sqrBasecase	16188432421377122957
+MPN.W64.valAt_sqrKaratsuba	17093058245626952031
+MPN.W64.valAt_sqrToom	17296805184687682543
+MPN.W64.valAt_subMul1	10568658984532493416
+MPN.W64.val_divBase64	10849892183469463825
+MPN.W64.winS	4460632903260341769
+MPN.W64.wmatOf	6664584946291634787
+MPN.W64.word	9725342322131512198
+MPN.WordArray
+MPN.WordArray.AddOK
+MPN.WordArray.AddOK.casesOn
+MPN.WordArray.AddOK.e	18292665640788233619
+MPN.WordArray.AddOK.ha	17392480698833160446
+MPN.WordArray.AddOK.haS	10684966890717679088
+MPN.WordArray.AddOK.hb	11172068520364826620
+MPN.WordArray.AddOK.hbS	2724500756874131488
+MPN.WordArray.AddOK.hba	7233467531231205946
+MPN.WordArray.AddOK.hz	5186507311267955314
+MPN.WordArray.AddOK.hzS	16771470451718656814
+MPN.WordArray.AddOK.lba	14244280772256188418
+MPN.WordArray.AddOK.lbat	12626708699891135743
+MPN.WordArray.AddOK.lbb	6661128788783599041
+MPN.WordArray.AddOK.lbz	3047983183772235910
+MPN.WordArray.AddOK.lbzt	15260188559717017894
+MPN.WordArray.AddOK.mk
+MPN.WordArray.AddOK.of_size	16471893919826679430
+MPN.WordArray.AddOK.rec
+MPN.WordArray.AddOK.recOn
+MPN.WordArray.AddOK.top	640612449727813566
+MPN.WordArray.ArrayOps
+MPN.WordArray.ArrayOps.add
+MPN.WordArray.ArrayOps.casesOn
+MPN.WordArray.ArrayOps.ctorIdx
+MPN.WordArray.ArrayOps.mk
+MPN.WordArray.ArrayOps.mk.inj	2369441639334929490
+MPN.WordArray.ArrayOps.mk.injEq	8629681126746361602
+MPN.WordArray.ArrayOps.mk.noConfusion
+MPN.WordArray.ArrayOps.mk.sizeOf_spec	12140681986542767848
+MPN.WordArray.ArrayOps.mul
+MPN.WordArray.ArrayOps.noConfusion
+MPN.WordArray.ArrayOps.noConfusionType
+MPN.WordArray.ArrayOps.rec
+MPN.WordArray.ArrayOps.recOn
+MPN.WordArray.ArrayOps.sqr
+MPN.WordArray.ArrayOps.sub
+MPN.WordArray.ArrayOps.val_add	2798085346430361708
+MPN.WordArray.ArrayOps.val_mul	10085852687908238479
+MPN.WordArray.ArrayOps.val_sqr	14975785672075645951
+MPN.WordArray.ArrayOps.val_sub	10857238261822438556
+MPN.WordArray.JoinOK
+MPN.WordArray.JoinOK.casesOn
+MPN.WordArray.JoinOK.hk	1068546509829941766
+MPN.WordArray.JoinOK.hx	1136179833967748556
+MPN.WordArray.JoinOK.hy	16744567654797253122
+MPN.WordArray.JoinOK.hym	16667021151161635020
+MPN.WordArray.JoinOK.hz	6158883445743144277
+MPN.WordArray.JoinOK.hz0	3004057289145807750
+MPN.WordArray.JoinOK.hzs	12342185975241771857
+MPN.WordArray.JoinOK.mk
+MPN.WordArray.JoinOK.rec
+MPN.WordArray.JoinOK.recOn
+MPN.WordArray.LoopBound
+MPN.WordArray.LoopBound.of_size	1472118090023364505
+MPN.WordArray.LoopBound.of_uset	14813105051832100870
+MPN.WordArray.LoopBound.toNat_add	5646445232334234431
+MPN.WordArray.LoopBound.uset_bound	12764042381677055854
+MPN.WordArray.MidOK
+MPN.WordArray.MidOK.casesOn
+MPN.WordArray.MidOK.e	574031746811721322
+MPN.WordArray.MidOK.hd	14166351394875108176
+MPN.WordArray.MidOK.hdS	593894422342013844
+MPN.WordArray.MidOK.hk	18141215038992386619
+MPN.WordArray.MidOK.hk2	17276088762348907403
+MPN.WordArray.MidOK.hn	11782950086541333473
+MPN.WordArray.MidOK.ht	15508736461635500458
+MPN.WordArray.MidOK.lbd	6276844473413697576
+MPN.WordArray.MidOK.lbt	16943717616689370028
+MPN.WordArray.MidOK.lbv	7718011281431608095
+MPN.WordArray.MidOK.lby	10629295273299157842
+MPN.WordArray.MidOK.lbz	2257603021280926018
+MPN.WordArray.MidOK.mk
+MPN.WordArray.MidOK.rec
+MPN.WordArray.MidOK.recOn
+MPN.WordArray.MulRowsBound
+MPN.WordArray.ReduceOK
+MPN.WordArray.ReduceOK.casesOn
+MPN.WordArray.ReduceOK.dn	9118161299002814081
+MPN.WordArray.ReduceOK.h2n	1729111236729250793
+MPN.WordArray.ReduceOK.hP	2523955428220114853
+MPN.WordArray.ReduceOK.hPS	899451508679158235
+MPN.WordArray.ReduceOK.hS	8107406484595145280
+MPN.WordArray.ReduceOK.hd	2223097534724206422
+MPN.WordArray.ReduceOK.hdn	8528067500116948832
+MPN.WordArray.ReduceOK.hi	16799768262924098817
+MPN.WordArray.ReduceOK.hn	6307219114774114571
+MPN.WordArray.ReduceOK.hn1	16414478956085001541
+MPN.WordArray.ReduceOK.hw	15006925419096432594
+MPN.WordArray.ReduceOK.idx2n	1233191167623779285
+MPN.WordArray.ReduceOK.idxTop	16121863327483600565
+MPN.WordArray.ReduceOK.lb1	9262626019301819913
+MPN.WordArray.ReduceOK.lo	18061362081629259746
+MPN.WordArray.ReduceOK.mk
+MPN.WordArray.ReduceOK.rec
+MPN.WordArray.ReduceOK.recOn
+MPN.WordArray.ReduceOK.window	3319777203876010242
+MPN.WordArray.WritesOK
+MPN.WordArray.WritesOK.append	12191158316727859818
+MPN.WordArray.add
+MPN.WordArray.add1Step
+MPN.WordArray.addC
+MPN.WordArray.addCStep
+MPN.WordArray.addCoefK	16535000703446865499
+MPN.WordArray.addCoefK_spec	2418004154620059188
+MPN.WordArray.addDiffC
+MPN.WordArray.addIntoK	412343768272649495
+MPN.WordArray.addIntoK_spec	6379106009586230050
+MPN.WordArray.addMul1Fold_spec	16698770500578375636
+MPN.WordArray.addMul1Step
+MPN.WordArray.addMul1W
+MPN.WordArray.addMul1W_spec	14044898411435286093
+MPN.WordArray.addMul2Step
+MPN.WordArray.addMulIntoK	121459633616408931
+MPN.WordArray.addMulIntoK_spec	17603294669202440284
+MPN.WordArray.addMulIntoL	16479004307849362276
+MPN.WordArray.addMulIntoL_spec	1814622154105372306
+MPN.WordArray.addN	412343768272649495
+MPN.WordArray.addNStep
+MPN.WordArray.addOK
+MPN.WordArray.addOK_spec	11906711526992697461
+MPN.WordArray.addRange_spec	14170529775368695507
+MPN.WordArray.addTail
+MPN.WordArray.addW	8215692724885907321
+MPN.WordArray.addW_spec	9055566122695050210
+MPN.WordArray.add_step	3348353160044513571
+MPN.WordArray.addh
+MPN.WordArray.amRow3
+MPN.WordArray.amRow4
+MPN.WordArray.avgW
+MPN.WordArray.b0
+MPN.WordArray.bitA
+MPN.WordArray.bitStep
+MPN.WordArray.bitW
+MPN.WordArray.bound_le	2178415808817312749
+MPN.WordArray.bound_pred	2868837421223161763
+MPN.WordArray.carry_le	10966508991992185907
+MPN.WordArray.casesOn
+MPN.WordArray.cios3
+MPN.WordArray.cios4
+MPN.WordArray.copyIn
+MPN.WordArray.copyW
+MPN.WordArray.copyW_spec	11768970054152036620
+MPN.WordArray.cpStep
+MPN.WordArray.ctorIdx
+MPN.WordArray.decr_step	11938385753345212389
+MPN.WordArray.div2
+MPN.WordArray.div21
+MPN.WordArray.div21Ok
+MPN.WordArray.div21Safe
+MPN.WordArray.div21Safe_spec	9468040205971593830
+MPN.WordArray.div21Sel
+MPN.WordArray.div21_spec	12825590017660138769
+MPN.WordArray.div2Rem
+MPN.WordArray.div2_rem	12714915531767086866
+MPN.WordArray.divExactK	11459740041868426519
+MPN.WordArray.divExactK_spec	11180107039746247101
+MPN.WordArray.divExactStep
+MPN.WordArray.divLoop
+MPN.WordArray.divLoop.eq_def	9277067287453016424
+MPN.WordArray.divLoopIn
+MPN.WordArray.divLoopIn.eq_def	11011499882483089170
+MPN.WordArray.divLoopInR
+MPN.WordArray.divLoopInR.eq_def	17693073071816222288
+MPN.WordArray.divLoopInR_eq	2590642848767958312
+MPN.WordArray.divLoopIn_spec	1591231038546983923
+MPN.WordArray.divLoopSh
+MPN.WordArray.divLoopSh.eq_def	18115412159458401591
+MPN.WordArray.divLoopSh_frame	17971366618996172530
+MPN.WordArray.divLoopSh_mono	4903418594346989806
+MPN.WordArray.divLoopSh_spec	10283762924759708438
+MPN.WordArray.divLoop_frame	3841325926713012459
+MPN.WordArray.divLoop_fwd	7431095328962000529
+MPN.WordArray.divLoop_mono	15746371474833496499
+MPN.WordArray.divLoop_spec	2200048923279158580
+MPN.WordArray.divRecip32
+MPN.WordArray.divRem1A
+MPN.WordArray.divRem1A_spec	1031033173056977097
+MPN.WordArray.divRem1In
+MPN.WordArray.divRem1InA
+MPN.WordArray.divRem1InA_spec	14602923874565176374
+MPN.WordArray.divRem1In_spec	14193996918367937687
+MPN.WordArray.divRem1U
+MPN.WordArray.divRem1W
+MPN.WordArray.divRem1W_frame	2941285931977005295
+MPN.WordArray.divRem1W_spec	4651327446131968771
+MPN.WordArray.divStep
+MPN.WordArray.divStep_spec	12674990311752335543
+MPN.WordArray.eqB
+MPN.WordArray.eqB_iff	10352851313806617967
+MPN.WordArray.extract
+MPN.WordArray.extract_spec	4676186773614039253
+MPN.WordArray.fftOpsW
+MPN.WordArray.fitsU	1827280486888282611
+MPN.WordArray.fitsU_of_lt	6567621840217074323
+MPN.WordArray.fix4
+MPN.WordArray.fix5
+MPN.WordArray.fixRoot
+MPN.WordArray.fixRoot_spec	5321647290157628140
+MPN.WordArray.fixW	4871698783531928646
+MPN.WordArray.fold2Then_cases	6173786081893568053
+MPN.WordArray.fold2Then_eq'	10392715604229833351
+MPN.WordArray.fold3R4Then_cases	1564148826036175584
+MPN.WordArray.foldThen2_cases	17117504210455067969
+MPN.WordArray.foldThen_cases	2176214132097653661
+MPN.WordArray.foldThen_eq'	1303802060638335254
+MPN.WordArray.foldUInPlace
+MPN.WordArray.foldUInPlace.eq_def	15525689070240237405
+MPN.WordArray.foldUInPlace2
+MPN.WordArray.foldUInPlace2.congr_simp	4891653840540599760
+MPN.WordArray.foldUInPlace2.congr_simp	4891653840540599760
+MPN.WordArray.foldUInPlace2.eq_def	7109452271516617192
+MPN.WordArray.foldUInPlace2Then
+MPN.WordArray.foldUInPlace2_spec	697924666851894940
+MPN.WordArray.foldUInPlace2x2
+MPN.WordArray.foldUInPlace2x2.congr_simp	7987558650853665938
+MPN.WordArray.foldUInPlace2x2.congr_simp	7987558650853665938
+MPN.WordArray.foldUInPlace2x2.eq_def	2738232386479715515
+MPN.WordArray.foldUInPlace2x2Then
+MPN.WordArray.foldUInPlace2x2Then.congr_simp	8684904040393627655
+MPN.WordArray.foldUInPlace2x2Then.congr_simp	8684904040393627655
+MPN.WordArray.foldUInPlace2x2_spec	5306489987340092189
+MPN.WordArray.foldUInPlace3
+MPN.WordArray.foldUInPlace3.congr_simp	9385109440004390223
+MPN.WordArray.foldUInPlace3.congr_simp	9385109440004390223
+MPN.WordArray.foldUInPlace3.eq_def	8559505538984963850
+MPN.WordArray.foldUInPlace3Chain
+MPN.WordArray.foldUInPlace3Chain.congr_simp	10687442292224967345
+MPN.WordArray.foldUInPlace3Chain.congr_simp	10687442292224967345
+MPN.WordArray.foldUInPlace3Chain.eq_def	11041402956733154720
+MPN.WordArray.foldUInPlace3ChainThen
+MPN.WordArray.foldUInPlace3ChainThen.congr_simp	18083736775230077205
+MPN.WordArray.foldUInPlace3ChainThen.congr_simp	18083736775230077205
+MPN.WordArray.foldUInPlace3Chain_spec	9406248828507474591
+MPN.WordArray.foldUInPlace3R
+MPN.WordArray.foldUInPlace3R.congr_simp	2690233343748336664
+MPN.WordArray.foldUInPlace3R.congr_simp	2690233343748336664
+MPN.WordArray.foldUInPlace3R.eq_def	4829684847425958265
+MPN.WordArray.foldUInPlace3RThen
+MPN.WordArray.foldUInPlace3RThen.congr_simp	5835291838557141083
+MPN.WordArray.foldUInPlace3RThen.congr_simp	5835291838557141083
+MPN.WordArray.foldUInPlace3R_spec	10409026264918101127
+MPN.WordArray.foldUInPlace3Then
+MPN.WordArray.foldUInPlace3Then.congr_simp	17990427874559607540
+MPN.WordArray.foldUInPlace3Then.congr_simp	17990427874559607540
+MPN.WordArray.foldUInPlace3_spec	11164193213364060102
+MPN.WordArray.foldUInPlaceThen
+MPN.WordArray.foldUInPlace_ge	9048079785531906006
+MPN.WordArray.foldUInPlace_lt	13847661981309947745
+MPN.WordArray.foldUInPlace_spec1	9475369896661713935
+MPN.WordArray.foldUInPlace_spec2	11736396649885049284
+MPN.WordArray.four_le	13098844053560903857
+MPN.WordArray.full_bound	6589143248609705621
+MPN.WordArray.get_copyIn	2714979872173696791
+MPN.WordArray.get_extract	1031120429636718997
+MPN.WordArray.get_pop	15312094007639606395
+MPN.WordArray.get_uset	9896237290372173227
+MPN.WordArray.hiA
+MPN.WordArray.incr_step	17469322451685885877
+MPN.WordArray.invW
+MPN.WordArray.isNorm
+MPN.WordArray.isTrimmedTo
+MPN.WordArray.isTrimmedTo_bitA	10301810951020917222
+MPN.WordArray.isTrimmedTo_iff	7194042110152483692
+MPN.WordArray.isTrimmedTo_landA	9565009215236518992
+MPN.WordArray.isTrimmedTo_trimTo	9286904674717309081
+MPN.WordArray.isZero
+MPN.WordArray.isZeroA
+MPN.WordArray.isZeroA_iff	13637598927119675272
+MPN.WordArray.isZero_iff	16544677827697504508
+MPN.WordArray.joinA
+MPN.WordArray.joinW
+MPN.WordArray.joinW_spec	14322802369829433656
+MPN.WordArray.land
+MPN.WordArray.landA
+MPN.WordArray.le_size_trimTo	16068180574693262109
+MPN.WordArray.limbOf
+MPN.WordArray.limbWin	14524690977767823827
+MPN.WordArray.limbWinU	6365573508425177898
+MPN.WordArray.loA
+MPN.WordArray.log2
+MPN.WordArray.log2A
+MPN.WordArray.log2A_eq	10397351245247319873
+MPN.WordArray.log2W
+MPN.WordArray.log2W.eq_def	13922277108803669697
+MPN.WordArray.log2W_eq	7604543444006389002
+MPN.WordArray.log2_eq	2256563670563826608
+MPN.WordArray.log2two
+MPN.WordArray.lor
+MPN.WordArray.lorA
+MPN.WordArray.low_bits	17152528363394720186
+MPN.WordArray.lshStep
+MPN.WordArray.lshiftW
+MPN.WordArray.lshiftW_spec	126823749063827387
+MPN.WordArray.lt3
+MPN.WordArray.ltA
+MPN.WordArray.ltAFast
+MPN.WordArray.ltA_eq_ltAFast	3145936630466851746
+MPN.WordArray.ltA_iff	2463502549171902342
+MPN.WordArray.ltB
+MPN.WordArray.ltB_iff	4942218100698572364
+MPN.WordArray.ltLoopW
+MPN.WordArray.ltW
+MPN.WordArray.ltW.eq_def	16094475546042701651
+MPN.WordArray.ltW_iff	18225351361658465317
+MPN.WordArray.ltWin
+MPN.WordArray.ltWinFast
+MPN.WordArray.ltWinW
+MPN.WordArray.ltWinW.eq_def	10984899839357767078
+MPN.WordArray.ltWin_eq_ltWinFast	3568797021391378203
+MPN.WordArray.ltWin_iff	1025767572962191009
+MPN.WordArray.lt_of_fitsU	13477838711602165354
+MPN.WordArray.midLen
+MPN.WordArray.midOK
+MPN.WordArray.midOK_spec	3585160669642872518
+MPN.WordArray.midStep
+MPN.WordArray.midW	13329320092224857568
+MPN.WordArray.midW_spec	13395991523584974654
+MPN.WordArray.mk
+MPN.WordArray.mk.noConfusion
+MPN.WordArray.mod1A
+MPN.WordArray.mod1W
+MPN.WordArray.mod1W_spec	18011014002524120843
+MPN.WordArray.modLoop
+MPN.WordArray.modLoop.eq_def	11264861534232461071
+MPN.WordArray.modLoop_fwd	10200396054128389773
+MPN.WordArray.modLoop_mono	13521969641854817553
+MPN.WordArray.modLoop_spec	3413501084680876633
+MPN.WordArray.mont2
+MPN.WordArray.mont2_spec	16901611538236601667
+MPN.WordArray.mont3
+MPN.WordArray.mont4
+MPN.WordArray.montA	7871332889021122775
+MPN.WordArray.montFinW	12336337229748383330
+MPN.WordArray.montMul2	10681172120255342534
+MPN.WordArray.montMul2.congr_simp	1685898043361716238
+MPN.WordArray.montMul3	14962481642830827620
+MPN.WordArray.montMul3.congr_simp	14947661383945117465
+MPN.WordArray.montMul4	15112088562125292684
+MPN.WordArray.montMul4.congr_simp	13243174533582049453
+MPN.WordArray.montMulSel	18271255736882811543
+MPN.WordArray.montMulW	17035016293294203726
+MPN.WordArray.montMulW.congr_simp	16566672718713832482
+MPN.WordArray.montSqrSel	7418583157947106094
+MPN.WordArray.montSqrW	18173707272328436962
+MPN.WordArray.montSqrW.congr_simp	11125831628278339760
+MPN.WordArray.mul
+MPN.WordArray.mul1Fold_spec	7381116785981212960
+MPN.WordArray.mul1Step
+MPN.WordArray.mul1W
+MPN.WordArray.mul1WSet
+MPN.WordArray.mul1WSet_eq	15037621643917741139
+MPN.WordArray.mul1W_spec	6511486499037431260
+MPN.WordArray.mulAdd2
+MPN.WordArray.mulAddA
+MPN.WordArray.mulAddA_spec	3936521088074751273
+MPN.WordArray.mulAddIn2A
+MPN.WordArray.mulAddIn2A_spec	5483718670926435933
+MPN.WordArray.mulAddInA
+MPN.WordArray.mulAddInA_spec	16315951875275085979
+MPN.WordArray.mulAddSetA
+MPN.WordArray.mulAddSetA_spec	15406738750935521454
+MPN.WordArray.mulBy2Step
+MPN.WordArray.mulBy2Step_law	16254707760936457403
+MPN.WordArray.mulRow
+MPN.WordArray.mulRow_eq	14089742840129606704
+MPN.WordArray.mulRows	4533034659004292310
+MPN.WordArray.mulRows_spec	9921383302674565965
+MPN.WordArray.mulSchoolA
+MPN.WordArray.mulSchoolA_spec	4902506009466728888
+MPN.WordArray.mulh
+MPN.WordArray.negInvL
+MPN.WordArray.noConfusion
+MPN.WordArray.noConfusionType
+MPN.WordArray.normShift
+MPN.WordArray.ofBool
+MPN.WordArray.ofNatLen
+MPN.WordArray.ofNatW
+MPN.WordArray.ofUSize
+MPN.WordArray.one
+MPN.WordArray.opsA
+MPN.WordArray.opsA.congr_simp	8154263782702207925
+MPN.WordArray.pop
+MPN.WordArray.pos_of_ne	17628800899480195420
+MPN.WordArray.pred_lt'	18094020516723240003
+MPN.WordArray.pred_pred_lt	6642841508100763459
+MPN.WordArray.rec
+MPN.WordArray.recOn
+MPN.WordArray.recip21
+MPN.WordArray.recip32
+MPN.WordArray.redcA	3336113564389130381
+MPN.WordArray.redcF	16832225574737205599
+MPN.WordArray.redcF_spec	3577546922584153156
+MPN.WordArray.redcLoop	12985459937958493819
+MPN.WordArray.redcOK
+MPN.WordArray.redcOf	14535369508277094899
+MPN.WordArray.redcOf.congr_simp	7996231750837305152
+MPN.WordArray.redcRows	15350090692793095604
+MPN.WordArray.redcRows2	15350090692793095604
+MPN.WordArray.redcW	16832225574737205599
+MPN.WordArray.redcW_spec	8197987505061869890
+MPN.WordArray.reduceK	6767331704119579362
+MPN.WordArray.reduceK_spec	4032182647879120039
+MPN.WordArray.reduceOK_of	9727740009904945370
+MPN.WordArray.rootCand
+MPN.WordArray.rootCand_spec	10163390983045228234
+MPN.WordArray.rshDown
+MPN.WordArray.rshDown.eq_def	1654403564189756841
+MPN.WordArray.rshDown_spec	15212288932191453456
+MPN.WordArray.rshStep
+MPN.WordArray.rshiftW
+MPN.WordArray.rshiftW_spec	9239463025110385670
+MPN.WordArray.shLimb
+MPN.WordArray.shVal
+MPN.WordArray.shVal_spec	6710671250215164120
+MPN.WordArray.shl
+MPN.WordArray.shlBits
+MPN.WordArray.shlStep1
+MPN.WordArray.shlTop3
+MPN.WordArray.shlTop3_spec	5439951570965929914
+MPN.WordArray.shlTopK	12076594709168307470
+MPN.WordArray.shlTopK_spec	5890788183415497324
+MPN.WordArray.shl_step	14316642049545182618
+MPN.WordArray.shr
+MPN.WordArray.shr2
+MPN.WordArray.shr2_spec	17162998069722052728
+MPN.WordArray.shrBits
+MPN.WordArray.shrK	15725422641126916940
+MPN.WordArray.shrK_spec	11770667834903693832
+MPN.WordArray.shrSelf
+MPN.WordArray.shrSelf.eq_def	14183033416737165978
+MPN.WordArray.shrSelf_spec	14131965436850122207
+MPN.WordArray.shr_step	4293862570777542361
+MPN.WordArray.size_addN	9541324529730964609
+MPN.WordArray.size_addW	11412415103663564027
+MPN.WordArray.size_bitA_ge	7120702820888927842
+MPN.WordArray.size_bitW	4997582959748609475
+MPN.WordArray.size_copyIn	15375024346156616967
+MPN.WordArray.size_copyW	8502481903070984861
+MPN.WordArray.size_extract	4251218199326774923
+MPN.WordArray.size_foldUInPlace	16273921998206838094
+MPN.WordArray.size_foldUInPlace2	7943748991361801206
+MPN.WordArray.size_foldUInPlace2x2	6871568230367218460
+MPN.WordArray.size_foldUInPlace3	8318080936896408350
+MPN.WordArray.size_foldUInPlace3Chain	10406603345372139850
+MPN.WordArray.size_foldUInPlace3R	17121139168828173764
+MPN.WordArray.size_hiA	8160634525757792874
+MPN.WordArray.size_landA_ge	11554791252547697408
+MPN.WordArray.size_lshiftW	855141521534472307
+MPN.WordArray.size_mulSchoolA	3544158139785353404
+MPN.WordArray.size_ofNatLen	5286622314924644815
+MPN.WordArray.size_ofNatW	11604888052838128340
+MPN.WordArray.size_pop	17028558560129195824
+MPN.WordArray.size_rshiftW	14782774935504982120
+MPN.WordArray.size_shlBits	11568463668488749149
+MPN.WordArray.size_shrBits	12422307589399549911
+MPN.WordArray.size_subN	10423243516882407542
+MPN.WordArray.size_subW	14237292062953800974
+MPN.WordArray.size_trimTo_le	10560272489813661788
+MPN.WordArray.size_uset	2788040832020087373
+MPN.WordArray.size_zeros	14841248801014638671
+MPN.WordArray.sqrt2W
+MPN.WordArray.sqrtIterW
+MPN.WordArray.sqrtIterW.eq_def	1482315976168021240
+MPN.WordArray.sqrtRem4
+MPN.WordArray.sqrtRem4_spec	1958631310916435799
+MPN.WordArray.sqrtRemShifted
+MPN.WordArray.sqrtRemShifted_spec	15268631039591525245
+MPN.WordArray.sub
+MPN.WordArray.sub1Step
+MPN.WordArray.subC
+MPN.WordArray.subIntoK	412343768272649495
+MPN.WordArray.subIntoK_spec	15587879868688739352
+MPN.WordArray.subMul1Fold_spec	7000387428600827056
+MPN.WordArray.subMul1Step
+MPN.WordArray.subMul1W
+MPN.WordArray.subMul1W_spec	9113122624684161069
+MPN.WordArray.subMul2B
+MPN.WordArray.subMulB
+MPN.WordArray.subMulIntoK	121459633616408931
+MPN.WordArray.subMulIntoK_spec	8983138780472528112
+MPN.WordArray.subMulWinK
+MPN.WordArray.subMulWinK_spec	15922876594867520690
+MPN.WordArray.subN	412343768272649495
+MPN.WordArray.subNStep
+MPN.WordArray.subSq3
+MPN.WordArray.subSq3_cases	3745112948082376087
+MPN.WordArray.subTail
+MPN.WordArray.subW	8215692724885907321
+MPN.WordArray.subW_spec	18038943676840783616
+MPN.WordArray.subWordA
+MPN.WordArray.subWordA_spec	13429027619522574155
+MPN.WordArray.sub_mod_eq	11404053947844031810
+MPN.WordArray.sub_step	1237241993545444851
+MPN.WordArray.subh
+MPN.WordArray.succ_lt_of_lt_lt	13336420364915776671
+MPN.WordArray.sumK	9922620407711181447
+MPN.WordArray.sumK_spec	5743918632493187460
+MPN.WordArray.toNat_minU	6737735499588615020
+MPN.WordArray.toNat_pred'	16045048948376791781
+MPN.WordArray.toNat_toUSize_of_lt	14886478096295099289
+MPN.WordArray.toNat_wU	5850472344752615704
+MPN.WordArray.topLenW
+MPN.WordArray.topLenW.eq_def	6662003748125006195
+MPN.WordArray.topLenW_spec	2846944622089820070
+MPN.WordArray.top_idx	15011326542559156024
+MPN.WordArray.top_ofNatW	3875755769936405774
+MPN.WordArray.trimTo
+MPN.WordArray.trimTo.eq_def	17581156651792639226
+MPN.WordArray.trimTo_of_isTrimmedTo	13235730281910948505
+MPN.WordArray.trimTo_spec	6458396753178677340
+MPN.WordArray.uget
+MPN.WordArray.uget.congr_simp	4772933579069975710
+MPN.WordArray.uget_eq	7755347688386208242
+MPN.WordArray.unB
+MPN.WordArray.uset
+MPN.WordArray.uset.congr_simp	11903342084908592488
+MPN.WordArray.v3
+MPN.WordArray.v4
+MPN.WordArray.v5
+MPN.WordArray.vA
+MPN.WordArray.vA_hiA	5325701759726143289
+MPN.WordArray.vA_joinA	3524522203348907982
+MPN.WordArray.vA_loA	7597396319854679170
+MPN.WordArray.valAt_addN	11874389959591612291
+MPN.WordArray.valAt_bitA	16506701918819717980
+MPN.WordArray.valAt_bitW	10534339227902208719
+MPN.WordArray.valAt_bitW_land	17369301344085091611
+MPN.WordArray.valAt_bitW_lor	6265521578329076611
+MPN.WordArray.valAt_bitW_xor	1111376147611183913
+MPN.WordArray.valAt_landA	3569372203642442407
+MPN.WordArray.valAt_lorA	13849325549485711698
+MPN.WordArray.valAt_ofNatLen	8147388103140419914
+MPN.WordArray.valAt_ofNatW	3233051208074355658
+MPN.WordArray.valAt_of_size_le	2022394542173857070
+MPN.WordArray.valAt_of_top_zero	11390753776267087373
+MPN.WordArray.valAt_of_zeros_from	1494985305477348833
+MPN.WordArray.valAt_pop	628254865228769693
+MPN.WordArray.valAt_shlBits	12876773305489825588
+MPN.WordArray.valAt_shrBits	17412865122350713511
+MPN.WordArray.valAt_subN	14816828779366801475
+MPN.WordArray.valAt_trimTo	16573498462982319808
+MPN.WordArray.valAt_uset_of	3248207608810527530
+MPN.WordArray.valAt_xorA	13833988577279989454
+MPN.WordArray.val_add	15721174751174257104
+MPN.WordArray.val_addC	8578837492409176777
+MPN.WordArray.val_addDiffC	15296460209938723550
+MPN.WordArray.val_addh	9110092940991147362
+MPN.WordArray.val_div2	6798196920722270495
+MPN.WordArray.val_div2Rem	8646136017258953551
+MPN.WordArray.val_get_ge	8970779295359858343
+MPN.WordArray.val_get_zeros	14566252505558703262
+MPN.WordArray.val_land	8594241523856842969
+MPN.WordArray.val_limbOf	7814240209239695204
+MPN.WordArray.val_limbWin	12035308557203747221
+MPN.WordArray.val_lor	6437938721174415230
+MPN.WordArray.val_mod1A	17629504972646103590
+MPN.WordArray.val_mul	6210813953655694242
+MPN.WordArray.val_mulAdd2	15187943895151004841
+MPN.WordArray.val_mulh	13010581595226647929
+MPN.WordArray.val_ofBool	9079503253338813556
+MPN.WordArray.val_ofUSize	14995568150096706996
+MPN.WordArray.val_ofUSize_lt	12868639992194991560
+MPN.WordArray.val_ofUSize_w	12868639992194991560
+MPN.WordArray.val_one	8247781087960259032
+MPN.WordArray.val_shl	8778373715899160027
+MPN.WordArray.val_shr	1394249436660487425
+MPN.WordArray.val_sqrt2W	5931261377730971646
+MPN.WordArray.val_sub	4272174618592474998
+MPN.WordArray.val_subC	3562420473824508328
+MPN.WordArray.val_subMul2B	11825550826592475211
+MPN.WordArray.val_subMulB	13962423009602201548
+MPN.WordArray.val_subSq3	8620874587891482726
+MPN.WordArray.val_subh	12511192826179140943
+MPN.WordArray.val_unB_b0	9137710857825989114
+MPN.WordArray.val_wsub	3571364852602493921
+MPN.WordArray.val_xor	8484048758420518157
+MPN.WordArray.val_zero	14808594580290239493
+MPN.WordArray.wU
+MPN.WordArray.w_ge	7579536580631286847
+MPN.WordArray.winOK
+MPN.WordArray.winOK_spec	15691321775784885647
+MPN.WordArray.win_bound	1686860695540087147
+MPN.WordArray.write3	3047109808353023103
+MPN.WordArray.write4	7260005623117837714
+MPN.WordArray.write5	1011023353889271655
+MPN.WordArray.writeHalves
+MPN.WordArray.writeHalves.eq_def	2575046003212790497
+MPN.WordArray.writeHalves_spec	11944690794388486125
+MPN.WordArray.writeLimbs
+MPN.WordArray.writeLimbs_eq	10728443502634947326
+MPN.WordArray.writeShr
+MPN.WordArray.writeShr.eq_def	12031597078526507367
+MPN.WordArray.writeWord
+MPN.WordArray.wsum
+MPN.WordArray.wsum_add_mul	18233828221900105102
+MPN.WordArray.wsum_get	8507262038154932469
+MPN.WordArray.wsum_pad	9920403815900245007
+MPN.WordArray.wsum_succ	4671758039502000598
+MPN.WordArray.wsum_zero	16226774100938438896
+MPN.WordArray.xor
+MPN.WordArray.xorA
+MPN.WordArray.zero
+MPN.WordArray.zeroIntoK	12076594709168307470
+MPN.WordArray.zeroIntoK_spec	18371254658528975757
+MPN.WordArray.zeroRange_spec	7438960027468122745
+MPN.WordArray.zeroStep
+MPN.WordArray.zeros
+MPN.WordArray.zeros_bound'	2989158542458360271
+MPN.WordFolds
+MPN.WordFolds.casesOn
+MPN.WordFolds.ctorIdx
+MPN.WordFolds.fold2Then
+MPN.WordFolds.fold2Then_eq	16387992626536772883
+MPN.WordFolds.fold2x2Then
+MPN.WordFolds.fold2x2Then_eq	7529428777594929127
+MPN.WordFolds.fold3ChainThen
+MPN.WordFolds.fold3ChainThen_eq	2081045054368694429
+MPN.WordFolds.fold3R4Then
+MPN.WordFolds.fold3R4Then_eq	7421511307808327715
+MPN.WordFolds.fold3Then
+MPN.WordFolds.fold3Then_eq	11710311528588548424
+MPN.WordFolds.foldThen
+MPN.WordFolds.foldThen.congr_simp	5942451830248432732
+MPN.WordFolds.foldThen2
+MPN.WordFolds.foldThen2_eq	13789883300622404482
+MPN.WordFolds.foldThen_eq	12194411829925477645
+MPN.WordFolds.mk
+MPN.WordFolds.mk.noConfusion
+MPN.WordFolds.noConfusion
+MPN.WordFolds.noConfusionType
+MPN.WordFolds.rec
+MPN.WordFolds.recOn
+MPN.digitsEnd
+MPN.digitsEnd.eq_def	1269464063957018904
+MPN.dvd_mod_sub	18212658082242055150
+MPN.dvd_pow_odd_add_one	21183200622564790
+MPN.eq_sqrt	6965519710341356661
+MPN.evens
+MPN.getD_polyAdd_le	7495656229412658423
+MPN.getD_polyMul_le	423834702836176367
+MPN.isNatB
+MPN.isNatBLoop
+MPN.isNatBLoop.eq_def	17716596791580582221
+MPN.isNatB_eq	10896041902988087523
+MPN.isNatFast
+MPN.isNatFast_eq	13441343909492840079
+MPN.karatsuba_q_le	3712248669736041717
+MPN.karatsuba_sqrt	8614682782162141200
+MPN.le_newton	16902073097141960675
+MPN.le_sqrt_of	9137533619763884577
+MPN.lehmerRun	7246965710926448101
+MPN.length_evens_odds	10862062571690005025
+MPN.length_polyAdd	7044717665532605572
+MPN.length_polyMul	14299263055361148137
+MPN.log2_div_add	8892675165687713689
+MPN.map_evens	15790595743090849738
+MPN.map_odds	17063562100360538768
+MPN.mem_evens	10873241532755022832
+MPN.mem_odds	16042914721159031661
+MPN.mod_cancel_add	13283960267662400268
+MPN.mod_eq_iff_dvd	5340879347884683396
+MPN.mod_two_mul	4234942514606409077
+MPN.mulWide
+MPN.mulWide_spec	8455806326094108813
+MPN.natStep
+MPN.natStepB
+MPN.not_mem_of_scanB	13147062367397135865
+MPN.odds
+MPN.padDigits
+MPN.padDigits_add	6771459505493647643
+MPN.padDigits_eq	15212830793504633213
+MPN.padZerosStr	12838170848502036266
+MPN.polyAdd
+MPN.polyMul
+MPN.polyVal
+MPN.polyVal_append	9283991351944158608
+MPN.polyVal_eq_sumRange	12519460534871537081
+MPN.polyVal_evens_odds	11627285857589832498
+MPN.polyVal_map_mul	13625903168955284939
+MPN.polyVal_mod	10238885705839959240
+MPN.polyVal_polyAdd	14401909508573451521
+MPN.polyVal_polyMul	7602160327294063298
+MPN.polyVal_zeros	5254442262656100047
+MPN.pow_odd_mod	1637722677088615929
+MPN.scanB
+MPN.scanB_eq_zero_iff	11121864297719439938
+MPN.split3	8732324947283096220
+MPN.sq_of_neg_one	4726179333828585862
+MPN.sqrt_lt_of	4375386736553030373
+MPN.sqrt_mul_four_pow	17968312710278065768
+MPN.sqrt_rem_le	9215535034381016818
+MPN.sumRange
+MPN.sumRange_add	12230047148064049347
+MPN.sumRange_append	16528726178650822502
+MPN.sumRange_comm	4944089177832581481
+MPN.sumRange_congr	7415083429936430818
+MPN.sumRange_const_zero	4222681353940239933
+MPN.sumRange_extend	17189604280279876431
+MPN.sumRange_mod	2805502318810780014
+MPN.sumRange_mul_left	17978450172433086123
+MPN.sumRange_mul_right	766863111794583608
+MPN.sumRange_reflect	9969246307417384223
+MPN.sumRange_single_mod	6403631381192830459
+MPN.sumRange_succ	2462401675258161230
+MPN.sumRange_succ_left	14000438113041316852
+MPN.sumRange_zero	17879844511361862965
+MPN.toDigits_pow_mul_add	3116334096931656118
+MPN.toList_padZerosStr	13577454209899364767
+MPN.toNat_toUSize_of_lt31	7378575858700544199
+MPN.toNat_wordGcd	9518392499446313812
+MPN.wordGcd	3040731370615882599
+MPNTest.IntRat.bigMods
+MPNTest.IntRat.bigPairs
+MPNTest.IntRat.bitRef
+MPNTest.IntRat.checkBits
+MPNTest.IntRat.checkGcdExt
+MPNTest.IntRat.checkInt
+MPNTest.IntRat.checkPowMod
+MPNTest.IntRat.checkRat
+MPNTest.IntRat.checkScan
+MPNTest.IntRat.exps
+MPNTest.IntRat.ints
+MPNTest.IntRat.rats
+MPNTest.IntRat.refPowMod
+MPNTest.IntRat.scanRef
+MPNTest.IntRat.shifts
+MPNTest.IntRat.smallMods
+MPNTest.Kernels.buf
+MPNTest.Kernels.checkAddSubW
+MPNTest.Kernels.checkFermat
+MPNTest.Kernels.checkLinear
+MPNTest.Kernels.checkNat
+MPNTest.Kernels.checkTransform
+MPNTest.Kernels.edges
+MPNTest.Kernels.natValues
+MPNTest.Kernels.ofN
+MPNTest.Kernels.padV
+MPNTest.Kernels.pads
+MPNTest.Kernels.rnd
+MPNTest.Kernels.same
+MPNTest.Kernels.w
+MPNTest.Prime.check
+MPNTest.Prime.gmp
+MPNTest.W32.bigNatValues
+MPNTest.W32.bigSizes
+MPNTest.W32.dcCheck
+MPNTest.W32.decimalValues
+MPNTest.W32.edges
+MPNTest.W32.fftConfig
+MPNTest.W32.fftRecConfig
+MPNTest.W32.limbs
+MPNTest.W32.sample1
+MPNTest.W32.samples
+MPNTest.W32.sqrFFTConfig
+MPNTest.W32.sqrToom4Config
+MPNTest.W32.sqrToom6Config
+MPNTest.W32.sqrToom8Config
+MPNTest.W32.sqrToomConfig
+MPNTest.W32.toom32Config
+MPNTest.W32.toom42Config
+MPNTest.W32.toom43Config
+MPNTest.W32.toom4Config
+MPNTest.W32.toom6Config
+MPNTest.W32.toom8Config
+MPNTest.W32.toomConfig
+MPNTest.W32.values
+MPNTest.W64.bigNatValues
+MPNTest.W64.checkBits
+MPNTest.W64.checkDec
+MPNTest.W64.checkDiv
+MPNTest.W64.checkDivMu
+MPNTest.W64.checkFFT
+MPNTest.W64.checkFFTRec
+MPNTest.W64.checkGcd
+MPNTest.W64.checkKaratsuba
+MPNTest.W64.checkMPNMul
+MPNTest.W64.checkMPNSqr
+MPNTest.W64.checkMul
+MPNTest.W64.checkMulMod
+MPNTest.W64.checkNtt
+MPNTest.W64.checkNumDiv
+MPNTest.W64.checkRoot
+MPNTest.W64.checkSqr
+MPNTest.W64.checkSqrKaratsuba
+MPNTest.W64.checkSqrToom
+MPNTest.W64.checkSqrt
+MPNTest.W64.checkToom
+MPNTest.W64.checkWords
+MPNTest.W64.edges
+MPNTest.W64.fftRecConfig
+MPNTest.W64.inner
+MPNTest.W64.isPerfectPowerRef
+MPNTest.W64.limbs
+MPNTest.W64.nttConfig
+MPNTest.W64.randomBits
+MPNTest.W64.randomLimbs
+MPNTest.W64.window
+MPNTest.W64.withUnderscores
+ScalarArray.UInt32Array.InPlace.Tail.forIn2From.congr_simp	10184277072206308954
+ScalarArray.UInt32Array.InPlace.Tail.forIn3From.congr_simp	6793542664609871075
+ScalarArray.UInt32Array.InPlace.Tail.forIn4From.congr_simp	10029109214207648889
+ScalarArray.UInt32Array.InPlace.Tail.readThen.congr_simp	18348723473618301966
+ScalarArray.UInt32Array.InPlace.Tail.run.congr_simp	5483843857108391738
+ScalarArray.UInt32Array.InPlace.Tail.writeThen.congr_simp	10348302381804500310
+ScalarArray.UInt32Array.LoopBound
+ScalarArray.UInt32Array.LoopBound.of_uset	17321946686815773187
+ScalarArray.UInt32Array.LoopBound.toNat_add	3591111175660614743
+ScalarArray.UInt32Array.LoopBound.uset_bound	4647647150875588890
+ScalarArray.UInt32Array.Slice.getElem_eq_getElem!	17289650527426146831
+ScalarArray.UInt32Array.USlice
+ScalarArray.UInt32Array.USlice.array
+ScalarArray.UInt32Array.USlice.array_reseat	17950361084734839145
+ScalarArray.UInt32Array.USlice.array_slice	3456997753250923682
+ScalarArray.UInt32Array.USlice.casesOn
+ScalarArray.UInt32Array.USlice.ctorIdx
+ScalarArray.UInt32Array.USlice.get
+ScalarArray.UInt32Array.USlice.getElem_eq_getElem!	9953762783183691089
+ScalarArray.UInt32Array.USlice.instGetElemUSizeUInt32LtSize
+ScalarArray.UInt32Array.USlice.loopBound	13638385526450489437
+ScalarArray.UInt32Array.USlice.mk
+ScalarArray.UInt32Array.USlice.mk.inj	7166854468127397470
+ScalarArray.UInt32Array.USlice.mk.injEq	6941174415278280633
+ScalarArray.UInt32Array.USlice.mk.noConfusion
+ScalarArray.UInt32Array.USlice.mk.sizeOf_spec	10134842839108045441
+ScalarArray.UInt32Array.USlice.noConfusion
+ScalarArray.UInt32Array.USlice.noConfusionType
+ScalarArray.UInt32Array.USlice.rec
+ScalarArray.UInt32Array.USlice.recOn
+ScalarArray.UInt32Array.USlice.reseat
+ScalarArray.UInt32Array.USlice.size
+ScalarArray.UInt32Array.USlice.size_reseat	8928497008707313063
+ScalarArray.UInt32Array.USlice.size_slice	2793709880786551272
+ScalarArray.UInt32Array.USlice.slice
+ScalarArray.UInt32Array.USlice.start
+ScalarArray.UInt32Array.USlice.start_le_stop	9857389598212541472
+ScalarArray.UInt32Array.USlice.start_reseat	1153191968704603571
+ScalarArray.UInt32Array.USlice.start_slice	11679818789262035707
+ScalarArray.UInt32Array.USlice.stop
+ScalarArray.UInt32Array.USlice.stop_le_size	8916304235178318534
+ScalarArray.UInt32Array.USlice.stop_slice	14476230638377559148
+ScalarArray.UInt32Array.USlice.toNat	10344398233885157848
+ScalarArray.UInt32Array.USlice.toNat_eq_valAt	476024886740012359
+ScalarArray.UInt32Array.USlice.toNat_size	12140429016911612525
+ScalarArray.UInt32Array.USlice.toNat_slice	13802984522221929787
+ScalarArray.UInt32Array.USlice.toNat_start_add	11433127447861413161
+ScalarArray.UInt32Array.array_toUSlice	4454417015186590062
+ScalarArray.UInt32Array.eq_of_valAt_eq	6015993019088926330
+ScalarArray.UInt32Array.foldUInPlace
+ScalarArray.UInt32Array.foldUInPlace.eq_def	10261519526061078366
+ScalarArray.UInt32Array.foldUInPlace2ThenLib
+ScalarArray.UInt32Array.foldUInPlace2x2ThenLib
+ScalarArray.UInt32Array.foldUInPlace3ChainThenLib
+ScalarArray.UInt32Array.foldUInPlace3R4ThenLib
+ScalarArray.UInt32Array.foldUInPlace3ThenLib
+ScalarArray.UInt32Array.foldUInPlaceThen
+ScalarArray.UInt32Array.foldUInPlaceThen2Lib
+ScalarArray.UInt32Array.foldUInPlaceThen2Lib_eq	15643129254000557973
+ScalarArray.UInt32Array.foldUInPlaceThenLib
+ScalarArray.UInt32Array.foldUInPlaceThen_eq	7327468524676105710
+ScalarArray.UInt32Array.foldUInPlaceThen_eq_lib	2791974596290012636
+ScalarArray.UInt32Array.foldUInPlace_ge	9162670999749446113
+ScalarArray.UInt32Array.foldUInPlace_lt	8393223149068869814
+ScalarArray.UInt32Array.foldlInPlace2.loop.congr_simp	12009845027801871959
+ScalarArray.UInt32Array.foldlInPlace2Then.congr_simp	18238878223565967681
+ScalarArray.UInt32Array.getD_zero_eq_getElem!	11505539994558448213
+ScalarArray.UInt32Array.getElem!_eq_getElem	12635713286642069672
+ScalarArray.UInt32Array.getElem!_set	4434475774062190978
+ScalarArray.UInt32Array.getElem!_set!	16250912335972028916
+ScalarArray.UInt32Array.getElem!_set!_of_ne	7330072403955908646
+ScalarArray.UInt32Array.getElem!_set!_self	8705414198648556
+ScalarArray.UInt32Array.getElem!_uset	15596675962616367334
+ScalarArray.UInt32Array.getElem_eq_zero_of_valAt_lt	8615337138279618763
+ScalarArray.UInt32Array.runInPlaceThenOf.congr_simp	5881992075711035909
+ScalarArray.UInt32Array.size_foldUInPlace	4287428175223464469
+ScalarArray.UInt32Array.size_toUSlice	10037703323484221048
+ScalarArray.UInt32Array.start_toUSlice	6258040236055423526
+ScalarArray.UInt32Array.subMul2W
+ScalarArray.UInt32Array.toNat_getElem_eq	6019620060544279026
+ScalarArray.UInt32Array.toNat_shift	18043416495505052894
+ScalarArray.UInt32Array.toNat_usize	5721250419465916900
+ScalarArray.UInt32Array.toUSlice
+ScalarArray.UInt32Array.toUSlice_slice	12676124655504153476
+ScalarArray.UInt32Array.toUSlice_toNat	8567545275143516226
+ScalarArray.UInt32Array.uget_eq_getElem!	13975264076714761301
+ScalarArray.UInt32Array.uslice
+ScalarArray.UInt32Array.uslice_start	1341356912180611683
+ScalarArray.UInt32Array.uslice_stop	3438637237445951007
+ScalarArray.UInt32Array.valAt
+ScalarArray.UInt32Array.valAt_add	2076650327026697955
+ScalarArray.UInt32Array.valAt_congr	3391037047204405402
+ScalarArray.UInt32Array.valAt_extend	16770259921249519439
+ScalarArray.UInt32Array.valAt_lt	10944167940244530211
+ScalarArray.UInt32Array.valAt_mod	16997404562962579029
+ScalarArray.UInt32Array.valAt_of_size_le	3109855407028169059
+ScalarArray.UInt32Array.valAt_one	4972193059060651772
+ScalarArray.UInt32Array.valAt_replicate_zero	1275695125144675376
+ScalarArray.UInt32Array.valAt_set	579273375680196001
+ScalarArray.UInt32Array.valAt_size_sub	5554585021571369384
+ScalarArray.UInt32Array.valAt_succ	8582020359158623175
+ScalarArray.UInt32Array.valAt_uset_of	14208023936451016609
+ScalarArray.UInt32Array.valAt_zero	6739296814309663017
+ScalarArray.UInt32Array.val_subMul2W	4334325681091318741
+ScalarArray.UInt32Array.wordArray32
+ScalarArray.UInt32Array.wordFolds32
+ScalarArray.UInt64Array.InPlace.Tail.forIn2From.congr_simp	10246614668033871903
+ScalarArray.UInt64Array.InPlace.Tail.forIn3From.congr_simp	16953231407314255475
+ScalarArray.UInt64Array.InPlace.Tail.forIn4From.congr_simp	13039113975735241565
+ScalarArray.UInt64Array.InPlace.Tail.readThen.congr_simp	15320288640596878974
+ScalarArray.UInt64Array.InPlace.Tail.run.congr_simp	16705224101200965056
+ScalarArray.UInt64Array.InPlace.Tail.writeThen.congr_simp	9719333042973771202
+ScalarArray.UInt64Array.LoopBound
+ScalarArray.UInt64Array.LoopBound.of_uset	1229912407753914018
+ScalarArray.UInt64Array.LoopBound.toNat_add	17627983840575290919
+ScalarArray.UInt64Array.LoopBound.uset_bound	8637007762938373819
+ScalarArray.UInt64Array.Slice.getElem_eq_getElem!	10723308752737435236
+ScalarArray.UInt64Array.Slice.toNat	14963285112311503402
+ScalarArray.UInt64Array.Slice.toNat_eq_valAt	4957381600283011994
+ScalarArray.UInt64Array.USlice
+ScalarArray.UInt64Array.USlice.array
+ScalarArray.UInt64Array.USlice.array_reseat	9811028931662155804
+ScalarArray.UInt64Array.USlice.array_slice	15834426824912817550
+ScalarArray.UInt64Array.USlice.casesOn
+ScalarArray.UInt64Array.USlice.ctorIdx
+ScalarArray.UInt64Array.USlice.get
+ScalarArray.UInt64Array.USlice.getElem_eq_getElem!	6869240301860311973
+ScalarArray.UInt64Array.USlice.instGetElemUSizeUInt64LtSize
+ScalarArray.UInt64Array.USlice.loopBound	6765778520337308775
+ScalarArray.UInt64Array.USlice.mk
+ScalarArray.UInt64Array.USlice.mk.inj	2681199249725789080
+ScalarArray.UInt64Array.USlice.mk.injEq	12941364426382993206
+ScalarArray.UInt64Array.USlice.mk.noConfusion
+ScalarArray.UInt64Array.USlice.mk.sizeOf_spec	7539073264744177690
+ScalarArray.UInt64Array.USlice.noConfusion
+ScalarArray.UInt64Array.USlice.noConfusionType
+ScalarArray.UInt64Array.USlice.rec
+ScalarArray.UInt64Array.USlice.recOn
+ScalarArray.UInt64Array.USlice.reseat
+ScalarArray.UInt64Array.USlice.size
+ScalarArray.UInt64Array.USlice.size_reseat	196310040293757214
+ScalarArray.UInt64Array.USlice.size_slice	18101545278603676511
+ScalarArray.UInt64Array.USlice.slice
+ScalarArray.UInt64Array.USlice.start
+ScalarArray.UInt64Array.USlice.start_le_stop	2733098009946775377
+ScalarArray.UInt64Array.USlice.start_reseat	1196192565997349872
+ScalarArray.UInt64Array.USlice.start_slice	15396163529086368558
+ScalarArray.UInt64Array.USlice.stop
+ScalarArray.UInt64Array.USlice.stop_le_size	784138782651298879
+ScalarArray.UInt64Array.USlice.stop_slice	3379066985081962870
+ScalarArray.UInt64Array.USlice.toNat	1347072562832930432
+ScalarArray.UInt64Array.USlice.toNat_eq_valAt	16667491017244702147
+ScalarArray.UInt64Array.USlice.toNat_size	2770056472924572566
+ScalarArray.UInt64Array.USlice.toNat_slice	10683949677729760861
+ScalarArray.UInt64Array.USlice.toNat_start_add	4218519722035060180
+ScalarArray.UInt64Array.array_toUSlice	14471568999734835515
+ScalarArray.UInt64Array.foldInPlace
+ScalarArray.UInt64Array.foldInPlace.loop
+ScalarArray.UInt64Array.foldInPlace.loop.eq_def	17068924469210389790
+ScalarArray.UInt64Array.foldInPlaceFast
+ScalarArray.UInt64Array.foldInPlaceThen
+ScalarArray.UInt64Array.foldInPlaceThenFast
+ScalarArray.UInt64Array.foldInPlaceThen_eq	16226665303920627039
+ScalarArray.UInt64Array.foldInPlaceThen_eq_fast	17704511684091047448
+ScalarArray.UInt64Array.foldInPlace_eq_fast	12553758641375513674
+ScalarArray.UInt64Array.foldUInPlace
+ScalarArray.UInt64Array.foldUInPlace.eq_def	6889789569906162217
+ScalarArray.UInt64Array.foldUInPlace2ThenLib
+ScalarArray.UInt64Array.foldUInPlace2x2ThenLib
+ScalarArray.UInt64Array.foldUInPlace3ChainThenLib
+ScalarArray.UInt64Array.foldUInPlace3R4ThenLib
+ScalarArray.UInt64Array.foldUInPlace3ThenLib
+ScalarArray.UInt64Array.foldUInPlaceThen
+ScalarArray.UInt64Array.foldUInPlaceThen2Lib
+ScalarArray.UInt64Array.foldUInPlaceThen2Lib_eq	3748165017083843123
+ScalarArray.UInt64Array.foldUInPlaceThenLib
+ScalarArray.UInt64Array.foldUInPlaceThen_eq	16762369388685553520
+ScalarArray.UInt64Array.foldUInPlaceThen_eq_lib	2699422691227845743
+ScalarArray.UInt64Array.foldUInPlace_ge	10193071750583379540
+ScalarArray.UInt64Array.foldUInPlace_lt	10814616271456278680
+ScalarArray.UInt64Array.foldUInPlace_main	17898805189619828337
+ScalarArray.UInt64Array.foldlInPlace2.loop.congr_simp	13296945156340302694
+ScalarArray.UInt64Array.foldlInPlace2Then.congr_simp	14412250780824550483
+ScalarArray.UInt64Array.getElem!_eq_getElem	2871697339066910643
+ScalarArray.UInt64Array.getElem!_set!	5643586843735203228
+ScalarArray.UInt64Array.getElem!_set!_of_ne	15428606853000118368
+ScalarArray.UInt64Array.getElem!_set!_self	13121830776659911278
+ScalarArray.UInt64Array.getElem!_uset	13955195981517799220
+ScalarArray.UInt64Array.runInPlaceThenOf.congr_simp	8384335305940430206
+ScalarArray.UInt64Array.size_foldInPlace	18328492043099604277
+ScalarArray.UInt64Array.size_foldInPlace_loop	14867286117211710408
+ScalarArray.UInt64Array.size_foldUInPlace	10485418451928482922
+ScalarArray.UInt64Array.size_toUSlice	9112198109866052983
+ScalarArray.UInt64Array.start_toUSlice	8205453105727068748
+ScalarArray.UInt64Array.subMul2W
+ScalarArray.UInt64Array.toNat
+ScalarArray.UInt64Array.toNat_eq_valAt	10337303033643580801
+ScalarArray.UInt64Array.toNat_shift	18043416495505052894
+ScalarArray.UInt64Array.toNat_usize	3558468607960388519
+ScalarArray.UInt64Array.toUSlice
+ScalarArray.UInt64Array.toUSlice_slice	9321202121603327653
+ScalarArray.UInt64Array.toUSlice_toNat	5203195248991915115
+ScalarArray.UInt64Array.uget_eq_getElem!	14661914686306916126
+ScalarArray.UInt64Array.uslice
+ScalarArray.UInt64Array.uslice_start	13130894983998197280
+ScalarArray.UInt64Array.uslice_stop	3325935103510053092
+ScalarArray.UInt64Array.valAt
+ScalarArray.UInt64Array.valAt_add	12925078909464047331
+ScalarArray.UInt64Array.valAt_congr	2927276455441262991
+ScalarArray.UInt64Array.valAt_lt	4960760916571636365
+ScalarArray.UInt64Array.valAt_mod	7270114253622565182
+ScalarArray.UInt64Array.valAt_one	11899784351562825287
+ScalarArray.UInt64Array.valAt_succ	2949723284957212221
+ScalarArray.UInt64Array.valAt_uset_of	16647722703361928783
+ScalarArray.UInt64Array.valAt_zero	15604714538670928218
+ScalarArray.UInt64Array.val_subMul2W	5697941622203837705
+ScalarArray.UInt64Array.wordArray64
+ScalarArray.UInt64Array.wordFolds64
+UInt16.addWithCarry
+UInt16.addWithCarry_spec	13253611072095535689
+UInt16.mulAddAdd
+UInt16.mulAddAdd_spec	11669167907184173462
+UInt16.subWithBorrow
+UInt16.subWithBorrow_spec	3712210051884435636
+UInt32.addDiffStep
+UInt32.addDiffStep_spec	17433772449735672844
+UInt32.addWithCarry
+UInt32.addWithCarryWord
+UInt32.addWithCarryWord_toUInt32	12986202597413423968
+UInt32.addWithCarry_spec	2935226585477688415
+UInt32.addWithCarry_zero_true	17991206024032030712
+UInt32.addh
+UInt32.dblAddAdd
+UInt32.dblAddAdd_spec	812602330023046873
+UInt32.div2
+UInt32.div2Rem	11792964902773862410
+UInt32.log2Fast
+UInt32.log2Fast_eq	8894435654850560396
+UInt32.log2Shift
+UInt32.log2_eq_log2Fast	16259435707868135313
+UInt32.mulAddAdd
+UInt32.mulAddAdd_spec	6910268787337128829
+UInt32.mulh
+UInt32.subMul
+UInt32.subMulBiased
+UInt32.subMulBiased_not	17732730277099395363
+UInt32.subMul_spec	3522901924538263578
+UInt32.subWithBorrow
+UInt32.subWithBorrow_spec	7778320285129021584
+UInt32.subWithBorrow_zero_true	13801022037031247594
+UInt32.subWithCarryWord
+UInt32.subWithCarryWord_toUInt32	13055295232392498678
+UInt32.subh
+UInt32.toNat_addh	9528931035620070625
+UInt32.toNat_div2	14395601033447988445
+UInt32.toNat_div2Rem	4306632800535798942
+UInt32.toNat_div2_rem	9749068784652851521
+UInt32.toNat_log2'	1370803783107843995
+UInt32.toNat_mulh	17853637497324042392
+UInt32.toNat_subh	16507909080327497952
+UInt32.toUInt32_add	2044685493065154940
+UInt32.toUInt32_sub	6441157956907826162
+UInt64.addDiff_step	10097826362347464793
+UInt64.addDiffh
+UInt64.addh
+UInt64.div2
+UInt64.log2Fast
+UInt64.log2Fast_eq	6473798372191308577
+UInt64.log2Shift
+UInt64.log2_eq_log2Fast	2309627408353988150
+UInt64.mulh
+UInt64.subh
+UInt64.toNat_addh	3152492251821138418
+UInt64.toNat_carry	8526738450091694914
+UInt64.toNat_decide	2916505944156923614
+UInt64.toNat_div2	14676314412350062542
+UInt64.toNat_div2_rem	7399142357821809012
+UInt64.toNat_log2'	9484197060663921084
+UInt64.toNat_mulh	8574684977303498950
+UInt64.toNat_subh	4868615791360411084
+UInt8.addWithCarry
+UInt8.addWithCarry_spec	17617862965436948467
+UInt8.mulAddAdd
+UInt8.mulAddAdd_spec	4177673437947254878
+UInt8.subWithBorrow
+UInt8.subWithBorrow_spec	8925647495780539441
+USize.min_le_left	2321351050090040456
+USize.min_le_right	5902528842205939888
+USize.toNat_add_of_lt	14256058842564460435
+USize.toNat_add_one_of_lt	13121205562664648651
+USize.toNat_min	6737735499588615020
+declareConfigOptions	2580921258152825194
+elabDeclareConfigOptions	434768959441807601
+elabMpnConfig	11842686343537610281
+limbArray32
+limbArray64
+mpnConfig	2580921258152825194
