@@ -199,6 +199,8 @@ by this promise:
 - the fields of `MPN.W32.Config` and `MPN.W64.Config`, and so the threshold options, and their
   default values;
 - which lemmas are `@[simp]` or `@[grind]`;
+- the C API (`CApi/`, `liblmpn.a`, its headers and `LMPN_VERSION`), which follows GMP's
+  interface, and GMP may change that interface at any time;
 - what changes in Lean, lean4-scalar-arrays or lean4-random force; the release notes say when
   this happens.
 
