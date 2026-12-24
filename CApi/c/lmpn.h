@@ -48,6 +48,9 @@ extern int gmp_errno;
 typedef unsigned long mp_limb_t;   /* 64 bits on the LP64 platforms that are supported */
 typedef long mp_size_t;
 typedef long mp_exp_t;
+#define GMP_NUMB_MASK ((~(mp_limb_t)0) >> GMP_NAIL_BITS)
+#define GMP_NAIL_MASK (~GMP_NUMB_MASK)
+#define GMP_NUMB_MAX GMP_NUMB_MASK
 typedef unsigned long mp_bitcnt_t;
 
 typedef struct { void *_lmpn_obj; } __mpz_struct;   /* an MPN.Int, owned */
