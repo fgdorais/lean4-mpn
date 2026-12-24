@@ -29,7 +29,7 @@ extern "C" {
 #define GMP_LIMB_BITS 64
 #define GMP_NAIL_BITS 0
 #define GMP_NUMB_BITS 64
-#define LMPN_VERSION "0.1.0"
+#define LMPN_VERSION "1.2.0"
 
 /* "6.3.0", the GMP version whose interface lmpn follows (LMPN_VERSION is lmpn's own), and 64. */
 extern const char *const gmp_version;

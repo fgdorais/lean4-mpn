@@ -31,3 +31,11 @@ public import MPN32.Decimal
 public import MPN32.Nat
 public import MPN32.Int
 public import MPN32.Rat
+
+/-!
+# MPN32
+
+Multi-precision arithmetic on `UInt32` limbs (namespace `MPN.W32`): `MPN.W32.Nat`, `MPN.W32.Int`
+and `MPN.W32.Rat`, with the full set of algorithms. Legacy: kept building and tested for older
+setups, but no longer tuned. `MPN64` is the choice on every platform.
+-/

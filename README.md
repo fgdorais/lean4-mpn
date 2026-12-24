@@ -57,6 +57,9 @@ code also trusts:
 - lean4-scalar-arrays, whose arrays' primitives are implemented in C and whose fast loops replace
   their Lean models by `implemented_by`.
 
+The C API (`CApi/`, see below) adds C glue that is not proved: the shims between GMP's functions
+and the proved operations, formatted input and output, and the random numbers.
+
 None of the three libraries adds to that list: they have no C of their own. On 64-bit limbs, the
 high word of a product and the division of two words by one are core's `UInt64.mulHi` and
 `UInt64.divWide`, part of Lean's runtime, and carries and borrows are comparisons of words (see
@@ -196,7 +199,8 @@ by this promise:
 - the fields of `MPN.W32.Config` and `MPN.W64.Config`, and so the threshold options, and their
   default values;
 - which lemmas are `@[simp]` or `@[grind]`;
-- what changes in Lean or lean4-scalar-arrays force; the release notes say when this happens.
+- what changes in Lean, lean4-scalar-arrays or lean4-random force; the release notes say when
+  this happens.
 
 ## The shared modules
 
@@ -221,6 +225,15 @@ by this promise:
 | `MPN.Generic.Ops` | `NatOps α`: the operations of a representation of numbers at a base, with their specifications |
 | `MPN.Generic.Barrett` | division by a reciprocal from Newton's iteration over `NatOps`, every estimate checked |
 | `MPN.Generic.DC` | divide-and-conquer division (Burnikel and Ziegler) over `NatOps`, with the instance's base case |
+| `MPN.Natural` | `GNat A`: a natural number as a word below `2⁶⁴` and as trimmed limbs above, with its arithmetic over the instance's `NatLimbs`, proved against `Nat` |
+| `MPN.Integer` | `GInt A`: an integer as a sign and a `GNat A` magnitude, like GMP's `mpz`, with its arithmetic, bitwise operations, `gcdExt` and `powMod`, proved against `Int` |
+| `MPN.Rational` | `GRat A`: a reduced fraction, like GMP's `mpq` and Lean's `Rat`, with its arithmetic, proved against `Rat` |
+| `MPN.Prime` | GMP's primality tests (`probabPrime`, `nextPrime`, `prevPrime`) and the textbook tests they are proved to compute, stated on `Nat` and `Int` |
+| `MPN.Jacobi` | the Jacobi and Kronecker symbols (`GInt.kronecker`), proved to compute the textbook algorithm on `Int` |
+| `MPN.Generic.GcdExt` | the extended greatest common divisor over `NatOps`: half-gcd, Lehmer's steps and Euclid's algorithm, each with its matrix |
+| `MPN.Generic.PowMod` | modular powers over `NatOps` by a window over the bits of the exponent, for residues and for Montgomery's form |
+| `MPN.Redc` | Montgomery's reduction on limbs, with its proof |
+| `MPN.Ntt.Product` | products by number-theoretic transforms modulo three or four word-sized primes (`NttOps`), recombined by the Chinese remainder theorem; the transforms are in `MPN.Ntt` |
 | `MPN.Comb` | factorials, multifactorials, primorials, binomial coefficients, Fibonacci and Lucas numbers, and the removal of a factor, with their proofs |
 | `MPN.Root` | `k`-th roots on `GNat` and `GInt` by Newton's iteration at growing precision, and perfect powers, with their proofs |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
@@ -234,8 +247,8 @@ by this promise:
 
 An algorithm written and proved over `NatOps` serves both libraries with only a new instance.
 What each width keeps of its own is in its `Arch/` directory, its hand-tuned kernels (Comba's
-products, the rows of the schoolbook product and square, division by two limbs, the high words of
-64-bit limbs), and in the glue between those kernels and the shared code.
+products, the rows of the schoolbook product and square, division by two limbs, the carries and
+high words of limbs), and in the glue between those kernels and the shared code.
 
 ## Benches and tuners
 
