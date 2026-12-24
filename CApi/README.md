@@ -136,6 +136,12 @@ functions; `mpz_roinit_n` would also have to copy the caller's limbs into an obj
 asks to be cleared. They mostly serve to mix `mpz_*` with `mpn_*`, which lmpn does not have; use
 `mpz_import` and `mpz_export` to move limbs in and out.
 
+The `mpn_*` layer itself is not planned. Its functions work in place on limb arrays that the
+caller owns, while lmpn's numbers are immutable Lean objects, so each call would have to copy the
+limbs in and copy the result out, losing the speed that is the reason to use that layer. Move limbs
+with `mpz_import` and `mpz_export` instead. A single `mpn_*` function may still be added if a real
+program needs it.
+
 `mp_set_memory_functions` is left out on purpose too: Lean's runtime allocates the numbers, so a
 custom allocator would never see them, and accepting it silently would mislead programs that use it
 to wipe secrets or count memory. `mp_get_memory_functions` is there, and returns `malloc`, `realloc`
