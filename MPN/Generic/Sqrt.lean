@@ -11,7 +11,8 @@ public import MPN.Generic.Ops
 # Square root, at any base
 
 `NatOps.sqrtRemAux base T N n` computes `⌊√N⌋` and the remainder `N - ⌊√N⌋²` for `N < B²ⁿ` with
-`B²ⁿ ≤ 4 N`, by Zimmermann's Karatsuba square root, like GMP's `mpn_dc_sqrtrem`: with `B' = Bˡ`
+`B²ⁿ ≤ 4 N`, by Zimmermann's Karatsuba square root (P. Zimmermann, *Karatsuba Square Root*, INRIA research
+report 3805, 1999): with `B' = Bˡ`
 for `l = ⌊n / 2⌋`, `N = N₁ B'² + a₁ B' + a₀`, the root `t` of `N₁` and its remainder recursively,
 then the quotient `q` and the remainder `u` of `(N₁ - t²) B' + a₁` by `2 t` give the root `t B' + q`
 or one less (`karatsuba_sqrt`); the division is by `t`, whose top limb is at least `B / 2`, and its
@@ -70,7 +71,7 @@ public theorem le_newton {x s N : Nat} (hx : 0 < x) (hs : s * s ≤ N) :
 /-! ## Zimmermann's step -/
 
 /--
-Zimmermann's Karatsuba square root step, as in GMP's `mpn_dc_sqrtrem`: for `N = N' B² + a₁ B + a₀`
+Zimmermann's Karatsuba square root step: for `N = N' B² + a₁ B + a₀`
 with `a₁, a₀ < B` and `B ≤ 2 s'`, where `s' = ⌊√N'⌋`, the quotient `q` and the remainder `u` of
 `(N' - s'²) B + a₁` by `2 s'` give `s = s' B + q` and `T = u B + a₀`, and then `⌊√N⌋` is `s` with
 the remainder `T - q²` when `q² ≤ T`, and `s - 1` with the remainder `T + 2 s - 1 - q²` otherwise.

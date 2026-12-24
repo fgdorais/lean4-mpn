@@ -97,11 +97,7 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   -/
   div2Rows : Nat := 16
   sqrtZimmermann := 1
-  /--
-  The size of the root, in limbs, at or below which Zimmermann's recursion finishes in place, like
-  GMP's `mpn_dc_sqrtrem` (`sqrtRemIn`), whose division and square are schoolbook.
-  -/
-  sqrtBase := 128
+  sqrtBase := 1
   /--
   The size of the root, in limbs, from which the square root with its remainder takes the remainder
   of Zimmermann's recursion, renormalized by a product by a word, instead of `x - s²`, when the

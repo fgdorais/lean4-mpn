@@ -1160,20 +1160,26 @@ public abbrev ofString? (s : String) : Option MPN.W64.Nat := GNat.ofString? s
     (ofLimbs a h : MPN.W64.Nat).toNat = a.toNat := GNat.toNat_ofLimbs a h
 
 /--
-`(⌊√N⌋, N - ⌊√N⌋²)`, the base of Zimmermann's recursion in `sqrtWith`: in place, like GMP's
-`mpn_sqrtrem` (`sqrtRemIn`).
+`(⌊√N⌋, N - ⌊√N⌋²)`, the base of Zimmermann's recursion in `sqrtWith`: by `sqrtBase` for two
+limbs, and above by Newton's iteration (`Bridge.newtonBase`).
 -/
-public def sqrtBaseN (N : UInt64Array) : UInt64Array × UInt64Array := sqrtRemIn N
+public def sqrtBaseN (N : UInt64Array) : UInt64Array × UInt64Array :=
+  Limbs64.bridge64.newtonBase MPN.W64.sqrtBase (fun N => N.size ≤ 2) N
 
 private theorem sqrtBaseN_spec (N : UInt64Array) :
     (sqrtBaseN N).1.toNat = _root_.Nat.sqrt N.toNat ∧
       (sqrtBaseN N).2.toNat = N.toNat - _root_.Nat.sqrt N.toNat * _root_.Nat.sqrt N.toNat :=
-  sqrtRemIn_spec N
+  Limbs64.bridge64.newtonBase_spec _ _ (fun N h => by
+    apply MPN.W64.sqrtBase_spec
+    have := valAt_lt N 0 N.size
+    rw [toNat_eq_valAt, show ((2 : Nat) ^ 64) ^ (2 * 1) = 2 ^ (64 * 2) by rw [← Nat.pow_mul]]
+    exact Nat.lt_of_lt_of_le this (Nat.pow_le_pow_right (by decide)
+      (by simp only [decide_eq_true_eq] at h; lia : 64 * N.size ≤ 64 * 2))) N
 
 /--
 `⌊√n⌋`: on two words by `sqrt2`, by Newton's iteration (`sqrtNewton`) for roots below `Z` limbs,
-and from there, and on two limbs, by Zimmermann's recursion (`Bridge.sqrtZ`), in place for roots
-of up to `T` limbs (`sqrtBaseN`).
+and from there, and on two limbs, by Zimmermann's recursion (`Bridge.sqrtZ`), with Newton's
+iteration for roots of up to `T` limbs (`sqrtBaseN`).
 -/
 public def sqrtWith (Z T : Nat) (n : MPN.W64.Nat) : MPN.W64.Nat :=
   if Limbs64.fits2 n then .small (sqrt2 (Limbs64.hi n) (Limbs64.lo n))
@@ -1227,8 +1233,7 @@ def sqrtRemN (x : MPN.W64.Nat) : MPN.W64.Nat × MPN.W64.Nat :=
   else
     match x with
     | .small w => Bridge.sqrtRem (Nat.sqrtWith 1 1) (.small w)
-    | .large a h =>
-      Limbs64.bridge64.sqrtRemZ Nat.sqrtBaseN config.sqrtBase config.sqrtRemRenorm (.large a h)
+    | .large a h => Limbs64.bridge64.sqrtRemZ Nat.sqrtBaseN 1 config.sqrtRemRenorm (.large a h)
 
 private theorem toNat_sqrtRemN (x : MPN.W64.Nat) :
     (sqrtRemN x).1.toNat = _root_.Nat.sqrt x.toNat ∧
@@ -1243,32 +1248,42 @@ private theorem toNat_sqrtRemN (x : MPN.W64.Nat) :
     | small w =>
       exact Bridge.toNat_sqrtRem (Nat.sqrtWith 1 1) (Nat.toNat_sqrtWith 1 1) _
     | large a h =>
-      exact Limbs64.bridge64.toNat_sqrtRemZ Nat.sqrtBaseN config.sqrtBase config.sqrtRemRenorm
+      exact Limbs64.bridge64.toNat_sqrtRemZ Nat.sqrtBaseN 1 config.sqrtRemRenorm
         (fun N _ _ _ _ _ => Nat.sqrtBaseN_spec N)
         _ (by show NatLimbs.val a ≠ 0; have := h.2; lia)
 
+/-- `sqrtRem` by Zimmermann's recursion down to roots of one limb (`sqrtRemN`). -/
+def sqrtRemZ (a : UInt64Array) : UInt64Array × UInt64Array :=
+  let p := sqrtRemN (Limbs64.toGNat a)
+  (p.1.limbs, p.2.limbs)
+
+private theorem toNat_sqrtRemZ (a : UInt64Array) :
+    (sqrtRemZ a).1.toNat = _root_.Nat.sqrt a.toNat ∧
+      (sqrtRemZ a).2.toNat = a.toNat - _root_.Nat.sqrt a.toNat * _root_.Nat.sqrt a.toNat := by
+  have h := toNat_sqrtRemN (Limbs64.toGNat a)
+  rw [Limbs64.toNat_toGNat] at h
+  simp only [sqrtRemZ]
+  rw [show ∀ x : MPN.W64.Nat, x.limbs.toNat = x.toNat from GNat.val_limbs]
+  rw [show ∀ x : MPN.W64.Nat, x.limbs.toNat = x.toNat from GNat.val_limbs]
+  exact h
+
 /--
-`(⌊√a⌋, a - ⌊√a⌋²)` on arrays, like GMP's `mpn_sqrtrem`: in place (`sqrtRemIn`) for trimmed `a` of
-3 to `2 config.sqrtBase` limbs, else by Zimmermann's recursion down to roots of `config.sqrtBase`
-limbs, with the remainder from the recursion's (`Bridge.sqrtRemZ`).
+`(⌊√a⌋, a - ⌊√a⌋²)` on arrays, like GMP's `mpn_sqrtrem`: on words for three or four limbs with a
+nonzero top limb (`SqrtSmall.sqrtRemSmall`), else by Zimmermann's recursion down to roots of one
+limb, with the remainder from the recursion's (`Bridge.sqrtRemZ`).
 -/
 public def sqrtRem (a : UInt64Array) : UInt64Array × UInt64Array :=
-  if 3 ≤ a.size && a.size ≤ 2 * config.sqrtBase && Limbs64.isTrim a then sqrtRemIn a
-  else
-    let p := sqrtRemN (Limbs64.toGNat a)
-    (p.1.limbs, p.2.limbs)
+  if 3 ≤ a.size && a.size ≤ 4 then SqrtSmall.sqrtRemSmallOr UInt64Array sqrtRemZ a
+  else sqrtRemZ a
 
 public theorem toNat_sqrtRem (a : UInt64Array) :
     (sqrtRem a).1.toNat = _root_.Nat.sqrt a.toNat ∧
       (sqrtRem a).2.toNat = a.toNat - _root_.Nat.sqrt a.toNat * _root_.Nat.sqrt a.toNat := by
   unfold sqrtRem
   split
-  · exact sqrtRemIn_spec a
-  have h := toNat_sqrtRemN (Limbs64.toGNat a)
-  rw [Limbs64.toNat_toGNat] at h
-  dsimp only
-  rw [show ∀ x : MPN.W64.Nat, x.limbs.toNat = x.toNat from GNat.val_limbs]
-  rw [show ∀ x : MPN.W64.Nat, x.limbs.toNat = x.toNat from GNat.val_limbs]
-  exact h
+  · have h := toNat_sqrtRemZ a
+    simp only [UInt64Array.toNat_eq_valAt] at h ⊢
+    exact SqrtSmall.sqrtRemSmallOr_spec sqrtRemZ a h
+  · exact toNat_sqrtRemZ a
 
 end MPN.W64
