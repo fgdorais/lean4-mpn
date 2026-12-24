@@ -676,7 +676,8 @@ decreasing_by rw [o.size_hi]; lia
 
 public theorem divBlocks_spec (d μ : α) (n : Nat) (hn : 0 < n) (hd : 0 < o.val d) (a : α) :
     o.IsDivRem (o.val a) (o.val d) (o.divBlocks d μ n hn a) := by
-  induction a using WellFounded.induction (InvImage.wf o.size Nat.lt_wfRel.wf) with
+  induction a using
+    WellFounded.induction (WellFounded.invImage o.size Nat.wellFoundedRelation.wellFounded) with
   | h a ih =>
     unfold divBlocks
     split
@@ -1050,7 +1051,8 @@ public theorem divBlocksW_spec (d μ : α) (n : Nat) (hn : 0 < n) (hB : 8 ≤ o.
     (hA : o.val d * o.val μ ≤ o.B ^ (2 * n)) (hμ : o.B ^ (2 * n) < o.val d * (o.val μ + 5))
     (a : α) : o.IsDivRem (o.val a) (o.val d) (o.divBlocksW d μ n hn a) := by
   have hBn : 0 < o.B ^ n := Nat.pow_pos (by lia)
-  induction a using WellFounded.induction (InvImage.wf o.size Nat.lt_wfRel.wf) with
+  induction a using
+    WellFounded.induction (WellFounded.invImage o.size Nat.wellFoundedRelation.wellFounded) with
   | h a ih =>
     unfold divBlocksW
     split
@@ -1392,7 +1394,8 @@ theorem first_lt {d μ : α} {n k : Nat} (h : o.TruncOK d μ n k) (a : α) (hsz 
 public theorem divBlocksT_spec (d μ : α) (n k : Nat) (hk : 0 < k) (h : o.TruncOK d μ n k)
     (a : α) : o.IsDivRem (o.val a) (o.val d) (o.divBlocksT d μ n k hk a) := by
   have hBk : 0 < o.B ^ k := Nat.pow_pos (by have := h.hB; lia)
-  induction a using WellFounded.induction (InvImage.wf o.size Nat.lt_wfRel.wf) with
+  induction a using
+    WellFounded.induction (WellFounded.invImage o.size Nat.wellFoundedRelation.wellFounded) with
   | h a ih =>
     unfold divBlocksT
     split
