@@ -88,8 +88,7 @@ an operation reduces them first: where GMP requires `mpq_canonicalize`, lmpn giv
 result anyway.
 
 Not yet: `mpf_*`, `mpz_millerrabin`, `gmp_scanf`, `%F` in
-`gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in `gmp_printf`, custom allocation
-functions, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
+`gmp_printf` (there is no `mpf_t`), positional arguments (`%2$d`) in `gmp_printf`, and nails. `mpz_powm_sec` is left out on purpose: lmpn cannot promise that any operation
 runs in constant time.
 
 Direct limb access (`mpz_limbs_read`, `mpz_limbs_write`, `mpz_limbs_modify`, `mpz_limbs_finish`,
@@ -100,6 +99,11 @@ A safe version would go through a private buffer and a copy, which loses the poi
 functions; `mpz_roinit_n` would also have to copy the caller's limbs into an object that GMP never
 asks to be cleared. They mostly serve to mix `mpz_*` with `mpn_*`, which lmpn does not have; use
 `mpz_import` and `mpz_export` to move limbs in and out.
+
+`mp_set_memory_functions` is left out on purpose too: Lean's runtime allocates the numbers, so a
+custom allocator would never see them, and accepting it silently would mislead programs that use it
+to wipe secrets or count memory. `mp_get_memory_functions` is there, and returns `malloc`, `realloc`
+and `free` behind GMP's signatures, which is how lmpn allocates the strings and arrays it hands out.
 
 Differences from GMP, all where GMP's behaviour is undefined or traps:
 
