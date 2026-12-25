@@ -2,9 +2,9 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "nightly-testing",
- "sha": "67e07f2b011cf745b615fee201f2d308a6ad2d59",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51765653553",
- "time": "2026-12-25T10:04:51+00:00",
+ "sha": "9cdf53e369642e64461b5ad958e1d359fc34b105",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51766843139",
+ "time": "2026-12-25T10:12:40+00:00",
  "toolchain": "leanprover/lean4:nightly-2026-12-22",
  "packages": [
   {
@@ -57,6 +57,7 @@
   "MPN.Integer",
   "MPN.IsNat",
   "MPN.Jacobi",
+  "MPN.JacobiStep",
   "MPN.Join",
   "MPN.LehmerStep",
   "MPN.LimbArray",
@@ -158,6 +159,7 @@
   "MPN64.Generic.Ops64",
   "MPN64.Generic.Ops64Base",
   "MPN64.Int",
+  "MPN64.Jacobi",
   "MPN64.Mul.Karatsuba",
   "MPN64.Mul.Toom",
   "MPN64.Mul.ToomOps",
@@ -178,8 +180,8 @@
   "MPNTest.W64"
  ],
  "declarations": {
-  "count": 7507,
-  "sha256": "cfe0fe3257768e5b1b9c1206b597d555452f625543b2feac4dfe721bc3891d91",
+  "count": 7607,
+  "sha256": "63d8a446ed8fb7128661e29e4ce1c15f0c52a7761d33a8729d096d09a1e61334",
   "file": "nightly-testing.decls.txt"
  }
 }
