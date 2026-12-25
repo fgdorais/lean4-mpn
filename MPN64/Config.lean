@@ -105,7 +105,7 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   -/
   divQTop : Nat := 46
   sqrtZimmermann := 1
-  sqrtBase := 1
+  sqrtBase := 512
   /--
   The size of the root, in limbs, from which the square root with its remainder takes the remainder
   of Zimmermann's recursion, renormalized by a product by a word, instead of `x - s²`, when the
