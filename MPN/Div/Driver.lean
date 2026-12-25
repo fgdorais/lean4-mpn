@@ -17,8 +17,10 @@ below `c.divDC` limbs in the divisor, Algorithm D (`Schoolbook.divRemN`, which n
 there, the operands are normalized (`Schoolbook.shlTop`, `shlFit`), divided by blocks or by
 Barrett's method over the width's `NatOps` (`Dispatch.divN`, with `base` at the bottom, on the
 numbers `toα` gives), and the remainder is shifted back (`Schoolbook.shrArr`). `divQG` is the
-quotient alone (`Dispatch.divQN`). Past the sizes of the fast paths the results come from the
-values, which never happens.
+quotient alone (`Dispatch.divQN`). `divQT` takes a quotient that is short beside the divisor from
+the top limbs of the operands, and `divRemT` adds the remainder `a - q b` (`subQ`); both fall back
+on `divQG` and `divRemG` when the top limbs cannot decide. Past the sizes of the fast paths the
+results come from the values, which never happens.
 -/
 
 namespace MPN.Div
@@ -105,6 +107,58 @@ the division itself (`Schoolbook.modN`), and from there the remainder of `divRem
         (by rw [h.bounds.2.2.2.1]; exact h.bounds.2.2.2.2.2.2)
     else (divRemG o base toα ofα c t t₂ a ao m b bo n).2
   else ofNatW (R := R) (valAt a ao m % valAt b bo n)
+
+/--
+`a / b` as in `divQG`, from the top limbs: with `k = m + 1 - n` limbs of quotient and `d`
+limbs dropped from both operands, so that `n - d = k + 2`, it divides the top `2 k + 1` limbs of
+`a` by the top `k + 2` limbs of `b` (`divRemG` on the windows, without copies). The quotient `q`
+of the tops is that of `a / b` when it does not exceed their remainder `r` (`trunc_div`). Since
+the top of `b` is at least `2ʷ⁽ᵏ⁺¹⁾` and `q` below about `2ʷᵏ`, that test fails about once in
+`2ʷ`, and then `divQG` divides the whole operands. This pays when the divisor is long beside the
+quotient, as in an equal-length division, whose cost then no longer grows with the operands; the
+caller decides when.
+-/
+@[expose] public def divQT (o : NatOps α) (base : α → α → α × α) (toα : A → α) (ofα : α → A)
+    (c : Dispatch.DivConfig) (t t₂ : USize) (a : A) (ao m : Nat) (b : A) (bo n : Nat) : A :=
+  if n ≤ m then
+    let d := n - (m + 1 - n + 2)
+    let p := divRemG o base toα ofα c t t₂ a (ao + d) (m - d) b (bo + d) (n - d)
+    if ltA p.2 p.1 then divQG o base toα ofα c t t₂ a ao m b bo n else p.1
+  else divQG o base toα ofα c t t₂ a ao m b bo n
+
+/--
+`a - q b` for `q b ≤ a`: for operands of the same size and a quotient of one limb, `a` itself
+when the limb is zero and otherwise one pass of `subMul1W` over a copy of `a`; else a product
+and a difference over the width's `NatOps`.
+-/
+@[expose] public def subQ (o : NatOps α) (toα : A → α) (ofα : α → A) (a b q : A) : A :=
+  if h : LA.size b = LA.size a ∧ LA.size q = 1 ∧ fitsU (LA.size a + 1) = true then
+    let x := LA.get q 0
+    if R.eqB x R.zero then a
+    else
+      have hU := lt_of_fitsU h.2.2
+      let r := R.extract a 0 (LA.size a)
+      have hr : LA.size r = LA.size a := by rw [R.size_extract]; lia
+      (subMul1W r 0 b 0 (LA.size a).toUSize x R.b0
+        (by rw [← hr]; exact win_bound r (Nat.le_of_eq (Nat.zero_add _)) (by lia))
+        (by rw [← h.1]; exact win_bound b (Nat.le_of_eq (Nat.zero_add _)) (by lia))).1
+  else ofα (o.sub (toα a) (o.mul (toα q) (toα b)))
+
+/--
+`(a / b, a % b)` for whole arrays, as `divRemG` on them, with the quotient from the top limbs as in
+`divQT` and the remainder `a - q b`, a product and a difference over the width's `NatOps`; by
+`divRemG` when the top limbs cannot decide.
+-/
+@[expose] public def divRemT (o : NatOps α) (base : α → α → α × α) (toα : A → α) (ofα : α → A)
+    (c : Dispatch.DivConfig) (t t₂ : USize) (a b : A) : A × A :=
+  let m := LA.size a
+  let n := LA.size b
+  if n ≤ m then
+    let d := n - (m + 1 - n + 2)
+    let p := divRemG o base toα ofα c t t₂ a d (m - d) b d (n - d)
+    if ltA p.2 p.1 then divRemG o base toα ofα c t t₂ a 0 m b 0 n
+    else (p.1, subQ o toα ofα a b p.1)
+  else divRemG o base toα ofα c t t₂ a 0 m b 0 n
 
 /-! ## Proofs -/
 
@@ -317,6 +371,156 @@ public theorem divQG_spec {o : NatOps α} {base : α → α → α × α} {toα 
         rw [D.val_ofα]
         exact Dispatch.divQN_scaled c D.base_ok hU hV (Nat.two_pow_pos _) hB' hVn hUV
   · rw [valAt_ofNatW]
+
+/--
+Truncated division: with the same low part `P` dropped from `A = Aₕ P + A_lo` and
+`B = Bₕ P + B_lo`, the quotient `q` of `Aₕ / Bₕ` is that of `A / B` when it does not exceed the
+remainder `r`: `q B < (q Bₕ + q) P ≤ Aₕ P`, and `A < (Aₕ + 1) P ≤ (q + 1) Bₕ P`.
+-/
+private theorem trunc_div {Ah Al Bh Bl P : Nat} (hAl : Al < P) (hBl : Bl < P) (hBh : 0 < Bh)
+    (h : Ah / Bh ≤ Ah % Bh) : (Ah * P + Al) / (Bh * P + Bl) = Ah / Bh := by
+  have e := Nat.div_add_mod Ah Bh
+  have hr := Nat.mod_lt Ah hBh
+  generalize Ah / Bh = q at *
+  generalize Ah % Bh = r at *
+  subst e
+  apply Nat.div_eq_of_lt_le
+  · have h₁ : q * Bl ≤ q * P := Nat.mul_le_mul_left q (Nat.le_of_lt hBl)
+    have h₂ : q * P ≤ r * P := Nat.mul_le_mul_right P h
+    have e₁ : q * (Bh * P + Bl) = Bh * q * P + q * Bl := by
+      rw [Nat.mul_add, Nat.mul_comm Bh q, Nat.mul_assoc]
+    have e₂ : (Bh * q + r) * P = Bh * q * P + r * P := Nat.add_mul ..
+    rw [e₁, e₂]
+    lia
+  · have h₁ : (Bh * q + r + 1) * P ≤ (Bh * q + Bh) * P :=
+      Nat.mul_le_mul_right P (by lia)
+    have e₁ : (q + 1) * (Bh * P + Bl) = (Bh * q + Bh) * P + (q + 1) * Bl := by
+      rw [Nat.mul_add, Nat.add_mul (Bh * q), ← Nat.mul_assoc, Nat.mul_comm (q + 1) Bh,
+        Nat.mul_add Bh, Nat.mul_one, Nat.add_mul]
+    have e₂ : (Bh * q + r + 1) * P = (Bh * q + r) * P + P := by rw [Nat.add_mul, Nat.one_mul]
+    rw [e₁]
+    lia
+
+/-- `divQT` is the quotient of `divRemG`. -/
+public theorem divQT_spec {o : NatOps α} {base : α → α → α × α} {toα : A → α} {ofα : α → A}
+    (D : DriverOK o base toα ofα) (c : Dispatch.DivConfig) (t t₂ : USize) (a : A) (ao m : Nat)
+    (b : A) (bo n : Nat) (hn : 2 ≤ n) (htop : LA.val (LA.get b (bo + n - 1)) ≠ 0) :
+    valAt (divQT o base toα ofα c t t₂ a ao m b bo n) 0
+        (LA.size (divQT o base toα ofα c t t₂ a ao m b bo n)) =
+      valAt a ao m / valAt b bo n := by
+  unfold divQT
+  split
+  · rename_i hk
+    dsimp only
+    generalize hd : n - (m + 1 - n + 2) = d
+    have htop' : LA.val (LA.get b (bo + d + (n - d) - 1)) ≠ 0 := by
+      rw [show bo + d + (n - d) - 1 = bo + n - 1 by lia]; exact htop
+    obtain ⟨hq, hr⟩ := divRemG_spec D c t t₂ a (ao + d) (m - d) b (bo + d) (n - d) (by lia) htop'
+    split
+    · exact divQG_spec D c t t₂ a ao m b bo n hn htop
+    · rename_i hlt
+      have hle := Nat.le_of_not_lt fun h => hlt ((ltA_iff _ _).2 h)
+      rw [hq, hr] at hle
+      rw [hq]
+      have ea := valAt_add a ao d (m - d)
+      have eb := valAt_add b bo d (n - d)
+      rw [show d + (m - d) = m by lia] at ea
+      rw [show d + (n - d) = n by lia] at eb
+      rw [ea, eb, Nat.add_comm (valAt a ao d), Nat.add_comm (valAt b bo d),
+        Nat.mul_comm (2 ^ _) (valAt a _ _), Nat.mul_comm (2 ^ _) (valAt b _ _)]
+      exact (trunc_div (valAt_lt a ao d) (valAt_lt b bo d)
+        (norm_facts b (bo + d) (n - d) (by lia) htop').2.1 hle).symm
+  · exact divQG_spec D c t t₂ a ao m b bo n hn htop
+
+/-- `subQ` subtracts. -/
+public theorem subQ_spec {o : NatOps α} {base : α → α → α × α} {toα : A → α} {ofα : α → A}
+    (D : DriverOK o base toα ofα) (a b q : A)
+    (h : valAt q 0 (LA.size q) * valAt b 0 (LA.size b) ≤ valAt a 0 (LA.size a)) :
+    valAt (subQ o toα ofα a b q) 0 (LA.size (subQ o toα ofα a b q)) =
+      valAt a 0 (LA.size a) - valAt q 0 (LA.size q) * valAt b 0 (LA.size b) := by
+  unfold subQ
+  split
+  · rename_i hs
+    obtain ⟨hba, hq1, hf⟩ := hs
+    have hU := lt_of_fitsU hf
+    have hqv : valAt q 0 (LA.size q) = LA.val (LA.get q 0) := by rw [hq1, valAt_one]
+    have hbv : valAt b 0 (LA.size b) = valAt b 0 (LA.size a) := by rw [hba]
+    rw [hqv, hbv] at h ⊢
+    dsimp only
+    split
+    · rename_i hx
+      rw [R.eqB_iff, R.val_zero] at hx
+      rw [hx, Nat.zero_mul, Nat.sub_zero]
+    · obtain ⟨e₁, e₂⟩ := extract_spec a 0 (LA.size a) (by lia)
+      rw [Nat.zero_add] at e₁ e₂
+      have en : (LA.size a).toUSize.toNat = LA.size a := toNat_toUSize_of_lt (by lia)
+      have P₁ : LoopBound (R.extract a 0 (LA.size a)) 0 (LA.size a).toUSize := by
+        have := win_bound (R.extract a 0 (LA.size a)) (o := 0) (n := LA.size a)
+          (by rw [e₁, Nat.zero_add]; exact Nat.le_refl _) (by lia)
+        exact this
+      have P₂ : LoopBound b 0 (LA.size a).toUSize := by
+        have := win_bound b (o := 0) (n := LA.size a)
+          (by rw [hba, Nat.zero_add]; exact Nat.le_refl _) (by lia)
+        exact this
+      have s := subMul1W_spec (R.extract a 0 (LA.size a)) 0 b 0 (LA.size a).toUSize
+        (LA.get q 0) R.b0 P₁ P₂
+      generalize subMul1W (R.extract a 0 (LA.size a)) 0 b 0 (LA.size a).toUSize (LA.get q 0) R.b0
+        P₁ P₂ = p at s ⊢
+      obtain ⟨s₁, -, s₃⟩ := s
+      rw [USize.toNat_zero, en, R.val_unB_b0, Nat.add_zero, e₂] at s₃
+      rw [s₁, e₁]
+      have hlt := valAt_lt p.1 0 (LA.size a)
+      rw [Nat.mul_comm (valAt b 0 _)] at s₃
+      have hc : LA.val (R.unB p.2) = 0 := by
+        rcases Nat.eq_zero_or_pos (LA.val (R.unB p.2)) with hc | hc
+        · exact hc
+        · have := Nat.mul_le_mul_left (2 ^ (LA.w * LA.size a)) hc
+          rw [Nat.mul_one] at this
+          lia
+      rw [hc, Nat.mul_zero, Nat.add_zero] at s₃
+      lia
+  · rw [D.val_ofα, o.val_sub _ _ (by rw [o.val_mul, D.val_toα, D.val_toα, D.val_toα]; exact h),
+      o.val_mul, D.val_toα, D.val_toα, D.val_toα]
+
+/-- `divRemT` is `divRemG` on the whole arrays. -/
+public theorem divRemT_spec {o : NatOps α} {base : α → α → α × α} {toα : A → α} {ofα : α → A}
+    (D : DriverOK o base toα ofα) (c : Dispatch.DivConfig) (t t₂ : USize) (a b : A)
+    (hn : 2 ≤ LA.size b) (htop : LA.val (LA.get b (LA.size b - 1)) ≠ 0) :
+    valAt (divRemT o base toα ofα c t t₂ a b).1 0 (LA.size (divRemT o base toα ofα c t t₂ a b).1) =
+        valAt a 0 (LA.size a) / valAt b 0 (LA.size b) ∧
+      valAt (divRemT o base toα ofα c t t₂ a b).2 0
+          (LA.size (divRemT o base toα ofα c t t₂ a b).2) =
+        valAt a 0 (LA.size a) % valAt b 0 (LA.size b) := by
+  have htop₀ : LA.val (LA.get b (0 + LA.size b - 1)) ≠ 0 := by rw [Nat.zero_add]; exact htop
+  unfold divRemT
+  dsimp only
+  split
+  · rename_i hk
+    generalize hd : LA.size b - (LA.size a + 1 - LA.size b + 2) = d
+    have htop' : LA.val (LA.get b (d + (LA.size b - d) - 1)) ≠ 0 := by
+      rw [show d + (LA.size b - d) - 1 = LA.size b - 1 by lia]; exact htop
+    obtain ⟨hq, hr⟩ := divRemG_spec D c t t₂ a d (LA.size a - d) b d (LA.size b - d) (by lia)
+      htop'
+    split
+    · exact divRemG_spec D c t t₂ a 0 _ b 0 _ hn htop₀
+    · rename_i hlt
+      have hle := Nat.le_of_not_lt fun h => hlt ((ltA_iff _ _).2 h)
+      rw [hq, hr] at hle
+      have ea := valAt_add a 0 d (LA.size a - d)
+      have eb := valAt_add b 0 d (LA.size b - d)
+      rw [show d + (LA.size a - d) = LA.size a by lia, Nat.zero_add] at ea
+      rw [show d + (LA.size b - d) = LA.size b by lia, Nat.zero_add] at eb
+      have e : valAt a d (LA.size a - d) / valAt b d (LA.size b - d) =
+          valAt a 0 (LA.size a) / valAt b 0 (LA.size b) := by
+        rw [ea, eb, Nat.add_comm (valAt a 0 d), Nat.add_comm (valAt b 0 d),
+          Nat.mul_comm (2 ^ _) (valAt a _ _), Nat.mul_comm (2 ^ _) (valAt b _ _)]
+        exact (trunc_div (valAt_lt a 0 d) (valAt_lt b 0 d)
+          (norm_facts b d (LA.size b - d) (by lia) htop').2.1 hle).symm
+      rw [e] at hq
+      refine ⟨hq, ?_⟩
+      rw [subQ_spec D _ _ _ (by rw [hq]; exact Nat.div_mul_le_self ..), hq,
+        Nat.mod_eq_sub_div_mul]
+  · exact divRemG_spec D c t t₂ a 0 _ b 0 _ hn htop₀
 
 /-- `divRG` is the remainder of `divRemG`. -/
 public theorem divRG_spec {o : NatOps α} {base : α → α → α × α} {toα : A → α} {ofα : α → A}

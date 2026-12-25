@@ -241,11 +241,16 @@ theorem toNat_usize_of_lt (a : UInt64Array) (h : a.size < USize.size) : a.usize.
   exact USize.toNat_ofNat_of_lt' h
 
 /--
-`div` for a divisor of at least two limbs whose top limb is not zero: without `log2`, and below
-`config.divDC` limbs of `b` straight to the schoolbook division, with the sizes as `USize`.
+`div` for a divisor of at least two limbs whose top limb is not zero: without `log2`; a quotient of
+`k` limbs from the top limbs (`Div.divQT`) when the divisor has `2 k + config.divQTop` limbs, and
+otherwise below `config.divDC` limbs
+of `b` straight to the schoolbook division, with the sizes as `USize`.
 -/
 public def divT (a b : UInt64Array) : UInt64Array :=
-  if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
+  if b.size ≤ a.size ∧ 2 * (a.size + 1 - b.size) + config.divQTop ≤ b.size then
+    MPN.Div.divQT ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+      b.size
+  else if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
     MPN.Schoolbook.divQN div32RecipU div2RowsU a 0 a.usize b 0 b.usize
       ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
         by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
@@ -261,6 +266,14 @@ public def divT (a b : UInt64Array) : UInt64Array :=
 public theorem toNat_divT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
     (divT a b).toNat = a.toNat / b.toNat := by
   unfold divT
+  split
+  · have d := MPN.Div.divQT_spec driverOK config.toDivConfig div32RecipU div2RowsU a 0 a.size b 0
+      b.size h2 (by
+        show (b[0 + b.size - 1]!).toNat ≠ 0
+        rw [Nat.zero_add]
+        exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+    rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
+    exact d
   split
   · rename_i h
     have ea := toNat_usize_of_lt a (by lia)
@@ -291,11 +304,16 @@ public theorem toNat_divT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size
   exact d
 
 /--
-`mod` for a divisor of at least two limbs whose top limb is not zero: without `log2`, and below
+`mod` for a divisor of at least two limbs whose top limb is not zero: without `log2`; `a - q b`
+with `q` from the top limbs (`Div.divRemT`) when the divisor has `2 k + config.divQTop` limbs for a
+quotient of `k` limbs and either as many limbs as `a` or `config.divDC` limbs, and otherwise below
 `config.divDC` limbs of `b` straight to the schoolbook division, as `divT`.
 -/
 public def modT (a b : UInt64Array) : UInt64Array :=
-  if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
+  if b.size ≤ a.size ∧ (a.size = b.size ∨ config.divDC ≤ b.size) ∧
+      2 * (a.size + 1 - b.size) + config.divQTop ≤ b.size then
+    (MPN.Div.divRemT ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a b).2
+  else if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
     MPN.Schoolbook.modN div32RecipU div2RowsU a 0 a.usize b 0 b.usize
       ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
         by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
@@ -311,6 +329,12 @@ public def modT (a b : UInt64Array) : UInt64Array :=
 public theorem toNat_modT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
     (modT a b).toNat = a.toNat % b.toNat := by
   unfold modT
+  split
+  · have d := (MPN.Div.divRemT_spec driverOK config.toDivConfig div32RecipU div2RowsU a b h2 (by
+      show (b[b.size - 1]!).toNat ≠ 0
+      exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))).2
+    rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
+    exact d
   split
   · rename_i h
     have ea := toNat_usize_of_lt a (by lia)
@@ -340,9 +364,15 @@ public theorem toNat_modT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size
   rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b]
   exact d
 
-/-- `div` and `mod` by one division, for a divisor of at least two limbs whose top limb is not zero. -/
+/--
+`div` and `mod` by one division, for a divisor of at least two limbs whose top limb is not zero,
+from the top limbs as `modT`.
+-/
 public def divModT (a b : UInt64Array) : UInt64Array × UInt64Array :=
-  if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
+  if b.size ≤ a.size ∧ (a.size = b.size ∨ config.divDC ≤ b.size) ∧
+      2 * (a.size + 1 - b.size) + config.divQTop ≤ b.size then
+    MPN.Div.divRemT ops64B divBase64 id id config.toDivConfig div32RecipU div2RowsU a b
+  else if h : 2 ≤ b.size ∧ b.size ≤ a.size ∧ a.size + 1 < USize.size ∧ b.size < config.divDC then
     MPN.Schoolbook.divRemN div32RecipU div2RowsU a 0 a.usize b 0 b.usize
       ⟨by rw [USize.toNat_zero, Nat.zero_add]; exact a.toNat_usize_le,
         by rw [USize.toNat_zero, Nat.zero_add]; exact a.usize.toNat_lt_size⟩
@@ -358,6 +388,12 @@ public def divModT (a b : UInt64Array) : UInt64Array × UInt64Array :=
 public theorem toNat_divModT (a b : UInt64Array) (h2 : 2 ≤ b.size) (ht : b[b.size - 1]! ≠ 0) :
     (divModT a b).1.toNat = a.toNat / b.toNat ∧ (divModT a b).2.toNat = a.toNat % b.toNat := by
   unfold divModT
+  split
+  · have d := MPN.Div.divRemT_spec driverOK config.toDivConfig div32RecipU div2RowsU a b h2 (by
+      show (b[b.size - 1]!).toNat ≠ 0
+      exact fun e => ht (UInt64.toNat_inj.1 (by simpa using e)))
+    rw [toNat_eq_valAt, toNat_eq_valAt a, toNat_eq_valAt b, toNat_eq_valAt]
+    exact d
   split
   · rename_i h
     have ea := toNat_usize_of_lt a (by lia)
