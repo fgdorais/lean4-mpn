@@ -2,9 +2,9 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "main",
- "sha": "cc939995113e2582afc4c4dad50e9834a5476345",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51763820894",
- "time": "2026-12-25T09:42:09+00:00",
+ "sha": "121d4678f82b45ad10a819514d8a8dddb6cf6cb5",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51764164878",
+ "time": "2026-12-25T09:49:22+00:00",
  "toolchain": "leanprover/lean4:v4.38.0-rc2",
  "packages": [
   {
@@ -178,8 +178,8 @@
   "MPNTest.W64"
  ],
  "declarations": {
-  "count": 7477,
-  "sha256": "b6c1de49c9908838e10b8c3044d74034ac680c990149b3e0e04b52568880614d",
+  "count": 7507,
+  "sha256": "cfe0fe3257768e5b1b9c1206b597d555452f625543b2feac4dfe721bc3891d91",
   "file": "main.decls.txt"
  }
 }
