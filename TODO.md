@@ -10,109 +10,171 @@ are legacy since `MPN64` became plain Lean: the items below about them are notes
 ## Performance
 
 The target on 64-bit limbs (since 2026-11-09): within 4× of GMP's kernels, the `mpn` column of the
-bench, from 256 limbs (16,384 bits), and within 4× of `Nat` below. Below 256 limbs the gaps to `mpn`
-are fixed costs, mostly the allocation of results and, in the square root's recursion, of every
-step, which call for different work than the algorithms and kernels of large numbers; all operations
-are within 4× of `Nat` there. Against `mpn` from 256 to 16384 limbs, products are 2.2–2.8× and
-squares 2.2–3.2× since the Toom passes on one array (`4782391`, 2026-11-13; worst at 4096, where
-Toom-8 hands over to the FFT); from 256 limbs (`0987e74`, `599df9a`) division is 1.5–3.0×, `gcd`
-1.5–2.4× and the square root 2.3–3.0×; subtraction is 3.3–3.4× since `2b3324c`. On an Apple M2
-(`de05df3`, 2026-12-06) products are 2.2–3.0× `mpn_mul` from 256 to 3072 limbs and 2.7–3.4× from
-6144 to 65536, squares 2.0–3.1× `mpn_sqr`, both thinnest where Toom-8 hands over to the FFT:
-3.5–3.7× for products at 4096 and 5120 limbs and 3.6–3.9× for squares at 4096, where no threshold or
-`fftKFactor` gains beyond ±5%; the Toom methods alone, which `MPN.mul` does not use there, pass 4×
-from about 12288 limbs. The items over the target come first.
+bench, from 256 limbs (16,384 bits), and within 4× of `Nat` below. Where things stand, on a Ryzen 5
+5600X with a static GMP 6.3 (`5a784a4`, 2026-12-23, fastest of 3), MPN time over `mpn` time:
 
-- [ ] **Reading decimal strings** on an Apple M2 is 2.1–3.4× `mpn_set_str` from 64 to 8192 limbs
-  (2026-12-06: chunks two at a time, `scanB`, leaves of 9600 digits, `parseDC = 1344`), worst
-  from 2048 limbs, where two thirds of the divide and conquer is its products. What is left: the
-  products and the squares of the powers, and 32-bit, whose thresholds are untuned. On x86 the
-  base case's loop compiles to a separate low product (`imul` and `mul`).
+| op | 64 | 256 | 1024 | 4096 | 16384 |
+|---|---:|---:|---:|---:|---:|
+| `auto` | 1.97× | 2.21× | 1.88× | 1.42× | 1.56× |
+| `autosqr` | 1.75× | 2.07× | 2.09× | 1.37× | 1.66× |
+| `div` | 1.29× | 1.57× | 1.87× | 2.33× | 1.48× |
+| `sqrt` | 3.30× | 1.71× | 1.91× | 2.17× | 2.31× |
+| `gcd` | 1.99× | 1.71× | 1.59× | 2.13× | 2.04× |
+| `str` | 4.12× | 3.39× | 3.20× | 3.01× | 2.86× |
+| `parse` | 2.20× | 1.98× | 2.84× | 2.68× | 2.01× |
 
-Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
+Everything is under the target from 256 limbs; products and squares go through the
+number-theoretic transforms from `mulNTT = 640` and `sqrNTT = 896` limbs (PR #26). The square root
+below 1024 limbs is faster since (PR #74). The small-number figures come from benches of the C API
+against GMP, not in the repository (cloud callgrind, 2026-12-23; Ryzen, 2026-12-25). The items come
+in order of the size of the gap and how many operations they reach. Anything taken from GMP
+must come from published papers or its manual, not its source (LGPL).
 
-- [ ] **The square root** below 1024 limbs is Zimmermann's recursion in place (`MPN.SqrtIn`,
-  written from Zimmermann's paper, 2026-12-25), on words for three or four limbs (`MPN.SqrtSmall`):
-  on the cloud machine 5–6× `mpn_sqrtrem` from 6 to 16 limbs, 3× at 64, 1.8× at 256. What is
-  left at small sizes is mostly fixed cost: the allocation of the three arrays, the copies of the
-  half-remainder into the scratch array, and the tuples of each level.
-- [ ] **Decimal strings** below 256 limbs are 2.2–3.9× `mpn_set_str` to read on an Apple M2
-  (2026-12-06, 3.9× at 16 limbs) and 2.5–4.1× `mpn_get_str` to write (`81dfc27`). `bofstr`, through
-  `GNat.ofString?`, is still 6.2× at 16 limbs and 4.3× at 64.
+### Large numbers
+
+- [ ] **Writing decimal strings**: `str` is 2.9–3.4× `mpn_get_str` from 256 limbs and 4.1× at 64,
+  the largest gap left at large sizes, and Kim Morrison's draft for core (2026-12-21) was 1.5–1.8×
+  faster at every size before PR #25 took its digit buffer. `NatOps.toDec` divides by `10^(2ʲ)` at
+  every level, so its cost is that of the divisions, about 2–3 products each. A scaled remainder
+  tree (Bernstein, "Scaled remainder trees", 2004; see also Brent–Zimmermann, *Modern Computer
+  Arithmetic*, §1.7 on base conversion) computes once an approximation of `x / 10^(2ʲ)` at the top
+  and then each level by one short product, with no division; the error analysis decides how many
+  guard limbs each level needs and is the proof. Before that, and cheaper: retune `strDC` and the
+  base size on x86, where the new base beat the divide and conquer up to about 64 limbs after
+  PR #25.
+- [ ] **Wrapped products by the transforms**: the wrapped product `mulMod` (modulo `B^N − 1`) that
+  Barrett's division (`divMuW`, `divQMuW` from `divMu = 6144`, `divQMu = 4096`) and its Newton
+  reciprocal (`recipG`) use still goes through the FFT (`Dispatch.mulModW`, `fftMulModAt`), while
+  full products went to the transforms, 1.5–2× faster than the FFT from 1000 limbs. A cyclic product
+  by the transforms (the convolution modulo `X^L − 1` evaluated at `B`, Kim's draft has it as `Cyc`,
+  not ported) gives the wrapped product for about half the cost of the full product. It would reach
+  division from 4096 limbs and the square root, `gcd` and `parse` through it. After that, retune
+  `divDC`, `divMu` and `divQMu`, which were measured against the FFT's products: `div` is worst at
+  4096 (2.33×), where the divide and conquer hands over.
+- [ ] **`gcd` from 4096 limbs** (2.0–2.1×): the half-gcd's matrix products are full products, and
+  `gcdHalf = 1536` predates the transforms; retune it first. Applying the matrix to the remainders
+  could then use wrapped products, since the size of the result is known in advance, which needs the
+  item above.
+- [ ] **The square root from 1024 limbs** (1.9–2.3×): Zimmermann's recursion costs about one
+  division of half the size per level, so it follows division and the item on wrapped products. The
+  root-only top level (`sqrtTopAux`, PR #25) is in.
+- [ ] **Reading decimal strings** (`parse`, 2.0–2.8× `mpn_set_str` from 256 limbs, worst at 1024):
+  about two thirds of the divide and conquer is the products of the powers and the squares that make
+  them. `parseDC = 1344` and the leaves of 9600 digits were tuned on an Apple M2 before the
+  transforms existed; retune on x86 and M2. Kim's draft splits at `len / 2` (balanced) rather than
+  at the powers of two, which keeps the products balanced; worth measuring. Below 256 limbs `parse`
+  is 2.2–3.9× on the M2 and `GNat.ofString?` adds its own cost (6.2× at 16 limbs, 4.3× at 64,
+  2026-12-06). 32-bit is untuned.
+- [ ] **The transforms themselves**: the product is computed into a fresh array and copied into the
+  destination (`nttMulW` ends in `W.copyIn`), a copy and an allocation per product; the cost is flat
+  between jumps of the transform length (3·2ᵏ), so dispatching to Toom just below a jump and to the
+  transforms just above may gain near `mulNTT`; on the M2 the transforms win from 448 and 640 limbs
+  (tune64, 2026-12-21) against the defaults 640 and 896, kept as a middle between machines.
+- [ ] **Toom-6, Toom-8 and the FFT no longer run for most 64-bit products**: with `mulNTT = 640`
+  below `mulToom6 = 768`, and `sqrNTT = 896` below `sqrToom6 = 1039`, the transforms take every
+  product and square on 64-bit limbs before Toom-6 or Toom-8 would. The FFT still runs for wrapped
+  products (`mulMod`), for unbalanced products whose smaller side has 352 to 639 limbs and whose
+  larger side has `mulFFTUnbal` or `mulFFT` limbs, beyond the transforms' largest length, and on
+  32-bit limbs, which have no transforms. So the items under Algorithms on Toom-6 and Toom-8's
+  passes concern 32-bit limbs only, and those on the FFT mostly `mulMod`, until the item on wrapped
+  products replaces it there. Toom-3 and Toom-4 still matter from 368 to 640 limbs.
 - [ ] **Division on 64-bit limbs**: since `c4bc02b` (Barrett's division by the top half of the
   divisor) `Num.div` runs at 2.3–3.0× `mpn_tdiv_qr` from 1024 limbs (2.9–3.6× `Nat`), worst near
   4096 where the divide-and-conquer division hands over. GMP's division is about 2.1 of its own
-  products.
-- [ ] **Quotient-only division with an approximate quotient** (GMP's `mpn_div_q` with
-  `divappr`): `/` computes, through the low halves of Burnikel–Ziegler's products and Algorithm
-  D's last steps, a remainder it throws away. A quotient off by at most one and then checked needs
+  products. Quotient-only division with an approximate quotient (GMP's documented `divappr`
+  approach): `/` computes, through the low halves of Burnikel–Ziegler's products and Algorithm D's
+  last steps, a remainder it throws away. A quotient off by at most one and then checked needs
   high-half products (`mulhi` variants of the base case, Karatsuba and Toom-3) and a proof of the
-  error bound: a big project. On 32-bit limbs at 1024 limbs, Comba is about 50% of the time and
-  `subMul1` 25%, so faster products help it most. Ruled out on 32-bit limbs: a carry chain under
-  three operations in `subMul1` (LLVM reassociates it). Schoolbook division takes two quotient
-  limbs per pass since `4143568`, on both widths.
-- [ ] **The cost of small divisions**: both widths normalize by shifts in `main`'s
-  `Schoolbook.workS`, without copying a normalized divisor (`adfb500`), `/` copies out the quotient
-  alone and `%` keeps the remainder in the array of the division (`db395d1`), and `%` by a word
-  writes no quotient (`6d99d39`). On 64-bit limbs `MPN.Nat`'s `/` is 1.3–1.7× `Nat` from 2 to 8
-  limbs and `%` 1.1–1.6×; what is left of the fixed cost is the array of the division, the shifted
-  divisor and the result, and on 64-bit limbs the slice structures of `Num.divModBase`.
-- [ ] **Toom passes left unfused** (the one-array work ended 2026-11-11, history in the BENCH
-  files): every method keeps its values and products in windows of one array, the first stage of
-  degrees 4 to 6 is one pass (`ToomOps.sub3Lin`), the values of three pieces at three points one
-  pass (`ToomOps.evals3`), and each run of three chained passes one pass (`ToomOps.sub3Chain`).
-  What is left, each worth a few percent at most:
-  - the values of Toom-6 and Toom-8, one pass per piece and point (`evalsW`'s generic loop): 5% of
-    `mulToom` at 3584 limbs on 64-bit limbs before `eb1c37c`, and several points per pass would
-    need one carry each;
-  - chains of other shapes: of two windows, ending in the result (the top window minus `m c_D` in
-    the conversion from Newton's basis), or around a shift or an exact division (`inplace` loops
-    take up to eight loop variables since lean4-scalar-arrays v2.0.0, so four is no longer the
-    limit);
-  - Toom-4's second stage, which has no chain of three (Toom-3's is three passes,
-    `ToomOps.toom3Stage`, and its first and second passes could be one, with seven loop
-    variables: 0.1 µs of 45 µs at 384 limbs on x86);
-  - the recombination of Toom-3's products (a zeroing and three additions, 1.7% of Toom-3 at 384
-    limbs on x86);
-  - one-pass values for two points or two pieces (Toom-3 by 2, Toom-4 by 2): `evals3` with the
-    third point lost 0.6%, so it needs its own step and a fold of two windows, for under 1%.
+  error bound: a big project.
+
+### Small numbers (C API against GMP, 1 to 16 limbs)
+
+Instruction counts are callgrind's on the cloud machine (2026-12-23, `sb.c`), GMP with its generic
+x86-64 kernels; the Ryzen's times (2026-12-25) average 5× GMP at 1 to 16 limbs.
+
+- [ ] **The allocation of every result**: `add` and `sub` are 9–10× GMP's instructions at 2 to 8
+  limbs, `add_ui` and `mul_ui` 6–9×, and an object's allocation and release is about 65
+  instructions, 30–60% of a small operation. Options measured but not chosen (2026-12-23): reuse the
+  destination's old object in the C API when it is not shared (the largest lever, since a
+  result usually overwrites a number of the same size); merge `GInt` and `GNat` through `@[inline]`
+  (about 14% at 1 limb and 6–9% at 2 to 8); flatten them (about 18%, a large proof refactor). The
+  negative path of `add_ui` (`GNat.subW` copies and builds a pair) was left out of PR #45.
+- [ ] **Shifts of small numbers**: `mpz_mul_2exp` is 8–13× GMP's instructions at 1 to 8 limbs (about
+  900 even at one limb) and the limb-level `bshl` got 14% slower at 3 to 256 limbs between
+  2026-12-21 and 2026-12-23 on the Ryzen (12 limbs: 56 → 66 ns). A word path like `addW` and `mulW`
+  (PR #45), and a bisection of the `bshl` slowdown.
+- [ ] **Small divisions**: quotients of 2 to 8 limbs are 4–8× GMP's instructions. What is left is
+  Algorithm D's step itself, about 290 instructions per quotient limb (`Nat` guards in `divStepIn`,
+  `qEstR`), then the setup (`shlTop`, `shlFit`, the result's objects). Equal-length quotients
+  (PR #72) keep a fixed cost of about 2,800 instructions (a 3-limb schoolbook and its
+  allocations) against GMP's 200.
+- [ ] **Extended gcd of 3 and 4 limbs** (3–4× GMP's instructions after PR #46): a fixed-width 4-word
+  kernel without arrays; the Lehmer runs are about 7,000 instructions, the 2-word Euclid 4,000 and
+  the arrays 15,000. `gcd` of 3 to 8 limbs is 2.5× GMP's instructions.
+- [ ] **Modular powers from 5 limbs**: 2 to 4 limbs have straight-line Montgomery rows (PR #44);
+  from 5 limbs `montMulW` runs about 4.8× GMP's instructions (8 limbs), about 11.3 instructions per
+  limb product. Rows of two limbs at a time exist (`redcRows2`); the multiplication half could take
+  the same shape. `lucasV` still calls closures.
+- [ ] **Small square roots** (PR #74): 5–6× `mpn_sqrtrem` at 6 to 16 limbs on the cloud machine,
+  mostly fixed cost: three arrays, the copies of the half-remainder into scratch, the tuples of each
+  level. Not yet measured on the Ryzen or the M2.
+- [ ] **Products of 8 to 16 limbs**: Kim's draft was 1.6–1.9× faster on the M2 (2026-12-21), and the
+  base case is 4.2× `mpn_mul` at 256 limbs there; Karatsuba's leaves 2.1–3.0×.
+- [ ] **The Jacobi symbol** (PR #73): 2 limbs about 10× GMP (the leading and low words come from
+  `GNat` shifts, which allocate; read them from the limbs), 4× at 256 limbs and 7× at 4096. A
+  subquadratic Jacobi symbol (half-gcd style, Brent–Zimmermann 2010) needs quadratic reciprocity and
+  multiplicativity proved for `Prime.jacobi`.
+- [ ] **`mpz_perfect_power_p` without a small factor** (10–20× GMP): each prime up to `log₂ n / 6`
+  takes a 2-adic root. Reject most of them by comparing the top bits of the 2-adic root with a short
+  real root.
+- [ ] **Binomials and primorials** (PR #71, 2.5× GMP at `n = 10⁶`, 3–5× at 10⁴ to 10⁵): two thirds
+  of the time is the product tree; an evenly split array tree was slower. Products of numbers of
+  very different sizes would gain from the transforms on unbalanced shapes (now only when both sides
+  have `mulNTT` limbs).
+- [ ] **Random numbers of 64 to 1024 bits** (PR #70): 11× GMP at 64 bits, 2.5× at 1024, the fixed
+  cost of a C API call; a block-form API in lean4-random would also help its own `next`.
+
+### Earlier items, still open
+
 - [ ] **A shorter dependency chain in division by a limb**, for CPUs with slow division (GMP's
-  `mpn_div_qr_1n_pi1`, which keeps a partly reduced two-limb remainder and takes the quotient off
-  the chain): the loop is bound by the latency of one step, about 14–15 cycles on Zen 3, and a
-  precomputed reciprocal alone does not shorten it (3% slower on Zen 3, whose divider is fast).
-- [ ] **What is left of the M2 regression of lean4-scalar-arrays#73**, after its fix in its
-  v1.6.0 (lean4-scalar-arrays#100, here since `c0b4cf3`): main is within ±3% of `53e387d` on the M2
-  except 32-bit `mul` and `bmul`, 7–8% slower at 16 limbs only (likely code layout), and 64-bit
-  `and`, `or` and `xor`, 5–13% slower at 2 to 6 limbs.
-- [ ] **Small sizes accepted for sharing**: `MPN.W32.ofNat` is 2–10% slower from the shared
-  writer of a `Nat` (`WordArray.ofNatW`), against the old two limbs per word of 32-bit limbs. 32-bit `add` is 6–10% slower at 4 to 32 limbs on the shared `addW` (`478b578`), about
-  3 ns: two folds and their setup, where the old loop copied `a` with a `memcpy` and added `b` in
-  place with one fold.
+  `mpn_div_qr_1n_pi1` keeps a partly reduced two-limb remainder; a port must come from a published
+  description of it): the loop is bound by the latency of one step, about 14–15 cycles on Zen 3, and
+  a precomputed reciprocal alone does not shorten it (3% slower on Zen 3, whose divider is fast).
+- [ ] **Code layout on the Apple M2**: 64-bit `and`, `or` and `xor` 5–13% slower at 2 to 6 limbs
+  since lean4-scalar-arrays#73 and 32-bit `mul` and `bmul` 7–8% at 16 limbs; such cases can be
+  bisected as the `parse` slowdown of PR #45 was (fixed in PR #47).
+- [ ] **Small sizes accepted for sharing**: `MPN.W32.ofNat` is 2–10% slower from the shared writer
+  of a `Nat` (`WordArray.ofNatW`), and 32-bit `add` 6–10% at 4 to 32 limbs on the shared `addW`
+  (`478b578`), about 3 ns.
+- [ ] **Measurements to take**: the Ryzen and the M2 after PRs #70 to #74 (only cloud numbers so
+  far), and the M2 against GMP since the transforms.
 
 ## Algorithms
 
-- [ ] **The FFT, next**: a butterfly is two passes, `a ± b` in one (`WinOps.addSubMod`, since
-  `971e47d`) and the product by `2ᵉ` in the other, with the shift by `e mod w` bits in the passes
-  of the rotation by `⌊e / w⌋` limbs (`rotShlAt`, which replaced a rotation and a shift in place).
-  One pass for the whole butterfly would write the shifted difference into the scratch window and
-  swap the two, like GMP's pointers, so it needs a table of the windows' offsets in the
-  transforms, and a fold with three carries (the sum, the difference, the shift). By callgrind on
-  64-bit limbs at 16384 limbs (2026-11-25), the products by `2ᵉ` are about 10% of the
-  instructions of an FFT product (`rotShlAt` 7%, `rotAt` 4%), part of which a fused pass would
-  still do, which bounds the gain. `fftK` on an Apple M2 (2026-11-25, `fft7` to `fft12`): the
-  default is within 1% of the best `2ᵏ` pieces from 8192 to 65536 limbs, and 11% slower at 4096
-  (`k = 9` against `8`), below `mulFFT`; Zen 3 not measured again. The pointwise products and
-  squares go through the FFT itself from `mulFFT` and `sqrFFT` limbs, two levels deep
-  (`Dispatch.mulPD`, `Dispatch.sqrPD`), as full products reduced afterwards; with `fftK`'s
-  `K ≈ √(c T)` their residues have about `0.6 √T` limbs and reach the thresholds only from about
-  10⁸ limbs, so the recursion waits for a smaller `K` at large sizes, and then for GMP's negacyclic
-  product modulo `2ᴺ + 1` (half the transform) to be worth its algebra.
+- [ ] **Toom passes left unfused** (Toom-6 and Toom-8 only on 32-bit limbs, see above): every method
+  keeps its values and products in windows of one array, the first stage of degrees 4 to 6 is one
+  pass (`ToomOps.sub3Lin`), the values of three pieces at three points one pass (`ToomOps.evals3`),
+  and each run of three chained passes one pass (`ToomOps.sub3Chain`). What is left, each worth a
+  few percent at most:
+  - Toom-3's second stage, three passes (`ToomOps.toom3Stage`), whose first and second passes could
+    be one with seven loop variables (0.1 µs of 45 µs at 384 limbs on x86), and the recombination of
+    its products (a zeroing and three additions, 1.7% of Toom-3 at 384 limbs on x86);
+  - Toom-4's second stage, which has no chain of three;
+  - chains of other shapes: of two windows, ending in the result, or around a shift or an exact
+    division (`inplace` loops take up to eight loop variables since lean4-scalar-arrays v2.0.0);
+  - the values of Toom-6 and Toom-8, one pass per piece and point (`evalsW`'s generic loop);
+  - one-pass values for two points or two pieces (Toom-3 by 2, Toom-4 by 2), under 1%.
+- [ ] **The FFT** (on 64-bit limbs mostly for wrapped products, see above): a butterfly is two
+  passes, `a ± b` (`WinOps.addSubMod`) and the product by `2ᵉ` (`rotShlAt`). One pass would write
+  the shifted difference into the scratch window and swap the two, which needs a table of the
+  windows' offsets and a fold with three carries; the products by `2ᵉ` are about 10% of an FFT
+  product's instructions (callgrind, 16384 limbs, 2026-11-25), which bounds the gain. The pointwise
+  products recurse two levels (`Dispatch.mulPD`, `Dispatch.sqrPD`) and reach the thresholds only
+  from about 10⁸ limbs.
 - [ ] **Toom-8½, Toom-6 by 5 and the like**: the generators (`scripts/toom_interp.py`,
-  `scripts/toom_methods.py`) handle any degree, and `newton_schedule` keeps the multipliers below
-  the degree. Unbalanced Toom-6 and Toom-8 shapes (beyond six fifths, eight sevenths) still go to
-  Toom-4 by 3; on 1:2 shapes Toom-4 by 2 and Toom-3 by 2 tie (±1%) from 1024 to 3072 limbs on
-  64-bit limbs, so Toom-6 by 3 looks doubtful. The Toom-8 square loses on 32-bit limbs (its
-  default is never there).
+  `scripts/toom_methods.py`) handle any degree. With the transforms from 640 limbs, only unbalanced
+  shapes whose smaller side is under 640 limbs could use them; on 1:2 shapes Toom-4 by 2 and Toom-3
+  by 2 tie (±1%) from 1024 to 3072 limbs, so this looks doubtful.
 
 ## Sharing
 
