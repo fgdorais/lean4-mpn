@@ -76,7 +76,8 @@ from `vo`, with `Y < V βⁱ` and the top bit of `V` set: the remainder in limbs
 `w` and the quotient in limbs `n` to `n + i - 1`, by `Schoolbook.loopN` in place.
 -/
 @[inline, expose] public def divIn (t t₂ : USize) (w v : A) (vo n i : Nat) : A :=
-  if h : vo + n ≤ LA.size v ∧ vo + n < USize.size ∧ 2 ≤ n ∧ n < USize.size ∧ i < USize.size then
+  if h : vo + n ≤ LA.size v ∧ vo + n < USize.size ∧ 2 ≤ n ∧ n < USize.size ∧ i < USize.size ∧
+      LA.size w < USize.size then
     Schoolbook.loopN A t t₂ w v vo.toUSize n.toUSize
       ⟨by rw [Nat.toUSize_eq, Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by lia),
           USize.toNat_ofNat_of_lt' (by lia)]; lia,
@@ -203,5 +204,750 @@ variable (A) in
       let s := T.shr s 0 n c
       if k = 0 then (s, Schoolbook.popTo (n + 2) (T.shr a 0 (n + 2) e))
       else (s, R.extract (if e = 0 then a else T.shr a 1 (n + 1) e) 1 (n + 2))
+
+/-! ## Proofs: limbs and windows -/
+
+omit LA in
+/-- Two numbers with low parts below `P`: the comparison of `x + P X` and `y + P Y`. -/
+private theorem lt_split {x y X Y P : Nat} (hx : x < P) (hy : y < P) :
+    x + P * X < y + P * Y ↔ X < Y ∨ (X = Y ∧ x < y) := by
+  constructor
+  · intro h
+    rcases Nat.lt_trichotomy X Y with e | e | e
+    · exact .inl e
+    · subst e; exact .inr ⟨rfl, by lia⟩
+    · have := Nat.mul_le_mul_left P (show Y + 1 ≤ X from e)
+      rw [Nat.mul_add, Nat.mul_one] at this; lia
+  · rintro (e | ⟨rfl, e⟩)
+    · have := Nat.mul_le_mul_left P (show X + 1 ≤ Y from e)
+      rw [Nat.mul_add, Nat.mul_one] at this; lia
+    · lia
+
+omit F T in
+public theorem ltAt_iff (a : A) (ao : Nat) (b : A) (bo : Nat) (n : Nat) :
+    ltAt A a ao b bo n = true ↔ valAt a ao n < valAt b bo n := by
+  induction n with
+  | zero => simp [ltAt]
+  | succ n ih =>
+    rw [ltAt, valAt_add a ao n 1, valAt_add b bo n 1, valAt_one, valAt_one,
+      lt_split (valAt_lt ..) (valAt_lt ..)]
+    dsimp only
+    split
+    · rename_i he
+      rw [R.eqB_iff] at he
+      rw [ih, he]
+      constructor
+      · intro h; exact .inr ⟨rfl, h⟩
+      · rintro (h | ⟨-, h⟩)
+        · exact absurd h (Nat.lt_irrefl _)
+        · exact h
+    · rename_i he
+      rw [R.eqB_iff] at he
+      rw [R.ltB_iff]
+      constructor
+      · intro h; exact .inl h
+      · rintro (h | ⟨h, -⟩)
+        · exact h
+        · exact absurd h he
+
+omit LA in
+/-- The quotient and the remainder from `V Q + ρ = Y` with `ρ < V`. -/
+private theorem divMod_of {V Q ρ Y : Nat} (h : V * Q + ρ = Y) (hρ : ρ < V) :
+    Q = Y / V ∧ ρ = Y % V := by
+  subst h
+  have hV : 0 < V := by lia
+  refine ⟨?_, ?_⟩
+  · rw [Nat.add_comm, Nat.add_mul_div_left _ _ hV, Nat.div_eq_of_lt hρ, Nat.zero_add]
+  · rw [Nat.add_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hρ]
+
+omit LA in
+private theorem toNat_toUSize' {n : Nat} (h : n < USize.size) : n.toUSize.toNat = n := by
+  rw [Nat.toUSize_eq, USize.toNat_ofNat_of_lt' h]
+
+omit T in
+/-- The quotient and the remainder of `divIn`. -/
+public theorem divIn_spec (t t₂ : USize) (w v : A) (vo n i : Nat) (hn : 2 ≤ n)
+    (hw : i + n ≤ LA.size w) (hV : 0 < valAt v vo n)
+    (hY : valAt w 0 (i + n) < valAt v vo n * 2 ^ (LA.w * i)) :
+    LA.size (divIn A t t₂ w v vo n i) = LA.size w ∧
+      valAt (divIn A t t₂ w v vo n i) 0 n = valAt w 0 (i + n) % valAt v vo n ∧
+      valAt (divIn A t t₂ w v vo n i) n i = valAt w 0 (i + n) / valAt v vo n := by
+  unfold divIn
+  split
+  · rename_i h
+    have e₁ := toNat_toUSize' (n := vo) (by lia)
+    have e₂ := toNat_toUSize' (n := n) h.2.2.2.1
+    have e₃ := toNat_toUSize' (n := i) h.2.2.2.2.1
+    obtain ⟨l₁, l₂, l₃⟩ := Schoolbook.loopN_spec t t₂ w v vo.toUSize n.toUSize _
+      (by rw [e₂]; exact hn) i.toUSize (by rw [e₂, e₃]; exact hw) h.2.2.2.2.2 (by rw [e₁, e₂]; exact hV)
+      (by rw [e₁, e₂, e₃]; exact hY)
+    simp only [e₁, e₂, e₃] at l₂ l₃
+    obtain ⟨d₁, d₂⟩ := divMod_of l₂ l₃
+    exact ⟨l₁, d₂, d₁⟩
+  · refine ⟨by rw [size_writeNat, size_writeNat], ?_, ?_⟩
+    · rw [valAt_congr (a := writeNat (writeNat w 0 n (valAt w 0 (i + n) % valAt v vo n)) n i
+          (valAt w 0 (i + n) / valAt v vo n))
+        (b := writeNat w 0 n (valAt w 0 (i + n) % valAt v vo n)) n
+        (fun j _ hj => get_writeNat _ _ _ _ _ (.inl (by lia))),
+        valAt_writeNat _ _ _ _ (by lia), Nat.mod_eq_of_lt]
+      exact Nat.lt_of_lt_of_le (Nat.mod_lt _ hV) (Nat.le_of_lt (valAt_lt ..))
+    · rw [valAt_writeNat _ _ _ _ (by rw [size_writeNat]; lia), Nat.mod_eq_of_lt]
+      exact (Nat.div_lt_iff_lt_mul hV).2 (by rw [Nat.mul_comm]; exact hY)
+
+
+/-! ## Proofs: the base -/
+
+omit F T in
+/-- Two limbs written by `setW`. -/
+public theorem setW2_spec (a : A) (i : Nat) (x y : L) (h : i + 2 ≤ LA.size a) :
+    Writes (SqrtSmall.setW (SqrtSmall.setW a i x) (i + 1) y) a i 2 ∧
+      valAt (SqrtSmall.setW (SqrtSmall.setW a i x) (i + 1) y) i 2 =
+        LA.val x + 2 ^ LA.w * LA.val y := by
+  obtain ⟨w₁, v₁⟩ := SqrtSmall.setW_spec a i x (by lia)
+  obtain ⟨w₂, v₂⟩ := SqrtSmall.setW_spec (SqrtSmall.setW a i x) (i + 1) y (by rw [w₁.1]; lia)
+  refine ⟨(w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia)), ?_⟩
+  rw [valAt_succ, valAt_one, ← valAt_one, ← valAt_one (lo := i + 1), v₂,
+    w₂.valAt_eq (.inl (by lia)), v₁]
+
+omit F T in
+/-- Three limbs written by `setW`. -/
+public theorem setW3_spec (a : A) (i : Nat) (x y z : L) (h : i + 3 ≤ LA.size a) :
+    Writes (SqrtSmall.setW (SqrtSmall.setW (SqrtSmall.setW a i x) (i + 1) y) (i + 2) z) a i 3 ∧
+      valAt (SqrtSmall.setW (SqrtSmall.setW (SqrtSmall.setW a i x) (i + 1) y) (i + 2) z) i 3 =
+        LA.val x + 2 ^ LA.w * LA.val y + 2 ^ LA.w * 2 ^ LA.w * LA.val z := by
+  obtain ⟨w₁, v₁⟩ := setW2_spec a i x y (by lia)
+  obtain ⟨w₂, v₂⟩ := SqrtSmall.setW_spec (SqrtSmall.setW (SqrtSmall.setW a i x) (i + 1) y) (i + 2) z
+    (by rw [w₁.1]; lia)
+  refine ⟨(w₂.mono (by lia) (by lia)).trans (w₁.mono (by lia) (by lia)), ?_⟩
+  rw [valAt_add _ i 2 1, valAt_one, ← valAt_one, v₂, w₂.valAt_eq (.inl (by lia)), v₁,
+    Nat.pow_mul, Nat.pow_two]
+
+omit F T in
+/-- The base: one or two limbs of root. -/
+public theorem sqrtRemBase_spec (a : A) (ao : Nat) (s : A) (so n : Nat) (hn : 1 ≤ n) (hn₂ : n ≤ 2)
+    (ha : ao + 2 * n ≤ LA.size a) (hs : so + n ≤ LA.size s)
+    (hnorm : 2 ^ (LA.w * (2 * n)) ≤ 4 * valAt a ao (2 * n)) :
+    Writes (sqrtRemBase A a ao s so n).1 a ao (n + 1) ∧ Writes (sqrtRemBase A a ao s so n).2 s so n ∧
+      valAt (sqrtRemBase A a ao s so n).2 so n = Nat.sqrt (valAt a ao (2 * n)) ∧
+      valAt (sqrtRemBase A a ao s so n).1 ao (n + 1) =
+        valAt a ao (2 * n) - Nat.sqrt (valAt a ao (2 * n)) * Nat.sqrt (valAt a ao (2 * n)) := by
+  have hB := four_le (R := R)
+  have l₀ := LA.val_lt (LA.get a ao); have l₁ := LA.val_lt (LA.get a (ao + 1))
+  have l₂ := LA.val_lt (LA.get a (ao + 2)); have l₃ := LA.val_lt (LA.get a (ao + 3))
+  have hN := valAt_lt a ao (2 * n)
+  unfold sqrtRemBase
+  dsimp only
+  split
+  · rename_i h1
+    have hn1 : n = 1 := by lia
+    subst hn1
+    have hv : valAt a ao (2 * 1) = LA.val (LA.get a ao) + 2 ^ LA.w * LA.val (LA.get a (ao + 1)) := by
+      rw [valAt_succ, valAt_one]
+    have hβ2 : 2 ^ (LA.w * (2 * 1)) = 2 ^ LA.w * 2 ^ LA.w := by
+      rw [Nat.mul_one, Nat.pow_mul, Nat.pow_two]
+    rw [hv, hβ2] at hN
+    rw [hv]
+    generalize hp : fixRoot A R.zero (LA.get a (ao + 1)) (LA.get a ao) R.zero
+      (sqrt2W A (LA.get a (ao + 1)) (LA.get a ao)) = p
+    obtain ⟨f₁, f₂⟩ := hp ▸ fixRoot_spec (A := A) R.zero (LA.get a (ao + 1)) (LA.get a ao) R.zero
+      (sqrt2W A (LA.get a (ao + 1)) (LA.get a ao))
+      (LA.val (LA.get a ao) + 2 ^ LA.w * LA.val (LA.get a (ao + 1)))
+      (by
+        simp only [R.val_zero, Nat.mul_zero, Nat.add_zero]
+        exact Nat.mod_eq_of_lt (Nat.lt_of_lt_of_le hN (Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _))))
+      (.inl (by rw [R.val_zero, Nat.zero_mul, Nat.zero_add, val_sqrt2W]; congr 1; lia))
+    generalize LA.val (LA.get a ao) + 2 ^ LA.w * LA.val (LA.get a (ao + 1)) = N at *
+    have hr := sqrt_lt_of (N := N) (P := 2 ^ LA.w) hN
+    have hrem := sqrt_rem_le N
+    have hp1 : LA.val p.1 = 0 := by
+      rcases Nat.eq_zero_or_pos (LA.val p.1) with e | e
+      · exact e
+      · have := Nat.mul_le_mul_right (2 ^ LA.w) e; lia
+    have hp4 : LA.val p.2.2.2.2 = 0 := by
+      rcases Nat.eq_zero_or_pos (LA.val p.2.2.2.2) with e | e
+      · exact e
+      · have := Nat.mul_le_mul_left (2 ^ LA.w * 2 ^ LA.w) e
+        have := Nat.mul_le_mul_right (2 ^ LA.w) (show 4 ≤ 2 ^ LA.w from hB)
+        lia
+    obtain ⟨w₁, v₁⟩ := setW2_spec a ao p.2.2.1 p.2.2.2.1 (by lia)
+    obtain ⟨w₂, v₂⟩ := SqrtSmall.setW_spec s so p.2.1 (by lia)
+    refine ⟨w₁, w₂, by rw [v₂]; lia, by rw [v₁]; lia⟩
+  · rename_i h1
+    have hn2 : n = 2 := by lia
+    subst hn2
+    have hv : valAt a ao (2 * 2) = (((LA.val (LA.get a (ao + 3)) * 2 ^ LA.w +
+        LA.val (LA.get a (ao + 2))) * 2 ^ LA.w + LA.val (LA.get a (ao + 1))) * 2 ^ LA.w +
+        LA.val (LA.get a ao)) := by
+      rw [valAt_succ, valAt_succ, valAt_succ, valAt_one]
+      simp only [Nat.add_assoc]
+      grind
+    rw [hv] at hN hnorm ⊢
+    generalize hp : sqrtRemShifted A (LA.get a (ao + 3)) (LA.get a (ao + 2)) (LA.get a (ao + 1))
+      (LA.get a ao) 0 0 (LA.get a (ao + 2)) (LA.get a (ao + 1)) (LA.get a ao) = p
+    have hB4 : 2 ^ (LA.w * (2 * 2)) = 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w := by
+      rw [show LA.w * (2 * 2) = LA.w + LA.w + LA.w + LA.w by lia, Nat.pow_add, Nat.pow_add,
+        Nat.pow_add]
+    rw [hB4] at hN hnorm
+    obtain ⟨f₁, f₂⟩ := hp ▸ sqrtRemShifted_spec (A := A) (LA.get a (ao + 3)) (LA.get a (ao + 2))
+      (LA.get a (ao + 1)) (LA.get a ao) 0 0 (LA.get a (ao + 2)) (LA.get a (ao + 1)) (LA.get a ao)
+      (((LA.val (LA.get a (ao + 3)) * 2 ^ LA.w + LA.val (LA.get a (ao + 2))) * 2 ^ LA.w +
+        LA.val (LA.get a (ao + 1))) * 2 ^ LA.w + LA.val (LA.get a ao))
+      (by have := R.w_ge; lia) (by have := R.w_ge; lia) (by simpa using hN) (by simpa using hnorm)
+      (by simp)
+      (by
+        have e : (((LA.val (LA.get a (ao + 3)) * 2 ^ LA.w + LA.val (LA.get a (ao + 2))) * 2 ^ LA.w +
+            LA.val (LA.get a (ao + 1))) * 2 ^ LA.w + LA.val (LA.get a ao)) =
+            (LA.val (LA.get a ao) + 2 ^ LA.w * LA.val (LA.get a (ao + 1)) +
+              2 ^ LA.w * 2 ^ LA.w * LA.val (LA.get a (ao + 2))) +
+              (2 ^ LA.w * 2 ^ LA.w * 2 ^ LA.w) * LA.val (LA.get a (ao + 3)) := by grind
+        rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt]
+        have := Nat.mul_le_mul_left (2 ^ LA.w) (show LA.val (LA.get a (ao + 1)) + 1 ≤ 2 ^ LA.w by lia)
+        have := Nat.mul_le_mul_left (2 ^ LA.w * 2 ^ LA.w)
+          (show LA.val (LA.get a (ao + 2)) + 1 ≤ 2 ^ LA.w by lia)
+        lia)
+    obtain ⟨w₁, v₁⟩ := setW3_spec a ao p.2.2.1 p.2.2.2.1 p.2.2.2.2 (by lia)
+    obtain ⟨w₂, v₂⟩ := setW2_spec s so p.2.1 p.1 (by lia)
+    refine ⟨w₁, w₂, by rw [v₂, ← f₁]; lia, by rw [v₁, f₂]⟩
+
+
+/-! ## Proofs: windows -/
+
+omit F T in
+public theorem copyIn_spec (d : A) (o : Nat) (x : A) (xo n : Nat) (h₁ : o + n ≤ LA.size d)
+    (h₂ : xo + n ≤ LA.size x) :
+    Writes (R.copyIn d o x xo n) d o n ∧ valAt (R.copyIn d o x xo n) o n = valAt x xo n := by
+  refine ⟨⟨R.size_copyIn _ _ _ _ _ h₁, fun i hi => ?_⟩, ?_⟩
+  · rw [R.get_copyIn _ _ _ _ _ _ h₁ h₂]
+    split
+    · rename_i hc; exact absurd hc (by lia)
+    · rfl
+  · refine valAt_congr_shift n o xo fun i hi => ?_
+    rw [R.get_copyIn _ _ _ _ _ _ h₁ h₂]
+    split
+    · rw [Nat.add_sub_cancel_left]
+    · rename_i hc; exact absurd ⟨by lia, by lia⟩ hc
+
+omit F T in
+/-- A window whose low limb `setW` replaces. -/
+public theorem setW_low (a : A) (lo k : Nat) (x : L) (h : lo < LA.size a) :
+    valAt (SqrtSmall.setW a lo x) lo (k + 1) = LA.val x + 2 ^ LA.w * valAt a (lo + 1) k := by
+  obtain ⟨w₁, v₁⟩ := SqrtSmall.setW_spec a lo x h
+  rw [valAt_succ, ← valAt_one, v₁, w₁.valAt_eq (.inr (Nat.le_refl _))]
+
+omit R F T in
+/-- The limbs of a zero window are zero. -/
+public theorem get_zero_of_valAt {a : A} {lo n i : Nat} (h : valAt a lo n = 0) (h₁ : lo ≤ i)
+    (h₂ : i < lo + n) : LA.val (LA.get a i) = 0 := by
+  rw [show n = (i - lo) + (1 + (n - (i - lo) - 1)) by lia, valAt_add, valAt_add,
+    show lo + (i - lo) = i by lia, valAt_one] at h
+  have := Nat.two_pow_pos (LA.w * (i - lo))
+  rcases Nat.eq_zero_or_pos (LA.val (LA.get a i)) with e | e
+  · exact e
+  · have : 0 < 2 ^ (LA.w * (i - lo)) * (LA.val (LA.get a i) + 2 ^ (LA.w * 1) *
+        valAt a (i + 1) (n - (i - lo) - 1)) := Nat.mul_pos this (by lia)
+    lia
+
+omit F in
+/-- `B²` for `B = β^l`, in `n + 1 > 2 l` limbs. -/
+public theorem valAt_sqB (w : A) (n l : Nat) (hl : 2 * l ≤ n) (hw : n + 1 ≤ LA.size w) :
+    Writes (SqrtSmall.setW (T.zeroInto w 0 (n + 1)) (2 * l) R.one) w 0 (n + 1) ∧
+      valAt (SqrtSmall.setW (T.zeroInto w 0 (n + 1)) (2 * l) R.one) 0 (n + 1) =
+        2 ^ (LA.w * l) * 2 ^ (LA.w * l) := by
+  obtain ⟨z₁, z₂⟩ := T.zeroInto_spec w 0 (n + 1) (by lia)
+  obtain ⟨w₁, v₁⟩ := SqrtSmall.setW_spec (T.zeroInto w 0 (n + 1)) (2 * l) R.one (by rw [z₁.1]; lia)
+  refine ⟨(w₁.mono (by lia) (by lia)).trans z₁, ?_⟩
+  have hz : ∀ i, i < n + 1 → LA.val (LA.get (T.zeroInto w 0 (n + 1)) i) = 0 := by
+    intro i hi
+    exact get_zero_of_valAt z₂ (Nat.zero_le _) (by lia)
+  generalize SqrtSmall.setW (T.zeroInto w 0 (n + 1)) (2 * l) R.one = W at w₁ v₁ ⊢
+  rw [show n + 1 = 2 * l + ((n - 2 * l) + 1) by lia, valAt_add, Nat.zero_add,
+    w₁.valAt_eq (.inl (by lia)), valAt_eq_zero _ (fun i _ hi => hz i (by lia)), Nat.zero_add,
+    Nat.add_comm (n - 2 * l), valAt_add W (2 * l) 1 (n - 2 * l), v₁, R.val_one,
+    w₁.valAt_eq (.inr (Nat.le_refl _)), valAt_eq_zero _ (fun i h₁ hi => hz i (by lia)),
+    Nat.mul_zero, Nat.add_zero, Nat.mul_one, ← Nat.pow_add]
+  congr 1; lia
+
+/-! ## Proofs: the correction -/
+
+omit F T in
+public theorem valAt_oneA : valAt (oneA A) 0 1 = 1 ∧ LA.size (oneA A) = 1 := by
+  obtain ⟨w₁, v₁⟩ := SqrtSmall.setW_spec (R.zeros 1) 0 R.one (by rw [R.size_zeros]; lia)
+  exact ⟨by rw [oneA, v₁, R.val_one], by rw [oneA, w₁.1, R.size_zeros]⟩
+
+omit F in
+/--
+`fixRem` on values: `σ` is the root `s' B + q`, which `r` holds as `σ - B` when `top` (with zero
+low limbs), else as `σ`.
+-/
+public theorem fixRem_spec (a : A) (ao : Nat) (r : A) (so : Nat) (w : A) (n l : Nat) (top : Bool)
+    (σ : Nat) (ha : ao + (n + 1) ≤ LA.size a) (hr : so + n ≤ LA.size r)
+    (hl : l ≤ n) (hσ : σ = valAt r so n + (if top then 2 ^ (LA.w * l) else 0))
+    (hlow : if top then valAt r so l = 0 else 1 ≤ valAt r so l ∨ valAt w 0 (n + 1) ≤ valAt a ao (n + 1))
+    (hσn : σ ≤ 2 ^ (LA.w * n)) (hU : valAt a ao (n + 1) < 2 * 2 ^ (LA.w * n))
+    (htop : top = true → valAt a ao (n + 1) < valAt w 0 (n + 1))
+    (hQ : valAt w 0 (n + 1) ≤ valAt a ao (n + 1) + 2 * σ - 1) :
+    Writes (fixRem a ao r so w n l top).1 a ao (n + 1) ∧ Writes (fixRem a ao r so w n l top).2 r so n ∧
+      (valAt w 0 (n + 1) ≤ valAt a ao (n + 1) →
+        valAt (fixRem a ao r so w n l top).2 so n = σ ∧
+          valAt (fixRem a ao r so w n l top).1 ao (n + 1) = valAt a ao (n + 1) - valAt w 0 (n + 1)) ∧
+      (valAt a ao (n + 1) < valAt w 0 (n + 1) →
+        valAt (fixRem a ao r so w n l top).2 so n = σ - 1 ∧
+          valAt (fixRem a ao r so w n l top).1 ao (n + 1) =
+            valAt a ao (n + 1) + 2 * (σ - 1) + 1 - valAt w 0 (n + 1)) := by
+  have hB := four_le (R := R)
+  obtain ⟨o₁, o₂⟩ := valAt_oneA (A := A)
+  have hβn : 4 * 2 ^ (LA.w * n) ≤ 2 ^ (LA.w * (n + 1)) := by
+    rw [Nat.mul_succ, Nat.pow_add, Nat.mul_comm 4]; exact Nat.mul_le_mul_left _ hB
+  have hsplit : ∀ x : A, valAt x so n = valAt x so l + 2 ^ (LA.w * l) * valAt x (so + l) (n - l) := by
+    intro x; rw [← valAt_add, Nat.add_sub_cancel' hl]
+  unfold fixRem
+  split
+  · rename_i hlt
+    rw [ltAt_iff] at hlt
+    -- The root goes down by one.
+    have hlowF : top = false → 1 ≤ valAt r so l := by
+      intro ht
+      simp only [ht, ite_false, Bool.false_eq_true] at hlow
+      rcases hlow with h | h
+      · exact h
+      · lia
+    have hr₁ : ∃ r₁ : A, Writes r₁ r so n ∧ valAt r₁ so n = σ - 1 ∧
+        (if top then writeNat r so l (2 ^ (LA.w * l) - 1) else T.subInto r so l (oneA A) 0 1) = r₁ := by
+      refine ⟨_, ?_, ?_, rfl⟩
+      · split
+        · exact (writes_writeNat ..).mono (by lia) (by lia)
+        · rename_i ht
+          exact ((T.subInto_spec r so l (oneA A) 0 1 (by lia)
+            (by rw [o₁]; exact hlowF (by simpa using ht))).1).mono (by lia) (by lia)
+      · rw [hsplit]
+        split
+        · rename_i ht
+          simp only [ht, ite_true] at hσ hlow
+          have e := (writes_writeNat r so l (2 ^ (LA.w * l) - 1)).valAt_eq
+            (lo := so + l) (n := n - l) (.inr (Nat.le_refl _))
+          rw [e, valAt_writeNat _ _ _ _ (by lia), Nat.mod_eq_of_lt (by have := Nat.two_pow_pos (LA.w * l); lia),
+            hσ, hsplit r, hlow]
+          have := Nat.two_pow_pos (LA.w * l); lia
+        · rename_i ht
+          have hlow' := hlowF (by simpa using ht)
+          simp only [ht, ite_false, Bool.false_eq_true] at hσ
+          obtain ⟨s₁, s₂⟩ := T.subInto_spec r so l (oneA A) 0 1 (by lia) (by rw [o₁]; exact hlow')
+          rw [s₂, s₁.valAt_eq (lo := so + l) (n := n - l) (.inr (Nat.le_refl _)), o₁, hσ, hsplit r]
+          lia
+    obtain ⟨r₁, rw₁, rv₁, re₁⟩ := hr₁
+    simp only [re₁]
+    have hσ1 : σ - 1 < 2 ^ (LA.w * n) := by lia
+    obtain ⟨a₁, av₁⟩ := T.addInto_spec a ao (n + 1) r₁ so n ha (by rw [rv₁]; lia)
+    obtain ⟨a₂, av₂⟩ := T.addInto_spec _ ao (n + 1) r₁ so n (by rw [a₁.1]; exact ha)
+      (by rw [av₁, rv₁]; lia)
+    obtain ⟨a₃, av₃⟩ := T.addInto_spec _ ao (n + 1) (oneA A) 0 1 (by rw [a₂.1, a₁.1]; exact ha)
+      (by rw [av₂, av₁, rv₁, o₁]; lia)
+    obtain ⟨a₄, av₄⟩ := T.subInto_spec _ ao (n + 1) w 0 (n + 1)
+      (by rw [a₃.1, a₂.1, a₁.1]; exact ha) (by rw [av₃, av₂, av₁, rv₁, o₁]; lia)
+    refine ⟨a₄.trans (a₃.trans (a₂.trans a₁)), rw₁, fun h => absurd h (by lia), fun _ => ⟨rv₁, ?_⟩⟩
+    rw [av₄, av₃, av₂, av₁, rv₁, o₁]
+    lia
+  · rename_i hge
+    rw [ltAt_iff] at hge
+    have hnt : top = false := by
+      cases top
+      · rfl
+      · exact absurd (htop rfl) hge
+    simp only [hnt, ite_false, Bool.false_eq_true, Nat.add_zero] at hσ
+    obtain ⟨a₁, av₁⟩ := T.subInto_spec a ao (n + 1) w 0 (n + 1) ha (by lia)
+    exact ⟨a₁, Writes.refl .., fun _ => ⟨hσ.symm, av₁⟩, fun h => absurd h hge⟩
+
+/-! ## Proofs: the step -/
+
+omit LA in
+/-- The quotient and the remainder of `X` by `2 t` from those of `⌊X / 2⌋ - top t B` by `t`. -/
+public theorem step_arith {B t X Y Q ρ : Nat} (top : Bool) (ht : 0 < t) (hY : Y = X / 2)
+    (htop : top = true → t * B ≤ Y)
+    (hQ : Q = (Y - (if top then t * B else 0)) / t) (hρ : ρ = (Y - (if top then t * B else 0)) % t) :
+    (if top then B else 0) + Q = X / (2 * t) ∧ 2 * ρ + X % 2 = X % (2 * t) := by
+  have h2 := Nat.div_add_mod X 2
+  have hm := Nat.mod_lt X (show 0 < 2 by decide)
+  generalize hY' : Y - (if top then t * B else 0) = Y' at hQ hρ
+  have hd := Nat.div_add_mod Y' t
+  have hr := Nat.mod_lt Y' ht
+  rw [← hQ, ← hρ] at hd
+  rw [← hρ] at hr
+  have e : X = 2 * t * ((if top then B else 0) + Q) + (2 * ρ + X % 2) := by
+    cases top
+    · simp only [Bool.false_eq_true, ite_false, Nat.sub_zero] at hY' ⊢
+      subst hY'; rw [← hY] at h2; rw [← hd] at h2
+      rw [Nat.zero_add]; grind
+    · simp only [ite_true] at hY' ⊢
+      have := htop rfl
+      have e₁ : Y = t * B + Y' := by lia
+      rw [← hY, e₁, ← hd] at h2
+      grind
+  obtain ⟨d₁, d₂⟩ := divMod_of e.symm (by lia)
+  exact ⟨d₁, d₂⟩
+
+/-! ## Proofs: the recursion -/
+
+omit LA in
+/-- The normalization passes to the top part: `β^(2n) ≤ 4 N` with `β^(2n) = β^(2h) B²` and
+`N < (N₁ + 1) B²` give `β^(2h) ≤ 4 N₁`, as `4` divides `β^(2h)`. -/
+private theorem norm_top {P B N N₁ : Nat} (hP : 4 ∣ P) (hB : 0 < B) (hN : P * (B * B) ≤ 4 * N)
+    (hN₁ : N < (N₁ + 1) * (B * B)) : P ≤ 4 * N₁ := by
+  obtain ⟨K, rfl⟩ := hP
+  have hBB : 0 < B * B := Nat.mul_pos hB hB
+  have : K * (B * B) < (N₁ + 1) * (B * B) := by
+    have := Nat.mul_assoc 4 K (B * B); lia
+  have := Nat.lt_of_mul_lt_mul_right this
+  lia
+
+private theorem four_dvd_pow (w h : Nat) (hw : 1 ≤ w) (hh : 1 ≤ h) : 4 ∣ 2 ^ (w * (2 * h)) := by
+  refine ⟨2 ^ (w * (2 * h) - 2), ?_⟩
+  have := Nat.mul_le_mul hw (show 2 ≤ 2 * h by lia)
+  rw [show (4 : Nat) = 2 ^ 2 from rfl, ← Nat.pow_add]; congr 1; lia
+
+set_option maxHeartbeats 1000000 in
+/-- The recursion: the root, the remainder, and the limbs it writes. -/
+public theorem sqrtRemRec_spec (cfg : Config) (t t₂ : USize) (n : Nat) :
+    ∀ (a : A) (ao : Nat) (s : A) (so : Nat) (w : A), 1 ≤ n → ao + 2 * n ≤ LA.size a →
+      so + n ≤ LA.size s → n + 1 ≤ LA.size w →
+      2 ^ (LA.w * (2 * n)) ≤ 4 * valAt a ao (2 * n) →
+      Writes (sqrtRemRec A cfg t t₂ a ao s so w n).1 a ao (2 * n) ∧
+        Writes (sqrtRemRec A cfg t t₂ a ao s so w n).2.1 s so n ∧
+        LA.size (sqrtRemRec A cfg t t₂ a ao s so w n).2.2 = LA.size w ∧
+        valAt (sqrtRemRec A cfg t t₂ a ao s so w n).2.1 so n = Nat.sqrt (valAt a ao (2 * n)) ∧
+        valAt (sqrtRemRec A cfg t t₂ a ao s so w n).1 ao (n + 1) =
+          valAt a ao (2 * n) - Nat.sqrt (valAt a ao (2 * n)) * Nat.sqrt (valAt a ao (2 * n)) := by
+  induction n using Nat.strongRecOn with
+  | ind n ih =>
+  intro a ao s so w hn ha hs hw hnorm
+  have hβ := four_le (R := R)
+  rw [sqrtRemRec]
+  split
+  · rename_i h2
+    obtain ⟨b₁, b₂, b₃, b₄⟩ := sqrtRemBase_spec a ao s so n hn h2 ha hs hnorm
+    exact ⟨b₁.mono (by lia) (by lia), b₂, rfl, b₃, b₄⟩
+  · rename_i h2
+    dsimp only
+    generalize hl : n / 2 = l
+    generalize hh : n - l = h
+    have hl1 : 1 ≤ l := by lia
+    have hlh : l ≤ h := by lia
+    have hh2 : 2 ≤ h := by lia
+    have hnlh : n = l + h := by lia
+    -- `B = βˡ` and the parts of `N`.
+    generalize hB : 2 ^ (LA.w * l) = B
+    have hB0 : 0 < B := by rw [← hB]; exact Nat.two_pow_pos _
+    have hBh : B ≤ 2 ^ (LA.w * h) := by rw [← hB]; exact Nat.pow_le_pow_right (by decide) (by
+      exact Nat.mul_le_mul_left _ hlh)
+    have hBn : 2 ^ (LA.w * n) = 2 ^ (LA.w * h) * B := by
+      rw [← hB, ← Nat.pow_add]; congr 1; rw [hnlh]; lia
+    generalize ha₀ : valAt a ao l = a₀
+    generalize ha₁ : valAt a (ao + l) l = a₁'
+    generalize hN₁ : valAt a (ao + 2 * l) (2 * h) = N₁
+    have hNs : valAt a ao (2 * n) = a₀ + B * (a₁' + B * N₁) := by
+      rw [show 2 * n = l + (l + 2 * h) by lia, valAt_add, valAt_add, ← ha₀, ← ha₁, ← hN₁, hB,
+        show ao + l + l = ao + 2 * l by lia]
+    have ha₀B : a₀ < B := by rw [← ha₀, ← hB]; exact valAt_lt ..
+    have ha₁B : a₁' < B := by rw [← ha₁, ← hB]; exact valAt_lt ..
+    have hN₁lt : N₁ < 2 ^ (LA.w * h) * 2 ^ (LA.w * h) := by
+      rw [← hN₁, ← Nat.pow_add, show LA.w * h + LA.w * h = LA.w * (2 * h) by lia]; exact valAt_lt ..
+    have hnorm₁ : 2 ^ (LA.w * (2 * h)) ≤ 4 * N₁ := by
+      refine norm_top (B := B) (N := valAt a ao (2 * n)) (four_dvd_pow _ _ LA.w_pos (by lia)) hB0 ?_ ?_
+      · rw [← Nat.mul_assoc, show 2 ^ (LA.w * (2 * h)) * B * B = 2 ^ (LA.w * (2 * n)) by
+          rw [show LA.w * (2 * n) = LA.w * (2 * h) + LA.w * l + LA.w * l by rw [hnlh]; lia,
+            Nat.pow_add, Nat.pow_add, hB]]
+        exact hnorm
+      · rw [hNs]
+        have := Nat.mul_le_mul_left B (show a₁' + 1 ≤ B from ha₁B)
+        have e : (N₁ + 1) * (B * B) = B * B * N₁ + B * B := by grind
+        have e' : B * (a₁' + B * N₁) = B * a₁' + B * B * N₁ := by grind
+        lia
+    -- The root `t` of the top part and its remainder.
+    obtain ⟨i₁, i₂, i₃, i₄, i₅⟩ := ih h (by lia) a (ao + 2 * l) s (so + l) w (by lia) (by lia)
+      (by lia) (by lia) (by rw [hN₁]; exact hnorm₁)
+    rw [hN₁] at i₄ i₅
+    generalize sqrtRemRec A cfg t t₂ a (ao + 2 * l) s (so + l) w h = p at i₁ i₂ i₃ i₄ i₅
+    generalize ht : Nat.sqrt N₁ = τ at i₄ i₅
+    have hτ1 := Nat.sqrt_le N₁
+    have hτ2 := Nat.lt_succ_sqrt N₁
+    rw [ht] at hτ1 hτ2
+    simp only [Nat.succ_eq_add_one] at hτ2
+    have hτh : τ < 2 ^ (LA.w * h) := by rw [← ht]; exact sqrt_lt_of hN₁lt
+    have hBτ : B ≤ 2 * τ := by
+      -- `β^h / 2 ≤ τ`.
+      obtain ⟨K, hK⟩ : ∃ K, 2 ^ (LA.w * h) = 2 * K :=
+        ⟨2 ^ (LA.w * h - 1), by rw [← Nat.pow_succ']; congr 1; have := Nat.mul_le_mul LA.w_pos (show 1 ≤ h by lia); lia⟩
+      have : K ≤ τ := by
+        rw [← ht]; apply le_sqrt_of
+        rw [show LA.w * (2 * h) = LA.w * h + LA.w * h by lia, Nat.pow_add, hK] at hnorm₁
+        have : 2 * K * (2 * K) = 4 * (K * K) := by grind
+        lia
+      lia
+    have hτ0 : 0 < τ := by lia
+    have hrτ : N₁ - τ * τ ≤ 2 * τ := by rw [← ht]; exact sqrt_rem_le N₁
+    -- The limbs below the top part keep their values.
+    have hpa₀ : valAt p.1 ao l = a₀ := by rw [← ha₀]; exact i₁.valAt_eq (.inl (by lia))
+    have hpa₁ : valAt p.1 (ao + l) l = a₁' := by rw [← ha₁]; exact i₁.valAt_eq (.inl (by lia))
+    have hsz₁ : LA.size p.1 = LA.size a := i₁.1
+    have hss₁ : LA.size p.2.1 = LA.size s := i₂.1
+    -- `X = a₁ + B r'`, read into the scratch array and halved.
+    generalize hX : a₁' + B * (N₁ - τ * τ) = X
+    have hXv : valAt p.1 (ao + l) (n + 1) = X := by
+      rw [show n + 1 = l + (h + 1) by lia, valAt_add, hpa₁, hB, show ao + l + l = ao + 2 * l by lia,
+        i₅, ← hX]
+    have hXlt : X < 2 * 2 ^ (LA.w * n) := by
+      rw [← hX, hBn]
+      have := Nat.mul_le_mul_left B (show N₁ - τ * τ + 1 ≤ 2 * 2 ^ (LA.w * h) - 1 by lia)
+      have : B * (2 * 2 ^ (LA.w * h) - 1) + B = 2 * (2 ^ (LA.w * h) * B) := by
+        rw [Nat.mul_sub, Nat.mul_one]; have := Nat.mul_le_mul_left B (show 1 ≤ 2 * 2 ^ (LA.w * h) by lia); grind
+      rw [Nat.mul_add, Nat.mul_one] at *
+      lia
+    obtain ⟨c₁, c₂⟩ := copyIn_spec p.2.2 0 p.1 (ao + l) (n + 1) (by rw [i₃]; lia) (by rw [hsz₁]; lia)
+    rw [hXv] at c₂
+    obtain ⟨d₁, d₂⟩ := T.shr_spec (R.copyIn p.2.2 0 p.1 (ao + l) (n + 1)) 0 (n + 1) 1
+      (by rw [c₁.1, i₃]; lia) (by decide) (by have := R.w_ge; lia)
+    rw [c₂, Nat.pow_one] at d₂
+    generalize hW₁ : T.shr (R.copyIn p.2.2 0 p.1 (ao + l) (n + 1)) 0 (n + 1) 1 = W₁ at d₁ d₂
+    have hsW₁ : LA.size W₁ = LA.size w := by rw [d₁.1, c₁.1, i₃]
+    generalize hY : X / 2 = Y at d₂
+    have hYn : Y < 2 ^ (LA.w * n) := by lia
+    have hYv : valAt W₁ 0 n = Y := by
+      rw [valAt_mod W₁ 0 (Nat.le_succ n), d₂, Nat.mod_eq_of_lt hYn]
+    have hYs : Y = valAt W₁ 0 l + B * valAt W₁ l h := by
+      rw [← hYv, hnlh, valAt_add, Nat.zero_add, hB]
+    have hYlo : valAt W₁ 0 l < B := by rw [← hB]; exact valAt_lt ..
+    have hYτ : Y < (τ + 1) * B := by
+      have : 2 * Y ≤ X := by lia
+      rw [← hX] at this
+      have := Nat.mul_le_mul_left B hrτ
+      rw [Nat.add_mul, Nat.one_mul]; grind
+    have hYhi : valAt W₁ l h ≤ τ := by
+      rcases Nat.lt_or_ge τ (valAt W₁ l h) with e | e
+      · have := Nat.mul_le_mul_left B (show τ + 1 ≤ valAt W₁ l h from e)
+        rw [Nat.add_mul, Nat.one_mul] at hYτ; grind
+      · exact e
+    -- `top` when the top of `Y` is `τ`.
+    generalize htop : (!ltAt A W₁ l p.2.1 (so + l) h) = top
+    have htop' : top = true ↔ valAt W₁ l h = τ := by
+      rw [← htop, Bool.not_eq_true', Bool.eq_false_iff, ne_eq, ltAt_iff, i₄]; lia
+    -- Take `τ B` off `Y` when `top`.
+    have hW₂ : ∃ W₂ : A, (if top then T.subInto W₁ l h p.2.1 (so + l) h else W₁) = W₂ ∧
+        LA.size W₂ = LA.size w ∧ valAt W₂ 0 (l + h) = Y - (if top then τ * B else 0) := by
+      refine ⟨_, rfl, ?_, ?_⟩
+      · split
+        · rw [(T.subInto_spec W₁ l h p.2.1 (so + l) h (by rw [hsW₁]; lia) (by rw [i₄]; lia)).1.1, hsW₁]
+        · exact hsW₁
+      · split
+        · rename_i ht'
+          obtain ⟨e₁, e₂⟩ := T.subInto_spec W₁ l h p.2.1 (so + l) h (by rw [hsW₁]; lia) (by rw [i₄]; lia)
+          rw [valAt_add, Nat.zero_add, e₂, e₁.valAt_eq (.inl (by lia)), i₄, hB,
+            htop'.1 ht', Nat.sub_self, Nat.mul_zero, Nat.add_zero, hYs, htop'.1 ht']
+          lia
+        · rw [Nat.sub_zero, ← hnlh, hYv]
+    obtain ⟨W₂, hW₂e, hW₂s, hW₂v⟩ := hW₂
+    rw [hW₂e]
+    have hY'lt : valAt W₂ 0 (l + h) < valAt p.2.1 (so + l) h * 2 ^ (LA.w * l) := by
+      rw [hW₂v, i₄, hB]
+      split
+      · rename_i ht'
+        rw [hYs, htop'.1 ht']
+        have := Nat.mul_le_mul_right B (show 1 ≤ τ by lia)
+        lia
+      · rename_i ht'
+        have : valAt W₁ l h < τ := by
+          rcases Nat.lt_or_ge (valAt W₁ l h) τ with e | e
+          · exact e
+          · exact absurd (htop'.2 (by lia)) ht'
+        rw [Nat.sub_zero, hYs]
+        have := Nat.mul_le_mul_left B (show valAt W₁ l h + 1 ≤ τ from this)
+        rw [Nat.mul_add, Nat.mul_one] at this
+        grind
+    -- The division by `τ`.
+    obtain ⟨e₁, e₂, e₃⟩ := divIn_spec t t₂ W₂ p.2.1 (so + l) h l hh2 (by rw [hW₂s]; lia)
+      (by rw [i₄]; exact hτ0) hY'lt
+    rw [hW₂v, i₄] at e₂ e₃
+    generalize divIn A t t₂ W₂ p.2.1 (so + l) h l = W₃ at e₁ e₂ e₃
+    rw [hW₂s] at e₁
+    generalize hρ : (Y - (if top then τ * B else 0)) % τ = ρ at e₂
+    generalize hQ : (Y - (if top then τ * B else 0)) / τ = Q at e₃
+    obtain ⟨k₁, k₂⟩ := step_arith (B := B) (X := X) top hτ0 hY.symm
+      (fun ht' => by rw [hYs, htop'.1 ht']; grind) hQ.symm hρ.symm
+    have hρτ : ρ < τ := by rw [← hρ]; exact Nat.mod_lt _ hτ0
+    -- Zimmermann's step on values.
+    have hsplit : valAt a ao (2 * n) = N₁ * B * B + a₁' * B + a₀ := by rw [hNs]; grind
+    obtain ⟨z₁, z₂⟩ := karatsuba_sqrt (B := B) (N' := N₁) (a₁ := a₁') (a₀ := a₀) (t := τ)
+      (q := X / (2 * τ)) (u := X % (2 * τ)) ht.symm ha₁B ha₀B hBτ
+      (by rw [← hX]; congr 1; grind) (by rw [← hX]; congr 1; grind)
+    have hqB : X / (2 * τ) ≤ B := by
+      rw [← hX, show a₁' + B * (N₁ - τ * τ) = (N₁ - τ * τ) * B + a₁' by grind]
+      exact karatsuba_q_le ht.symm ha₁B hBτ
+    have hQ0 : top = true → Q = 0 := by
+      intro ht'; simp only [ht', ↓reduceIte] at k₁; lia
+    rw [← hsplit] at z₁ z₂
+    -- The root: `Q` below `τ`.
+    obtain ⟨f₁, f₂⟩ := copyIn_spec p.2.1 so W₃ h l (by rw [hss₁]; omega) (by rw [e₁]; omega)
+    rw [e₃] at f₂
+    generalize R.copyIn p.2.1 so W₃ h l = S₂ at f₁ f₂
+    have hS₂ : valAt S₂ so n = Q + B * τ := by
+      rw [hnlh, valAt_add, f₂, f₁.valAt_eq (.inr (Nat.le_refl _)), i₄, hB]
+    have hsS₂ : LA.size S₂ = LA.size s := by rw [f₁.1, hss₁]
+    -- `U = a₀ + B u` in the number.
+    generalize hb : R.isZero (R.land (LA.get p.1 (ao + l)) R.one) = b
+    have hbX : b = true ↔ X % 2 = 0 := by
+      rw [← hb, R.isZero_iff, R.val_land, R.val_one, Nat.and_one_is_mod]
+      have : X % 2 = LA.val (LA.get p.1 (ao + l)) % 2 := by
+        rw [← hXv, valAt_succ, show 2 ^ LA.w = 2 * 2 ^ (LA.w - 1) by
+          rw [← Nat.pow_succ']; congr 1; have := LA.w_pos; lia, Nat.mul_assoc,
+          Nat.add_mul_mod_self_left]
+      rw [this]
+    obtain ⟨g₁, g₂⟩ := copyIn_spec p.1 (ao + l) W₃ 0 h (by rw [hsz₁]; lia) (by rw [e₁]; lia)
+    rw [e₂] at g₂
+    generalize R.copyIn p.1 (ao + l) W₃ 0 h = A₂ at g₁ g₂
+    obtain ⟨g₃, g₄⟩ := SqrtSmall.setW_spec A₂ (ao + n) R.zero (by rw [g₁.1, hsz₁]; lia)
+    generalize SqrtSmall.setW A₂ (ao + n) R.zero = A₃ at g₃ g₄
+    have hA₃ : valAt A₃ (ao + l) (h + 1) = ρ := by
+      rw [valAt_add, g₃.valAt_eq (.inl (by lia)), g₂, show ao + l + h = ao + n by lia, g₄,
+        R.val_zero]
+      simp
+    have hρh : ρ < 2 ^ (LA.w * h) := by lia
+    obtain ⟨g₅, g₆⟩ := T.addInto_spec A₃ (ao + l) (h + 1) W₃ 0 h (by rw [g₃.1, g₁.1, hsz₁]; lia)
+      (by
+        rw [hA₃, e₂, Nat.mul_succ, Nat.pow_add]
+        have := Nat.mul_le_mul_left (2 ^ (LA.w * h)) (show 2 ≤ 2 ^ LA.w by lia)
+        lia)
+    rw [hA₃, e₂] at g₆
+    generalize T.addInto A₃ (ao + l) (h + 1) W₃ 0 h = A₄ at g₅ g₆
+    have hsA₄ : LA.size A₄ = LA.size a := by rw [g₅.1, g₃.1, g₁.1, hsz₁]
+    have hA₅ : ∃ A₅ : A, (if b = true then A₄
+        else SqrtSmall.setW A₄ (ao + l) (R.add (LA.get A₄ (ao + l)) R.one)) = A₅ ∧
+        Writes A₅ A₄ (ao + l) 1 ∧ valAt A₅ (ao + l) (h + 1) = 2 * ρ + X % 2 := by
+      refine ⟨_, rfl, ?_, ?_⟩
+      · split
+        · exact Writes.refl ..
+        · exact (SqrtSmall.setW_spec A₄ (ao + l) _ (by rw [hsA₄]; lia)).1
+      · split
+        · rename_i hb'
+          rw [g₆, hbX.1 hb']; lia
+        · rename_i hb'
+          have hX1 : X % 2 = 1 := by
+            have := Nat.mod_lt X (show 0 < 2 by decide)
+            have : X % 2 ≠ 0 := fun e => hb' (hbX.2 e)
+            lia
+          have hx := valAt_succ A₄ (ao + l) h
+          rw [g₆] at hx
+          have hβ2 : 2 ^ LA.w = 2 * 2 ^ (LA.w - 1) := by
+            rw [← Nat.pow_succ']; congr 1; have := LA.w_pos; lia
+          have hxl := LA.val_lt (LA.get A₄ (ao + l))
+          have hxe : LA.val (LA.get A₄ (ao + l)) % 2 = 0 := by
+            have : (ρ + ρ) % 2 = 0 := by lia
+            rw [hx, hβ2, Nat.mul_assoc, Nat.add_mul_mod_self_left] at this; exact this
+          rw [setW_low _ _ _ _ (by rw [hsA₄]; lia), R.val_add, R.val_one,
+            Nat.mod_eq_of_lt (by lia), hX1]
+          lia
+    obtain ⟨A₅, hA₅e, g₇, g₈⟩ := hA₅
+    rw [hA₅e]
+    have hsA₅ : LA.size A₅ = LA.size a := by rw [g₇.1, hsA₄]
+    have hU : valAt A₅ ao (n + 1) = X % (2 * τ) * B + a₀ := by
+      rw [show n + 1 = l + (h + 1) by lia, valAt_add, g₈, k₂, hB,
+        g₇.valAt_eq (.inl (by lia)), g₅.valAt_eq (.inl (by lia)), g₃.valAt_eq (.inl (by lia)),
+        g₁.valAt_eq (.inl (by lia)), hpa₀]
+      grind
+    -- `q²` in the scratch array.
+    have hW₄ : ∃ W₄ : A, (if top = true then
+        SqrtSmall.setW (T.zeroInto W₃ 0 (n + 1)) (2 * l) R.one
+        else Toom.sqrToom cfg (T.zeroInto W₃ (2 * l) (n + 1 - 2 * l)) 0 S₂ so l) = W₄ ∧
+        LA.size W₄ = LA.size w ∧ valAt W₄ 0 (n + 1) = X / (2 * τ) * (X / (2 * τ)) := by
+      refine ⟨_, rfl, ?_⟩
+      split
+      · rename_i ht'
+        obtain ⟨q₁, q₂⟩ := valAt_sqB W₃ n l (by lia) (by rw [e₁]; lia)
+        refine ⟨by rw [q₁.1, e₁], ?_⟩
+        rw [q₂, ← k₁, hQ0 ht', hB]
+        simp [ht']
+      · rename_i ht'
+        obtain ⟨z₃, z₄⟩ := T.zeroInto_spec W₃ (2 * l) (n + 1 - 2 * l) (by rw [e₁]; lia)
+        obtain ⟨q₁, q₂⟩ := Toom.sqrToom_spec cfg (T.zeroInto W₃ (2 * l) (n + 1 - 2 * l)) 0 S₂ so l
+          (by rw [z₃.1, e₁]; lia)
+        refine ⟨by rw [q₁.1, z₃.1, e₁], ?_⟩
+        generalize Toom.sqrToom cfg (T.zeroInto W₃ (2 * l) (n + 1 - 2 * l)) 0 S₂ so l = W₅ at q₁ q₂
+        rw [show n + 1 = (l + l) + (n + 1 - 2 * l) by lia, valAt_add, Nat.zero_add, q₂, f₂,
+          q₁.valAt_eq (.inr (by lia)), show l + l = 2 * l by lia, z₄, Nat.mul_zero, Nat.add_zero,
+          ← k₁]
+        simp at ht'
+        simp [ht']
+    obtain ⟨W₄, hW₄e, hW₄s, hW₄v⟩ := hW₄
+    rw [hW₄e]
+    -- The correction.
+    have hσ : τ * B + X / (2 * τ) = valAt S₂ so n + (if top = true then 2 ^ (LA.w * l) else 0) := by
+      rw [hS₂, ← k₁, hB]
+      cases top <;> simp <;> lia
+    have hτB : τ * B + X / (2 * τ) ≤ 2 ^ (LA.w * n) := by
+      rw [hBn]
+      have := Nat.mul_le_mul_right B (show τ + 1 ≤ 2 ^ (LA.w * h) by lia)
+      rw [Nat.add_mul, Nat.one_mul] at this
+      lia
+    have hUlt : valAt A₅ ao (n + 1) < 2 * 2 ^ (LA.w * n) := by
+      rw [hU, hBn]
+      have := Nat.mod_lt X (show 0 < 2 * τ by lia)
+      have := Nat.mul_le_mul_right B (show X % (2 * τ) + 1 ≤ 2 * 2 ^ (LA.w * h) - 1 by lia)
+      have e : (2 * 2 ^ (LA.w * h) - 1) * B + B = 2 * (2 ^ (LA.w * h) * B) := by
+        rw [Nat.sub_mul, Nat.one_mul]
+        have := Nat.mul_le_mul_right B (show 1 ≤ 2 * 2 ^ (LA.w * h) by lia)
+        grind
+      rw [Nat.add_mul, Nat.one_mul] at this
+      lia
+    have hgt : X % (2 * τ) * B + a₀ < X / (2 * τ) * (X / (2 * τ)) →
+        valAt a ao (2 * n) - (τ * B + X / (2 * τ) - 1) * (τ * B + X / (2 * τ) - 1) =
+          X % (2 * τ) * B + a₀ + (2 * (τ * B + X / (2 * τ)) - 1) - X / (2 * τ) * (X / (2 * τ)) ∧
+        Nat.sqrt (valAt a ao (2 * n)) = τ * B + X / (2 * τ) - 1 ∧ 1 ≤ X / (2 * τ) ∧
+        X / (2 * τ) * (X / (2 * τ)) ≤ X % (2 * τ) * B + a₀ + (2 * (τ * B + X / (2 * τ)) - 1) := by
+      intro hlt
+      obtain ⟨y₁, y₂, y₃, y₄⟩ := z₂ (by grind)
+      exact ⟨by rw [y₂], by rw [y₁], y₃, by grind⟩
+    have hTop : top = true → X % (2 * τ) * B + a₀ < X / (2 * τ) * (X / (2 * τ)) := by
+      intro ht'
+      refine Nat.lt_of_not_le fun hle => ?_
+      obtain ⟨y₁, -⟩ := z₁ (by grind)
+      have hq : X / (2 * τ) = B := by have := hQ0 ht'; simp only [ht', ↓reduceIte] at k₁; lia
+      rw [hq] at y₁
+      -- `N < (N₁ + 1) B² ≤ (τ + 1)² B²`.
+      have hlt : valAt a ao (2 * n) < (τ * B + B) * (τ * B + B) := by
+        rw [hsplit]
+        have := Nat.mul_le_mul_left (B * B) (show N₁ + 1 ≤ (τ + 1) * (τ + 1) by lia)
+        have := Nat.mul_le_mul_left B (show a₁' + 1 ≤ B from ha₁B)
+        have e : (τ * B + B) * (τ * B + B) = B * B * ((τ + 1) * (τ + 1)) := by grind
+        have e' : N₁ * B * B + a₁' * B + a₀ < B * B * (N₁ + 1) := by grind
+        lia
+      have := sqrt_lt_of hlt
+      lia
+    obtain ⟨x₁, x₂, x₃, x₄⟩ := fixRem_spec A₅ ao S₂ so W₄ n l top (τ * B + X / (2 * τ))
+      (by rw [hsA₅]; lia) (by rw [hsS₂]; lia) (by lia) hσ
+      (by
+        split
+        · rename_i ht'; rw [f₂, hQ0 ht']
+        · rename_i ht'
+          rw [f₂, hW₄v, hU]
+          rcases Nat.lt_or_ge (X % (2 * τ) * B + a₀) (X / (2 * τ) * (X / (2 * τ))) with e | e
+          · left; have := (hgt e).2.2.1; simp at ht'; simp only [ht', Bool.false_eq_true, ↓reduceIte] at k₁; lia
+          · right; exact e)
+      hτB hUlt (by rw [hW₄v, hU]; exact hTop)
+      (by
+        rw [hW₄v, hU]
+        rcases Nat.lt_or_ge (X % (2 * τ) * B + a₀) (X / (2 * τ) * (X / (2 * τ))) with e | e
+        · have := (hgt e).2.2.2; have := Nat.mul_pos hτ0 hB0; lia
+        · have := Nat.mul_pos hτ0 hB0; lia)
+    rw [hW₄v, hU] at x₃ x₄
+    refine ⟨?_, ?_, hW₄s, ?_, ?_⟩
+    · exact (x₁.mono (by lia) (by lia)).trans ((g₇.mono (by lia) (by lia)).trans
+        ((g₅.mono (by lia) (by lia)).trans ((g₃.mono (by lia) (by lia)).trans
+          ((g₁.mono (by lia) (by lia)).trans (i₁.mono (by lia) (by lia))))))
+    · exact x₂.trans ((f₁.mono (by lia) (by lia)).trans (i₂.mono (by lia) (by lia)))
+    · rcases Nat.lt_or_ge (X % (2 * τ) * B + a₀) (X / (2 * τ) * (X / (2 * τ))) with e | e
+      · rw [(x₄ e).1, (hgt e).2.1]
+      · rw [(x₃ e).1, (z₁ e).1]
+    · rcases Nat.lt_or_ge (X % (2 * τ) * B + a₀) (X / (2 * τ) * (X / (2 * τ))) with e | e
+      · rw [(x₄ e).2, (hgt e).2.1, (hgt e).1]
+        have := (hgt e).2.2.1
+        lia
+      · rw [(x₃ e).2, (z₁ e).1, (z₁ e).2]
 
 end MPN.SqrtIn
