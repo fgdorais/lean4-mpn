@@ -39,9 +39,10 @@ must come from published papers or its manual, not its source (LGPL).
   tree (Bernstein, "Scaled remainder trees", 2004; see also Brent–Zimmermann, *Modern Computer
   Arithmetic*, §1.7 on base conversion) computes once an approximation of `x / 10^(2ʲ)` at the top
   and then each level by one short product, with no division; the error analysis decides how many
-  guard limbs each level needs and is the proof. Before that, and cheaper: retune `strDC` and the
-  base size on x86, where the new base beat the divide and conquer up to about 64 limbs after
-  PR #25.
+  guard limbs each level needs and is the proof. `strDC` is 64 and the leaves `decBaseSize` 32
+  since 2026-12-25, as measured on an Apple M2 (`tune64 strDC`, `tune64 strTable`), in line with
+  x86, where the base case beat the divide and conquer up to about 64 limbs after PR #25; check
+  the leaves on x86.
 - [ ] **Wrapped products by the transforms**: the wrapped product `mulMod` (modulo `B^N − 1`) that
   Barrett's division (`divMuW`, `divQMuW` from `divMu = 6144`, `divQMu = 4096`) and its Newton
   reciprocal (`recipG`) use still goes through the FFT (`Dispatch.mulModW`, `fftMulModAt`), while
@@ -49,19 +50,23 @@ must come from published papers or its manual, not its source (LGPL).
   by the transforms (the convolution modulo `X^L − 1` evaluated at `B`, Kim's draft has it as `Cyc`,
   not ported) gives the wrapped product for about half the cost of the full product. It would reach
   division from 4096 limbs and the square root, `gcd` and `parse` through it. After that, retune
-  `divDC`, `divMu` and `divQMu`, which were measured against the FFT's products: `div` is worst at
-  4096 (2.33×), where the divide and conquer hands over.
+  `divMu` and `divQMu` (`tune64 div`): with the full products by the transforms they stay at 6144
+  and 4096 on an Apple M2 (2026-12-25), and `div` is worst at 4096 (2.33×), where the divide and
+  conquer hands over. `divDC` measures 288 on the M2 against 208 on Zen 3, flat between; check it on
+  Zen 3 before moving it.
 - [ ] **`gcd` from 4096 limbs** (2.0–2.1×): the half-gcd's matrix products are full products, and
   `gcdHalf = 1536` predates the transforms; retune it first. Applying the matrix to the remainders
   could then use wrapped products, since the size of the result is known in advance, which needs the
-  item above.
+  item above. Retuned on an Apple M2 with the transforms (2026-12-25): half-gcd from 1024 to 1536
+  limbs within 1% from 1536 to 8192, so `gcdHalf` stays; check on Zen 3.
 - [ ] **The square root from 1024 limbs** (1.9–2.3×): Zimmermann's recursion costs about one
   division of half the size per level, so it follows division and the item on wrapped products. The
   root-only top level (`sqrtTopAux`, PR #25) is in.
 - [ ] **Reading decimal strings** (`parse`, 2.0–2.8× `mpn_set_str` from 256 limbs, worst at 1024):
   about two thirds of the divide and conquer is the products of the powers and the squares that make
   them. `parseDC = 1344` and the leaves of 9600 digits were tuned on an Apple M2 before the
-  transforms existed; retune on x86 and M2. Kim's draft splits at `len / 2` (balanced) rather than
+  transforms existed; `tune64 parseDC` finds 1280 again with them on the M2 (2026-12-25), so it
+  stays; retune on x86. Kim's draft splits at `len / 2` (balanced) rather than
   at the powers of two, which keeps the products balanced; worth measuring. Below 256 limbs `parse`
   is 2.2–3.9× on the M2 and `GNat.ofString?` adds its own cost (6.2× at 16 limbs, 4.3× at 64,
   2026-12-06). 32-bit is untuned.

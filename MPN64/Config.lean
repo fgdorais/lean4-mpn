@@ -115,8 +115,12 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   sqrtRemRenorm : Nat := 40
   /-- The size of the smaller number from which the greatest common divisor uses half-gcd. -/
   gcdHalf : Nat := 1536
-  /-- The size from which decimal strings are written by divide and conquer. -/
-  strDC : Nat := 44
+  /--
+  The size from which decimal strings are written by divide and conquer, with leaves of
+  `decBaseSize = 32` limbs: `tune64` measures 64 on an Apple M2, and the base case beat the
+  divide and conquer up to about 64 limbs on x86 too since its digit buffer.
+  -/
+  strDC : Nat := 64
   /--
   The size of the result, in limbs, from which decimal strings are read by divide and conquer, as
   `tune64` measures it on an Apple M2 (1280–1344, with leaves of 9600 digits) since the chunks go
