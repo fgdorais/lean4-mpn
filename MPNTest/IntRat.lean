@@ -94,6 +94,15 @@ def checkScan {I : Type} (ofInt : Int → I) (scan0 scan1 : I → Nat → Option
     MPN.GInt.kronecker (MPN.Int.ofInt a) (MPN.Int.ofInt b) == MPN.Prime.kronecker a b &&
       MPN.GInt.kronecker (MPN.W32.Int.ofInt a) (MPN.W32.Int.ofInt b) == MPN.Prime.kronecker a b
 
+-- The Kronecker symbol on numbers of many limbs, which takes runs of steps on words
+-- (`GNat.batchNext`), against its reference on `Int`.
+#guard let big : List Int := [3 ^ 400 + 2, 7 ^ 300 * 5 ^ 20 + 2 * 11 ^ 7 + 1, 13 ^ 150, 11 ^ 150 + 17 ^ 10,
+    2 ^ 1000 - 1, 2 ^ 1279 - 1, 10 ^ 300 + 7, 3 ^ 1000 * 17 + 1, -(5 ^ 500) - 4, 2 ^ 700 * 3 ^ 9,
+    (2 ^ 521 - 1) * (2 ^ 607 - 1), 2 ^ 521 - 1, 6 ^ 333 + 1, 99 ^ 99, 101 ^ 120 * 103 ^ 3]
+  big.all fun a => big.all fun b =>
+    MPN.GInt.kronecker (MPN.Int.ofInt a) (MPN.Int.ofInt b) == MPN.Prime.kronecker a b &&
+      MPN.GInt.kronecker (MPN.W32.Int.ofInt a) (MPN.W32.Int.ofInt b) == MPN.Prime.kronecker a b
+
 -- Values of GMP 6.3's `mpz_kronecker`.
 #guard [(2, 7), (3, 7), (5, 21), (-1, 9), (2, 15), (6, 0), (1, 0), (-1, 0), (0, -1), (3, -8),
     (-3, -8), (5, 12), (7, 6)].map (fun ((a, b) : Int × Int) => MPN.Prime.kronecker a b) =
