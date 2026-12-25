@@ -172,16 +172,47 @@ def parseTable : IO Unit := do
       row := row ++ s!" {t.toFloat / 1000}"
     IO.println row
 
+/--
+The times of writing the digits of `n` limbs by the base case alone and by divide and conquer
+with leaves of `T` limbs, for tuning `decBaseSize` and `strDC` together: `tune64 strTable`.
+-/
+def strTable : IO Unit := do
+  let leaves := [8, 12, 16, 24, 32, 48, 64]
+  IO.println s!"limbs base {" ".intercalate (leaves.map toString)} (µs)"
+  for n in [32, 40, 48, 56, 64, 80, 96, 128, 256, 1024, 4096] do
+    let (a, _) := operands n n
+    let base ← timeOp (fun a (_ : UInt64Array) => toDecimalWith never a)
+      (·.utf8ByteSize.toUInt64) a a
+    let mut row := s!"{n} {base.toFloat / 1000}"
+    for T in leaves do
+      let t ← timeOp (fun a (_ : UInt64Array) =>
+        DecChunks.toDecimalWith ops64 id id 1 T a) (·.utf8ByteSize.toUInt64) a a
+      row := row ++ s!" {t.toFloat / 1000}"
+    IO.println row
+
 end Tune
 
 open Tune in
 public def main (args : List String) : IO UInt32 := do
   let log := args.contains "--verbose"
+  if args.contains "strTable" then
+    strTable
+    return 0
   if args.contains "parseTable" then
     parseTable
     return 0
   if args.contains "parseDC" then
     IO.println s!"parseDC: {← tuneParseDC log}"
+    return 0
+  if args.contains "div" then
+    let dv ← tuneDiv (A := UInt64Array) ops64B divBase64 id checkArr log
+    IO.println s!"divDC: {dv.divDC}, divMu: {dv.divMu}, divQMu: {dv.divQMu}"
+    return 0
+  if args.contains "gcdHalf" then
+    IO.println s!"gcdHalf: {← tuneGcdHalf log}"
+    return 0
+  if args.contains "strDC" then
+    IO.println s!"strDC: {← tuneStrDC log}"
     return 0
   if args.contains "ntt" then
     let d : Config := {}

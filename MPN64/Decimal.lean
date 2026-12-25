@@ -118,8 +118,11 @@ public theorem toNat_finish_foldl (l : List Char) (hl : ∀ c ∈ l, c.isDigit =
 arrays themselves.
 -/
 
-/-- The size below which divide and conquer writes digits by chunks. -/
-public def decBaseSize : Nat := 16
+/--
+The size below which divide and conquer writes digits by chunks: 32, the fastest of 8 to 64 on an
+Apple M2 (24 to 48 within 3% from 64 to 4096 limbs; 16 up to 5% slower from 80 to 256 limbs).
+-/
+public def decBaseSize : Nat := 32
 
 /--
 The size, in digits, below which divide and conquer reads digits by chunks: 9600, from 4800 to
