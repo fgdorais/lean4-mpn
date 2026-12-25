@@ -114,9 +114,12 @@ number from its low bits up, two to a limb.
 - `mpz_rrandomb` gives a number of exactly `n` bits with alternating runs of ones and zeros, from
   a run of ones at the top, each up to `2^⌊log₂ n⌋` bits long.
 - `mpz_urandomm` with a zero bound gives 0, where GMP traps.
-- Drawing takes about 13 ns a 32-bit word on the cloud machine, about 10× GMP's time:
-  `mpz_urandomb` of 1024 bits takes 0.5 µs to GMP's 0.05, and of 10⁶ bits 0.43 ms to GMP's
-  0.05.
+- The Mersenne Twister is kept as the reference implementation keeps it, a block of 624 words
+  twisted all at once and read off by limbs. On the cloud machine `mpz_urandomb` of 10⁶ bits
+  takes as long as GMP's (45 µs), of 4096 bits 1.4× GMP's time (0.26 µs to 0.18) and of 1024
+  bits 2.5× (0.12 µs to 0.05); below that the fixed cost of a call dominates (64 bits: 66 ns to
+  6). `mpz_urandomm` takes 1.2–1.6× GMP's time from 4096 bits up, and `mpz_rrandomb` 1.6–3.5×
+  at every size.
 
 An `mpq_t` is a numerator and a denominator, each an `mpz_t`, as in GMP, so `mpq_numref` and
 `mpq_denref` work as there; it also keeps the `MPN.Rat` they make, so operations on reduced
