@@ -2,22 +2,22 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "main",
- "sha": "11a4882e247776e7f77a1b47be8c09e9c06b0cd3",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51776518484",
- "time": "2026-12-25T11:25:03+00:00",
+ "sha": "b83826b77c5fbcdfde59f7906406ecfd7d1fe9df",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51822487784",
+ "time": "2026-12-25T17:48:40+00:00",
  "toolchain": "leanprover/lean4:v4.38.0-rc2",
  "packages": [
   {
    "name": "\u00ablean4-random\u00bb",
    "url": "https://github.com/fgdorais/lean4-random",
-   "rev": "7353550ab325e4fc169bc3368cd814b0ec5e7ef1",
+   "rev": "d9eebbdfe0a4d359a4504a4c6ca3830f414c7732",
    "inputRev": "main",
    "subDir": null
   },
   {
    "name": "\u00ablean4-scalar-arrays\u00bb",
    "url": "https://github.com/fgdorais/lean4-scalar-arrays",
-   "rev": "710f2b60d93cd5f01855f5ff252a99d47e0ad6ed",
+   "rev": "d794a6679c5c803b32b5aaa80a5cdb10db886289",
    "inputRev": "main",
    "subDir": null
   }
