@@ -56,28 +56,29 @@ namespace GNat
 
 variable {A : Type} [C : NatLimbs A]
 
-theorem toNat_log2 (x : UInt64) : x.log2.toNat = x.toNat.log2 := rfl
-
 /--
 `Prime.jacobi a.toNat n.toNat`, negated when `neg`, on words (`jacobiW_eq`): the same algorithm,
-with the trailing zeros of `r` as the logarithm of `r ^ (r - 1)`.
+with remainders by a subtraction when the quotient is `1` (`JacobiStep.modFast`) and the trailing
+zeros one bit at a time (`JacobiStep.ctz`).
 -/
 public def jacobiW (neg : Bool) (a n : UInt64) : Int :=
   if n ≤ 1 then (if neg then -1 else 1)
   else
-    let r := a % n
+    let r := JacobiStep.modFast a n
     if r = 0 then 0
     else
-      let t := (r ^^^ (r - 1)).log2
+      let t := (JacobiStep.ctz r).toUInt64
       let b := r >>> t
       let n8 := n % 8
       let neg := if t % 2 = 1 ∧ (n8 = 3 ∨ n8 = 5) then !neg else neg
       let neg := if b % 4 = 3 ∧ n % 4 = 3 then !neg else neg
-      jacobiW neg (n % b) b
+      jacobiW neg (JacobiStep.modFast n b) b
 termination_by n.toNat
 decreasing_by
   have h₁ : r.toNat < n.toNat := by
-    rw [UInt64.toNat_mod]; exact Nat.mod_lt _ (by rw [UInt64.le_iff_toNat_le] at *; simp at *; lia)
+    simp only [r, JacobiStep.modFast_eq]
+    rw [UInt64.toNat_mod]
+    exact Nat.mod_lt _ (by rw [UInt64.le_iff_toNat_le] at *; simp at *; lia)
   have h₂ : b.toNat ≤ r.toNat := by
     rw [UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow]; exact Nat.div_le_self _ _
   lia
@@ -94,42 +95,38 @@ public theorem jacobiW_eq (neg : Bool) (a n : UInt64) :
     rw [jacobiW, ite_eq_left hn, Prime.jacobi, dite_eq_left hn']
     simp
   | case3 neg a n hn r hr =>
-    simp only [r] at hr
+    simp only [r, JacobiStep.modFast_eq] at hr
     have hn' : ¬ n.toNat ≤ 1 := by rw [UInt64.le_iff_toNat_le] at hn; simpa using hn
     have hr' : a.toNat % n.toNat = 0 := by rw [← UInt64.toNat_mod, hr]; rfl
-    rw [jacobiW, ite_eq_right hn]; dsimp only; rw [ite_eq_left hr, Prime.jacobi, dite_eq_right hn', dite_eq_left hr']
+    rw [jacobiW, ite_eq_right hn]; dsimp only
+    rw [JacobiStep.modFast_eq, ite_eq_left hr, Prime.jacobi, dite_eq_right hn', dite_eq_left hr']
     simp
   | case4 neg a n hn r hr t b n8 neg₁ neg₂ ih =>
-    simp only [r, t, b, n8, neg₁, neg₂, dite_eq_ite] at hr ih
+    simp only [r, t, b, n8, neg₁, neg₂, dite_eq_ite, JacobiStep.modFast_eq] at hr ih
     have hn' : ¬ n.toNat ≤ 1 := by rw [UInt64.le_iff_toNat_le] at hn; simpa using hn
     have hR : (a % n).toNat = a.toNat % n.toNat := UInt64.toNat_mod _ _
     have hr' : a.toNat % n.toNat ≠ 0 := by
       rw [← hR]; intro e; exact hr (UInt64.toNat_inj.1 (by rw [e]; rfl))
-    have hx : ((a % n) ^^^ (a % n - 1)).toNat = (a.toNat % n.toNat) ^^^ (a.toNat % n.toNat - 1) := by
-      rw [UInt64.toNat_xor, UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le, hR]; simp; lia), hR]
-      rfl
-    have ht : ((a % n) ^^^ (a % n - 1)).log2.toNat = Prime.twoAdic (a.toNat % n.toNat) := by
-      rw [toNat_log2, hx]
-      exact (Prime.twoAdic_eq _ _ (GNat.testBit_log2_xor_sub_one hr').1
-        (GNat.testBit_log2_xor_sub_one hr').2).symm
-    have ht64 : ((a % n) ^^^ (a % n - 1)).log2.toNat < 64 := by
-      rw [toNat_log2]
-      have := ((a % n) ^^^ (a % n - 1)).toNat_lt
-      rcases Nat.eq_zero_or_pos ((a % n) ^^^ (a % n - 1)).toNat with h | h
-      · rw [h]; decide
-      · exact (Nat.log2_lt (by lia)).2 this
-    have hb : ((a % n) >>> ((a % n) ^^^ (a % n - 1)).log2).toNat =
+    obtain ⟨c₁, c₂, c₃⟩ := JacobiStep.ctz_spec hr
+    have hc : (JacobiStep.ctz (a % n)).toUInt64.toNat = JacobiStep.ctz (a % n) := by
+      simp only [Nat.toUInt64_eq, UInt64.toNat_ofNat']; exact Nat.mod_eq_of_lt (by lia)
+    have ht : (JacobiStep.ctz (a % n)).toUInt64.toNat = Prime.twoAdic (a.toNat % n.toNat) := by
+      rw [hc, ← hR]
+      exact (Prime.twoAdic_eq _ _ c₁ c₂).symm
+    have ht64 : (JacobiStep.ctz (a % n)).toUInt64.toNat < 64 := by rw [hc]; exact c₃
+    have hb : ((a % n) >>> (JacobiStep.ctz (a % n)).toUInt64).toNat =
         a.toNat % n.toNat / 2 ^ Prime.twoAdic (a.toNat % n.toNat) := by
       rw [UInt64.toNat_shiftRight, Nat.mod_eq_of_lt ht64, ht, hR, Nat.shiftRight_eq_div_pow]
-    have e₁ : ((a % n) ^^^ (a % n - 1)).log2 % 2 = 1 ↔ Prime.twoAdic (a.toNat % n.toNat) % 2 = 1 := by
+    have e₁ : (JacobiStep.ctz (a % n)).toUInt64 % 2 = 1 ↔ Prime.twoAdic (a.toNat % n.toNat) % 2 = 1 := by
       rw [← UInt64.toNat_inj, UInt64.toNat_mod, ht]; simp
     have e₃ : n % 8 = 3 ↔ n.toNat % 8 = 3 := by rw [← UInt64.toNat_inj, UInt64.toNat_mod]; simp
     have e₅ : n % 8 = 5 ↔ n.toNat % 8 = 5 := by rw [← UInt64.toNat_inj, UInt64.toNat_mod]; simp
     have e₄ : n % 4 = 3 ↔ n.toNat % 4 = 3 := by rw [← UInt64.toNat_inj, UInt64.toNat_mod]; simp
-    have e₆ : (a % n) >>> ((a % n) ^^^ (a % n - 1)).log2 % 4 = 3 ↔
+    have e₆ : (a % n) >>> (JacobiStep.ctz (a % n)).toUInt64 % 4 = 3 ↔
         a.toNat % n.toNat / 2 ^ Prime.twoAdic (a.toNat % n.toNat) % 4 = 3 := by
       rw [← UInt64.toNat_inj, UInt64.toNat_mod, hb]; simp
-    rw [jacobiW, ite_eq_right hn]; dsimp only; rw [ite_eq_right hr, ih]
+    rw [jacobiW, ite_eq_right hn]; dsimp only; rw [JacobiStep.modFast_eq, ite_eq_right hr,
+      JacobiStep.modFast_eq, ih]
     conv => rhs; rw [Prime.jacobi, dite_eq_right hn', dite_eq_right hr']
     dsimp only
     simp only [UInt64.toNat_mod, hb, e₁, e₃, e₄, e₅, e₆]
@@ -262,45 +259,94 @@ public theorem toNat_topW (x : GNat A) (s : Nat) (w : UInt64) (h : topW x s = so
     rw [← toNat_shiftRight, hv, toNat_small]
   · cases h
 
+end GNat
+
+section
+
+variable {A : Type} [C : NatLimbs A]
+
+/--
+The linear combinations that apply a run, divided by `2ᵉ`: `(a x - b y) / 2ᵉ` and
+`(c y - d x) / 2ᵉ`, for words below `2⁶²` and nonnegative differences, or none. `mulSub2ShrG`, the
+default, takes the operations of `GNat`; an instance can compute both in one pass.
+-/
+public class JacobiLimbs (A : Type) [NatLimbs A] where
+  mulSub2Shr : GNat A → GNat A → UInt64 → UInt64 → UInt64 → UInt64 → Nat →
+    Option (GNat A × GNat A)
+  mulSub2Shr_spec : ∀ x y a b c d e p, mulSub2Shr x y a b c d e = some p →
+    a.toNat < 2 ^ 62 → b.toNat < 2 ^ 62 → c.toNat < 2 ^ 62 → d.toNat < 2 ^ 62 →
+    b.toNat * y.toNat ≤ a.toNat * x.toNat → d.toNat * x.toNat ≤ c.toNat * y.toNat →
+    p.1.toNat = (a.toNat * x.toNat - b.toNat * y.toNat) / 2 ^ e ∧
+      p.2.toNat = (c.toNat * y.toNat - d.toNat * x.toNat) / 2 ^ e
+
+/-- `JacobiLimbs.mulSub2Shr` by the operations of `GNat`. -/
+@[specialize] public def mulSub2ShrG (x y : GNat A) (a b c d : UInt64) (e : Nat) :
+    Option (GNat A × GNat A) :=
+  some ((x.mulW a - y.mulW b).shiftRight e, (y.mulW c - x.mulW d).shiftRight e)
+
+public theorem mulSub2ShrG_spec (x y : GNat A) (a b c d : UInt64) (e : Nat) (p : GNat A × GNat A)
+    (h : mulSub2ShrG x y a b c d e = some p) :
+    p.1.toNat = (a.toNat * x.toNat - b.toNat * y.toNat) / 2 ^ e ∧
+      p.2.toNat = (c.toNat * y.toNat - d.toNat * x.toNat) / 2 ^ e := by
+  unfold mulSub2ShrG at h
+  cases h
+  simp [GNat.toNat_shiftRight, GNat.toNat_hSub, GNat.toNat_mulW, Nat.mul_comm]
+
+/-- The default: `mulSub2ShrG`. -/
+public instance (priority := low) jacobiLimbsG : JacobiLimbs A where
+  mulSub2Shr := mulSub2ShrG
+  mulSub2Shr_spec x y a b c d e p h _ _ _ _ _ _ := mulSub2ShrG_spec x y a b c d e p h
+
+end
+
+namespace GNat
+
+variable {A : Type} [C : NatLimbs A]
+
 /--
 A run of the textbook steps from odd `0 < b < n` on the leading words (`JacobiStep.batch`):
 the numbers reached, smaller first, and the sign of the steps, when the run has a step.
 -/
-@[specialize] public def batchNext (b n : GNat A) : Option (GNat A × GNat A × Bool) :=
+@[specialize] public def batchNext [J : JacobiLimbs A] (b n : GNat A) :
+    Option (GNat A × GNat A × Bool) :=
   let s := n.log2 - 56
   match topW n s, topW b s with
   | some nh, some bh =>
-    if nh < 0x4000000000000000 ∧ 0 < bh then
+    if nh < 0x2000000000000000 ∧ 0 < bh then
       let r := JacobiStep.batch nh bh (lowW n) (lowW b)
       if r.k ≠ 0 then
         let E := 64 - r.w
-        let cx := (if r.par then b.mulW r.xd - n.mulW r.xa else n.mulW r.xa - b.mulW r.xd).shiftRight E
-        let cy := (if r.par then n.mulW r.ya - b.mulW r.yd else b.mulW r.yd - n.mulW r.ya).shiftRight E
-        some (cy, cx, r.neg)
+        let p := if r.par then J.mulSub2Shr b n r.xd r.xa r.ya r.yd E
+          else J.mulSub2Shr n b r.xa r.xd r.yd r.ya E
+        match p with
+        | some (cx, cy) => some (cy, cx, r.neg)
+        | none => none
       else none
     else none
   | _, _ => none
 
+/-- One textbook step from odd `0 < b < n` by a division, and none when `b` divides `n`. -/
+@[specialize] public def textStep (b n : GNat A) : Option (GNat A × GNat A × Bool) :=
+  let r := n % b
+  if r.isZero then none
+  else
+    let t := r.ctz
+    let bl := lowW b
+    let nl := lowW n
+    some (r.shiftRight t, b, (bl % 4 == 3 && nl % 4 == 3) ^^
+      (t % 2 == 1 && (bl % 8 == 3 || bl % 8 == 5)))
+
 /--
-The next step from odd `0 < b < n`: a run on words (`batchNext`), or one step by a division, and
-none when `b` divides `n`.
+The next step from odd `0 < b < n`: a run on words (`batchNext`), or one step by a division
+(`textStep`), and none when `b` divides `n`.
 -/
-@[specialize] public def nextStep (b n : GNat A) : Option (GNat A × GNat A × Bool) :=
-  let text : Option (GNat A × GNat A × Bool) :=
-    let r := n % b
-    if r.isZero then none
-    else
-      let t := r.ctz
-      let bl := lowW b
-      let nl := lowW n
-      some (r.shiftRight t, b, (bl % 4 == 3 && nl % 4 == 3) ^^
-        (t % 2 == 1 && (bl % 8 == 3 || bl % 8 == 5)))
+@[specialize] public def nextStep [JacobiLimbs A] (b n : GNat A) : Option (GNat A × GNat A × Bool) :=
   match batchNext b n with
-  | some p => if blt p.1 b then some p else text
-  | none => text
+  | some p => if blt p.1 b then some p else textStep b n
+  | none => textStep b n
 
 /-- The textbook algorithm from odd `0 < b < n`, by `nextStep`, then on words (`jacobiW`). -/
-@[specialize] public def jacobiOdd (b n : GNat A) : Int :=
+@[specialize] public def jacobiOdd [JacobiLimbs A] (b n : GNat A) : Int :=
   match n with
   | small w =>
     match b with
@@ -319,7 +365,7 @@ decreasing_by rw [blt_iff] at _h; exact _h
 The Jacobi symbol `(a/n)` for odd `n`, `Prime.jacobi a.toNat n.toNat` (`jacobi_eq`): on words when
 `n` is one, otherwise the first step by a division and then `jacobiOdd`; `jacobiDiv` for even `n`.
 -/
-@[specialize] public def jacobi (a n : GNat A) : Int :=
+@[specialize] public def jacobi [JacobiLimbs A] (a n : GNat A) : Int :=
   match n with
   | small w =>
     match a % small w with
@@ -345,7 +391,7 @@ theorem beq_lowW (x : GNat A) (m c : UInt64) (hm : m.toNat ∣ 2 ^ 64) :
   rw [JacobiStep.beq_mod, mod_lowW _ _ hm]
 
 /-- What `batchNext` gives: odd `0 < c < d` with `(b/n) = ± (c/d)`. -/
-theorem batchNext_spec (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 1)
+theorem batchNext_spec [J : JacobiLimbs A] (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 1)
     (hbn : b.toNat < n.toNat) (p : GNat A × GNat A × Bool) (h : batchNext b n = some p) :
     p.1.toNat % 2 = 1 ∧ p.2.1.toNat % 2 = 1 ∧ 0 < p.1.toNat ∧ p.1.toNat < p.2.1.toNat ∧
       p.2.1.toNat ≤ b.toNat ∧
@@ -362,49 +408,50 @@ theorem batchNext_spec (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 =
       rw [UInt64.lt_iff_toNat_lt] at hc₁ hc₂
       split at h
       · rename_i hk
-        cases h
-        obtain ⟨cx, cy, hrow, -, -, -, -, -, -, ox, oy, cy0, cyx, hxB, hJ⟩ :=
+        obtain ⟨cx, cy, hrow, -, -, hxa, hxd, hya, hyd, ox, oy, cy0, cyx, hxB, hJ⟩ :=
           JacobiStep.batch_spec HN.symm HB.symm (toNat_lowW n).symm (toNat_lowW b).symm hc₁ hc₂ on ob hbn hk
         generalize JacobiStep.batch nh bh (lowW n) (lowW b) = r at *
         have ex : ∀ X : Nat, ∀ c : Nat, c * 2 ^ (64 - r.w) = X → X / 2 ^ (64 - r.w) = c :=
           fun X c e => by rw [← e, Nat.mul_div_cancel _ (Nat.two_pow_pos _)]
-        have kx : ((if r.par then b.mulW r.xd - n.mulW r.xa else n.mulW r.xa - b.mulW r.xd).shiftRight
-            (64 - r.w)).toNat = cx := by
-          rw [toNat_shiftRight]
+        have key : ∀ q : GNat A × GNat A, (if r.par then J.mulSub2Shr b n r.xd r.xa r.ya r.yd (64 - r.w)
+            else J.mulSub2Shr n b r.xa r.xd r.yd r.ya (64 - r.w)) = some q →
+            q.1.toNat = cx ∧ q.2.toNat = cy := by
+          intro q hq
           cases hp : r.par
-          · simp only [hp, Bool.false_eq_true, ↓reduceIte] at hrow ⊢
-            apply ex; rw [toNat_hSub, toNat_mulW, toNat_mulW]; lia
-          · simp only [hp, ↓reduceIte] at hrow ⊢
-            apply ex; rw [toNat_hSub, toNat_mulW, toNat_mulW]; lia
-        have ky : ((if r.par then n.mulW r.ya - b.mulW r.yd else b.mulW r.yd - n.mulW r.ya).shiftRight
-            (64 - r.w)).toNat = cy := by
-          rw [toNat_shiftRight]
-          cases hp : r.par
-          · simp only [hp, Bool.false_eq_true, ↓reduceIte] at hrow ⊢
-            apply ex; rw [toNat_hSub, toNat_mulW, toNat_mulW]; lia
-          · simp only [hp, ↓reduceIte] at hrow ⊢
-            apply ex; rw [toNat_hSub, toNat_mulW, toNat_mulW]; lia
-        simp only
-        rw [kx, ky]
-        exact ⟨oy, ox, cy0, cyx, hxB, hJ⟩
+          · simp only [hp, Bool.false_eq_true, ↓reduceIte] at hrow hq
+            obtain ⟨e₁, e₂⟩ := J.mulSub2Shr_spec _ _ _ _ _ _ _ _ hq hxa hxd hyd hya (by lia) (by lia)
+            rw [e₁, e₂]
+            exact ⟨ex _ _ (by lia), ex _ _ (by lia)⟩
+          · simp only [hp, ↓reduceIte] at hrow hq
+            obtain ⟨e₁, e₂⟩ := J.mulSub2Shr_spec _ _ _ _ _ _ _ _ hq hxd hxa hya hyd (by lia) (by lia)
+            rw [e₁, e₂]
+            exact ⟨ex _ _ (by lia), ex _ _ (by lia)⟩
+        split at h
+        · rename_i q₁ q₂ hq
+          cases h
+          obtain ⟨k₁, k₂⟩ := key _ hq
+          simp only at k₁ k₂ ⊢
+          rw [k₁, k₂]
+          exact ⟨oy, ox, cy0, cyx, hxB, hJ⟩
+        · cases h
       · cases h
     · cases h
   · cases h
 
 /-- What `nextStep` gives: as `batchNext`, and none only when `b` divides `n`. -/
-theorem nextStep_spec (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 1)
+theorem nextStep_spec [JacobiLimbs A] (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 1)
     (hbn : b.toNat < n.toNat) :
     (∀ p, nextStep b n = some p → p.1.toNat % 2 = 1 ∧ p.2.1.toNat % 2 = 1 ∧ 0 < p.1.toNat ∧
       p.1.toNat < p.2.1.toNat ∧ p.2.1.toNat ≤ b.toNat ∧
       Prime.jacobi b.toNat n.toNat = Prime.sgn p.2.2 * Prime.jacobi p.1.toNat p.2.1.toNat) ∧
     (nextStep b n = none → n.toNat % b.toNat = 0) := by
-  have text : ∀ p, (if (n % b).isZero then none else
-      some (((n % b).shiftRight (n % b).ctz), b, (lowW b % 4 == 3 && lowW n % 4 == 3) ^^
-        ((n % b).ctz % 2 == 1 && (lowW b % 8 == 3 || lowW b % 8 == 5)))) = some p →
+  have text : ∀ p, textStep b n = some p →
       p.1.toNat % 2 = 1 ∧ p.2.1.toNat % 2 = 1 ∧ 0 < p.1.toNat ∧ p.1.toNat < p.2.1.toNat ∧
       p.2.1.toNat ≤ b.toNat ∧
       Prime.jacobi b.toNat n.toNat = Prime.sgn p.2.2 * Prime.jacobi p.1.toNat p.2.1.toNat := by
     intro p h
+    unfold textStep at h
+    dsimp only at h
     split at h
     · cases h
     · rename_i hz
@@ -429,7 +476,6 @@ theorem nextStep_spec (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 
   constructor
   · intro p h
     unfold nextStep at h
-    dsimp only at h
     split at h
     · rename_i q hq
       split at h
@@ -438,12 +484,8 @@ theorem nextStep_spec (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 
     · exact text p h
   · intro h
     unfold nextStep at h
-    dsimp only at h
-    have tn : (if (n % b).isZero then none else
-        some (((n % b).shiftRight (n % b).ctz), b, (lowW b % 4 == 3 && lowW n % 4 == 3) ^^
-          ((n % b).ctz % 2 == 1 && (lowW b % 8 == 3 || lowW b % 8 == 5)))) = none →
-        n.toNat % b.toNat = 0 := by
-      intro h; split at h
+    have tn : textStep b n = none → n.toNat % b.toNat = 0 := by
+      intro h; unfold textStep at h; dsimp only at h; split at h
       · rename_i hz; rw [isZero_iff, toNat_hMod] at hz; exact hz
       · cases h
     split at h
@@ -452,7 +494,7 @@ theorem nextStep_spec (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 
       · exact tn h
     · exact tn h
 
-public theorem jacobiOdd_eq (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 1)
+public theorem jacobiOdd_eq [JacobiLimbs A] (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat % 2 = 1)
     (hbn : b.toNat < n.toNat) : jacobiOdd b n = Prime.jacobi b.toNat n.toNat := by
   induction hk : b.toNat using Nat.strongRecOn generalizing b n with
   | ind k ih =>
@@ -496,7 +538,7 @@ public theorem jacobiOdd_eq (b n : GNat A) (ob : b.toNat % 2 = 1) (on : n.toNat 
           have : ¬ b.toNat ≤ 1 := by lia
           simp [Prime.jacobi, this]
 
-public theorem jacobi_eq (a n : GNat A) : jacobi a n = Prime.jacobi a.toNat n.toNat := by
+public theorem jacobi_eq [JacobiLimbs A] (a n : GNat A) : jacobi a n = Prime.jacobi a.toNat n.toNat := by
   cases n with
   | small w =>
     rw [jacobi]
@@ -558,7 +600,7 @@ variable {A : Type} [C : NatLimbs A]
 The Kronecker symbol `(a/b)`, like GMP's `mpz_kronecker`, `mpz_jacobi` and `mpz_legendre`:
 `Prime.kronecker a.toInt b.toInt` (`kronecker_eq`).
 -/
-@[specialize] public def kronecker (a b : GInt A) : Int :=
+@[specialize] public def kronecker [JacobiLimbs A] (a b : GInt A) : Int :=
   let bm := b.natAbs
   if bm.isZero then (if a.natAbs.isOne then 1 else 0)
   else
@@ -573,7 +615,7 @@ The Kronecker symbol `(a/b)`, like GMP's `mpz_kronecker`, `mpz_jacobi` and `mpz_
     let s₁ : Int := if b.isNeg && a.isNeg then -1 else 1
     s₁ * s₂ * GNat.jacobi (a.emod (nonneg n)).natAbs n
 
-public theorem kronecker_eq (a b : GInt A) : kronecker a b = Prime.kronecker a.toInt b.toInt := by
+public theorem kronecker_eq [JacobiLimbs A] (a b : GInt A) : kronecker a b = Prime.kronecker a.toInt b.toInt := by
   unfold kronecker Prime.kronecker
   by_cases hb : b.toInt = 0
   · have : b.natAbs.isZero = true := by rw [GNat.isZero_iff, toNat_natAbs, hb]; rfl

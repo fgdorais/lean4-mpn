@@ -236,25 +236,72 @@ theorem low_step {cx cy q r w : Nat} {ux uy qw : UInt64} (hw : w ≤ 64) (hq : q
   exact Int.dvd_sub (Int.dvd_sub d₁ (Int.dvd_trans d₂ (Int.dvd_mul_left _ _)))
     (by rw [k]; exact Int.dvd_trans dw (Int.dvd_mul_right _ _))
 
-/-- The trailing zeros of a nonzero word, as `ctz` computes them. -/
-@[inline, expose] public def ctz (x : UInt64) : Nat := (x ^^^ (x - 1)).log2.toNat
+/-- The loop of `ctz`: `t` plus the trailing zeros of `x`, one bit at a time. -/
+public def ctzGo (x : UInt64) (t : Nat) : Nat → Nat
+  | 0 => t
+  | f + 1 => if x &&& 1 = 0 then ctzGo (x >>> 1) (t + 1) f else t
 
-theorem ctz_spec {x : UInt64} (hx : x ≠ 0) :
+/--
+The trailing zeros of a nonzero word, one bit at a time: most words have few, and a quarter have
+more than one.
+-/
+@[inline, expose] public def ctz (x : UInt64) : Nat := ctzGo x 0 64
+
+theorem ctzGo_spec (f : Nat) (x : UInt64) (t : Nat) (hx : x.toNat ≠ 0) (hf : x.toNat < 2 ^ f) :
+    ∃ c, ctzGo x t f = t + c ∧ x.toNat.testBit c = true ∧ (∀ j < c, x.toNat.testBit j = false) ∧
+      c < f := by
+  induction f generalizing x t with
+  | zero => simp at hf; lia
+  | succ f ih =>
+    rw [ctzGo]
+    have h1 : (x &&& 1).toNat = x.toNat % 2 := by
+      rw [UInt64.toNat_and]; exact Nat.and_one_is_mod _
+    split
+    · rename_i h
+      have h0 : x.toNat % 2 = 0 := by rw [← h1, h]; rfl
+      have hs : (x >>> 1).toNat = x.toNat / 2 := by
+        rw [UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow]; rfl
+      obtain ⟨c, e, b₁, b₂, cf⟩ := ih (x >>> 1) (t + 1) (by rw [hs]; lia)
+        (by rw [hs, Nat.div_lt_iff_lt_mul (by decide), ← Nat.pow_succ]; exact hf)
+      refine ⟨c + 1, by rw [e]; lia, ?_, ?_, by lia⟩
+      · rw [Nat.testBit_add_one, ← hs]; exact b₁
+      · intro j hj
+        cases j with
+        | zero => rw [Nat.testBit_zero]; simp [h0]
+        | succ j => rw [Nat.testBit_add_one, ← hs]; exact b₂ j (by lia)
+    · rename_i h
+      have h0 : x.toNat % 2 = 1 := by
+        have : (x &&& 1).toNat ≠ 0 := fun e => h (UInt64.toNat_inj.1 (by rw [e]; rfl))
+        lia
+      refine ⟨0, rfl, ?_, fun j hj => absurd hj (by lia), by lia⟩
+      rw [Nat.testBit_zero]; simp [h0]
+
+public theorem ctz_spec {x : UInt64} (hx : x ≠ 0) :
     x.toNat.testBit (ctz x) = true ∧ (∀ j < ctz x, x.toNat.testBit j = false) ∧ ctz x < 64 := by
   have hx' : x.toNat ≠ 0 := fun h => hx (UInt64.toNat_inj.1 (by rw [h]; rfl))
-  have e : (x ^^^ (x - 1)).toNat = x.toNat ^^^ (x.toNat - 1) := by
-    rw [UInt64.toNat_xor, UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; simp; lia)]
-    rfl
-  have ec : ctz x = (x.toNat ^^^ (x.toNat - 1)).log2 := by
-    rw [ctz, ← e]; rfl
-  have b := x.toNat_lt
-  rw [ec]
-  refine ⟨(GNat.testBit_log2_xor_sub_one hx').1, (GNat.testBit_log2_xor_sub_one hx').2, ?_⟩
-  rw [← e]
-  have := (x ^^^ (x - 1)).toNat_lt
-  rcases Nat.eq_zero_or_pos (x ^^^ (x - 1)).toNat with h | h
-  · rw [h]; decide
-  · exact (Nat.log2_lt (by lia)).2 this
+  obtain ⟨c, e, b₁, b₂, cf⟩ := ctzGo_spec 64 x 0 hx' x.toNat_lt
+  rw [ctz, e, Nat.zero_add]
+  exact ⟨b₁, b₂, cf⟩
+
+/-- `x % y`, by a comparison or a subtraction when the quotient is `0` or `1`. -/
+@[inline, expose] public def modFast (x y : UInt64) : UInt64 :=
+  if x < y then x else if x - y < y then x - y else x % y
+
+public theorem modFast_eq (x y : UInt64) : modFast x y = x % y := by
+  unfold modFast
+  split
+  · rename_i h
+    rw [UInt64.lt_iff_toNat_lt] at h
+    exact UInt64.toNat_inj.1 (by rw [UInt64.toNat_mod, Nat.mod_eq_of_lt h])
+  · rename_i h
+    split
+    · rename_i h'
+      rw [UInt64.lt_iff_toNat_lt] at h h'
+      rw [UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; lia)] at h'
+      apply UInt64.toNat_inj.1
+      rw [UInt64.toNat_mod, UInt64.toNat_sub_of_le _ _ (by rw [UInt64.le_iff_toNat_le]; lia),
+        Nat.mod_eq_sub_mod (by lia), Nat.mod_eq_of_lt h']
+    · rfl
 
 /-- The trailing zeros of `r`, from its low `w` bits, when they are not all zero. -/
 theorem twoAdic_of_low {r w : Nat} {x : UInt64} (hx : x ≠ 0) (hw : ctz x < w)
@@ -335,7 +382,7 @@ public def loop (xlo xa xd ux ylo ya yd uy : UInt64) (w : Nat) (par neg : Bool) 
     let rl := ux - q * uy
     let t := ctz rl
     if q * yhi < xlo ∧ xlo + xa + xd < (q + 1) * ylo ∧ rl ≠ 0 ∧ t + 3 ≤ w ∧
-        yhi >>> (63 - t).toUInt64 = 0 then
+        yhi >>> (62 - t).toUInt64 = 0 then
       let neg := (neg ^^ (uy % 4 == 3 && ux % 4 == 3)) ^^
         (t % 2 == 1 && (uy % 8 == 3 || uy % 8 == 5))
       loop (ylo <<< t.toUInt64) (ya <<< t.toUInt64) (yd <<< t.toUInt64) uy (xlo - q * yhi)
@@ -349,7 +396,7 @@ public def loop (xlo xa xd ux ylo ya yd uy : UInt64) (w : Nat) (par neg : Bool) 
       Row cy (64 - w) ya.toNat yd.toNat N B nh bh ylo.toNat
     else Row cx (64 - w) xa.toNat xd.toNat N B nh bh xlo.toNat ∧
       Row cy (64 - w) yd.toNat ya.toNat B N bh nh ylo.toNat) ∧
-  xlo.toNat + xa.toNat + xd.toNat < 2 ^ 63 ∧ ylo.toNat + ya.toNat + yd.toNat < 2 ^ 63 ∧
+  xlo.toNat + xa.toNat + xd.toNat < 2 ^ 62 ∧ ylo.toNat + ya.toNat + yd.toNat < 2 ^ 62 ∧
   0 < ylo.toNat ∧ 3 ≤ w ∧ w ≤ 64 ∧ cx % 2 ^ w = ux.toNat % 2 ^ w ∧
   cy % 2 ^ w = uy.toNat % 2 ^ w ∧ cx % 2 = 1 ∧ cy % 2 = 1 ∧ 0 < cy ∧ cy < cx ∧ cy ≤ B ∧
   (0 < k → cx ≤ B) ∧ Prime.jacobi B N = Prime.sgn neg * Prime.jacobi cy cx
@@ -374,7 +421,7 @@ theorem inv_step {N B nh bh s : Nat} (hN : N / 2 ^ s = nh) (hB : B / 2 ^ s = bh)
     (hc : q = (if xlo < ylo + ya + yd + (ylo + ya + yd) then 1 else xlo / (ylo + ya + yd)))
     (c₁ : q * (ylo + ya + yd) < xlo) (c₂ : xlo + xa + xd < (q + 1) * ylo)
     (c₃ : ux - q * uy ≠ 0) (c₄ : ctz (ux - q * uy) + 3 ≤ w)
-    (c₅ : (ylo + ya + yd) >>> (63 - ctz (ux - q * uy)).toUInt64 = 0) :
+    (c₅ : (ylo + ya + yd) >>> (62 - ctz (ux - q * uy)).toUInt64 = 0) :
     Inv N B nh bh (ylo <<< (ctz (ux - q * uy)).toUInt64) (ya <<< (ctz (ux - q * uy)).toUInt64)
       (yd <<< (ctz (ux - q * uy)).toUInt64) uy (xlo - q * (ylo + ya + yd)) (xa + q * ya)
       (xd + q * yd) ((ux - q * uy) >>> (ctz (ux - q * uy)).toUInt64) (w - ctz (ux - q * uy))
@@ -402,7 +449,7 @@ theorem inv_step {N B nh bh s : Nat} (hN : N / 2 ^ s = nh) (hB : B / 2 ^ s = bh)
   have hmq : (q * yhi).toNat = q.toNat * yhi.toNat := by
     rw [UInt64.toNat_mul, Nat.mod_eq_of_lt hq1]
   rw [UInt64.lt_iff_toNat_lt, hmq] at c₁
-  have hqx : q.toNat < 2 ^ 63 := by
+  have hqx : q.toNat < 2 ^ 62 := by
     rcases Nat.eq_zero_or_pos q.toNat with h | h
     · lia
     · have : q.toNat ≤ q.toNat * yhi.toNat := Nat.le_mul_of_pos_right _ (by lia)
@@ -414,27 +461,27 @@ theorem inv_step {N B nh bh s : Nat} (hN : N / 2 ^ s = nh) (hB : B / 2 ^ s = bh)
     rw [UInt64.toNat_mul, hq1', Nat.mod_eq_of_lt (by rw [Nat.add_mul]; have := xlo.toNat_lt; lia)]
   rw [UInt64.lt_iff_toNat_lt, hm2, hxhi] at c₂
   -- the shift bound
-  have hsh : yhi.toNat < 2 ^ (63 - t) := by
+  have hsh : yhi.toNat < 2 ^ (62 - t) := by
     have := congrArg UInt64.toNat c₅
     rw [UInt64.toNat_shiftRight, Nat.shiftRight_eq_div_pow] at this
-    have e : (63 - t).toUInt64.toNat % 64 = 63 - t := by
+    have e : (62 - t).toUInt64.toNat % 64 = 62 - t := by
       simp only [Nat.toUInt64_eq, UInt64.toNat_ofNat']
-      rw [Nat.mod_eq_of_lt (by lia : 63 - t < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]
+      rw [Nat.mod_eq_of_lt (by lia : 62 - t < 2 ^ 64), Nat.mod_eq_of_lt (by lia)]
     rw [e] at this
     simp only [UInt64.toNat_zero] at this
     exact (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos _)).1 this
-  have p63 : 2 ^ (63 - t) * 2 ^ t = 2 ^ 63 := by rw [← Nat.pow_add]; congr 1; lia
+  have p62 : 2 ^ (62 - t) * 2 ^ t = 2 ^ 62 := by rw [← Nat.pow_add]; congr 1; lia
   have sh : ∀ x : UInt64, x.toNat ≤ yhi.toNat → (x <<< t.toUInt64).toNat = x.toNat * 2 ^ t := by
     intro x hx
     apply toNat_shl t64
-    have : x.toNat * 2 ^ t < 2 ^ (63 - t) * 2 ^ t :=
+    have : x.toNat * 2 ^ t < 2 ^ (62 - t) * 2 ^ t :=
       Nat.mul_lt_mul_of_pos_right (by lia) (Nat.two_pow_pos _)
     lia
   have sYl := sh ylo (by lia)
   have sYa := sh ya (by lia)
   have sYd := sh yd (by lia)
-  have bnd : yhi.toNat * 2 ^ t < 2 ^ 63 := by
-    have : yhi.toNat * 2 ^ t < 2 ^ (63 - t) * 2 ^ t :=
+  have bnd : yhi.toNat * 2 ^ t < 2 ^ 62 := by
+    have : yhi.toNat * 2 ^ t < 2 ^ (62 - t) * 2 ^ t :=
       Nat.mul_lt_mul_of_pos_right hsh (Nat.two_pow_pos _)
     lia
   have qa : q.toNat * ya.toNat ≤ q.toNat * yhi.toNat := Nat.mul_le_mul_left _ (by lia)
@@ -555,7 +602,7 @@ symbol is that of `(B, N)` with the sign `neg`.
 -/
 public theorem batch_spec {N B s : Nat} {nh bh nl bl : UInt64}
     (hN : N / 2 ^ s = nh.toNat) (hB : B / 2 ^ s = bh.toNat) (hnl : N % 2 ^ 64 = nl.toNat)
-    (hbl : B % 2 ^ 64 = bl.toNat) (hnh : nh.toNat < 2 ^ 62) (hbh : 0 < bh.toNat)
+    (hbl : B % 2 ^ 64 = bl.toNat) (hnh : nh.toNat < 2 ^ 61) (hbh : 0 < bh.toNat)
     (oN : N % 2 = 1) (oB : B % 2 = 1) (hBN : B < N) (hk : (batch nh bh nl bl).k ≠ 0) :
     ∃ cx cy,
       (if (batch nh bh nl bl).par then
@@ -569,8 +616,8 @@ public theorem batch_spec {N B s : Nat} {nh bh nl bl : UInt64}
           cy * 2 ^ (64 - (batch nh bh nl bl).w) + (batch nh bh nl bl).ya.toNat * N =
             (batch nh bh nl bl).yd.toNat * B) ∧
       (batch nh bh nl bl).w ≤ 64 ∧ 3 ≤ (batch nh bh nl bl).w ∧
-      (batch nh bh nl bl).xa.toNat < 2 ^ 63 ∧ (batch nh bh nl bl).xd.toNat < 2 ^ 63 ∧
-      (batch nh bh nl bl).ya.toNat < 2 ^ 63 ∧ (batch nh bh nl bl).yd.toNat < 2 ^ 63 ∧
+      (batch nh bh nl bl).xa.toNat < 2 ^ 62 ∧ (batch nh bh nl bl).xd.toNat < 2 ^ 62 ∧
+      (batch nh bh nl bl).ya.toNat < 2 ^ 62 ∧ (batch nh bh nl bl).yd.toNat < 2 ^ 62 ∧
       cx % 2 = 1 ∧ cy % 2 = 1 ∧ 0 < cy ∧ cy < cx ∧ cx ≤ B ∧
       Prime.jacobi B N = Prime.sgn (batch nh bh nl bl).neg * Prime.jacobi cy cx := by
   have hI : Inv N B nh.toNat bh.toNat nh 1 0 nl bh 0 1 bl 64 false false 0 N B := by
