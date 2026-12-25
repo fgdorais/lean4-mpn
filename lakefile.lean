@@ -36,7 +36,7 @@ changing the options, build once with `-R` to reconfigure.
   On 64-bit limbs: `mulKaratsuba`, `mulToom3`, `mulToom32`, `mulToom42`, `mulToom43`, `mulToom4`,
   `mulToom6`, `mulToom8`, `mulFFT`, `mulFFTUnbal`, `mulFFTMin`, `mulUnbalanced`, `mulChunkMax`,
   `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `mulNTT`, `sqrNTT`,
-  `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`,
+  `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`, `divQTop`,
   `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
 * `gmp`: the GMP library that the bench executables link for their `mpn` column, a path such as
   `/usr/lib/x86_64-linux-gnu/libgmp.a` or `/opt/homebrew/lib/libgmp.a`; without it they link
@@ -129,6 +129,7 @@ def thresholdOptions64 : Array LeanOption :=
     opt `div1Unnorm (get_config? w64_div1Unnorm) ++
     opt `div32Recip (get_config? w64_div32Recip) ++
     opt `div2Rows (get_config? w64_div2Rows) ++
+    opt `divQTop (get_config? w64_divQTop) ++
     opt `sqrtZimmermann (get_config? w64_sqrtZimmermann) ++
     opt `sqrtBase (get_config? w64_sqrtBase) ++
     opt `sqrtRemRenorm (get_config? w64_sqrtRemRenorm) ++

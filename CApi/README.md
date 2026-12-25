@@ -114,9 +114,12 @@ number from its low bits up, two to a limb.
 - `mpz_rrandomb` gives a number of exactly `n` bits with alternating runs of ones and zeros, from
   a run of ones at the top, each up to `2^⌊log₂ n⌋` bits long.
 - `mpz_urandomm` with a zero bound gives 0, where GMP traps.
-- Drawing takes about 13 ns a 32-bit word on the cloud machine, about 10× GMP's time:
-  `mpz_urandomb` of 1024 bits takes 0.5 µs to GMP's 0.05, and of 10⁶ bits 0.43 ms to GMP's
-  0.05.
+- The Mersenne Twister is kept as the reference implementation keeps it, a block of 624 words
+  twisted all at once and read off by limbs. On the cloud machine `mpz_urandomb` of 10⁶ bits
+  takes as long as GMP's (45 µs), of 4096 bits 1.4× GMP's time (0.26 µs to 0.18) and of 1024
+  bits 2.5× (0.12 µs to 0.05); below that the fixed cost of a call dominates (64 bits: 66 ns to
+  6). `mpz_urandomm` takes 1.2–1.6× GMP's time from 4096 bits up, and `mpz_rrandomb` 1.6–3.5×
+  at every size.
 
 An `mpq_t` is a numerator and a denominator, each an `mpz_t`, as in GMP, so `mpq_numref` and
 `mpq_denref` work as there; it also keeps the `MPN.Rat` they make, so operations on reduced
@@ -202,7 +205,8 @@ its textbook algorithm (that this algorithm gives the product of Legendre symbol
 quadratic reciprocity, is not proved). The factorials, multifactorials, primorials, binomial
 coefficients, and Fibonacci and Lucas numbers are proved equal to their definitions on `Nat` in
 `MPN.Comb` (by their recurrences, and the primorial as the product of the primes found by trial
-division). The rest is glue, tested against GMP but not proved: the
+division; the binomial coefficients computed from their prime factors are proved equal by
+Legendre's formula). The rest is glue, tested against GMP but not proved: the
 shim's C (strings in other bases, `get_d`/`set_d`, import/export, the `_ui` forms, the bit functions
 built on the logic, such as `popcount`, `hamdist` and `setbit`, `mpq`'s strings and the bookkeeping
 of its `MPN.Rat`, `gmp_printf` and the stream functions, `get_d_2exp`, `cmp_d`,
@@ -253,9 +257,11 @@ allocation per result and the shim's calls.
 
 The combinatorial functions are product trees, against GMP's prime-factor methods: `mpz_fac_ui`
 takes 3.5 to 7 times GMP's time (33 µs against 4.4 µs for `1000!`, 22 ms against 6.3 ms for
-`100000!`, 0.42 s against 0.11 s for `1000000!`), `mpz_primorial_ui` 3 to 11 times, and
-`mpz_bin_uiui`, a product divided by `k!`, 3.5 times at `n = 10⁹`, `k = 100` but 45 to 55 times for
-`k = n / 2`, where GMP multiplies only the prime factors of the result. `mpz_fib_ui` and
+`100000!`, 0.42 s against 0.11 s for `1000000!`), `mpz_primorial_ui` 2 to 5 times from `n = 10⁴`
+to `10⁶` (23 ms against 11 ms at `10⁶`), and `mpz_bin_uiui` 2.5 to 5 times for `k = n / 3` and
+`k = n / 2` from `n = 10⁴` to `10⁶` (17 ms against 6.8 ms for `k = n / 2` at `10⁶`), where both
+multiply the prime powers of the result, and 3.5 times at `n = 10⁹`, `k = 100`, where it is a
+product divided by `k!`. `mpz_fib_ui` and
 `mpz_lucnum_ui` take 3 to 8 times GMP's time (0.34 ms against 0.07 ms for `F₁₀₀₀₀₀`, 68 ms against
 25 ms for `F₁₀₀₀₀₀₀₀`), and `mpz_remove`, which removes the squares `f²`, `f⁴`, … of the factor first,
 15 to 30 times.
