@@ -177,7 +177,8 @@ primes in `n` allow, found mod `2ᵐ` (2-adic roots, unique for odd `p` and odd 
 `MPN.Comb` has the combinatorial functions of GMP: `GNat.factorial`, `mfac` (multifactorials),
 `primorial`, `choose` (and `GInt.choose`, for negative tops too), `fib`, `fibPair` and `lucas`,
 proved equal to their plain definitions on `Nat` in `MPN.Comb`, by product trees (the primorial's
-primes from a sieve of Eratosthenes) and by doubling the index; and `GInt.remove`, GMP's
+primes from a sieve of Eratosthenes on odd numbers, and large binomial coefficients as the product
+of their prime powers, by Legendre's formula, proved) and by doubling the index; and `GInt.remove`, GMP's
 `mpz_remove`, which divides a factor out as often as it can, proved.
 
 ## From C

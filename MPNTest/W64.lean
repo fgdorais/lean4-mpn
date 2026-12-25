@@ -611,6 +611,17 @@ def isPerfectPowerRef (n : Nat) : Bool :=
   2305567963945518424753102147331756070
 #guard (MPN.GNat.choose 1000 500 : MPN.W64.Nat).toNat * MPN.Comb.factorial 500 *
   MPN.Comb.factorial 500 == MPN.Comb.factorial 1000
+-- The prime-power product against `n (n - 1) ⋯ (n - k + 1) / k!`, and `choose` on both sides of
+-- the switch between them; the primorial from the sieve on odd numbers against trial division.
+#guard (List.range 130).all fun n => (List.range (n + 1)).all fun k =>
+  (MPN.GNat.chooseKummer n k : MPN.W64.Nat).toNat ==
+    MPN.Comb.apProd (n - k + 1) 1 k / MPN.Comb.factorial k
+#guard [(3000, 1000), (3000, 64), (3000, 2936), (200, 100), (200, 31), (200, 32), (10007, 5000),
+    (65536, 2048), (65536, 32768), (100000, 7)].all
+  fun (n, k) => (MPN.GNat.choose n k : MPN.W64.Nat).toNat ==
+    MPN.Comb.apProd (n - k + 1) 1 k / MPN.Comb.factorial k
+#guard (List.range 600).all fun n =>
+  (MPN.GNat.primorial n : MPN.W64.Nat).toNat == MPN.Comb.primorial n
 #guard (MPN.GInt.choose (MPN.W64.Int.ofInt (-5)) 3).toInt == -35
 #guard [(3 ^ 1000 * 10, 3), (-48, -2), (0, 3), (12, 1), (2 ^ 300 * 7, 2), (5 ^ 77 * 3, 5 ^ 7)].all
   fun (x, f) =>
