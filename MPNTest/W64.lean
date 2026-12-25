@@ -214,6 +214,27 @@ def checkNumDiv (m n : Nat) : Bool :=
   (2000, 1000), (700, 512), (4000, 1100)].all fun (m, n) => checkNumDiv m n
 
 /--
+Checks `Num.divT`, `Num.modT` and `Num.divModT`, which take a short quotient from the top limbs
+(`Div.divQT`, `Div.divRemT`) when the divisor is long beside it, on `n`-limb divisors (normalized or
+not) and quotients near `q` of `k` limbs, against `Nat`: multiples of the divisor give or take one,
+where the top limbs cannot decide and the whole operands are divided, a large remainder, and a
+random dividend of `n + k - 1` limbs.
+-/
+def checkDivTop (n k : Nat) : Bool :=
+  [randomLimbs n 43, randomLimbs n 44 / 2 ^ 13].all fun y =>
+    [1, 2, randomLimbs k 45].all fun q =>
+      [q * y - 1, q * y, q * y + 1, q * y + y - 1, randomLimbs (n + k - 1) 46].all fun x =>
+        let m := Nat.log2 x / 64 + 1
+        let (q', r') := MPN.W64.Num.divModT (limbs m x) (limbs n y)
+        q'.toNat == x / y && r'.toNat == x % y &&
+          (MPN.W64.Num.divT (limbs m x) (limbs n y)).toNat == x / y &&
+          (MPN.W64.Num.modT (limbs m x) (limbs n y)).toNat == x % y
+
+-- Around `divQTop` and past `divDC`, for quotients of one to three limbs and a longer one.
+#guard [(40, 1), (48, 1), (50, 1), (64, 2), (100, 3), (300, 1), (300, 3), (300, 40),
+  (1000, 2)].all fun (n, k) => checkDivTop n k
+
+/--
 Checks `ops64B.divMu`, `ops64B.divMuW`, `ops64B.divQMuW`, `ops64B.divMuT` and `ops64B.divQMuT`,
 Barrett's division with Newton's reciprocal, the others with wrapped remainders and the last two
 with the reciprocal of the top limbs, which `Num.divMod` and `Num.div` use from `divMu` and
