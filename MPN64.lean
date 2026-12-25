@@ -31,6 +31,7 @@ public import MPN64.Nat
 public import MPN64.Int
 public import MPN64.Root
 public import MPN64.Rat
+public import MPN64.Jacobi
 
 /-!
 # MPN64
