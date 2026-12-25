@@ -31,12 +31,11 @@ from about 12288 limbs. The items over the target come first.
 
 Below 256 limbs, under the target's 4× of `Nat` but far from `mpn`:
 
-- [ ] **The square root** below about 256 limbs is Zimmermann's recursion with Newton's iteration at
-  its base (`MPN.Generic.Sqrt`), on words for three or four limbs (`MPN.SqrtSmall`). The square root
-  in place that was here from 2026-12-14 (`SqrtW`) followed GMP's LGPL `mpn_dc_sqrtrem` closely and
-  was removed on 2026-12-24; on the cloud machine the square root is now 2–3× slower than it was
-  from 6 to 64 limbs, 1.4× at 256 and even from 1024. An in-place version written from
-  Zimmermann's paper alone, by someone who has not read GMP's code, would win it back.
+- [ ] **The square root** below 1024 limbs is Zimmermann's recursion in place (`MPN.SqrtIn`,
+  written from Zimmermann's paper, 2026-12-25), on words for three or four limbs (`MPN.SqrtSmall`):
+  on the cloud machine 5–6× `mpn_sqrtrem` from 6 to 16 limbs, 3× at 64, 1.8× at 256. What is
+  left at small sizes is mostly fixed cost: the allocation of the three arrays, the copies of the
+  half-remainder into the scratch array, and the tuples of each level.
 - [ ] **Decimal strings** below 256 limbs are 2.2–3.9× `mpn_set_str` to read on an Apple M2
   (2026-12-06, 3.9× at 16 limbs) and 2.5–4.1× `mpn_get_str` to write (`81dfc27`). `bofstr`, through
   `GNat.ofString?`, is still 6.2× at 16 limbs and 4.3× at 64.

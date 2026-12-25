@@ -86,21 +86,21 @@ def sampleNat (n seed : Nat) : MPN.W64.Nat :=
   MPN.W64.Nat.ofLimbs (Limbs64.norm (sample (A := UInt64Array) n seed)) (Limbs64.isTrim_norm _)
 
 /--
-Tunes `sqrtBase`: the largest root, in limbs, that Zimmermann's recursion finishes by Newton's
-iteration, from where one level of the recursion on roots of `n` limbs, with Newton's iteration
-below, beats Newton's iteration on the whole root.
+Tunes `sqrtBase`: the largest root, in limbs, that Zimmermann's recursion finishes in place
+(`SqrtIn.sqrtRemIn`), from where one level of the recursion on numbers on roots of `n` limbs, in
+place below, beats the recursion in place on the whole root.
 -/
 def tuneSqrtBase (log : Bool) : IO Nat := medianOf 3 do
   match ← crossoverOn (fun x (_ : MPN.W64.Nat) => MPN.W64.Nat.sqrtWith 1 never x)
       (fun n x _ => MPN.W64.Nat.sqrtWith 1 (n - 1) x) (fun r => checkArr r.limbs)
       (fun n => (sampleNat (2 * n) 1, sampleNat (2 * n) 1))
-      [2, 3, 4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 128] 3 log with
+      [64, 128, 192, 256, 384, 512, 768, 1024, 1280, 1536, 2048, 3072] 3 log with
   | some n =>
     if log then IO.println s!"  found {n}"
     return n - 1
   | none =>
-    IO.eprintln "warning: one level of Zimmermann's recursion never won up to 128 limbs; using 128"
-    return 128
+    IO.eprintln "warning: one level of Zimmermann's recursion never won up to 3072 limbs; using 3072"
+    return 3072
 
 /--
 Tunes `sqrtZimmermann`: the size of the root, in limbs, from which Zimmermann's recursion, down to
@@ -203,7 +203,7 @@ public def main (args : List String) : IO UInt32 := do
   let div1Unnorm ← tuneDiv1Unnorm log
   IO.println "div32Recip: schoolbook steps with a reciprocal against the hardware divider"
   let div32Recip ← tuneDiv32Recip log
-  IO.println "sqrtBase: one level of Zimmermann's recursion against Newton's iteration"
+  IO.println "sqrtBase: one level of Zimmermann's recursion against the recursion in place"
   let sqrtBase ← tuneSqrtBase log
   IO.println "sqrtZimmermann: Zimmermann's recursion against Newton's iteration"
   let sqrtZimmermann ← tuneSqrtZimmermann sqrtBase log

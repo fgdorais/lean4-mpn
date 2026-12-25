@@ -241,6 +241,7 @@ by this promise:
 | `MPN.Root` | `k`-th roots on `GNat` and `GInt` by Newton's iteration at growing precision, and perfect powers, with their proofs |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
 | `MPN.SqrtSmall` | the square root with its remainder of one to four limbs on words only, over `WordArray`, with its proof |
+| `MPN.SqrtIn` | Zimmermann's Karatsuba square root with its remainder in place, over `WordArray` and `ToomOps`: three arrays, the schoolbook division in place, with its proof |
 | `MPN.Generic.HGCD` | half-gcd over `NatOps` (Schönhage, Möller), with the instance's base case |
 | `MPN.Generic.Radix` | decimal strings by divide and conquer over `NatOps` |
 | `MPN.Trim` | trimming (`trimTo k`, `isTrimmedTo k`), the limbs of a `Nat` by halves (`ofNatW`, `ofNatLen`), and comparison of windows and arrays (`ltWin`, `ltA`) on any `WordArray`, with `valAt` as their specification |
