@@ -950,4 +950,344 @@ public theorem sqrtRemRec_spec (cfg : Config) (t t₂ : USize) (n : Nat) :
         lia
       · rw [(x₃ e).2, (z₁ e).1, (z₁ e).2]
 
+/-! ## Proofs: the top level -/
+
+omit F T in
+public theorem topSize_spec (x : A) (m : Nat) :
+    topSize A x m ≤ m ∧ valAt x 0 (topSize A x m) = valAt x 0 m ∧
+      (0 < topSize A x m → LA.val (LA.get x (topSize A x m - 1)) ≠ 0) := by
+  induction m with
+  | zero => simp [topSize]
+  | succ m ih =>
+    rw [topSize]
+    split
+    · rename_i hz
+      rw [R.isZero_iff] at hz
+      refine ⟨by lia, ?_, ih.2.2⟩
+      rw [ih.2.1, valAt_add x 0 m 1, valAt_one, Nat.zero_add, hz]; simp
+    · rename_i hz
+      rw [R.isZero_iff] at hz
+      exact ⟨Nat.le_refl _, rfl, fun _ => hz⟩
+
+omit F T in
+/-- The zero array. -/
+public theorem valAt_zeros (n lo k : Nat) : valAt (R.zeros n) lo k = 0 :=
+  valAt_eq_zero k fun i _ _ => R.val_get_zeros n i
+
+omit F in
+/-- `X βᵏ 2ᵉ` in `2 n + 1` limbs from zeros, for `k + m ≤ 2 n` and `e < w`. -/
+public theorem place_spec (x : A) (m n k e : Nat) (hm : m ≤ LA.size x) (hkm : k + m ≤ 2 * n)
+    (he : e < LA.w) :
+    LA.size (if e = 0 then R.copyIn (R.zeros (2 * n + 1)) k x 0 m
+      else T.shr (R.copyIn (R.zeros (2 * n + 1)) (k + 1) x 0 m) k (m + 1) (LA.w - e)) = 2 * n + 1 ∧
+    valAt (if e = 0 then R.copyIn (R.zeros (2 * n + 1)) k x 0 m
+      else T.shr (R.copyIn (R.zeros (2 * n + 1)) (k + 1) x 0 m) k (m + 1) (LA.w - e)) 0
+        (2 * n + 1) = valAt x 0 m * 2 ^ (LA.w * k + e) := by
+  have hz := R.size_zeros (2 * n + 1)
+  split
+  · rename_i he0
+    obtain ⟨c₁, c₂⟩ := copyIn_spec (R.zeros (2 * n + 1)) k x 0 m (by lia) (by lia)
+    refine ⟨by rw [c₁.1, hz], ?_⟩
+    generalize R.copyIn (R.zeros (2 * n + 1)) k x 0 m = C at c₁ c₂ ⊢
+    rw [show 2 * n + 1 = k + (m + (2 * n + 1 - k - m)) by lia, valAt_add, valAt_add, Nat.zero_add,
+      c₁.valAt_eq (.inl (by lia)), c₂, c₁.valAt_eq (.inr (Nat.le_refl _)), valAt_zeros,
+      valAt_zeros, he0, Nat.add_zero]
+    simp [Nat.mul_comm]
+  · rename_i he0
+    obtain ⟨c₁, c₂⟩ := copyIn_spec (R.zeros (2 * n + 1)) (k + 1) x 0 m (by lia) (by lia)
+    obtain ⟨d₁, d₂⟩ := T.shr_spec (R.copyIn (R.zeros (2 * n + 1)) (k + 1) x 0 m) k (m + 1) (LA.w - e)
+      (by rw [c₁.1, hz]; lia) (by lia) (by lia)
+    refine ⟨by rw [d₁.1, c₁.1, hz], ?_⟩
+    have hW : valAt (R.copyIn (R.zeros (2 * n + 1)) (k + 1) x 0 m) k (m + 1) =
+        2 ^ LA.w * valAt x 0 m := by
+      rw [Nat.add_comm m 1, valAt_add, valAt_one, ← valAt_one, c₁.valAt_eq (.inl (by lia)),
+        valAt_zeros, c₂, Nat.mul_one, Nat.zero_add]
+    generalize T.shr (R.copyIn (R.zeros (2 * n + 1)) (k + 1) x 0 m) k (m + 1) (LA.w - e) = D at d₁ d₂ ⊢
+    generalize R.copyIn (R.zeros (2 * n + 1)) (k + 1) x 0 m = C at c₁ c₂ d₁ d₂ hW ⊢
+    rw [show 2 * n + 1 = k + ((m + 1) + (2 * n - k - m)) by lia, valAt_add, valAt_add, Nat.zero_add,
+      d₁.valAt_eq (.inl (by lia)), c₁.valAt_eq (.inl (by lia)), valAt_zeros,
+      d₁.valAt_eq (.inr (Nat.le_refl _)), c₁.valAt_eq (.inr (by lia)), valAt_zeros, d₂, hW,
+      show 2 ^ LA.w = 2 ^ e * 2 ^ (LA.w - e) by rw [← Nat.pow_add]; congr 1; lia,
+      show 2 ^ e * 2 ^ (LA.w - e) * valAt x 0 m = (2 ^ e * valAt x 0 m) * 2 ^ (LA.w - e) by grind,
+      Nat.mul_div_cancel _ (Nat.two_pow_pos _), Nat.pow_add]
+    simp only [Nat.zero_add, Nat.mul_zero, Nat.add_zero]
+    grind
+
+omit LA in
+/-- The normalization: `N = X 4ᶜ` of `2 n` limbs with `β^(2n) ≤ 4 N`. -/
+public theorem norm_bounds (w m X g : Nat) (hw : 2 ≤ w) (hm : 1 ≤ m) (hg : g ≠ 0) (hgw : g < 2 ^ w)
+    (hX₁ : g * 2 ^ (w * (m - 1)) ≤ X) (hX₂ : X < (g + 1) * 2 ^ (w * (m - 1))) :
+    X * 2 ^ (2 * ((w * (2 * ((m + 1) / 2) - m) + (w - 1 - g.log2)) / 2)) <
+        2 ^ (w * (2 * ((m + 1) / 2))) ∧
+      2 ^ (w * (2 * ((m + 1) / 2))) ≤
+        4 * (X * 2 ^ (2 * ((w * (2 * ((m + 1) / 2) - m) + (w - 1 - g.log2)) / 2))) ∧
+      2 * ((w * (2 * ((m + 1) / 2) - m) + (w - 1 - g.log2)) / 2) < 2 * w ∧
+      2 * ((w * (2 * ((m + 1) / 2) - m) + (w - 1 - g.log2)) / 2) / w + m ≤ 2 * ((m + 1) / 2) := by
+  generalize hn : (m + 1) / 2 = n
+  generalize hL : g.log2 = L
+  have hL₁ : 2 ^ L ≤ g := by rw [← hL]; exact Nat.log2_self_le hg
+  have hL₂ : g < 2 ^ (L + 1) := by rw [← hL]; exact Nat.lt_log2_self
+  have hLw : L < w := by
+    rcases Nat.lt_or_ge L w with h | h
+    · exact h
+    · have := Nat.pow_le_pow_right (show 0 < 2 by decide) h; lia
+  have hd : 2 * n - m = 0 ∨ 2 * n - m = 1 := by lia
+  generalize hz : w * (2 * n - m) + (w - 1 - L) = z
+  have hz₂ : z < 2 * w := by rcases hd with e | e <;> rw [e] at hz <;> simp at hz <;> lia
+  have e₁ : w * (2 * n) = w * (m - 1) + w * (2 * n - m) + w := by
+    rw [← Nat.mul_add, ← Nat.mul_succ]; congr 1; lia
+  have hc₁ : 2 * (z / 2) ≤ z := Nat.mul_div_le z 2
+  have hc₂ : z ≤ 2 * (z / 2) + 1 := by lia
+  generalize z / 2 = c at hc₁ hc₂ ⊢
+  have hP := Nat.two_pow_pos (w * (m - 1))
+  refine ⟨?_, ?_, by lia, ?_⟩
+  · -- `X 2^(2c) < 2^(w (m - 1) + L + 1 + 2 c) ≤ 2^(2 n w)`.
+    have h₁ : X < 2 ^ (w * (m - 1) + L + 1) := by
+      rw [Nat.pow_add, Nat.pow_add, Nat.mul_assoc, ← Nat.pow_succ, Nat.mul_comm]
+      have := Nat.mul_le_mul_right (2 ^ (w * (m - 1))) (show g + 1 ≤ 2 ^ (L + 1) from hL₂)
+      lia
+    calc X * 2 ^ (2 * c) < 2 ^ (w * (m - 1) + L + 1) * 2 ^ (2 * c) :=
+          Nat.mul_lt_mul_of_pos_right h₁ (Nat.two_pow_pos _)
+      _ = 2 ^ (w * (m - 1) + L + 1 + 2 * c) := by rw [← Nat.pow_add]
+      _ ≤ 2 ^ (w * (2 * n)) := Nat.pow_le_pow_right (by decide) (by rw [e₁]; lia)
+  · have h₁ : 2 ^ (w * (m - 1) + L) ≤ X := by
+      rw [Nat.pow_add, Nat.mul_comm]
+      exact Nat.le_trans (Nat.mul_le_mul_right _ hL₁) hX₁
+    calc 2 ^ (w * (2 * n)) ≤ 2 ^ (w * (m - 1) + L + 2 * c + 2) :=
+          Nat.pow_le_pow_right (by decide) (by rw [e₁]; lia)
+      _ = 4 * (2 ^ (w * (m - 1) + L) * 2 ^ (2 * c)) := by
+          rw [Nat.pow_add, Nat.pow_add]; grind
+      _ ≤ 4 * (X * 2 ^ (2 * c)) := Nat.mul_le_mul_left 4 (Nat.mul_le_mul_right _ h₁)
+  · rcases hd with e | e
+    · rw [e, Nat.mul_zero, Nat.zero_add] at hz
+      rw [Nat.div_eq_of_lt (by lia)]; lia
+    · have : 2 * c / w ≤ 1 := by
+        rw [Nat.div_le_iff_le_mul_add_pred (by lia)]; lia
+      lia
+
+omit LA in
+/-- Back from `N = X 4ᶜ`: with `S = s 2ᶜ + s₀` the root of `N` and `R` its remainder,
+`(R + s₀ S + s₀ (S - s₀)) / 4ᶜ = X - s²`. -/
+public theorem rem_back (X c S R : Nat) (hS : S * S ≤ X * 2 ^ (2 * c))
+    (hR : R = X * 2 ^ (2 * c) - S * S) :
+    (R + S % 2 ^ c * S + S % 2 ^ c * (S - S % 2 ^ c)) / 2 ^ (2 * c) =
+      X - S / 2 ^ c * (S / 2 ^ c) := by
+  have hd := Nat.div_add_mod S (2 ^ c)
+  have hP := Nat.two_pow_pos c
+  have hPP : 2 ^ (2 * c) = 2 ^ c * 2 ^ c := by rw [← Nat.pow_add]; congr 1; lia
+  generalize S / 2 ^ c = s at *
+  generalize S % 2 ^ c = s₀ at *
+  generalize 2 ^ c = P at *
+  rw [hPP] at hS hR ⊢
+  subst hd hR
+  have e₁ : (P * s + s₀) * (P * s + s₀) = s * s * (P * P) + (2 * s₀ * s * P + s₀ * s₀) := by grind
+  have e₂ : P * s + s₀ - s₀ = P * s := by lia
+  rw [e₂]
+  have hss : s * s ≤ X := by
+    rw [e₁] at hS
+    have : s * s * (P * P) ≤ X * (P * P) := by lia
+    exact Nat.le_of_mul_le_mul_right this (Nat.mul_pos hP hP)
+  have e₃ : X * (P * P) - (P * s + s₀) * (P * s + s₀) + s₀ * (P * s + s₀) + s₀ * (P * s) =
+      (X - s * s) * (P * P) := by
+    rw [e₁, Nat.sub_mul]
+    have : s * s * (P * P) ≤ X * (P * P) := Nat.mul_le_mul_right _ hss
+    have e₄ : s₀ * (P * s + s₀) + s₀ * (P * s) = 2 * s₀ * s * P + s₀ * s₀ := by grind
+    rw [Nat.add_assoc, e₄]
+    lia
+  rw [e₃, Nat.mul_div_cancel _ (Nat.mul_pos hP hP)]
+
+omit F T in
+/-- The low `c` bits of a limb, by a mask. -/
+private theorem val_mask (x : L) (c : Nat) (hc : c < LA.w) :
+    LA.val (R.land x (R.sub (R.shl R.one (R.ofUSize c.toUSize)) R.one)) = LA.val x % 2 ^ c := by
+  have hwU : LA.w < USize.size := by rw [← R.toNat_wU]; exact USize.toNat_lt_size _
+  have hcw : c < 2 ^ LA.w := Nat.lt_trans hc Nat.lt_two_pow_self
+  have h₁ : LA.val (R.ofUSize c.toUSize) = c := by
+    rw [R.val_ofUSize, Nat.toUSize_eq, USize.toNat_ofNat_of_lt' (by lia), Nat.mod_eq_of_lt hcw]
+  have hcB : 2 ^ c < 2 ^ LA.w := Nat.pow_lt_pow_right (by decide) hc
+  have h₂ : LA.val (R.shl R.one (R.ofUSize c.toUSize)) = 2 ^ c := by
+    rw [R.val_shl, R.val_one, h₁, Nat.mod_eq_of_lt hc, Nat.one_mul, Nat.mod_eq_of_lt hcB]
+  have h₃ : LA.val (R.sub (R.shl R.one (R.ofUSize c.toUSize)) R.one) = 2 ^ c - 1 := by
+    rw [R.val_sub, h₂, R.val_one]
+    have := Nat.two_pow_pos c
+    rw [show 2 ^ c + (2 ^ LA.w - 1) = (2 ^ c - 1) + 2 ^ LA.w * 1 by lia, Nat.add_mul_mod_self_left,
+      Nat.mod_eq_of_lt (by lia)]
+  rw [R.val_land, h₃, Nat.and_two_pow_sub_one_eq_mod]
+
+/-- `sqrtRemIn`: the root and the remainder of the limbs of `x`. -/
+public theorem sqrtRemIn_spec (cfg : Config) (t t₂ : USize) (x : A) :
+    valAt (sqrtRemIn A cfg t t₂ x).1 0 (LA.size (sqrtRemIn A cfg t t₂ x).1) =
+        Nat.sqrt (valAt x 0 (LA.size x)) ∧
+      valAt (sqrtRemIn A cfg t t₂ x).2 0 (LA.size (sqrtRemIn A cfg t t₂ x).2) =
+        valAt x 0 (LA.size x) - Nat.sqrt (valAt x 0 (LA.size x)) * Nat.sqrt (valAt x 0 (LA.size x)) := by
+  have hβ := four_le (R := R)
+  obtain ⟨ts₁, ts₂, ts₃⟩ := topSize_spec x (LA.size x)
+  unfold sqrtRemIn
+  dsimp only
+  rw [← ts₂]
+  generalize topSize A x (LA.size x) = m at ts₁ ts₃ ⊢
+  split
+  · rename_i hm
+    subst hm
+    have h0 : Nat.sqrt 0 = 0 := by
+      have := Nat.sqrt_le 0
+      rcases Nat.eq_zero_or_pos (Nat.sqrt 0) with h | h
+      · exact h
+      · have := Nat.mul_pos h h; lia
+    simp [valAt_zeros, h0]
+  · rename_i hm
+    have hm1 : 1 ≤ m := by lia
+    have hg := ts₃ (by lia)
+    rw [R.log2_eq]
+    -- The bounds of `X` from its top limb.
+    generalize hX : valAt x 0 m = X
+    have hXs : X = valAt x 0 (m - 1) + 2 ^ (LA.w * (m - 1)) * LA.val (LA.get x (m - 1)) := by
+      rw [← hX, show m = (m - 1) + 1 by lia, valAt_add, valAt_one, Nat.zero_add, Nat.add_sub_cancel]
+    have hlow := valAt_lt x 0 (m - 1)
+    obtain ⟨b₁, b₂, b₃, b₄⟩ := norm_bounds LA.w m X (LA.val (LA.get x (m - 1))) R.w_ge hm1 hg
+      (LA.val_lt _) (by rw [hXs]; grind) (by rw [hXs, Nat.add_mul, Nat.one_mul]; grind)
+    generalize (m + 1) / 2 = n at b₁ b₂ b₃ b₄ ⊢
+    generalize (LA.w * (2 * n - m) + (LA.w - 1 - (LA.val (LA.get x (m - 1))).log2)) / 2 = c
+      at b₁ b₂ b₃ b₄ ⊢
+    have hn1 : 1 ≤ n := by
+      rcases Nat.eq_zero_or_pos n with e | e
+      · subst e; simp at b₄; lia
+      · exact e
+    have hc : LA.w * (2 * c / LA.w) + 2 * c % LA.w = 2 * c := Nat.div_add_mod _ _
+    have hk1 : 2 * c / LA.w ≤ 1 := by
+      rw [Nat.div_le_iff_le_mul_add_pred LA.w_pos]; lia
+    obtain ⟨p₁, p₂⟩ := place_spec x m n (2 * c / LA.w) (2 * c % LA.w) ts₁ b₄
+      (Nat.mod_lt _ LA.w_pos)
+    rw [hX, hc] at p₂
+    generalize (if 2 * c % LA.w = 0 then R.copyIn (R.zeros (2 * n + 1)) (2 * c / LA.w) x 0 m
+      else T.shr (R.copyIn (R.zeros (2 * n + 1)) (2 * c / LA.w + 1) x 0 m) (2 * c / LA.w) (m + 1)
+        (LA.w - 2 * c % LA.w)) = a₀ at p₁ p₂ ⊢
+    generalize hN : X * 2 ^ (2 * c) = N at b₁ b₂ p₂
+    have hNv : valAt a₀ 0 (2 * n) = N := by
+      rw [valAt_mod a₀ 0 (Nat.le_succ (2 * n)), p₂, Nat.mod_eq_of_lt b₁]
+    obtain ⟨r₁, r₂, -, r₄, r₅⟩ := sqrtRemRec_spec cfg t t₂ n a₀ 0 (R.zeros n) 0 (R.zeros (n + 1)) hn1
+      (by lia) (by rw [R.size_zeros]; lia) (by rw [R.size_zeros]; lia) (by rw [hNv]; exact b₂)
+    rw [hNv] at r₄ r₅
+    generalize sqrtRemRec A cfg t t₂ a₀ 0 (R.zeros n) 0 (R.zeros (n + 1)) n = p at r₁ r₂ r₄ r₅
+    have hs₁ : LA.size p.2.1 = n := by rw [r₂.1, R.size_zeros]
+    have ha₁ : LA.size p.1 = 2 * n + 1 := by rw [r₁.1, p₁]
+    generalize hS : Nat.sqrt N = S at r₄ r₅
+    have hSN : S * S ≤ N := by rw [← hS]; exact Nat.sqrt_le N
+    have hSn : S < 2 ^ (LA.w * n) := by
+      rw [← hS]; apply sqrt_lt_of
+      rw [← Nat.pow_add, show LA.w * n + LA.w * n = LA.w * (2 * n) by lia]; exact b₁
+    have hRS : N - S * S ≤ 2 * S := by rw [← hS]; exact sqrt_rem_le N
+    have hroot : S / 2 ^ c = Nat.sqrt X := by rw [← hS, ← hN]; exact sqrt_mul_four_pow X c
+    split
+    · rename_i hc0
+      subst hc0
+      rw [Nat.mul_zero, Nat.pow_zero, Nat.mul_one] at hN
+      subst hN
+      obtain ⟨o₁, o₂⟩ := Schoolbook.popTo_spec (n + 1) p.1
+      refine ⟨by rw [hs₁, r₄, ← hS], ?_⟩
+      rw [o₁, ha₁, show min (n + 1) (2 * n + 1) = n + 1 by lia,
+        valAt_congr (b := p.1) (n + 1) (fun i _ hi => o₂ i (by lia)), r₅, hS]
+    · rename_i hc0
+      have hcw : c < LA.w := by lia
+      have hcB : 2 ^ c ≤ 2 ^ LA.w := Nat.pow_le_pow_right (by decide) (by lia)
+      -- `s₀ = S mod 2ᶜ`.
+      have hg₀ : S % 2 ^ c = LA.val (LA.get p.2.1 0) % 2 ^ c := by
+        rw [← r₄, show n = (n - 1) + 1 by lia, valAt_succ,
+          show 2 ^ LA.w = 2 ^ c * 2 ^ (LA.w - c) by rw [← Nat.pow_add]; congr 1; lia, Nat.mul_assoc,
+          Nat.add_mul_mod_self_left]
+      rw [val_mask _ _ hcw, ← hg₀]
+      generalize hs₀ : S % 2 ^ c = s₀
+      have hs₀c : s₀ < 2 ^ c := by rw [← hs₀]; exact Nat.mod_lt _ (Nat.two_pow_pos _)
+      have hs₀S : s₀ ≤ S := by rw [← hs₀]; exact Nat.mod_le _ _
+      -- The remainder, then `+ s₀ S`.
+      obtain ⟨u₁, u₂⟩ := SqrtSmall.setW_spec p.1 (n + 1) R.zero (by lia)
+      have hu : valAt (SqrtSmall.setW p.1 (n + 1) R.zero) 0 (n + 2) = N - S * S := by
+        rw [valAt_add _ 0 (n + 1) 1, Nat.zero_add, u₂, u₁.valAt_eq (.inl (by lia)), r₅, R.val_zero]
+        simp
+      generalize SqrtSmall.setW p.1 (n + 1) R.zero = a₁ at u₁ u₂ hu
+      have hP2 : 2 ^ (LA.w * (n + 2)) = 2 ^ (LA.w * n) * (2 ^ LA.w * 2 ^ LA.w) := by
+        rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; lia
+      have hbig : N - S * S + S * s₀ + S * s₀ < 2 ^ (LA.w * (n + 2)) := by
+        rw [hP2]
+        have := Nat.mul_le_mul (Nat.le_of_lt hSn) (show s₀ ≤ 2 ^ LA.w by lia)
+        have := Nat.mul_le_mul_left (2 ^ LA.w * 2 ^ LA.w) (show 1 ≤ 2 ^ (LA.w * n) from Nat.two_pow_pos _)
+        have : 4 * 2 ^ (LA.w * n) * 2 ^ LA.w ≤ 2 ^ (LA.w * n) * (2 ^ LA.w * 2 ^ LA.w) := by
+          rw [Nat.mul_comm 4, Nat.mul_assoc]
+          exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hβ)
+        have : 2 ^ (LA.w * n) ≤ 2 ^ (LA.w * n) * 2 ^ LA.w := Nat.le_mul_of_pos_right _ (Nat.two_pow_pos _)
+        lia
+      obtain ⟨m₁, m₂⟩ := T.addMulInto_spec a₁ 0 (n + 2) p.2.1 0 n s₀ (by rw [u₁.1, ha₁]; lia)
+        (by lia) (by rw [hu, r₄]; lia)
+      rw [hu, r₄] at m₂
+      generalize T.addMulInto a₁ 0 (n + 2) p.2.1 0 n s₀ = a₂ at m₁ m₂
+      -- `S - s₀`, then `+ s₀ (S - s₀)`.
+      have hl₀ : s₀ ≤ LA.val (LA.get p.2.1 0) := by
+        rw [← hs₀, hg₀]; exact Nat.mod_le _ _
+      have hv₀ := LA.val_lt (LA.get p.2.1 0)
+      have hsub : LA.val (R.sub (LA.get p.2.1 0) (R.land (LA.get p.2.1 0)
+          (R.sub (R.shl R.one (R.ofUSize c.toUSize)) R.one))) = LA.val (LA.get p.2.1 0) - s₀ := by
+        rw [R.val_sub, val_mask _ _ hcw, ← hg₀, hs₀,
+          show LA.val (LA.get p.2.1 0) + (2 ^ LA.w - s₀) = (LA.val (LA.get p.2.1 0) - s₀) + 2 ^ LA.w * 1
+            by lia, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by lia)]
+      have hS₁ : valAt (SqrtSmall.setW p.2.1 0 (R.sub (LA.get p.2.1 0) (R.land (LA.get p.2.1 0)
+          (R.sub (R.shl R.one (R.ofUSize c.toUSize)) R.one)))) 0 n = S - s₀ := by
+        have hvs := valAt_succ p.2.1 0 (n - 1)
+        rw [show n - 1 + 1 = n by lia] at hvs
+        rw [show n = (n - 1) + 1 by lia, setW_low _ _ _ _ (by lia), hsub, ← r₄, hvs]
+        lia
+      have hsS₁ := (SqrtSmall.setW_spec p.2.1 0 (R.sub (LA.get p.2.1 0) (R.land (LA.get p.2.1 0)
+          (R.sub (R.shl R.one (R.ofUSize c.toUSize)) R.one))) (by lia)).1.1
+      generalize SqrtSmall.setW p.2.1 0 (R.sub (LA.get p.2.1 0) (R.land (LA.get p.2.1 0)
+          (R.sub (R.shl R.one (R.ofUSize c.toUSize)) R.one))) = S₁ at hS₁ hsS₁
+      obtain ⟨m₃, m₄⟩ := T.addMulInto_spec a₂ 0 (n + 2) S₁ 0 n s₀ (by rw [m₁.1, u₁.1, ha₁]; lia)
+        (by lia) (by rw [m₂, hS₁]; have := Nat.mul_le_mul_right s₀ (Nat.sub_le S s₀); lia)
+      rw [m₂, hS₁] at m₄
+      generalize T.addMulInto a₂ 0 (n + 2) S₁ 0 n s₀ = a₃ at m₃ m₄
+      have ha₃ : LA.size a₃ = 2 * n + 1 := by rw [m₃.1, m₁.1, u₁.1, ha₁]
+      have hT : (N - S * S + S * s₀ + (S - s₀) * s₀) / 2 ^ (2 * c) =
+          X - Nat.sqrt X * Nat.sqrt X := by
+        rw [← hroot, ← rem_back X c S (N - S * S) (by rw [hN]; exact hSN) (by rw [hN]), hs₀]
+        congr 1; grind
+      rw [← hT]
+      generalize N - S * S + S * s₀ + (S - s₀) * s₀ = TT at m₄ hT ⊢
+      -- The root, shifted back.
+      obtain ⟨h₁, h₂⟩ := T.shr_spec S₁ 0 n c (by rw [hsS₁, hs₁]; lia) (by lia) hcw
+      have hroot' : valAt (T.shr S₁ 0 n c) 0 (LA.size (T.shr S₁ 0 n c)) = Nat.sqrt X := by
+        rw [h₁.1, hsS₁, hs₁, h₂, hS₁, ← hroot, ← hs₀]
+        have := Nat.div_add_mod S (2 ^ c)
+        rw [Nat.sub_eq_of_eq_add (show S = 2 ^ c * (S / 2 ^ c) + S % 2 ^ c by lia),
+          Nat.mul_div_cancel_left _ (Nat.two_pow_pos _)]
+      split
+      · refine ⟨hroot', ?_⟩
+        · rename_i hk0
+          rw [hk0, Nat.mul_zero, Nat.zero_add] at hc
+          obtain ⟨y₁, y₂⟩ := T.shr_spec a₃ 0 (n + 2) (2 * c % LA.w) (by rw [ha₃]; lia) (by lia)
+            (Nat.mod_lt _ LA.w_pos)
+          obtain ⟨o₁, o₂⟩ := Schoolbook.popTo_spec (n + 2) (T.shr a₃ 0 (n + 2) (2 * c % LA.w))
+          rw [o₁, y₁.1, ha₃, show min (n + 2) (2 * n + 1) = n + 2 by lia,
+            valAt_congr (b := T.shr a₃ 0 (n + 2) (2 * c % LA.w)) (n + 2) (fun i _ hi => o₂ i (by lia)),
+            y₂, m₄, hc]
+      · refine ⟨hroot', ?_⟩
+        · rename_i hk0
+          have hk : 2 * c / LA.w = 1 := by lia
+          rw [hk, Nat.mul_one] at hc
+          have hlimb : valAt a₃ 1 (n + 1) = TT / 2 ^ LA.w := by
+            rw [← m₄, valAt_succ a₃ 0 (n + 1), Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
+              Nat.div_eq_of_lt (LA.val_lt _), Nat.zero_add]
+          have hext : ∀ D : A, LA.size D = 2 * n + 1 →
+              valAt (R.extract D 1 (n + 2)) 0 (LA.size (R.extract D 1 (n + 2))) = valAt D 1 (n + 1) := by
+            intro D hD
+            have hsz : LA.size (R.extract D 1 (n + 2)) = n + 1 := by
+              rw [R.size_extract, hD]; lia
+            rw [hsz]
+            exact valAt_congr_shift (n + 1) 0 1 fun i hi => by
+              rw [R.get_extract _ _ _ _ (by rw [hsz]; lia)]; congr 1; lia
+          split
+          · rename_i he0
+            rw [hext a₃ ha₃, hlimb, ← hc, he0, Nat.add_zero]
+          · rename_i he0
+            obtain ⟨y₁, y₂⟩ := T.shr_spec a₃ 1 (n + 1) (2 * c % LA.w) (by rw [ha₃]; lia) (by lia)
+              (Nat.mod_lt _ LA.w_pos)
+            rw [hext _ (by rw [y₁.1, ha₃]), y₂, hlimb, Nat.div_div_eq_div_mul, ← Nat.pow_add, hc]
+
 end MPN.SqrtIn
