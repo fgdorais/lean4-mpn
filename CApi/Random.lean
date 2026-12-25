@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MPN.Default
-public import Random.MersenneTwister.MT19937
+public import Random.Engine.MersenneTwister.MT19937
 
 /-!
 # Random numbers for the C API
