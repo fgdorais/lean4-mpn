@@ -9,7 +9,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 lake build CApi:static MPN:static MPN64:static MPN.Default:static \
-  @«lean4-scalar-arrays»/ScalarArray:static Random.MersenneTwister:c.o Random.MersenneTwister.MT19937:c.o
+  @«lean4-scalar-arrays»/ScalarArray:static Random.Engine:c.o \
+  Random.Engine.MersenneTwister:c.o Random.Engine.MersenneTwister.MT19937:c.o
 
 lean_prefix=$(lean --print-prefix)
 out=.lake/build/capi
@@ -19,10 +20,12 @@ cp CApi/c/lmpn.h CApi/c/gmp.h CApi/c/gmpxx.h "$out/include/"
 cc=${CC:-cc}
 "$cc" -O2 -fPIC -I"$lean_prefix/include" -ICApi/c -c CApi/c/lmpn.c -o "$out/obj/lmpn.o"
 "$cc" -O2 -fPIC -ICApi/c -c CApi/c/printf.c -o "$out/obj/printf.o"
-# The modules of lean4-random that the C API uses, its Mersenne Twister (CApi/Random.lean).
-rnd=.lake/packages/lean4-random/.lake/build/ir/Random/MersenneTwister
-cp "$rnd.c.o.export" "$out/obj/random_mt.o"
-cp "$rnd/MT19937.c.o.export" "$out/obj/random_mt19937.o"
+# The modules of lean4-random that the C API uses, its Mersenne Twister (CApi/Random.lean), with
+# the modules that it imports. Keep in step with the `lake build` line above.
+rnd=.lake/packages/lean4-random/.lake/build/ir/Random
+cp "$rnd/Engine.c.o.export" "$out/obj/random_engine.o"
+cp "$rnd/Engine/MersenneTwister.c.o.export" "$out/obj/random_mt.o"
+cp "$rnd/Engine/MersenneTwister/MT19937.c.o.export" "$out/obj/random_mt19937.o"
 
 archives=(
   .lake/build/lib/liblean4_x2dmpn_CApi.a
@@ -45,13 +48,14 @@ done
 rm -f "$out/lib/liblmpn.a"
 case "$(uname -s)" in
   Darwin)
-    libtool -static -o "$out/lib/liblmpn.a" "$out/obj/lmpn.o" "$out/obj/printf.o" "$out/obj/random_mt.o" "$out/obj/random_mt19937.o" "${archives[@]}" 2>/dev/null
+    libtool -static -o "$out/lib/liblmpn.a" "$out/obj/lmpn.o" "$out/obj/printf.o" "$out/obj/random_engine.o" "$out/obj/random_mt.o" "$out/obj/random_mt19937.o" "${archives[@]}" 2>/dev/null
     ;;
   *)
     {
       echo "create $out/lib/liblmpn.a"
       echo "addmod $out/obj/lmpn.o"
       echo "addmod $out/obj/printf.o"
+      echo "addmod $out/obj/random_engine.o"
       echo "addmod $out/obj/random_mt.o"
       echo "addmod $out/obj/random_mt19937.o"
       for a in "${archives[@]}"; do echo "addlib $a"; done

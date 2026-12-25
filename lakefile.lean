@@ -155,8 +155,8 @@ package «lean4-mpn» where
 require «lean4-scalar-arrays» from git
   "https://github.com/fgdorais/lean4-scalar-arrays" @ "main"
 
--- Only for its Mersenne Twister (`Random.MersenneTwister.MT19937`), which the random numbers of the
--- C API (`CApi/Random.lean`) use; no other module of lean4-mpn imports it.
+-- Only for its Mersenne Twister (`Random.Engine.MersenneTwister.MT19937`), which the random numbers
+-- of the C API (`CApi/Random.lean`) use; no other module of lean4-mpn imports it.
 require «lean4-random» from git
   "https://github.com/fgdorais/lean4-random" @ "main"
 
