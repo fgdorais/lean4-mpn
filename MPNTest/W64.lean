@@ -214,6 +214,27 @@ def checkNumDiv (m n : Nat) : Bool :=
   (2000, 1000), (700, 512), (4000, 1100)].all fun (m, n) => checkNumDiv m n
 
 /--
+Checks `Num.divT`, `Num.modT` and `Num.divModT`, which take a short quotient from the top limbs
+(`Div.divQT`, `Div.divRemT`) when the divisor is long beside it, on `n`-limb divisors (normalized or
+not) and quotients near `q` of `k` limbs, against `Nat`: multiples of the divisor give or take one,
+where the top limbs cannot decide and the whole operands are divided, a large remainder, and a
+random dividend of `n + k - 1` limbs.
+-/
+def checkDivTop (n k : Nat) : Bool :=
+  [randomLimbs n 43, randomLimbs n 44 / 2 ^ 13].all fun y =>
+    [1, 2, randomLimbs k 45].all fun q =>
+      [q * y - 1, q * y, q * y + 1, q * y + y - 1, randomLimbs (n + k - 1) 46].all fun x =>
+        let m := Nat.log2 x / 64 + 1
+        let (q', r') := MPN.W64.Num.divModT (limbs m x) (limbs n y)
+        q'.toNat == x / y && r'.toNat == x % y &&
+          (MPN.W64.Num.divT (limbs m x) (limbs n y)).toNat == x / y &&
+          (MPN.W64.Num.modT (limbs m x) (limbs n y)).toNat == x % y
+
+-- Around `divQTop` and past `divDC`, for quotients of one to three limbs and a longer one.
+#guard [(40, 1), (48, 1), (50, 1), (64, 2), (100, 3), (300, 1), (300, 3), (300, 40),
+  (1000, 2)].all fun (n, k) => checkDivTop n k
+
+/--
 Checks `ops64B.divMu`, `ops64B.divMuW`, `ops64B.divQMuW`, `ops64B.divMuT` and `ops64B.divQMuT`,
 Barrett's division with Newton's reciprocal, the others with wrapped remainders and the last two
 with the reciprocal of the top limbs, which `Num.divMod` and `Num.div` use from `divMu` and
@@ -611,6 +632,17 @@ def isPerfectPowerRef (n : Nat) : Bool :=
   2305567963945518424753102147331756070
 #guard (MPN.GNat.choose 1000 500 : MPN.W64.Nat).toNat * MPN.Comb.factorial 500 *
   MPN.Comb.factorial 500 == MPN.Comb.factorial 1000
+-- The prime-power product against `n (n - 1) ⋯ (n - k + 1) / k!`, and `choose` on both sides of
+-- the switch between them; the primorial from the sieve on odd numbers against trial division.
+#guard (List.range 130).all fun n => (List.range (n + 1)).all fun k =>
+  (MPN.GNat.chooseKummer n k : MPN.W64.Nat).toNat ==
+    MPN.Comb.apProd (n - k + 1) 1 k / MPN.Comb.factorial k
+#guard [(3000, 1000), (3000, 64), (3000, 2936), (200, 100), (200, 31), (200, 32), (10007, 5000),
+    (65536, 2048), (65536, 32768), (100000, 7)].all
+  fun (n, k) => (MPN.GNat.choose n k : MPN.W64.Nat).toNat ==
+    MPN.Comb.apProd (n - k + 1) 1 k / MPN.Comb.factorial k
+#guard (List.range 600).all fun n =>
+  (MPN.GNat.primorial n : MPN.W64.Nat).toNat == MPN.Comb.primorial n
 #guard (MPN.GInt.choose (MPN.W64.Int.ofInt (-5)) 3).toInt == -35
 #guard [(3 ^ 1000 * 10, 3), (-48, -2), (0, 3), (12, 1), (2 ^ 300 * 7, 2), (5 ^ 77 * 3, 5 ^ 7)].all
   fun (x, f) =>

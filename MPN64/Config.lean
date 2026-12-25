@@ -96,6 +96,14 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   the fixed cost of the two-limb estimate outweighs the pass it saves.
   -/
   div2Rows : Nat := 16
+  /--
+  The number of limbs of the divisor beyond twice those of the quotient from which the quotient
+  is found from the top limbs of the operands (`Div.divQT`, `Div.divRemT`), at a cost that depends
+  only on the size of the quotient (and the remainder by one product and one difference), instead
+  of by the schoolbook division or by blocks, which pass over the whole operands: as measured on an
+  x86-64 Xeon, where a quotient of one limb gains from 48 limbs and longer ones sooner.
+  -/
+  divQTop : Nat := 46
   sqrtZimmermann := 1
   sqrtBase := 1
   /--
