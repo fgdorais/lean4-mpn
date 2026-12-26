@@ -15,6 +15,12 @@ the largest `p_j ≤ x`, writes the quotient, and then the remainder with exactl
 splitting it by `p_{j-1}` in the same way (`padDec`). Numbers of at most `T` limbs go to the
 instance's own conversion, which only has to be correct (`base`), and are padded with zeros.
 The specification is `Nat.toDigits 10`, the digits of `Nat.repr`.
+
+The power `10^(2ʲ)` ends with `2ʲ` zero bits, nearly a third of its limbs at base `2ʷ`, so each
+power is kept as `p' Bᶻ` with those `z` zero limbs off (`IsPowsZ`, `powsZ`): the squares that
+compute the powers are smaller, and so is each division, of `x / Bᶻ` by `p'` (`divPowZ`). The
+size of `x` tells how many powers it needs (`numPows`), so that no power is computed past the
+last one that divides.
 -/
 
 namespace MPN
@@ -127,191 +133,6 @@ theorem val_ofSmall (n : Nat) : o.val (o.ofSmall n) = n := by
   | zero => rw [ofSmall, o.val_sub _ _ (Nat.le_refl _), Nat.sub_self]
   | succ n ih => rw [ofSmall, o.val_add, ih, o.val_one]
 
-/-- `ps` are the powers `10^(2ʲ)` for `j` from `ps.length - 1` down to `0`. -/
-@[expose] public def IsPows : List α → Prop
-  | [] => True
-  | p :: ps => o.val p = 10 ^ 2 ^ ps.length ∧ IsPows ps
-
-/-- The powers `10^(2ʲ)` above `ps`, squaring the top one while it is at most `x`. -/
-def growPows (x : α) : List α → Nat → List α
-  | [], _ => []
-  | p :: ps, 0 => p :: ps
-  | p :: ps, fuel + 1 => if o.le p x then growPows x (o.sqr p :: p :: ps) fuel else p :: ps
-
-theorem isPows_growPows (x : α) : ∀ (fuel : Nat) (ps : List α), o.IsPows ps →
-    o.IsPows (o.growPows x ps fuel) := by
-  intro fuel
-  induction fuel with
-  | zero => intro ps h; cases ps <;> simp [growPows] at * <;> exact h
-  | succ fuel ih =>
-    intro ps h
-    cases ps with
-    | nil => simp [growPows, IsPows]
-    | cons p ps =>
-      simp only [growPows]
-      split
-      · apply ih
-        refine ⟨?_, h⟩
-        rw [o.val_sqr, h.1, ← Nat.pow_add, List.length_cons, Nat.pow_succ, Nat.mul_two]
-      · exact h
-
-/-- The powers `10^(2ʲ)` up to the first above `x`, the largest first. -/
-public def decPows (x : α) : List α := o.growPows x [o.ofSmall 10] 64
-
-public theorem isPows_decPows (x : α) : o.IsPows (o.decPows x) :=
-  o.isPows_growPows x 64 _ ⟨by rw [val_ofSmall]; rfl, trivial⟩
-
-/-! ## The conversion -/
-
-variable (base : α → String) (T : Nat)
-
-/--
-The `2ᵏ` decimal digits of `x < 10^(2ᵏ)`, with leading zeros, for the powers `ps` below
-`10^(2ᵏ)`: the digits of the quotient and of the remainder by the top power, recursively, and
-`base` below `T` limbs.
--/
-public def padDec : List α → α → String
-  | [], x => padZerosStr 1 (base x)
-  | p :: ps, x =>
-    if o.size x ≤ T then padZerosStr (2 ^ (ps.length + 1)) (base x)
-    else
-      let qr := o.divRem x p
-      padDec ps qr.1 ++ padDec ps qr.2
-
-/--
-The decimal digits of `x`, for the powers `ps` with `x` below the square of the top one: the
-first power `p ≤ x` gives the digits of `x / p`, then the `2ʲ` digits of `x % p`; `base` below
-`T` limbs.
--/
-public def topDec : List α → α → String
-  | [], x => base x
-  | p :: ps, x =>
-    if o.size x ≤ T then base x
-    else if o.le p x then
-      let qr := o.divRem x p
-      topDec ps qr.1 ++ padDec o base T ps qr.2
-    else topDec ps x
-
-/-- The decimal digits of `x`, like `Nat.repr`. -/
-public def toDec (x : α) : String :=
-  let ps := o.decPows x
-  match ps with
-  | [] => base x
-  | p :: _ => if o.le p x then base x else o.topDec base T ps x
-
-variable (hbase : ∀ x, (base x).toList = Nat.toDigits 10 (o.val x))
-
-include hbase in
-public theorem padDec_spec : ∀ (ps : List α) (x : α), o.IsPows ps →
-    o.val x < 10 ^ 2 ^ ps.length →
-    (o.padDec base T ps x).toList = padDigits (2 ^ ps.length) (o.val x) := by
-  intro ps
-  induction ps with
-  | nil =>
-    intro x _ hx
-    rw [padDec, toList_padZerosStr, hbase, padDigits_eq _ _ (by simp) hx]
-    try rfl
-  | cons p ps ih =>
-    intro x hps hx
-    rw [List.length_cons] at hx ⊢
-    rw [padDec]
-    split
-    · rw [toList_padZerosStr, hbase, padDigits_eq _ _ (Nat.one_le_two_pow (n := ps.length + 1)) hx]
-      try rfl
-    · dsimp only
-      have hp : o.val p = 10 ^ 2 ^ ps.length := hps.1
-      have hp0 : 0 < o.val p := by rw [hp]; exact Nat.pow_pos (by decide)
-      obtain ⟨hq, hr⟩ := o.val_divRem x p (by lia)
-      have hxl : o.val x < o.val p * o.val p := by
-        rw [hp, ← Nat.pow_add, ← Nat.two_mul, ← Nat.pow_succ']; exact hx
-      have e := padDigits_add (2 ^ ps.length) (2 ^ ps.length) (o.val x / o.val p)
-        (o.val x % o.val p) (by rw [← hp]; exact Nat.mod_lt _ hp0)
-      rw [← hp, Nat.div_add_mod'] at e
-      rw [String.toList_append, ih _ hps.2 (by rw [hq, ← hp]; exact Nat.div_lt_of_lt_mul hxl),
-        ih _ hps.2 (by rw [hr, ← hp]; exact Nat.mod_lt _ hp0), hq, hr, ← e, Nat.pow_succ,
-        Nat.mul_two]
-
-include hbase in
-public theorem topDec_spec : ∀ (ps : List α) (x : α), o.IsPows ps →
-    (∀ p ∈ ps.head?, o.val x < o.val p * o.val p) →
-    (o.topDec base T ps x).toList = Nat.toDigits 10 (o.val x) := by
-  intro ps
-  induction ps with
-  | nil => intro x _ _; rw [topDec, hbase]
-  | cons p ps ih =>
-    intro x hps hx
-    have hxp := hx p rfl
-    rw [topDec]
-    split
-    · rw [hbase]
-    split
-    · rename_i _ hle
-      rw [o.le_iff] at hle
-      dsimp only
-      have hp : o.val p = 10 ^ 2 ^ ps.length := hps.1
-      have hp0 : 0 < o.val p := by rw [hp]; exact Nat.pow_pos (by decide)
-      obtain ⟨hq, hr⟩ := o.val_divRem x p (by lia)
-      have hqp : o.val x / o.val p < o.val p := Nat.div_lt_of_lt_mul hxp
-      have hq0 : 0 < o.val x / o.val p := Nat.div_pos hle hp0
-      have hq' : ∀ p' ∈ ps.head?, o.val (o.divRem x p).1 < o.val p' * o.val p' := by
-        intro p' hp'
-        cases ps with
-        | nil => simp at hp'
-        | cons p'' ps' =>
-          simp only [List.head?_cons, Option.mem_some_iff] at hp'
-          subst hp'
-          have : o.val p = o.val p'' * o.val p'' := by
-            rw [hp, hps.2.1, ← Nat.pow_add, ← Nat.two_mul, ← Nat.pow_succ', List.length_cons]
-          rw [hq, ← this]; exact hqp
-      have hrp : o.val x % o.val p < 10 ^ 2 ^ ps.length := by rw [← hp]; exact Nat.mod_lt _ hp0
-      have e := toDigits_pow_mul_add (2 ^ ps.length) hq0 hrp
-      rw [← hp, Nat.mul_comm, Nat.div_add_mod'] at e
-      rw [String.toList_append, ih _ hps.2 hq',
-        o.padDec_spec base T hbase ps _ hps.2 (by rw [hr]; exact hrp), hq, hr, ← e]
-    · rename_i _ hlt
-      rw [o.le_iff] at hlt
-      apply ih _ hps.2
-      intro p' hp'
-      cases ps with
-      | nil => simp at hp'
-      | cons p'' ps' =>
-        simp only [List.head?_cons, Option.mem_some_iff] at hp'
-        subst hp'
-        have hp : o.val p = o.val p'' * o.val p'' := by
-          rw [hps.1, hps.2.1, ← Nat.pow_add, ← Nat.two_mul, ← Nat.pow_succ']; rfl
-        lia
-
-include hbase in
-public theorem toDec_spec (x : α) : (o.toDec base T x).toList = Nat.toDigits 10 (o.val x) := by
-  unfold toDec
-  dsimp only
-  split
-  · rw [hbase]
-  · rename_i p ps' hps
-    split
-    · rw [hbase]
-    · rename_i hlt
-      rw [o.le_iff] at hlt
-      apply o.topDec_spec base T hbase _ x (o.isPows_decPows x)
-      intro p' hp'
-      rw [hps] at hp'
-      simp only [List.head?_cons, Option.mem_some_iff] at hp'
-      subst hp'
-      have := Nat.le_mul_self (o.val p)
-      lia
-
-/-! ## Reading digits
-
-`fromDec` reads digits after GMP's `mpn_set_str`: the high digits times a power `10^(2ʲ)` plus
-the low `2ʲ` digits, recursively. The power `10^(2ʲ)` ends with `2ʲ` zero bits, nearly a third of
-its limbs at base `2ʷ`, so each power is kept as `p' Bᶻ` with those `z` zero limbs off (`IsPowsZ`):
-the products by `p'` are smaller, and so are the squares that compute the powers.
--/
-
-/-- The `len` characters of `l` from `start`. -/
-@[expose] public def chars (l : List Char) (start len : Nat) : List Char :=
-  (l.drop start).take len
-
 /--
 `ps` are the powers `10^(2ʲ)` for `j` from `ps.length - 1` down to `0`, each as a number `p'`
 and a count `z` of limbs with `p' Bᶻ = 10^(2ʲ)`.
@@ -368,6 +189,210 @@ public theorem isPowsZ_powsZ (k : Nat) : o.IsPowsZ (o.powsZ k) ∧ (o.powsZ k).l
       rw [Nat.pow_add, Nat.mul_comm (o.B ^ (2 * z)), ← Nat.mul_assoc, o.val_stripLo, o.val_sqr,
         Nat.pow_mul', ← Nat.pow_two, ← Nat.mul_pow, h₁.1, ← Nat.pow_mul,
         List.length_cons, Nat.pow_succ]
+
+/--
+Whether `x < 10^(2N)` follows from the size of `x`: `B^s ≤ 2^(s w) ≤ 10^(2N)` when
+`28 s w ≤ 186 N`, with `w` bits for a limb, since `2⁹³ ≤ 10²⁸`.
+-/
+@[expose] public def sizeBelow (x : α) (N : Nat) : Bool :=
+  28 * (o.size x * (Nat.log2 (o.B - 1) + 1)) ≤ 186 * N
+
+public theorem lt_of_sizeBelow (x : α) (N : Nat) (h : o.sizeBelow x N = true) :
+    o.val x < 10 ^ (2 * N) := by
+  unfold sizeBelow at h
+  have h' : 28 * (o.size x * (Nat.log2 (o.B - 1) + 1)) ≤ 186 * N := by simpa using h
+  generalize hw : Nat.log2 (o.B - 1) + 1 = w at h'
+  have hB : o.B ≤ 2 ^ w := by
+    have := Nat.lt_log2_self (n := o.B - 1)
+    rw [hw] at this; lia
+  have h2 : 2 ^ (o.size x * w) ≤ 10 ^ (2 * N) := by
+    apply (Nat.pow_le_pow_iff_left (show 28 ≠ 0 by decide)).1
+    calc (2 ^ (o.size x * w)) ^ 28 = 2 ^ (28 * (o.size x * w)) := by
+          rw [← Nat.pow_mul, Nat.mul_comm]
+      _ ≤ 2 ^ (93 * (2 * N)) := Nat.pow_le_pow_right (by decide) (by lia)
+      _ = (2 ^ 93) ^ (2 * N) := by rw [Nat.pow_mul]
+      _ ≤ (10 ^ 28) ^ (2 * N) := Nat.pow_le_pow_left (by decide) _
+      _ = (10 ^ (2 * N)) ^ 28 := by rw [← Nat.pow_mul, ← Nat.pow_mul, Nat.mul_comm]
+  calc o.val x < o.B ^ o.size x := o.val_lt x
+    _ ≤ (2 ^ w) ^ o.size x := Nat.pow_le_pow_left hB _
+    _ = 2 ^ (o.size x * w) := by rw [← Nat.pow_mul, Nat.mul_comm]
+    _ ≤ 10 ^ (2 * N) := h2
+
+/-- The least `k ≥ j`, up to `j + fuel`, with `s ≤ 186 · 2ᵏ⁻¹`, `s` the left side of `sizeBelow`. -/
+def numPowsAux (s j : Nat) : Nat → Nat
+  | 0 => j
+  | fuel + 1 => if s ≤ 186 * 2 ^ (j - 1) then j else numPowsAux s (j + 1) fuel
+
+/--
+The number `k` of powers `10^(2ʲ)`, `j < k`, that write `x`: the least with `x < 10^(2ᵏ)` that the
+size of `x` shows (`sizeBelow`).
+-/
+public def numPows (x : α) : Nat :=
+  numPowsAux (28 * (o.size x * (Nat.log2 (o.B - 1) + 1))) 1 64
+
+/-! ## The conversion -/
+
+/-- `(x / (p Bᶻ), x % (p Bᶻ))`: `x / Bᶻ` by `p`, and the remainder above the low `z` limbs of `x`. -/
+public def divPowZ (p : α) (z : Nat) (x : α) : α × α :=
+  if z = 0 then o.divRem x p
+  else
+    let qr := o.divRem (o.hi z x) p
+    (qr.1, o.join z qr.2 x)
+
+public theorem val_divPowZ (p : α) (z : Nat) (x : α) (hp : 0 < o.val p) :
+    o.val (o.divPowZ p z x).1 = o.val x / (o.val p * o.B ^ z) ∧
+      o.val (o.divPowZ p z x).2 = o.val x % (o.val p * o.B ^ z) := by
+  unfold divPowZ
+  split
+  · rename_i hz
+    rw [hz, Nat.pow_zero, Nat.mul_one]
+    exact o.val_divRem x p (by lia)
+  · dsimp only
+    obtain ⟨hq, hr⟩ := o.val_divRem (o.hi z x) p (by lia)
+    rw [o.val_hi] at hq hr
+    refine ⟨?_, ?_⟩
+    · rw [hq, Nat.div_div_eq_div_mul, Nat.mul_comm (o.B ^ z)]
+    · rw [o.val_join, hr, Nat.mul_comm (o.val p), Nat.mod_mul, Nat.add_comm, Nat.mul_comm]
+
+/-- Whether `p Bᶻ ≤ x`, from `p ≤ x / Bᶻ`. -/
+public def lePowZ (p : α) (z : Nat) (x : α) : Bool :=
+  if z = 0 then o.le p x else o.le p (o.hi z x)
+
+public theorem lePowZ_iff (p : α) (z : Nat) (x : α) :
+    o.lePowZ p z x = true ↔ o.val p * o.B ^ z ≤ o.val x := by
+  unfold lePowZ
+  split
+  · rename_i hz; rw [hz, Nat.pow_zero, Nat.mul_one, o.le_iff]
+  · rw [o.le_iff, o.val_hi, Nat.le_div_iff_mul_le (Nat.pow_pos (by have := o.one_lt_B; lia))]
+
+variable (base : α → String) (T : Nat)
+
+/--
+The `2ᵏ` decimal digits of `x < 10^(2ᵏ)`, with leading zeros, for the powers `ps` below
+`10^(2ᵏ)`: the digits of the quotient and of the remainder by the top power, recursively, and
+`base` below `T` limbs.
+-/
+public def padDec : List (α × Nat) → α → String
+  | [], x => padZerosStr 1 (base x)
+  | (p, z) :: ps, x =>
+    if o.size x ≤ T then padZerosStr (2 ^ (ps.length + 1)) (base x)
+    else
+      let qr := o.divPowZ p z x
+      padDec ps qr.1 ++ padDec ps qr.2
+
+/--
+The decimal digits of `x`, for the powers `ps` with `x` below the square of the top one: the
+first power `p ≤ x` gives the digits of `x / p`, then the `2ʲ` digits of `x % p`; `base` below
+`T` limbs.
+-/
+public def topDec : List (α × Nat) → α → String
+  | [], x => base x
+  | (p, z) :: ps, x =>
+    if o.size x ≤ T then base x
+    else if o.lePowZ p z x then
+      let qr := o.divPowZ p z x
+      topDec ps qr.1 ++ padDec o base T ps qr.2
+    else topDec ps x
+
+/--
+The decimal digits of `x`, like `Nat.repr`: by the powers `10^(2ʲ)` up to the first whose square
+the size of `x` shows to be above `x`.
+-/
+public def toDec (x : α) : String :=
+  let k := o.numPows x
+  if decide (1 ≤ k) && o.sizeBelow x (2 ^ (k - 1)) then o.topDec base T (o.powsZ k) x else base x
+
+variable (hbase : ∀ x, (base x).toList = Nat.toDigits 10 (o.val x))
+
+include hbase in
+public theorem padDec_spec : ∀ (ps : List (α × Nat)) (x : α), o.IsPowsZ ps →
+    o.val x < 10 ^ 2 ^ ps.length →
+    (o.padDec base T ps x).toList = padDigits (2 ^ ps.length) (o.val x) := by
+  intro ps
+  induction ps with
+  | nil =>
+    intro x _ hx
+    rw [padDec, toList_padZerosStr, hbase, padDigits_eq _ _ (by simp) hx]
+    try rfl
+  | cons pz ps ih =>
+    obtain ⟨p, z⟩ := pz
+    intro x hps hx
+    rw [List.length_cons] at hx ⊢
+    rw [padDec]
+    split
+    · rw [toList_padZerosStr, hbase, padDigits_eq _ _ (Nat.one_le_two_pow (n := ps.length + 1)) hx]
+      try rfl
+    · dsimp only
+      have hp : o.val p * o.B ^ z = 10 ^ 2 ^ ps.length := hps.1
+      have hp0 : 0 < o.val p * o.B ^ z := by rw [hp]; exact Nat.pow_pos (by decide)
+      obtain ⟨hq, hr⟩ := o.val_divPowZ p z x (Nat.pos_of_mul_pos_right hp0)
+      generalize o.val p * o.B ^ z = P at hp hp0 hq hr
+      subst hp
+      have hxl : o.val x < 10 ^ 2 ^ ps.length * 10 ^ 2 ^ ps.length := by
+        rw [← Nat.pow_add, ← Nat.two_mul, ← Nat.pow_succ']; exact hx
+      have e := padDigits_add (2 ^ ps.length) (2 ^ ps.length) (o.val x / 10 ^ 2 ^ ps.length)
+        (o.val x % 10 ^ 2 ^ ps.length) (Nat.mod_lt _ hp0)
+      rw [Nat.div_add_mod'] at e
+      rw [String.toList_append, ih _ hps.2 (by rw [hq]; exact Nat.div_lt_of_lt_mul hxl),
+        ih _ hps.2 (by rw [hr]; exact Nat.mod_lt _ hp0), hq, hr, ← e, Nat.pow_succ, Nat.mul_two]
+
+include hbase in
+public theorem topDec_spec : ∀ (ps : List (α × Nat)) (x : α), o.IsPowsZ ps →
+    o.val x < 10 ^ 2 ^ ps.length →
+    (o.topDec base T ps x).toList = Nat.toDigits 10 (o.val x) := by
+  intro ps
+  induction ps with
+  | nil => intro x _ _; rw [topDec, hbase]
+  | cons pz ps ih =>
+    obtain ⟨p, z⟩ := pz
+    intro x hps hx
+    rw [List.length_cons, Nat.pow_succ, Nat.mul_two, Nat.pow_add] at hx
+    have hp : o.val p * o.B ^ z = 10 ^ 2 ^ ps.length := hps.1
+    rw [topDec]
+    split
+    · rw [hbase]
+    split
+    · rename_i _ hle
+      rw [o.lePowZ_iff, hp] at hle
+      dsimp only
+      have hp0 : 0 < o.val p * o.B ^ z := by rw [hp]; exact Nat.pow_pos (by decide)
+      obtain ⟨hq, hr⟩ := o.val_divPowZ p z x (Nat.pos_of_mul_pos_right hp0)
+      rw [hp] at hq hr hp0
+      have hqp : o.val x / 10 ^ 2 ^ ps.length < 10 ^ 2 ^ ps.length := Nat.div_lt_of_lt_mul hx
+      have hq0 : 0 < o.val x / 10 ^ 2 ^ ps.length := Nat.div_pos hle hp0
+      have hrp : o.val x % 10 ^ 2 ^ ps.length < 10 ^ 2 ^ ps.length := Nat.mod_lt _ hp0
+      have e := toDigits_pow_mul_add (2 ^ ps.length) hq0 hrp
+      rw [Nat.mul_comm, Nat.div_add_mod'] at e
+      rw [String.toList_append, ih _ hps.2 (by rw [hq]; exact hqp),
+        o.padDec_spec base T hbase ps _ hps.2 (by rw [hr]; exact hrp), hq, hr, ← e]
+    · rename_i _ hlt
+      rw [o.lePowZ_iff, hp] at hlt
+      exact ih _ hps.2 (by lia)
+
+include hbase in
+public theorem toDec_spec (x : α) : (o.toDec base T x).toList = Nat.toDigits 10 (o.val x) := by
+  unfold toDec
+  dsimp only
+  split
+  · rename_i h
+    simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+    obtain ⟨hk, h⟩ := h
+    obtain ⟨hP, hlen⟩ := o.isPowsZ_powsZ (o.numPows x)
+    apply o.topDec_spec base T hbase _ x hP
+    have := o.lt_of_sizeBelow x _ h
+    rw [hlen]; rwa [← Nat.pow_succ', Nat.succ_eq_add_one, Nat.sub_add_cancel hk] at this
+  · rw [hbase]
+
+/-! ## Reading digits
+
+`fromDec` reads digits after GMP's `mpn_set_str`: the high digits times a power `10^(2ʲ)` plus
+the low `2ʲ` digits, recursively, with the powers of `powsZ`: the products by `p'` are smaller
+than by `10^(2ʲ)`.
+-/
+
+/-- The `len` characters of `l` from `start`. -/
+@[expose] public def chars (l : List Char) (start len : Nat) : List Char :=
+  (l.drop start).take len
 
 variable (rbase : Nat → Nat → α) (D : Nat) (l : List Char)
 
