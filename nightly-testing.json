@@ -2,22 +2,22 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "nightly-testing",
- "sha": "0c5c3de988e43d37ee1e69f776c6509017f60ee6",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51874156523",
- "time": "2026-12-26T01:05:07+00:00",
- "toolchain": "leanprover/lean4:nightly-2026-12-22",
+ "sha": "c289b49cbfcff4371853597bcedf80841d175fd0",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51888799335",
+ "time": "2026-12-26T03:29:04+00:00",
+ "toolchain": "leanprover/lean4:nightly-2026-12-25",
  "packages": [
   {
    "name": "\u00ablean4-random\u00bb",
    "url": "https://github.com/fgdorais/lean4-random",
-   "rev": "bb89d3b9fe867c7627f4c835e0c2bf09b4e50fff",
+   "rev": "ccabdaa760ec47ead4d80ec3e5a8d025a867ff40",
    "inputRev": "nightly-testing",
    "subDir": null
   },
   {
    "name": "\u00ablean4-scalar-arrays\u00bb",
    "url": "https://github.com/fgdorais/lean4-scalar-arrays",
-   "rev": "369afc4c3cd715ee9168ff10c79f354b99ab0d65",
+   "rev": "d4628f6538a8c86b8d55cdc23be3e61edac8314a",
    "inputRev": "nightly-testing",
    "subDir": null
   }
@@ -182,7 +182,7 @@
  ],
  "declarations": {
   "count": 7663,
-  "sha256": "b597f49f9eb2224370db28c2865d058c95835672ec283890b19a3674b845f7a2",
+  "sha256": "bf8fac07181ab0d37adee317c5fe459c04eb47a2b993317a2754dfa6a6b86825",
   "file": "nightly-testing.decls.txt"
  }
 }

@@ -222,7 +222,7 @@ MPN.Dispatch.MulConfig.mk
 MPN.Dispatch.MulConfig.mk.inj	5322097930096420797
 MPN.Dispatch.MulConfig.mk.injEq	10084718656624006328
 MPN.Dispatch.MulConfig.mk.noConfusion
-MPN.Dispatch.MulConfig.mk.sizeOf_spec	9699211949959279723
+MPN.Dispatch.MulConfig.mk.sizeOf_spec	14606422364912009221
 MPN.Dispatch.MulConfig.mulChunkMax
 MPN.Dispatch.MulConfig.mulFFT
 MPN.Dispatch.MulConfig.mulFFTMin
@@ -2433,7 +2433,7 @@ MPN.Toom.Config.mk
 MPN.Toom.Config.mk.inj	16051705002360201484
 MPN.Toom.Config.mk.injEq	17378422293984070808
 MPN.Toom.Config.mk.noConfusion
-MPN.Toom.Config.mk.sizeOf_spec	7031105300216618259
+MPN.Toom.Config.mk.sizeOf_spec	1164593225805662054
 MPN.Toom.Config.mulKaratsuba
 MPN.Toom.Config.mulToom3
 MPN.Toom.Config.mulToom32
@@ -2682,7 +2682,7 @@ MPN.W32.Config.mk
 MPN.W32.Config.mk.inj	7521445064374146076
 MPN.W32.Config.mk.injEq	2920277727258009542
 MPN.W32.Config.mk.noConfusion
-MPN.W32.Config.mk.sizeOf_spec	1038665332181813054
+MPN.W32.Config.mk.sizeOf_spec	6031300305788440477
 MPN.W32.Config.mul
 MPN.W32.Config.mulCombaW
 MPN.W32.Config.mulRows
