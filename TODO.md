@@ -32,10 +32,16 @@ must come from published papers or its manual, not its source (LGPL).
 
 ### Large numbers
 
-- [ ] **Writing decimal strings**: `str` is 2.9–3.4× `mpn_get_str` from 256 limbs and 4.1× at 64,
-  the largest gap left at large sizes, and Kim Morrison's draft for core (2026-12-21) was 1.5–1.8×
-  faster at every size before PR #25 took its digit buffer. `NatOps.toDec` divides by `10^(2ʲ)` at
-  every level, so its cost is that of the divisions, about 2–3 products each. A scaled remainder
+- [ ] **Writing decimal strings**: `str` was 2.9–3.4× `mpn_get_str` from 256 limbs and 4.1× at 64
+  (Ryzen, above). Since 2026-12-26 the divisions are by the powers without their zero low limbs and
+  no power is squared past the last that divides: 20–33% fewer instructions from 256 limbs, about
+  2.2–2.5× `mpn_get_str` from 256 limbs on the cloud Xeon (not yet measured on the Ryzen or the
+  M2). Reusing a reciprocal per power (Barrett steps) lost below 16384 limbs. What is left: the
+  divisions are still most of the time (about two thirds at 1024 limbs, the base case a quarter),
+  and the leaves (`decBaseSize`) and `strDC` were tuned before this change. Kim Morrison's draft
+  for core (2026-12-21) was 1.5–1.8× faster at every size before PR #25 took its digit buffer.
+  `NatOps.toDec` divides by `10^(2ʲ)` at every level, so its cost is that of the divisions, about
+  2–3 products each. A scaled remainder
   tree (Bernstein, "Scaled remainder trees", 2004; see also Brent–Zimmermann, *Modern Computer
   Arithmetic*, §1.7 on base conversion) computes once an approximation of `x / 10^(2ʲ)` at the top
   and then each level by one short product, with no division; the error analysis decides how many
