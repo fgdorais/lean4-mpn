@@ -2,15 +2,15 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "main",
- "sha": "0dd5a0ceb79f19a3b2dc2fbc4baf17dbbf713a04",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/51873389852",
- "time": "2026-12-26T00:57:54+00:00",
+ "sha": "19f1ece38d37241e4d069176fcf4455e2780b1f0",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/52028925162",
+ "time": "2026-12-27T00:18:36+00:00",
  "toolchain": "leanprover/lean4:v4.38.0-rc2",
  "packages": [
   {
    "name": "\u00ablean4-random\u00bb",
    "url": "https://github.com/fgdorais/lean4-random",
-   "rev": "d9eebbdfe0a4d359a4504a4c6ca3830f414c7732",
+   "rev": "fa0663a3256ce989f500bd59dd3e862eae5686cc",
    "inputRev": "main",
    "subDir": null
   },
