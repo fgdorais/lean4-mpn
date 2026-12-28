@@ -2,9 +2,9 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "main",
- "sha": "9f812b474dfa5834ad29bb91f042ab6e25ba5d2f",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/52382217190",
- "time": "2026-12-28T20:55:50+00:00",
+ "sha": "d9ec143715785f80a8843984fc9526afc23541b3",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/52392373411",
+ "time": "2026-12-28T21:53:04+00:00",
  "toolchain": "leanprover/lean4:v4.38.0-rc2",
  "packages": [
   {
