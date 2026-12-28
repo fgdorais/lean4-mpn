@@ -49,20 +49,18 @@ must come from published papers or its manual, not its source (LGPL).
   since 2026-12-25, as measured on an Apple M2 (`tune64 strDC`, `tune64 strTable`), in line with
   x86, where the base case beat the divide and conquer up to about 64 limbs after PR #25. On Zen 3
   `tune64` finds `strDC` 72 and leaves of 24 and 32 within 0.2%, so both stay.
-- [ ] **Wrapped products by the transforms**: the wrapped product `mulMod` (modulo `B^N − 1`) that
-  Barrett's division (`divMuW`, `divQMuW` from `divMu = 6144`, `divQMu = 4096`) and its Newton
-  reciprocal (`recipG`) use still goes through the FFT (`Dispatch.mulModW`, `fftMulModAt`), while
-  full products went to the transforms, 1.5–2× faster than the FFT from 1000 limbs. A cyclic product
-  by the transforms (the convolution modulo `X^L − 1` evaluated at `B`, Kim's draft has it as `Cyc`,
-  not ported) gives the wrapped product for about half the cost of the full product. It would reach
-  division from 4096 limbs and the square root, `gcd` and `parse` through it. After that, retune
-  `divMu` and `divQMu` (`tune64 div`): with the full products by the transforms they stay at 6144
-  and 4096 on an Apple M2 (2026-12-25), and `div` is worst at 4096 (2.33×), where the divide and
-  conquer hands over; Zen 3 finds `divMu` 5120 and `divQMu` 4096 (2026-12-25). `divDC` measures
-  288 on the M2 and 352–368 on Zen 3 (2026-12-25), but it stays at 208: the quotient alone by
-  blocks wins from about 208 limbs on Zen 3 and the quotient with the remainder from about 350
-  (at 288, `divmod` 10–19% faster at 208 to 272 limbs, `div` 3–12% slower). A separate threshold
-  for the quotient alone, as `divQMu` is for Barrett's, would serve both.
+- [ ] **Barrett's thresholds since the cyclic transforms**: the wrapped products `mulMod` (modulo
+  `B^N − 1`) of Barrett's division (`divMuW`, `divQMuW`) and its Newton reciprocal (`recipG`) go
+  through the cyclic transforms (`Ntt.nttMulCyc`, from Kim's draft) from `mulModNTT = 640` limbs
+  since 2026-12-28, and `divMu`, `divQMu` moved 6144, 4096 → 3072 from cloud x86 searches (3072
+  for both, three times; the old build finds 6144–7168 and 5120 there). `div` is 1.15–1.4× and
+  `divmod` 1.15–1.45× faster from 3072 limbs on the cloud machine. Still to do: `tune64 div` on
+  Zen 3 and the M2, and the ratios to GMP there. The square root, `gcd` and `parse` hardly move:
+  their divisions are below `divMu`. `divDC` measures 288 on the M2 and 352–368 on Zen 3
+  (2026-12-25), but it stays at 208: the quotient alone by blocks wins from about 208 limbs on Zen
+  3 and the quotient with the remainder from about 350 (at 288, `divmod` 10–19% faster at 208 to
+  272 limbs, `div` 3–12% slower). A separate threshold for the quotient alone, as `divQMu` is for
+  Barrett's, would serve both.
 - [ ] **`gcd` from 4096 limbs** (2.0–2.1×): the half-gcd's matrix products are full products, and
   `gcdHalf` predated the transforms. Applying the matrix to the remainders
   could then use wrapped products, since the size of the result is known in advance, which needs the
