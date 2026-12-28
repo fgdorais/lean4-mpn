@@ -273,6 +273,39 @@ def checkMulMod (k m na nb : Nat) : Bool :=
 #guard [(2, 8, 32, 32), (3, 5, 40, 17), (4, 16, 256, 200), (6, 64, 4096, 4096), (1, 3, 6, 6),
   (2, 4, 40, 40)].all fun (k, m, na, nb) => checkMulMod k m na nb
 
+/-- `ops64B` with the cyclic transforms for its wrapped products from `c` limbs. -/
+def opsCyc (c : Nat) : MPN.NatOps UInt64Array :=
+  MPN.WordArray.opsA 1 MPN.W64.numOps64 { MPN.W64.config.mul with mulModNTT := c }
+    MPN.W64.divBase64 fun x y h => by
+      rw [MPN.W64.vA_eq_toNat] at h
+      rw [MPN.W64.vA_eq_toNat, MPN.W64.vA_eq_toNat, MPN.W64.vA_eq_toNat, MPN.W64.vA_eq_toNat]
+      exact MPN.W64.val_divBase64 x y h
+
+/--
+Checks the wrapped product `mulMod n` of `opsCyc 1` on an `na`-limb and an `nb`-limb operand
+against `Nat`, modulo `β^N - 1` for its `N = mulModSize n`, and Barrett's division through it.
+-/
+def checkMulModCyc (n na nb : Nat) : Bool :=
+  let o := opsCyc 1
+  let M := 2 ^ (64 * o.mulModSize n) - 1
+  n ≤ o.mulModSize n &&
+  [(randomLimbs na 53, randomLimbs nb 54), (2 ^ (64 * na) - 1, 2 ^ (64 * nb) - 1)].all
+    fun (x, y) =>
+      (o.mulMod n (limbs na x) (limbs nb y)).toNat % M == x * y % M &&
+      -- The cyclic transforms, not the full product, when the product wraps.
+      (!decide (o.mulModSize n + 4 < na + nb ∧ na ≤ n ∧ nb ≤ n) ||
+        decide ((o.mulMod n (limbs na x) (limbs nb y)).size < na + nb)) &&
+      (let (q, r) := o.divMuW (limbs (na + nb) (x * y + x)) (limbs nb (y ||| 2 ^ (64 * nb - 1)))
+       let y' := y ||| 2 ^ (64 * nb - 1)
+       q.toNat == (x * y + x) / y' && r.toNat == (x * y + x) % y')
+
+-- From small to transforms of 2¹² coefficients, operands up to `n` limbs as Barrett's division
+-- passes, products that wrap and ones that do not; longer operands take the full product.
+#guard [(1, 1, 1), (8, 8, 8), (64, 64, 40), (100, 100, 100), (300, 300, 290), (300, 100, 90),
+  (1000, 1000, 1000), (2000, 2000, 1500), (4000, 4000, 4000)].all fun (n, na, nb) =>
+  checkMulModCyc n na nb
+#guard [(40, 70, 20), (300, 400, 290)].all fun (n, na, nb) => checkMulModCyc n na nb
+
 /-! Square root -/
 
 /-- Checks `sqrtRem` on `x` against `Nat.sqrt`. -/
