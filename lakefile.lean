@@ -106,12 +106,14 @@ def platformName : String :=
 The thresholds of `MPN64` measured on a platform, where they differ from the defaults of
 `MPN.W64.Config` (measured on Zen 3). The triple names the architecture and the operating system,
 not the processor, so a platform is listed only when its processors agree.
-* Apple silicon (`arm64-apple-darwin…`), measured on an M2: Barrett's division gains 6–19% at
-  2048–2304 limbs over the default of 2560.
+* Apple silicon (`arm64-apple-darwin…`), measured on an M2 against the defaults, fastest of five:
+  Barrett's division from 2048 limbs (`div` −10% at 2048 and −19% at 2304, where Zen 3 is 14%
+  slower at 2048); products by the transforms from 384 limbs (−22 to −26% at 448–576), and
+  squares from 640 (−14 to −28% at 640–832), where `tune64` finds the defaults on Zen 3.
 -/
 def platformThresholds64 : List (String × String) :=
   if platformName.startsWith "arm64-apple-darwin" then
-    [("divMu", "2048"), ("divQMu", "2048")]
+    [("divMu", "2048"), ("divQMu", "2048"), ("mulNTT", "384"), ("sqrNTT", "640")]
   else []
 
 /--
