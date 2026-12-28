@@ -258,7 +258,7 @@ public def main (args : List String) : IO UInt32 := do
     ("mulUnbalanced", cfg.mulUnbalanced), ("mulChunkMax", cfg.mulChunkMax),
     ("sqrKaratsuba", cfg.sqrKaratsuba), ("sqrToom3", cfg.sqrToom3), ("sqrToom4", cfg.sqrToom4),
     ("sqrToom6", cfg.sqrToom6), ("sqrToom8", cfg.sqrToom8), ("sqrFFT", cfg.sqrFFT),
-    ("mulNTT", cfg.mulNTT), ("sqrNTT", cfg.sqrNTT),
+    ("mulNTT", cfg.mulNTT), ("sqrNTT", cfg.sqrNTT), ("mulModNTT", cfg.mulModNTT),
     ("divDC", cfg.divDC), ("divMu", cfg.divMu), ("divQMu", cfg.divQMu),
     ("div1Recip", cfg.div1Recip), ("div1Unnorm", cfg.div1Unnorm), ("div32Recip", cfg.div32Recip),
     ("gcdHalf", cfg.gcdHalf), ("strDC", cfg.strDC), ("parseDC", cfg.parseDC),

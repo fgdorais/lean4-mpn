@@ -5,7 +5,7 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "d9eebbdfe0a4d359a4504a4c6ca3830f414c7732",
+   "rev": "fa0663a3256ce989f500bd59dd3e862eae5686cc",
    "name": "«lean4-random»",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",

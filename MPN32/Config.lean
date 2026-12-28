@@ -84,6 +84,7 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   -- No primes for the number-theoretic transforms on 32-bit limbs (`MPN32.Ntt`).
   mulNTT := 1000000000
   sqrNTT := 1000000000
+  mulModNTT := 1000000000
   divDC := 176
   /-- Blocks of half the divisor need at least `4` limbs, so that the recursion has two. -/
   four_le_divDC : 4 ≤ divDC := by decide

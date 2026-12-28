@@ -175,8 +175,8 @@ division `div`, with the rest shared.
     rw [vA, valAt_trimTo, size_shlBits, valAt_shlBits, valAt_ofNatW, Nat.one_mul, ← Nat.pow_mul]
   one := ofNatW (R := R) 1
   val_one := valAt_ofNatW ..
-  mulModSize n := Dispatch.modSize cfg.fftKFactor n
-  le_mulModSize n := Dispatch.le_modSize ..
+  mulModSize n := Dispatch.modSizeW (A := A) cfg n
+  le_mulModSize n := Dispatch.le_modSizeW ..
   mulMod n x y := trimTo k (Dispatch.mulModW cfg n x 0 (LA.size x) y 0 (LA.size y))
   val_mulMod n x y := by
     rw [← Nat.pow_mul, vA, valAt_trimTo]
