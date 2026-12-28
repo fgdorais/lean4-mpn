@@ -280,8 +280,8 @@ Lean's `mpz` layer, so its small sizes show the library's fixed costs as much as
 - **Products** (`auto`) are 1.7–2.4× `mpn_mul` from 16 to 512 limbs and 1.1–1.9× from 1024 to
   65536 (the number-theoretic transform), but 3.8–7.4× up to 8 limbs; **squares** (`autosqr`)
   1.7–2.2× from 24 to 512 limbs and 1.4–2.1× above.
-- **Division** (`div`) is 1.3–2.0× `mpn_tdiv_qr` from 16 to 512 limbs, 1.5–2.4× above and 2.2–5.0×
-  below 16; by a word, `bdiv1` is 1.2–1.7× `mpn_divrem_1` from 32 limbs, but `bmod1` 1.9–5.3×
+- **Division** (`div`) is 1.3–2.0× `mpn_tdiv_qr` from 16 to 512 limbs, 1.2–1.9× above (the large-size
+  table, 2026-12-28) and 2.2–5.0× below 16; by a word, `bdiv1` is 1.2–1.7× `mpn_divrem_1` from 32 limbs, but `bmod1` 1.9–5.3×
   `mpn_mod_1` from 2 limbs, growing with the size.
 - **`gcd`** is 1.3–2.2× `mpn_gcd` at every size from 3 limbs.
 - **Square root and decimal strings:** `sqrt` is 3.2–7.4× `mpn_sqrtrem` up to 64 limbs and
@@ -353,21 +353,23 @@ left above 4, 6144 by 1536 (4.13), is where the FFT and the Toom methods tie.
 
 ### Large sizes, division
 
-From `bench64 sbdiv div sqrt 512 1024 2048 4096 8192 16384`, the fastest of three runs, on
-2026-12-25 (`0dd5a0c`). The sizes are those of the divisor (`div`, `sbdiv`:
+From `bench64 sbdiv div divmod sqrt 512 1024 2048 4096 8192 16384`, the fastest of three runs, on
+2026-12-28 (`9f812b4`, after PR #81). The sizes are those of the divisor (`div`, `divmod`, `sbdiv`:
 `2 n` by `n` limbs) or of the operand (`sqrt`).
 
 | op | 512 | 1024 | 2048 | 4096 | 8192 | 16384 |
 |---|---:|---:|---:|---:|---:|---:|
-| `sbdiv` | 148 µs (0.39, 2.12) | 571 µs (0.49, 2.87) | 2.27 ms (0.64, 4.03) | 9.56 ms (0.89, 7.53) | 36.1 ms (1.12, 12.03) | 144 ms (1.48, 19.51) |
-| `div` | 119 µs (0.31, 1.70) | 374 µs (0.32, 1.88) | 1.07 ms (0.30, 1.90) | 2.9 ms (0.27, 2.38) | 5.63 ms (0.17, 1.98) | 11 ms (0.11, 1.49) |
-| `sqrt` | 25.4 µs (0.02, 1.65) | 83.3 µs (0.01, 1.74) | 287 µs (0.02, 2.06) | 856 µs (0.01, 2.17) | 2.41 ms (0.01, 2.17) | 6.31 ms (0.01, 2.29) |
+| `sbdiv` | 147 µs (0.39, 2.12) | 561 µs (0.49, 2.83) | 2.26 ms (0.64, 4.05) | 9.47 ms (0.89, 7.58) | 35.8 ms (1.12, 12.09) | 143 ms (1.48, 19.62) |
+| `div` | 118 µs (0.31, 1.70) | 369 µs (0.32, 1.86) | 1.06 ms (0.30, 1.90) | 2.27 ms (0.21, 1.89) | 4.49 ms (0.14, 1.59) | 9 ms (0.09, 1.23) |
+| `divmod` | 143 µs (0.38, 2.06) | 440 µs (0.38, 2.22) | 1.25 ms (0.36, 2.24) | 2.75 ms (0.26, 2.29) | 5.47 ms (0.17, 1.94) | 11.1 ms (0.12, 1.52) |
+| `sqrt` | 25.3 µs (0.02, 1.65) | 83 µs (0.01, 1.74) | 285 µs (0.02, 2.07) | 848 µs (0.01, 2.17) | 2.39 ms (0.01, 2.17) | 5.71 ms (0.01, 2.11) |
 
 The ratios to `Nat` and to `mpn` are in parentheses; for `sqrt` the first is to Lean's `Nat.sqrt`
-and the second to `mpn_sqrtrem`. `div`
-is divide and conquer up to `divQMu = 4096` divisor limbs, whose `O(M(n) log n)` makes its ratio
-grow with the size, and from there Barrett's division by the reciprocal of the top half of the
-divisor, as GMP's, which brings it back to 1.5 times `mpn_tdiv_qr` (which also computes the
+and the second to `mpn_sqrtrem`, and `Nat` computes the quotient only for `divmod`. `div` is
+divide and conquer up to `divQMu = 3072` divisor limbs (`divmod` up to `divMu = 3072`), whose
+`O(M(n) log n)` makes its ratio grow with the size, and from there Barrett's division by the
+reciprocal of the top half of the divisor, as GMP's, with its products modulo `β^N - 1` by the
+cyclic transforms, which brings it back to 1.2 times `mpn_tdiv_qr` (which also computes the
 remainder) at 16384 limbs.
 
 ### Large sizes, gcd and decimal strings

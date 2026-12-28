@@ -14,8 +14,8 @@ Apple M2 and on an AMD Ryzen 5 5600X (M2 / Ryzen):
 |---|---:|---:|---:|---:|---:|
 | product `a * b` | 2.4× / 2.0× | 2.4× / 2.2× | 1.6× / 1.9× | 1.3× / 1.4× | 1.4× / 1.6× |
 | square `a * a` | 2.0× / 1.8× | 2.1× / 2.1× | 1.7× / 2.1× | 1.3× / 1.4× | 1.5× / 1.7× |
-| division (`2n` by `n` limbs) | 1.7× / 1.3× | 1.9× / 1.6× | 2.4× / 1.9× | 2.4× / 2.4× | 1.8× / 1.5× |
-| square root | 2.9× / 3.4× | 1.9× / 1.7× | 2.1× / 1.8× | 2.5× / 2.2× | 2.4× / 2.3× |
+| division (`2n` by `n` limbs) | 1.7× / 1.3× | 1.9× / 1.6× | 2.4× / 1.9× | 1.6× / 1.9× | 1.2× / 1.2× |
+| square root | 2.9× / 3.4× | 1.9× / 1.7× | 2.1× / 1.8× | 2.4× / 2.2× | 2.0× / 2.1× |
 | gcd | 1.5× / 1.9× | 1.6× / 1.6× | 1.8× / 1.6× | 2.4× / 2.1× | 2.2× / 2.0× |
 | to a decimal string | 3.2× / 4.0× | 2.5× / 2.5× | 2.4× / 2.1× | 2.5× / 2.2× | 2.5× / 2.3× |
 | from a decimal string | 2.9× / 2.2× | 2.3× / 2.0× | 2.8× / 2.8× | 2.7× / 2.7× | 2.0× / 2.0× |
@@ -28,8 +28,8 @@ library's (M2 / Ryzen; below 1×, `Nat` is faster):
 |---|---:|---:|---:|---:|---:|
 | product `a * b` | 1.0× / 1.1× | 1.1× / 1.3× | 2.2× / 1.9× | 4.8× / 3.6× | 8.2× / 5.9× |
 | square `a * a` | 1.5× / 1.8× | 1.7× / 2.0× | 2.8× / 2.6× | 6.6× / 5.0× | 11× / 8.4× |
-| division (quotient), against `/` | 1.6× / 1.8× | 2.1× / 2.3× | 2.6× / 3.1× | 3.8× / 3.7× | 9.1× / 8.8× |
-| square root, against `Nat.sqrt` | 11× / 9.0× | 35× / 36× | 57× / 69× | 58× / 67× | 93× / 93× |
+| division (quotient), against `/` | 1.6× / 1.8× | 2.1× / 2.3× | 2.6× / 3.1× | 5.7× / 4.7× | 14× / 11× |
+| square root, against `Nat.sqrt` | 11× / 9.2× | 35× / 36× | 56× / 69× | 59× / 67× | 112× / 101× |
 | gcd, against `Nat.gcd` | 23× / 22× | 29× / 27× | 37× / 36× | 61× / 54× | 147× / 125× |
 | to a decimal string, against `Nat.repr` | 2.6× / 1.5× | 2.9× / 2.0× | 3.0× / 2.6× | 3.0× / 3.0× | 3.4× / 3.5× |
 | from a decimal string, against `String.toNat?` | 3.6× / 3.7× | 3.0× / 2.8× | 2.1× / 1.8× | 2.1× / 2.0× | 3.6× / 3.1× |
@@ -38,7 +38,9 @@ The fastest of three runs of `bench64 auto autosqr div sqrt gcd str parse`, Lean
 (whose `Nat` has lean4#16240) and GMP 6.3.0 linked with the lakefile's `gmp` option, at `0dd5a0c`:
 on an Apple M2 under macOS 27.2 with Homebrew's GMP, and on an AMD Ryzen 5 5600X (Zen 3) under
 Pop!\_OS 24.04 (Linux 7.2) with Ubuntu's, pinned to one core with `taskset`, on 2026-12-25. The
-sizes are those of each operand (of the divisor for division).
+division and square root rows are from `bench64 div sqrt` at `9f812b4`, on 2026-12-28, after
+Barrett's division took the cyclic transforms (PR #81). The sizes are those of each operand (of
+the divisor for division).
 [MPN64/BENCH.md](MPN64/BENCH.md) has every operation and size, and how to run the benches;
 [MPN32/BENCH.md](MPN32/BENCH.md) keeps the 32-bit tables of 2026-11, when `Nat` was GMP's.
 
