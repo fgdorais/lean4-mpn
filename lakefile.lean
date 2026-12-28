@@ -38,6 +38,10 @@ changing the options, build once with `-R` to reconfigure.
   `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `mulNTT`, `sqrNTT`,
   `mulModNTT`, `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`,
   `divQTop`, `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
+* `platform`: the platform whose measured thresholds `MPN64` takes where it has some
+  (`platformThresholds64`), by default the target of the Lean toolchain, such as
+  `arm64-apple-darwin24.6.0` on Apple silicon; `generic` keeps the defaults of `MPN.W64.Config`.
+  A threshold given by its own option wins over the platform's.
 * `gmp`: the GMP library that the bench executables link for their `mpn` column, a path such as
   `/usr/lib/x86_64-linux-gnu/libgmp.a` or `/opt/homebrew/lib/libgmp.a`; without it they link
   `-lgmp` from the linker's paths, which finds the GMP that the Lean toolchain ships up to
@@ -91,12 +95,33 @@ def thresholdOptions32 : Array LeanOption :=
     opt `parseDC (get_config? w32_parseDC)
 
 /--
+The platform whose measured thresholds `MPN64` takes in place of its defaults: the `platform`
+option, else the target of the Lean toolchain that runs Lake (`System.Platform.target`), such as
+`arm64-apple-darwin24.6.0`. The option `platform = "generic"` keeps the defaults everywhere.
+-/
+def platformName : String :=
+  (get_config? platform).getD System.Platform.target
+
+/--
+The thresholds of `MPN64` measured on a platform, where they differ from the defaults of
+`MPN.W64.Config` (measured on Zen 3). The triple names the architecture and the operating system,
+not the processor, so a platform is listed only when its processors agree.
+* Apple silicon (`arm64-apple-darwin…`), measured on an M2: Barrett's division gains 6–19% at
+  2048–2304 limbs over the default of 2560.
+-/
+def platformThresholds64 : List (String × String) :=
+  if platformName.startsWith "arm64-apple-darwin" then
+    [("divMu", "2048"), ("divQMu", "2048")]
+  else []
+
+/--
 The thresholds of `MPN64` given as options, as its options `mpn.w64.f`, one for each field `f` of
-`MPN.W64.Config`.
+`MPN.W64.Config`: the option `w64_f`, else the platform's value (`platformThresholds64`), else
+none, which keeps the default.
 -/
 def thresholdOptions64 : Array LeanOption :=
   let opt (key : Name) (val? : Option String) : Array LeanOption :=
-    match val? with
+    match val? <|> platformThresholds64.lookup key.toString with
     | some val =>
       #[{ name := `weak.mpn.w64 ++ key,
           value := match val.toNat? with | some n => .ofNat n | none => .ofString val }]
