@@ -212,9 +212,10 @@ built on the logic, such as `popcount`, `hamdist` and `setbit`, `mpq`'s strings 
 of its `MPN.Rat`, `gmp_printf` and the stream functions, `get_d_2exp`, `cmp_d`,
 `congruent_2exp_p`).
 
-The Kronecker symbol takes one division per step of its algorithm, so it is slow beyond a limb:
-against GMP 6.3 on the cloud machine, 0.6 µs to GMP's 0.2 for one limb, but 20× to 40× GMP's time
-from 2 to 16 limbs and over 100× from 256 limbs, where GMP's is subquadratic.
+The Kronecker symbol runs the textbook steps in batches on the leading words, each quotient
+checked, with one full step when a batch fails: against GMP 6.3 on the cloud machine, 2.3× GMP's
+time at one limb, about 10× at two, 4–5.5× from 4 to 1024 limbs and 7× at 4096, where GMP's
+algorithm is subquadratic. Closing that needs quadratic reciprocity, which is not proved.
 
 ## Testing
 
