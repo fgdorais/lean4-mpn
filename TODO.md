@@ -54,8 +54,9 @@ must come from published papers or its manual, not its source (LGPL).
   through the cyclic transforms (`Ntt.nttMulCyc`, from Kim's draft) from `mulModNTT = 640` limbs
   since 2026-12-28, and `divMu`, `divQMu` moved 6144, 4096 → 3072 from cloud x86 searches (3072
   for both, three times; the old build finds 6144–7168 and 5120 there). `div` is 1.15–1.4× and
-  `divmod` 1.15–1.45× faster from 3072 limbs on the cloud machine. Still to do: `tune64 div` on
-  Zen 3 and the M2, and the ratios to GMP there. The square root, `gcd` and `parse` hardly move:
+  `divmod` 1.15–1.45× faster from 3072 limbs on the cloud machine. Zen 3 finds 3072 too (`div`
+  now 1.2–2.0× `mpn_tdiv_qr` from 2048 limbs) and the M2 2048 (2026-12-28): 2048 could be tried
+  there with a bench at 2048 to 3072. The square root, `gcd` and `parse` hardly move:
   their divisions are below `divMu`. `divDC` measures 288 on the M2 and 352–368 on Zen 3
   (2026-12-25), but it stays at 208: the quotient alone by blocks wins from about 208 limbs on Zen
   3 and the quotient with the remainder from about 350 (at 288, `divmod` 10–19% faster at 208 to
