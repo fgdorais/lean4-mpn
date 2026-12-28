@@ -260,4 +260,42 @@ public theorem size_mulSchoolA (a b : A) (hf : fitsU (LA.size a + LA.size b) = t
   rw [(mulRows_spec a b _ _ _ _ 0 USize.zero_le (fun i _ => R.val_get_zeros _ _)
     (by rw [valAt_eq_zero _ fun i _ _ => R.val_get_zeros _ _]; simp)).1, R.size_zeros]
 
+/-! ## Over the memory of a dead array
+
+`mulAddSetA` and `mulSchoolA` with their result in `R.zerosIn d`, the memory of `d` where the
+instance can reuse it: the same arrays, so the same specifications.
+-/
+
+/-- `mulAddSetA`, in the memory of `d`. -/
+@[inline, expose] public def mulAddSetAIn (d : A) (k : Nat) (a : A) (m v : L) : A :=
+  if h : fitsU (LA.size a + 1) then
+    trimTo k (mul1WSet (R.zerosIn d (LA.size a + 1)) 0 a 0 (LA.size a).toUSize m v
+      (by
+        have := zeros_bound' (R := R) (lt_of_fitsU h)
+        exact ⟨by rw [R.zerosIn_eq, R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; simp,
+          by rw [toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; have := lt_of_fitsU h
+             simp; lia⟩)
+      (full_bound a (by have := lt_of_fitsU h; lia)) (LA.size a).toUSize
+      (by rw [R.zerosIn_eq, R.size_zeros, toNat_toUSize_of_lt (by have := lt_of_fitsU h; lia)]; lia))
+  else trimTo k (ofNatW (R := R) (valAt a 0 (LA.size a) * LA.val m + LA.val v))
+
+public theorem mulAddSetAIn_eq (d : A) (k : Nat) (a : A) (m v : L) :
+    mulAddSetAIn d k a m v = mulAddSetA k a m v := by
+  simp only [mulAddSetAIn, mulAddSetA, R.zerosIn_eq]
+
+/-- `mulSchoolA`, in the memory of `d`. -/
+@[inline, expose] public def mulSchoolAIn (d : A) (a b : A) : A :=
+  if h : fitsU (LA.size a + LA.size b) then
+    mulRows a b (LA.size a).toUSize (LA.size b).toUSize (R.zerosIn d (LA.size a + LA.size b))
+      (by
+        have := lt_of_fitsU h
+        refine ⟨full_bound a (by lia), full_bound b (by lia), ?_, ?_⟩ <;>
+          rw [toNat_toUSize_of_lt (by lia), toNat_toUSize_of_lt (by lia)]
+        · rw [R.zerosIn_eq]; exact R.size_zeros _
+        · exact this) 0
+  else ofNatW (R := R) (valAt a 0 (LA.size a) * valAt b 0 (LA.size b))
+
+public theorem mulSchoolAIn_eq (d : A) (a b : A) : mulSchoolAIn d a b = mulSchoolA a b := by
+  simp only [mulSchoolAIn, mulSchoolA, R.zerosIn_eq]
+
 end MPN.WordArray

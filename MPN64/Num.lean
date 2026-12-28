@@ -133,6 +133,34 @@ public theorem size_mul_le (a b : UInt64Array) : (mul a b).size ≤ a.size + b.s
     · rw [(mulSchool_spec b a (by lia)).2]; lia
   split <;> simp
 
+/-! ## Over the memory of a dead array
+
+`add`, `sub` and `mul` with their result in `zerosIn64 d`, the memory of `d` when it is not shared
+and has room (`MPN.WordArray.zerosIn`): the same arrays. `mul` reuses it on a few limbs only.
+-/
+
+/-- `add a b`, in the memory of `d`. -/
+public def addIn (d a b : UInt64Array) : UInt64Array := WordArray.addNIn d a 0 a.size b 0 b.size
+
+public theorem addIn_eq (d a b : UInt64Array) : addIn d a b = add a b :=
+  WordArray.addNIn_eq ..
+
+/-- `sub a b`, in the memory of `d`. -/
+public def subIn (d a b : UInt64Array) : UInt64Array := WordArray.subNIn d a 0 a.size b 0 b.size
+
+public theorem subIn_eq (d a b : UInt64Array) : subIn d a b = sub a b :=
+  WordArray.subNIn_eq ..
+
+/-- `mul a b`, in the memory of `d` by rows on a few limbs. -/
+public def mulIn (d a b : UInt64Array) : UInt64Array :=
+  if a.size + b.size ≤ mulSchoolMax then
+    if b.size ≤ a.size then WordArray.mulSchoolAIn d a b else WordArray.mulSchoolAIn d b a
+  else mul a b
+
+public theorem mulIn_eq (d a b : UInt64Array) : mulIn d a b = mul a b := by
+  unfold mulIn mul
+  split <;> simp only [WordArray.mulSchoolAIn_eq, *]
+
 /-! ## Products modulo `β^N - 1` -/
 
 /--

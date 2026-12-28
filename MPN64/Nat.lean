@@ -251,6 +251,27 @@ public theorem toNat_mul (a b : UInt64Array) : (mul a b).toNat = a.toNat * b.toN
   · rename_i h; rw [toNat_norm, Num.toNat_mul _ _ (by have := lt_of_fits h; lia)]
   · rw [toNat_norm, toNat_ofNat]
 
+/-- `add a b`, in the memory of `d` when it is not shared and has room. -/
+public def addIn (d a b : UInt64Array) : UInt64Array :=
+  if fits (a.size + b.size + 1) then norm (Num.addIn d a b) else norm (ofNat (a.toNat + b.toNat))
+
+public theorem addIn_eq (d a b : UInt64Array) : addIn d a b = add a b := by
+  simp only [addIn, add, Num.addIn_eq]
+
+/-- `sub a b`, in the memory of `d` when it is not shared and has room. -/
+public def subIn (d a b : UInt64Array) : UInt64Array :=
+  if fits (a.size + b.size + 1) then norm (Num.subIn d a b) else norm (ofNat (a.toNat - b.toNat))
+
+public theorem subIn_eq (d a b : UInt64Array) : subIn d a b = sub a b := by
+  simp only [subIn, sub, Num.subIn_eq]
+
+/-- `mul a b`, in the memory of `d` on a few limbs when it is not shared and has room. -/
+public def mulIn (d a b : UInt64Array) : UInt64Array :=
+  if fits (a.size + b.size + 1) then norm (Num.mulIn d a b) else norm (ofNat (a.toNat * b.toNat))
+
+public theorem mulIn_eq (d a b : UInt64Array) : mulIn d a b = mul a b := by
+  simp only [mulIn, mul, Num.mulIn_eq]
+
 /-- `a²`. -/
 public def sqr (a : UInt64Array) : UInt64Array :=
   if fits (2 * a.size + 1) then norm (Num.sqr a) else norm (ofNat (a.toNat * a.toNat))
@@ -478,6 +499,14 @@ public instance natLimbs64 : NatLimbs UInt64Array where
     show (Limbs64.norm _).toNat = _
     rw [Limbs64.toNat_norm, toNat_eq_valAt, toNat_eq_valAt]
     exact WordArray.mulAddSetA_spec 1 a m v
+  addIn := Limbs64.addIn
+  addIn_eq := Limbs64.addIn_eq
+  subIn := Limbs64.subIn
+  subIn_eq := Limbs64.subIn_eq
+  mulIn := Limbs64.mulIn
+  mulIn_eq := Limbs64.mulIn_eq
+  mulAddWIn d a m v := Limbs64.norm (WordArray.mulAddSetAIn d 1 a m v)
+  mulAddWIn_eq d a m v := by simp only [WordArray.mulAddSetAIn_eq]
   subW a w := Limbs64.norm (WordArray.subWordA a w)
   trimmed_subW _ _ := Limbs64.isTrim_norm _
   val_subW a w h := by

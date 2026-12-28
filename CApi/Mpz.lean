@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import MPN.Default
+public import MPN.Reuse
 
 /-!
 # The Lean side of the C API
@@ -72,6 +73,26 @@ open MPN W64
 @[export lmpn_z_neg] public def neg (a : @& MPN.Int) : MPN.Int := -a
 @[export lmpn_z_abs] public def abs (a : @& MPN.Int) : MPN.Int := a.abs
 @[export lmpn_z_pow] public def pow (a : @& MPN.Int) (n : UInt64) : MPN.Int := a ^ n.toNat
+
+/-! ## Over the memory of the old value
+
+The same operations with one more owned argument first, the old value of the result variable,
+whose limbs the result reuses when the variable held the only reference (`MPN.Reuse`). The C side
+never passes an operand as that argument.
+-/
+
+@[export lmpn_z_add_in] public def addIn (d : MPN.Int) (a b : @& MPN.Int) : MPN.Int :=
+  GInt.addIn d a b
+@[export lmpn_z_sub_in] public def subIn (d : MPN.Int) (a b : @& MPN.Int) : MPN.Int :=
+  GInt.subIn d a b
+@[export lmpn_z_mul_in] public def mulIn (d : MPN.Int) (a b : @& MPN.Int) : MPN.Int :=
+  GInt.mulIn d a b
+@[export lmpn_z_add_u_in] public def addUIn (d : MPN.Int) (a : @& MPN.Int) (n : UInt64) :
+    MPN.Int := GInt.addWIn d a n
+@[export lmpn_z_sub_u_in] public def subUIn (d : MPN.Int) (a : @& MPN.Int) (n : UInt64) :
+    MPN.Int := GInt.subWIn d a n
+@[export lmpn_z_mul_u_in] public def mulUIn (d : MPN.Int) (a : @& MPN.Int) (n : UInt64) :
+    MPN.Int := GInt.mulWIn d a n
 
 /-! ## Division
 

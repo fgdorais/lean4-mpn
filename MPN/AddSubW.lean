@@ -420,4 +420,27 @@ public theorem valAt_subN (a : A) (ao al : Nat) (b : A) (bo bl : Nat)
   exact (subW_spec _ 0 a ao al b bo (min bl al) (by rw [R.size_zeros]; lia) (Nat.min_le_right _ _)
     (by rw [hb]; exact hle)).2
 
+/-! ## Over the memory of a dead array
+
+`addN` and `subN` with their result in `R.zerosIn d`, the memory of `d` where the instance can
+reuse it: the same arrays, so the same specifications.
+-/
+
+/-- `addN`, in the memory of `d`. -/
+public def addNIn (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) : A :=
+  if bl ≤ al then addW (R.zerosIn d (al + 1)) 0 a ao al b bo bl
+  else addW (R.zerosIn d (bl + 1)) 0 b bo bl a ao al
+
+public theorem addNIn_eq (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
+    addNIn d a ao al b bo bl = addN a ao al b bo bl := by
+  simp only [addNIn, addN, R.zerosIn_eq]
+
+/-- `subN`, in the memory of `d`. -/
+public def subNIn (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) : A :=
+  subW (R.zerosIn d al) 0 a ao al b bo (min bl al)
+
+public theorem subNIn_eq (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
+    subNIn d a ao al b bo bl = subN a ao al b bo bl := by
+  simp only [subNIn, subN, R.zerosIn_eq]
+
 end MPN.WordArray

@@ -253,8 +253,11 @@ On a shared cloud x86-64 core (noisy), time of one call against GMP 6.3's:
 Montgomery's reduction, in place below 64 limbs and in words for two limbs; even moduli reduce
 by division, 2–6 times slower than odd ones below 1024 bits. `mpz_invert` takes 26 µs against 9 µs at 2048 bits. `mpq_add` of operands with
 numerators and denominators of 64, 1024 and 4096 bits takes 0.4, 11 and 61 µs against 0.13, 3.7
-and 21 µs, `mpq_mul` 0.4, 18 and 107 µs against 0.18, 7 and 47 µs. Small numbers pay for an
-allocation per result and the shim's calls.
+and 21 µs, `mpq_mul` 0.4, 18 and 107 µs against 0.18, 7 and 47 µs. Small numbers pay for the
+generic path of each operation and the shim's calls. `mpz_add`, `mpz_sub`, `mpz_mul`, their
+`_ui` forms, `mpz_addmul` and `mpz_submul` write their result over the old value of the result
+variable when nothing else holds it, as GMP writes over its limbs; when the result variable is
+also an operand, over a spare value that an earlier call dropped (at most two per thread).
 
 The combinatorial functions are product trees, against GMP's prime-factor methods: `mpz_fac_ui`
 takes 3.5 to 7 times GMP's time (33 µs against 4.4 µs for `1000!`, 22 ms against 6.3 ms for
