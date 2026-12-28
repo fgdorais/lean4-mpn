@@ -58,8 +58,10 @@ must come from published papers or its manual, not its source (LGPL).
   since 2026-12-28, and `divMu`, `divQMu` moved 6144, 4096 → 3072 from cloud x86 searches (3072
   for both, three times; the old build finds 6144–7168 and 5120 there). `div` is 1.15–1.4× and
   `divmod` 1.15–1.45× faster from 3072 limbs on the cloud machine. Zen 3 finds 3072 too (`div`
-  now 1.2–2.0× `mpn_tdiv_qr` from 2048 limbs) and the M2 2048 (2026-12-28): 2048 could be tried
-  there with a bench at 2048 to 3072. The square root, `gcd` and `parse` hardly move:
+  now 1.2–2.0× `mpn_tdiv_qr` from 2048 limbs) and the M2 2048 (2026-12-28). A bench of both
+  builds from 1792 to 3072 limbs then moved both to 2560: from 2048, Zen 3 is 14–15% slower at
+  2048 limbs and 3% at 2304, but 13–15% faster at 2560 and 2816; the M2 is 6–32% faster from
+  2048 to 2816 (32% at 2560), so 2560 keeps the gains both share. The square root, `gcd` and `parse` hardly move:
   their divisions are below `divMu`. `divDC` measures 288 on the M2 and 352–368 on Zen 3
   (2026-12-25), but it stays at 208: the quotient alone by blocks wins from about 208 limbs on Zen
   3 and the quotient with the remainder from about 350 (at 288, `divmod` 10–19% faster at 208 to
@@ -93,12 +95,12 @@ must come from published papers or its manual, not its source (LGPL).
   transforms take the wrapped products (`mulMod`) from `mulModNTT = 640` limbs. The FFT still runs
   for unbalanced products whose smaller side has 352 to 639 limbs and whose larger side has
   `mulFFTUnbal` or `mulFFT` limbs, for wrapped products below 640 limbs (which Barrett's division,
-  from `divMu = 3072`, does not ask for), beyond the transforms' largest length, and on 32-bit
+  from `divMu = 2560`, does not ask for), beyond the transforms' largest length, and on 32-bit
   limbs, which have no transforms. So the items under Algorithms on Toom-6 and Toom-8's passes and
   on the FFT concern 32-bit limbs and those unbalanced products. Toom-3 and Toom-4 still matter
   from 368 to 640 limbs.
 - [ ] **Division on 64-bit limbs**: since `c4bc02b` (Barrett's division by the top half of the
-  divisor) and PR #81 (its wrapped products by the cyclic transforms, `divQMu` 3072), `Num.div`
+  divisor) and PR #81 (its wrapped products by the cyclic transforms, `divQMu` 3072, now 2560), `Num.div`
   runs at 1.9× `mpn_tdiv_qr` from 1024 to 4096 limbs, 1.6× at 8192 and 1.2× at 16384 on Zen 3
   (2026-12-28), worst around 2048 to 4096, just below where Barrett's division takes over. GMP's division is about 2.1 of its own
   products. Quotient-only division with an approximate quotient (GMP's documented `divappr`
