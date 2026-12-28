@@ -11,17 +11,18 @@ are legacy since `MPN64` became plain Lean: the items below about them are notes
 
 The target on 64-bit limbs (since 2026-11-09): within 4× of GMP's kernels, the `mpn` column of the
 bench, from 256 limbs (16,384 bits), and within 4× of `Nat` below. Where things stand, on a Ryzen 5
-5600X with a static GMP 6.3 (`5a784a4`, 2026-12-23, fastest of 3), MPN time over `mpn` time:
+5600X with a static GMP 6.3 (`0dd5a0c`, 2026-12-25; `div` and `sqrt` at `9f812b4`, 2026-12-28;
+fastest of 3), MPN time over `mpn` time:
 
 | op | 64 | 256 | 1024 | 4096 | 16384 |
 |---|---:|---:|---:|---:|---:|
-| `auto` | 1.97× | 2.21× | 1.88× | 1.42× | 1.56× |
-| `autosqr` | 1.75× | 2.07× | 2.09× | 1.37× | 1.66× |
-| `div` | 1.29× | 1.57× | 1.87× | 2.33× | 1.48× |
-| `sqrt` | 3.30× | 1.71× | 1.91× | 2.17× | 2.31× |
-| `gcd` | 1.99× | 1.71× | 1.59× | 2.13× | 2.04× |
-| `str` | 4.12× | 3.39× | 3.20× | 3.01× | 2.86× |
-| `parse` | 2.20× | 1.98× | 2.84× | 2.68× | 2.01× |
+| `auto` | 1.98× | 2.21× | 1.89× | 1.42× | 1.56× |
+| `autosqr` | 1.75× | 2.07× | 2.10× | 1.36× | 1.66× |
+| `div` | 1.29× | 1.56× | 1.86× | 1.89× | 1.24× |
+| `sqrt` | 3.36× | 1.70× | 1.75× | 2.17× | 2.11× |
+| `gcd` | 1.87× | 1.62× | 1.57× | 2.12× | 2.03× |
+| `str` | 3.96× | 2.45× | 2.12× | 2.16× | 2.31× |
+| `parse` | 2.18× | 2.01× | 2.84× | 2.67× | 2.02× |
 
 Everything is under the target from 256 limbs; products and squares go through the
 number-theoretic transforms from `mulNTT = 640` and `sqrNTT = 896` limbs (PR #26). The square root
@@ -33,10 +34,12 @@ must come from published papers or its manual, not its source (LGPL).
 ### Large numbers
 
 - [ ] **Writing decimal strings**: `str` was 2.9–3.4× `mpn_get_str` from 256 limbs and 4.1× at 64
-  (Ryzen, above). Since 2026-12-26 the divisions are by the powers without their zero low limbs and
-  no power is squared past the last that divides: 20–33% fewer instructions from 256 limbs, about
-  2.2–2.5× `mpn_get_str` from 256 limbs on the cloud Xeon (not yet measured on the Ryzen or the
-  M2). Reusing a reciprocal per power (Barrett steps) lost below 16384 limbs. What is left: the
+  (Ryzen, `5a784a4`). Since PR #78 the divisions are by the powers without their zero low limbs and
+  no power is squared past the last that divides: 2.1–2.5× `mpn_get_str` from 256 limbs on the
+  Ryzen and the M2 (`0dd5a0c`, above), but still 4.0× (Ryzen) and 3.2× (M2) at 64 limbs, where
+  the two machines disagree on `strDC`: on the M2 the divide and conquer is 5% faster than the
+  base case at 64 limbs, on the Ryzen the base case is 12% faster and the divide and conquer wins
+  from 80 (`tune64 strTable`, 2026-12-25); `strDC` stays 64. Reusing a reciprocal per power (Barrett steps) lost below 16384 limbs. What is left: the
   divisions are still most of the time (about two thirds at 1024 limbs, the base case a quarter),
   and the leaves (`decBaseSize`) and `strDC` were tuned before this change. Kim Morrison's draft
   for core (2026-12-21) was 1.5–1.8× faster at every size before PR #25 took its digit buffer.
@@ -86,15 +89,18 @@ must come from published papers or its manual, not its source (LGPL).
   (tune64, 2026-12-21) against the defaults 640 and 896, kept as a middle between machines.
 - [ ] **Toom-6, Toom-8 and the FFT no longer run for most 64-bit products**: with `mulNTT = 640`
   below `mulToom6 = 768`, and `sqrNTT = 896` below `sqrToom6 = 1039`, the transforms take every
-  product and square on 64-bit limbs before Toom-6 or Toom-8 would. The FFT still runs for wrapped
-  products (`mulMod`), for unbalanced products whose smaller side has 352 to 639 limbs and whose
-  larger side has `mulFFTUnbal` or `mulFFT` limbs, beyond the transforms' largest length, and on
-  32-bit limbs, which have no transforms. So the items under Algorithms on Toom-6 and Toom-8's
-  passes concern 32-bit limbs only, and those on the FFT mostly `mulMod`, until the item on wrapped
-  products replaces it there. Toom-3 and Toom-4 still matter from 368 to 640 limbs.
+  product and square on 64-bit limbs before Toom-6 or Toom-8 would, and since PR #81 the cyclic
+  transforms take the wrapped products (`mulMod`) from `mulModNTT = 640` limbs. The FFT still runs
+  for unbalanced products whose smaller side has 352 to 639 limbs and whose larger side has
+  `mulFFTUnbal` or `mulFFT` limbs, for wrapped products below 640 limbs (which Barrett's division,
+  from `divMu = 3072`, does not ask for), beyond the transforms' largest length, and on 32-bit
+  limbs, which have no transforms. So the items under Algorithms on Toom-6 and Toom-8's passes and
+  on the FFT concern 32-bit limbs and those unbalanced products. Toom-3 and Toom-4 still matter
+  from 368 to 640 limbs.
 - [ ] **Division on 64-bit limbs**: since `c4bc02b` (Barrett's division by the top half of the
-  divisor) `Num.div` runs at 2.3–3.0× `mpn_tdiv_qr` from 1024 limbs (2.9–3.6× `Nat`), worst near
-  4096 where the divide-and-conquer division hands over. GMP's division is about 2.1 of its own
+  divisor) and PR #81 (its wrapped products by the cyclic transforms, `divQMu` 3072), `Num.div`
+  runs at 1.9× `mpn_tdiv_qr` from 1024 to 4096 limbs, 1.6× at 8192 and 1.2× at 16384 on Zen 3
+  (2026-12-28), worst around 2048 to 4096, just below where Barrett's division takes over. GMP's division is about 2.1 of its own
   products. Quotient-only division with an approximate quotient (GMP's documented `divappr`
   approach): `/` computes, through the low halves of Burnikel–Ziegler's products and Algorithm D's
   last steps, a remainder it throws away. A quotient off by at most one and then checked needs
@@ -178,7 +184,7 @@ x86-64 kernels; the Ryzen's times (2026-12-25) average 5× GMP at 1 to 16 limbs.
     division (`inplace` loops take up to eight loop variables since lean4-scalar-arrays v2.0.0);
   - the values of Toom-6 and Toom-8, one pass per piece and point (`evalsW`'s generic loop);
   - one-pass values for two points or two pieces (Toom-3 by 2, Toom-4 by 2), under 1%.
-- [ ] **The FFT** (on 64-bit limbs mostly for wrapped products, see above): a butterfly is two
+- [ ] **The FFT** (on 64-bit limbs only for some unbalanced products, see above): a butterfly is two
   passes, `a ± b` (`WinOps.addSubMod`) and the product by `2ᵉ` (`rotShlAt`). One pass would write
   the shifted difference into the scratch window and swap the two, which needs a table of the
   windows' offsets and a fold with three carries; the products by `2ᵉ` are about 10% of an FFT
