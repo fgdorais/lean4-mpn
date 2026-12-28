@@ -69,10 +69,11 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   sqrFFT := 5120
   mulNTT := 640
   sqrNTT := 896
+  mulModNTT := 640
   fftKFactor := 10
   divDC := 208
-  divMu := 6144
-  divQMu := 4096
+  divMu := 3072
+  divQMu := 3072
   /--
   The size from which division by a normalized limb takes Möller and Granlund's steps with a
   precomputed reciprocal instead of the hardware divider: always, like GMP's `mpn_divrem_1`.

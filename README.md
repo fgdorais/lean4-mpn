@@ -237,6 +237,7 @@ by this promise:
 | `MPN.Generic.PowMod` | modular powers over `NatOps` by a window over the bits of the exponent, for residues and for Montgomery's form |
 | `MPN.Redc` | Montgomery's reduction on limbs, with its proof |
 | `MPN.Ntt.Product` | products by number-theoretic transforms modulo three or four word-sized primes (`NttOps`), recombined by the Chinese remainder theorem; the transforms are in `MPN.Ntt` |
+| `MPN.Ntt.Cyc` | products modulo `2^(bits 2^k) - 1` by the cyclic convolution of the same transforms (`nttMulCyc`), at about half the cost of the full product, with their proof |
 | `MPN.Comb` | factorials, multifactorials, primorials, binomial coefficients, Fibonacci and Lucas numbers, and the removal of a factor, with their proofs |
 | `MPN.Root` | `k`-th roots on `GNat` and `GInt` by Newton's iteration at growing precision, and perfect powers, with their proofs |
 | `MPN.Generic.Sqrt` | Zimmermann's Karatsuba square root over `NatOps`, with the instance's base case, and facts about `Nat.sqrt` |
@@ -245,7 +246,7 @@ by this promise:
 | `MPN.Generic.HGCD` | half-gcd over `NatOps` (Schönhage, Möller), with the instance's base case |
 | `MPN.Generic.Radix` | decimal strings by divide and conquer over `NatOps` |
 | `MPN.Trim` | trimming (`trimTo k`, `isTrimmedTo k`), the limbs of a `Nat` by halves (`ofNatW`, `ofNatLen`), and comparison of windows and arrays (`ltWin`, `ltA`) on any `WordArray`, with `valAt` as their specification |
-| `MPN.Dispatch` | the products and squares of both widths, written into a window: the choice between the FFT, the Toom methods and unbalanced pieces by the thresholds of a `MulConfig`; the FFT's pointwise products and squares by the FFT itself from those thresholds, two levels deep (`mulPD`, `sqrPD`), and by the Toom methods below; the wrapped product modulo `β^N - 1` of Barrett's division (`mulModW`) |
+| `MPN.Dispatch` | the products and squares of both widths, written into a window: the choice between the FFT, the Toom methods and unbalanced pieces by the thresholds of a `MulConfig`; the FFT's pointwise products and squares by the FFT itself from those thresholds, two levels deep (`mulPD`, `sqrPD`), and by the Toom methods below; the wrapped product modulo `β^N - 1` of Barrett's division (`mulModW`), by the cyclic transforms from `mulModNTT` limbs and by the FFT below |
 | `MPN.Bridge` | `Bridge A α`, a width's `NatOps α` with the conversions from and to `GNat A`, and over it Zimmermann's square root (`sqrtZ`), half-gcd and Lehmer's step on `GNat` |
 | `MPN.Dispatch.Div` | the choice of a division of normalized operands over `NatOps` (divide and conquer, Barrett's division, the quotient alone) by the thresholds of a `DivConfig`, and of a square root over `GNat` (`SqrtConfig`) |
 

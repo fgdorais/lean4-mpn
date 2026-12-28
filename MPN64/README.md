@@ -27,7 +27,7 @@ its own, and the interpreter runs it.
 | `MPN64.Div.Limb` | `divRem1`: division by a limb, with `UInt64.div2` (128 by 64 bits) | `mpn_divrem_1` |
 | `MPN64.Div.Basecase` | `divRem`: schoolbook division (Algorithm D) by `main`'s `MPN.Div.Basecase`, normalized by shifts | `mpn_tdiv_qr`, `mpn_sbpi1_div_qr` |
 | `MPN64.Num` | whole arrays as numbers: `add`, `sub`, `mul`, `sqr`, `shl`, `shr`, `low`, `lt`, `divMod`, each returning a new array | |
-| `MPN64.Div.DC` | `Num.divMod`: divide-and-conquer division (`MPN`'s `NatOps.divNorm`, Burnikel and Ziegler) from `divDC = 208` limbs, and Barrett's division with Newton's reciprocal of the top half of the divisor and wrapped remainders (`MPN`'s `NatOps.divMuT`, the products modulo `β^N - 1` by the FFT) from `divMu = 6144`; `Num.div`, the quotient alone, by Barrett's division without the last remainder (`NatOps.divQMuT`) from `divQMu = 4096` | `mpn_dcpi1_div_qr`, `mpn_mu_div_qr`, `mpn_mu_div_q` |
+| `MPN64.Div.DC` | `Num.divMod`: divide-and-conquer division (`MPN`'s `NatOps.divNorm`, Burnikel and Ziegler) from `divDC = 208` limbs, and Barrett's division with Newton's reciprocal of the top half of the divisor and wrapped remainders (`MPN`'s `NatOps.divMuT`, the products modulo `β^N - 1` by the cyclic number-theoretic transforms, `MPN`'s `Ntt.nttMulCyc`, from `mulModNTT = 640` limbs) from `divMu = 3072`; `Num.div`, the quotient alone, by Barrett's division without the last remainder (`NatOps.divQMuT`) from `divQMu = 3072` | `mpn_dcpi1_div_qr`, `mpn_mu_div_qr`, `mpn_mu_div_q` |
 | `MPN.Generic.*` | shared with `MPN32` in `MPN`: `NatOps` (whole-number operations at any base), half-gcd (`HGCD`), decimal strings by divide and conquer (`Radix`); `Ops64` is the 64-bit instance on `MPN64.Num` | `mpn_hgcd`, `mpn_get_str`, `mpn_set_str` |
 | `MPN64.Arch.LinComb`, `MPN64.Gcd` | `mulSubMul` (`a x - b y` in one pass), `mulAddMul` (`a x + b y`); `Num.gcd`: Euclid's algorithm on pairs of words (`gcd2`) up to two limbs, Lehmer's algorithm, and half-gcd (`MPN`'s `Bridge.hgcd`) with Lehmer's steps at its base | `mpn_gcd_22`, `mpn_hgcd_mul_matrix1_vector`, `mpn_hgcd_matrix_mul_1`, `mpn_gcd` |
 | `MPN64.Decimal` | `Num.toDecimal`, `Num.ofDecimal?`: chunks of 19 digits, divide and conquer on long numbers | `mpn_get_str`, `mpn_set_str` |
@@ -96,7 +96,7 @@ options = { march = "native", w64_mulKaratsuba = "48", w64_divDC = "384" }
 The keys are the fields of `MPN64.Config`: `mulKaratsuba`, `mulToom3`, `mulToom32`, `mulToom42`,
 `mulToom43`, `mulToom4`, `mulToom6`, `mulToom8`, `mulFFT`, `mulFFTUnbal`, `mulFFTMin`,
 `mulUnbalanced`, `mulChunkMax`, `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`,
-`sqrFFT`, `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `sqrtZimmermann`,
+`sqrFFT`, `mulNTT`, `sqrNTT`, `mulModNTT`, `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `sqrtZimmermann`,
 `sqrtBase`, `gcdHalf`, `strDC` and `parseDC`; an invalid value stops the build. Lake keeps the
 configuration it elaborated, so after changing the options, build once with `lake build -R`. In this package itself, the same
 options go on the command line: `lake build -R -K w64_mulKaratsuba=48`.

@@ -6,7 +6,7 @@ module
 
 public import MPN.Toom.Mul
 public import MPN.FFT.Kernels
-public import MPN.Ntt.Mul
+public import MPN.Ntt.Cyc
 
 /-!
 # Choosing a product
@@ -24,7 +24,10 @@ and `mpn_sqr`, choosing the algorithm by the sizes with the thresholds of a `Mul
   when the smaller one has `mulFFTMin` limbs, and by the Toom methods otherwise (`Toom.mulToom`),
   which go down to Karatsuba and the base case of the width (`ToomBase`);
 * `sqr` squares by the transforms from `sqrNTT` limbs, by the FFT (`fftSqrW`) from `sqrFFT` limbs,
-  and by the Toom methods otherwise.
+  and by the Toom methods otherwise;
+* `mulModW`, the product modulo `β^N - 1` of Barrett's division, takes the cyclic transforms of
+  the width (`nttMulCycW`, `Ntt.nttMulCyc`) from `mulModNTT` limbs, with their own `N`
+  (`modSizeW`), and otherwise the FFT's wrapped product (`fftMulModW`).
 
 The FFT has `2ᵏ` pieces for the least `k` with `4ᵏ ≥ c T`, `T` the size of the product and `c`
 the factor `fftKFactor` of the width, and multiplies its pointwise products by the FFT itself
@@ -72,6 +75,11 @@ public structure MulConfig extends Toom.Config where
   mulNTT : Nat
   /-- The size from which squaring uses the number-theoretic transforms, before the FFT. -/
   sqrNTT : Nat
+  /--
+  The size `n` from which products modulo `β^N - 1` (Barrett's division) use the cyclic
+  number-theoretic transforms, with their own `N ≥ n`, instead of the FFT.
+  -/
+  mulModNTT : Nat
   /-- The factor `c` of the number of pieces of the FFT: `2ᵏ` for the least `k` with `4ᵏ ≥ c T`. -/
   fftKFactor : Nat
   deriving Repr
@@ -530,9 +538,9 @@ public theorem le_modSize (c n : Nat) : n ≤ modSize c n := by
 /--
 `A B` modulo `β^N - 1` for `N = modSize c n`, up to a multiple, in a fresh array: by the FFT's
 wrapped product (`FFTOps.fftMulModAt`) when the product is longer than the modulus, and otherwise by
-`mul`, since it would not wrap. Barrett's division takes its products this way (`NatOps.mulMod`).
+`mul`, since it would not wrap.
 -/
-@[expose] public def mulModW (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b : A)
+@[expose] public def fftMulModW (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b : A)
     (bo bl : Nat) : A :=
   let k := fftK cfg.fftKFactor n
   let m := (n + 2 ^ k - 1) / 2 ^ k
@@ -545,18 +553,21 @@ wrapped product (`FFTOps.fftMulModAt`) when the product is longer than the modul
     else mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl
   else mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl
 
-public theorem mulModW_spec (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b : A)
-    (bo bl : Nat) :
-    valAt (mulModW cfg n a ao al b bo bl) 0 (LA.size (mulModW cfg n a ao al b bo bl)) %
-        (2 ^ (LA.w * modSize cfg.fftKFactor n) - 1) =
-      valAt a ao al * valAt b bo bl % (2 ^ (LA.w * modSize cfg.fftKFactor n) - 1) := by
-  have hmul : valAt (mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl) 0
+public theorem valAt_mul_fresh (cfg : MulConfig) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
+    valAt (mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl) 0
       (LA.size (mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl)) =
         valAt a ao al * valAt b bo bl := by
-    obtain ⟨⟨s₁, -⟩, e⟩ := mul_spec cfg (W.zeros (al + bl)) 0 a ao al b bo bl
-      (by rw [W.size_zeros]; lia)
-    rw [s₁, W.size_zeros, e]
-  unfold mulModW modSize
+  obtain ⟨⟨s₁, -⟩, e⟩ := mul_spec cfg (W.zeros (al + bl)) 0 a ao al b bo bl
+    (by rw [W.size_zeros]; lia)
+  rw [s₁, W.size_zeros, e]
+
+public theorem fftMulModW_spec (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b : A)
+    (bo bl : Nat) :
+    valAt (fftMulModW cfg n a ao al b bo bl) 0 (LA.size (fftMulModW cfg n a ao al b bo bl)) %
+        (2 ^ (LA.w * modSize cfg.fftKFactor n) - 1) =
+      valAt a ao al * valAt b bo bl % (2 ^ (LA.w * modSize cfg.fftKFactor n) - 1) := by
+  have hmul := valAt_mul_fresh cfg a ao al b bo bl
+  unfold fftMulModW modSize
   dsimp only
   split
   · split
@@ -567,5 +578,106 @@ public theorem mulModW_spec (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b
       exact e
     · rw [hmul]
   · rw [hmul]
+
+/--
+The parameters `(r, k, bits)` of the cyclic transforms (`Ntt.nttMulCyc`) for products modulo
+`β^N - 1` of `n` limbs, from `mulModNTT` limbs, when there are some with `N ≥ n`.
+-/
+@[expose] public def cycParams (cfg : MulConfig) (n : Nat) : Option (Nat × Nat × Nat) :=
+  if cfg.mulModNTT ≤ n then
+    let p := Ntt.nttCycParams A n
+    if p.1 ≠ 0 ∧ n ≤ Ntt.cycLimbs A p.2.1 p.2.2 then some p else none
+  else none
+
+/--
+The size `N` of the modulus `β^N - 1` of `mulModW` for products of `n` limbs: that of the cyclic
+transforms, `bits 2^k / w`, when they apply, and otherwise `modSize` of the FFT.
+-/
+@[expose] public def modSizeW (cfg : MulConfig) (n : Nat) : Nat :=
+  match cycParams (A := A) cfg n with
+  | some p => Ntt.cycLimbs A p.2.1 p.2.2
+  | none => modSize cfg.fftKFactor n
+
+omit F B in
+public theorem le_modSizeW (cfg : MulConfig) (n : Nat) : n ≤ modSizeW (A := A) cfg n := by
+  unfold modSizeW
+  split
+  · rename_i p hp
+    unfold cycParams at hp
+    split at hp
+    · dsimp only at hp
+      split at hp
+      · rename_i h; cases hp; exact h.2
+      · cases hp
+    · cases hp
+  · exact le_modSize ..
+
+/--
+`A B` modulo `2^(bits 2^k) - 1` by the cyclic transforms, in a fresh array, or `none` when they do
+not suit the sizes.
+-/
+@[expose] public def nttMulCycW (a : A) (ao al : Nat) (b : A) (bo bl : Nat) (r k bits : Nat) :
+    Option A :=
+  if h : ao + al ≤ LA.size a ∧ LA.size a * 16 + 16 < USize.size ∧ bo + bl ≤ LA.size b ∧
+      LA.size b * 16 + 16 < USize.size then
+    have ha : ao.toUSize.toNat + al.toUSize.toNat ≤ LA.size a := by
+      have := h.2.1
+      rw [USize.toNat_ofNat_of_lt' (by lia), USize.toNat_ofNat_of_lt' (by lia)]; exact h.1
+    have hb : bo.toUSize.toNat + bl.toUSize.toNat ≤ LA.size b := by
+      have := h.2.2.2
+      rw [USize.toNat_ofNat_of_lt' (by lia), USize.toNat_ofNat_of_lt' (by lia)]; exact h.2.2.1
+    Ntt.nttMulCyc a ao.toUSize al.toUSize ha h.2.1 b bo.toUSize bl.toUSize hb h.2.2.2 r k bits
+  else none
+
+omit F B in
+public theorem nttMulCycW_spec (a : A) (ao al : Nat) (b : A) (bo bl : Nat) (r k bits : Nat)
+    (res : A) (h : nttMulCycW a ao al b bo bl r k bits = some res) :
+    valAt res 0 (LA.size res) % (2 ^ (LA.w * Ntt.cycLimbs A k bits) - 1) =
+      valAt a ao al * valAt b bo bl % (2 ^ (LA.w * Ntt.cycLimbs A k bits) - 1) := by
+  unfold nttMulCycW at h
+  split at h
+  · rename_i hc
+    obtain ⟨hsa, hfa, hsb, hfb⟩ := hc
+    have e1 : ao.toUSize.toNat = ao := USize.toNat_ofNat_of_lt' (by lia)
+    have e2 : al.toUSize.toNat = al := USize.toNat_ofNat_of_lt' (by lia)
+    have e3 : bo.toUSize.toNat = bo := USize.toNat_ofNat_of_lt' (by lia)
+    have e4 : bl.toUSize.toNat = bl := USize.toNat_ofNat_of_lt' (by lia)
+    have := Ntt.nttMulCyc_spec _ _ _ _ _ _ _ _ _ _ _ _ _ res h
+    rw [e1, e2, e3, e4] at this
+    exact this
+  · cases h
+
+/--
+`A B` modulo `β^N - 1` for `N = modSizeW cfg n`, up to a multiple, in a fresh array: by the cyclic
+transforms from `mulModNTT` limbs, else by the FFT (`fftMulModW`), and by `mul` when the product
+would not wrap. Barrett's division takes its products this way (`NatOps.mulMod`).
+-/
+@[expose] public def mulModW (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b : A)
+    (bo bl : Nat) : A :=
+  match cycParams (A := A) cfg n with
+  | some (r, k, bits) =>
+    if Ntt.cycLimbs A k bits < al + bl then
+      match nttMulCycW a ao al b bo bl r k bits with
+      | some res => res
+      | none => mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl
+    else mul cfg (W.zeros (al + bl)) 0 a ao al b bo bl
+  | none => fftMulModW cfg n a ao al b bo bl
+
+public theorem mulModW_spec (cfg : MulConfig) (n : Nat) (a : A) (ao al : Nat) (b : A)
+    (bo bl : Nat) :
+    valAt (mulModW cfg n a ao al b bo bl) 0 (LA.size (mulModW cfg n a ao al b bo bl)) %
+        (2 ^ (LA.w * modSizeW (A := A) cfg n) - 1) =
+      valAt a ao al * valAt b bo bl % (2 ^ (LA.w * modSizeW (A := A) cfg n) - 1) := by
+  have hmul := valAt_mul_fresh cfg a ao al b bo bl
+  unfold mulModW modSizeW
+  rcases hp : cycParams (A := A) cfg n with _ | ⟨r, k, bits⟩
+  · exact fftMulModW_spec cfg n a ao al b bo bl
+  · dsimp only
+    split
+    · split
+      · rename_i res hres
+        exact nttMulCycW_spec a ao al b bo bl r k bits res hres
+      · rw [hmul]
+    · rw [hmul]
 
 end MPN.Dispatch
