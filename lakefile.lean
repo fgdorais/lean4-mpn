@@ -38,6 +38,10 @@ changing the options, build once with `-R` to reconfigure.
   `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `mulNTT`, `sqrNTT`,
   `mulModNTT`, `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`,
   `divQTop`, `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
+* `platform`: `arm` or `x86`, the setting of the thresholds of `MPN64`, by default `arm` when the
+  Lean toolchain targets arm64 (`System.Platform.target`) and `x86` otherwise. `x86` keeps the
+  defaults of `MPN.W64.Config`; `arm` takes the values of `platformThresholds64`. A threshold given
+  by its own option wins over the setting's.
 * `gmp`: the GMP library that the bench executables link for their `mpn` column, a path such as
   `/usr/lib/x86_64-linux-gnu/libgmp.a` or `/opt/homebrew/lib/libgmp.a`; without it they link
   `-lgmp` from the linker's paths, which finds the GMP that the Lean toolchain ships up to
@@ -91,12 +95,36 @@ def thresholdOptions32 : Array LeanOption :=
     opt `parseDC (get_config? w32_parseDC)
 
 /--
+The setting of the thresholds of `MPN64`: the `platform` option, `arm` or `x86`, else `arm` when
+the Lean toolchain that runs Lake targets arm64 (`System.Platform.target`, such as
+`arm64-apple-darwin24.6.0` or `aarch64-unknown-linux-gnu`) and `x86` otherwise.
+-/
+def platformName : String :=
+  let t := System.Platform.target
+  (get_config? platform).getD <|
+    if t.startsWith "arm64-" || t.startsWith "aarch64-" then "arm" else "x86"
+
+/--
+The thresholds of `MPN64` on `arm`, where they differ from the defaults of `MPN.W64.Config`, which
+are those of `x86` (measured on Zen 3, and within about 3% of the best on Zen 4 and Ice Lake). On
+an M2 against the defaults, fastest of five: Barrett's division from 2048 limbs (`div` −10% at 2048
+and −19% at 2304, where Zen 3 is 14% slower at 2048); products by the transforms from 384 limbs
+(−22 to −26% at 448–576), and squares from 640 (−14 to −28% at 640–832). On an M1 and a
+Neoverse-V3 they are within about 1% of the best. See `MPN64/README.md`, "Settings for arm and x86".
+-/
+def platformThresholds64 : List (String × String) :=
+  if platformName == "arm" then
+    [("divMu", "2048"), ("divQMu", "2048"), ("mulNTT", "384"), ("sqrNTT", "640")]
+  else []
+
+/--
 The thresholds of `MPN64` given as options, as its options `mpn.w64.f`, one for each field `f` of
-`MPN.W64.Config`.
+`MPN.W64.Config`: the option `w64_f`, else the platform's value (`platformThresholds64`), else
+none, which keeps the default.
 -/
 def thresholdOptions64 : Array LeanOption :=
   let opt (key : Name) (val? : Option String) : Array LeanOption :=
-    match val? with
+    match val? <|> platformThresholds64.lookup key.toString with
     | some val =>
       #[{ name := `weak.mpn.w64 ++ key,
           value := match val.toNat? with | some n => .ofNat n | none => .ofString val }]
