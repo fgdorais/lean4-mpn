@@ -38,10 +38,10 @@ changing the options, build once with `-R` to reconfigure.
   `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `mulNTT`, `sqrNTT`,
   `mulModNTT`, `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`,
   `divQTop`, `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
-* `platform`: the platform whose measured thresholds `MPN64` takes where it has some
-  (`platformThresholds64`), by default the target of the Lean toolchain, such as
-  `arm64-apple-darwin24.6.0` on Apple silicon; `generic` keeps the defaults of `MPN.W64.Config`.
-  A threshold given by its own option wins over the platform's.
+* `platform`: `arm` or `x86`, the setting of the thresholds of `MPN64`, by default `arm` when the
+  Lean toolchain targets arm64 (`System.Platform.target`) and `x86` otherwise. `x86` keeps the
+  defaults of `MPN.W64.Config`; `arm` takes the values of `platformThresholds64`. A threshold given
+  by its own option wins over the setting's.
 * `gmp`: the GMP library that the bench executables link for their `mpn` column, a path such as
   `/usr/lib/x86_64-linux-gnu/libgmp.a` or `/opt/homebrew/lib/libgmp.a`; without it they link
   `-lgmp` from the linker's paths, which finds the GMP that the Lean toolchain ships up to
@@ -95,24 +95,25 @@ def thresholdOptions32 : Array LeanOption :=
     opt `parseDC (get_config? w32_parseDC)
 
 /--
-The platform whose measured thresholds `MPN64` takes in place of its defaults: the `platform`
-option, else the target of the Lean toolchain that runs Lake (`System.Platform.target`), such as
-`arm64-apple-darwin24.6.0`. The option `platform = "generic"` keeps the defaults everywhere.
+The setting of the thresholds of `MPN64`: the `platform` option, `arm` or `x86`, else `arm` when
+the Lean toolchain that runs Lake targets arm64 (`System.Platform.target`, such as
+`arm64-apple-darwin24.6.0` or `aarch64-unknown-linux-gnu`) and `x86` otherwise.
 -/
 def platformName : String :=
-  (get_config? platform).getD System.Platform.target
+  let t := System.Platform.target
+  (get_config? platform).getD <|
+    if t.startsWith "arm64-" || t.startsWith "aarch64-" then "arm" else "x86"
 
 /--
-The thresholds of `MPN64` measured on a platform, where they differ from the defaults of
-`MPN.W64.Config` (measured on Zen 3). The triple names the architecture and the operating system,
-not the processor, so a platform is listed only when its processors agree.
-* Apple silicon (`arm64-apple-darwin…`), measured on an M2 against the defaults, fastest of five:
-  Barrett's division from 2048 limbs (`div` −10% at 2048 and −19% at 2304, where Zen 3 is 14%
-  slower at 2048); products by the transforms from 384 limbs (−22 to −26% at 448–576), and
-  squares from 640 (−14 to −28% at 640–832), where `tune64` finds the defaults on Zen 3.
+The thresholds of `MPN64` on `arm`, where they differ from the defaults of `MPN.W64.Config`, which
+are those of `x86` (measured on Zen 3, and within about 3% of the best on Zen 4 and Ice Lake by
+the cost curves of `tune64 curve`). On an M2 against the defaults, fastest of five: Barrett's
+division from 2048 limbs (`div` −10% at 2048 and −19% at 2304, where Zen 3 is 14% slower at 2048);
+products by the transforms from 384 limbs (−22 to −26% at 448–576), and squares from 640 (−14 to
+−28% at 640–832). The cost curves of a Neoverse-V3 put these values within about 1% of its best.
 -/
 def platformThresholds64 : List (String × String) :=
-  if platformName.startsWith "arm64-apple-darwin" then
+  if platformName == "arm" then
     [("divMu", "2048"), ("divQMu", "2048"), ("mulNTT", "384"), ("sqrNTT", "640")]
   else []
 
