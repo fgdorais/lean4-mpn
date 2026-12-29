@@ -149,6 +149,9 @@ public class NatLimbs (A : Type) where
   /-- `mulAddW a m v`, in the memory of `d` where the instance can. -/
   mulAddWIn : A → A → UInt64 → UInt64 → A := fun _ a m v => mulAddW a m v
   mulAddWIn_eq : ∀ d a m v, mulAddWIn d a m v = mulAddW a m v := by intros; rfl
+  /-- `subW a w`, in the memory of `d` where the instance can, for `w` at most `a`. -/
+  subWIn : A → A → UInt64 → A := fun _ a w => subW a w
+  subWIn_eq : ∀ d a w, w.toNat ≤ val a → subWIn d a w = subW a w := by intros; rfl
 
 /-- A natural number: a machine word below `2⁶⁴`, trimmed limbs above. -/
 public inductive GNat (A : Type) [C : NatLimbs A] where

@@ -162,6 +162,29 @@ public theorem mulIn_eq (d x y : GNat A) : mulIn d x y = x * y := by
 public theorem addWIn_eq (d x : GNat A) (w : UInt64) : addWIn d x w = x.addW w := by
   cases d <;> cases x <;> simp only [addWIn, smallI_eq, ofLimbsI_eq, C.mulAddWIn_eq] <;> rfl
 
+/-- `x - w` (`0` below), in the memory of `d`. -/
+@[expose, specialize] public def subWIn (d x : GNat A) (w : UInt64) : GNat A :=
+  match x with
+  | small a => if w ≤ a then smallI d (a - w) else smallI d 0
+  | large a h =>
+    match d with
+    | small _ => ofLimbsI (C.subW a w) (C.trimmed_subW _ _)
+    | large r _ =>
+      ofLimbsI (C.subWIn r a w) (by
+        rw [C.subWIn_eq _ _ _ (by have := UInt64.toNat_lt w; have := h.2; lia)]
+        exact C.trimmed_subW _ _)
+
+public theorem subWIn_eq (d x : GNat A) (w : UInt64) : subWIn d x w = x.subW w := by
+  cases x with
+  | small a => cases d <;> simp only [subWIn, smallI_eq] <;> rfl
+  | large a h =>
+    cases d with
+    | small _ => rfl
+    | large r _ =>
+      have hw : w.toNat ≤ C.val a := by have := UInt64.toNat_lt w; have := h.2; lia
+      simp only [subWIn, ofLimbsI_eq, C.subWIn_eq _ _ _ hw]
+      rfl
+
 /-- `x * w`, in the memory of `d`. -/
 @[expose, specialize] public def mulWIn (d x : GNat A) (w : UInt64) : GNat A :=
   match x with
@@ -257,12 +280,18 @@ public theorem mulIn_eq (d x y : GInt A) : mulIn d x y = x * y := by
   | negative n _ =>
     match n with
     | .small a => if a ≤ w then nonneg (.small (w - a)) else ofSign true (.small (a - w))
-    | .large a h => ofSign true (GNat.subW (.large a h) w)
+    | .large a h =>
+      match d with
+      | nonneg m => ofSignI true (GNat.subWIn m (.large a h) w)
+      | negative m _ => ofSignI true (GNat.subWIn m (.large a h) w)
 
 public theorem addWIn_eq (d x : GInt A) (w : UInt64) : addWIn d x w = x.addW w := by
   cases x with
   | nonneg n => cases d <;> (simp only [addWIn, addWInPos, GNat.addWIn_eq]; rfl)
-  | negative n h => cases n <;> rfl
+  | negative n h =>
+    cases n with
+    | small a => rfl
+    | large a h' => cases d <;> (simp only [addWIn, ofSignI_eq, GNat.subWIn_eq]; rfl)
 
 /-- `x - w`, in the memory of `d`. -/
 @[expose, specialize] public def subWIn (d x : GInt A) (w : UInt64) : GInt A :=
@@ -271,12 +300,18 @@ public theorem addWIn_eq (d x : GInt A) (w : UInt64) : addWIn d x w = x.addW w :
   | nonneg n =>
     match n with
     | .small a => if w ≤ a then nonneg (.small (a - w)) else ofSign true (.small (w - a))
-    | .large a h => nonneg (GNat.subW (.large a h) w)
+    | .large a h =>
+      match d with
+      | nonneg m => nonneg (GNat.subWIn m (.large a h) w)
+      | negative m _ => nonneg (GNat.subWIn m (.large a h) w)
 
 public theorem subWIn_eq (d x : GInt A) (w : UInt64) : subWIn d x w = x.subW w := by
   cases x with
   | negative n h => cases d <;> (simp only [subWIn, addWInNeg, ofSignI_eq, GNat.addWIn_eq]; rfl)
-  | nonneg n => cases n <;> rfl
+  | nonneg n =>
+    cases n with
+    | small a => rfl
+    | large a h => cases d <;> (simp only [subWIn, GNat.subWIn_eq]; rfl)
 
 /-- `x * w`, in the memory of `d`. -/
 @[expose, specialize] public def mulWIn (d x : GInt A) (w : UInt64) : GInt A :=

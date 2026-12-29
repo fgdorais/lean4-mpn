@@ -113,16 +113,17 @@ Instruction counts are callgrind's on the cloud machine (2026-12-23, `sb.c`), GM
 x86-64 kernels; the Ryzen's times (2026-12-25) average 5× GMP at 1 to 16 limbs.
 
 - [ ] **The layers of a small operation**: reusing the result variable's memory (2026-12-28,
-  `MPN/Reuse.lean`: arrays and cells of the old value, spares when the variable is an operand)
-  took `add` and `sub` from 9–10× GMP's instructions to about 7× at 2 to 8 limbs (999 → 746 at
-  2 limbs), `mul_ui` from 6× to 4×, `mul` at 2 to 4 limbs by 26–31%. What is left is the
-  generic path itself: about 300 instructions in `Limbs64.addIn` → `Num.addIn` → `addW` and
-  its loops (`Nat` size guards, `addOK`), `trimA` (40), the sign and comparison glue, against
-  GMP's 100 in all. A 64-bit straight path for a few limbs (sizes in `USize`, no `Nat` guards)
-  is the next lever. Also measured but not chosen (2026-12-23): merge `GInt` and `GNat` through
-  `@[inline]` (about 14% at 1 limb and 6–9% at 2 to 8); flatten them (about 18%, a large proof
-  refactor). Not reused yet: `sub_ui` of a positive number of 2 limbs or more (`GNat.subW`
-  copies), results that overflow one limb (`wideOf`), and every other operation.
+  `MPN/Reuse.lean`: arrays and cells of the old value, spares when the variable is an operand),
+  then whole-array `addFull`/`subFull` (three size checks in place of `addOK`'s seven, no `fits`
+  guards in `Limbs64.add`, `sub` and `lt`) and `subWordIn` for `x ± w` when the sign flips, took
+  `add` and `sub` from 9–10× GMP's instructions to about 5× at 2 to 8 limbs (999 → 549 at
+  2 limbs), `add_ui`/`sub_ui` from 9× to 6× (627 → 435), `mul_ui` from 6× to 4×, `mul` at 2 to
+  4 limbs by 26–31%. What is left in `add` at 2 limbs (about 550 against GMP's 100): the sign
+  and comparison glue in `GInt.addIn` (about 90) and `subGeIn` (45), `trimA` (40), `zerosIn64`
+  (50), the loops (60) and the C shim (25). Also measured but not chosen (2026-12-23): merge
+  `GInt` and `GNat` through `@[inline]` (about 14% at 1 limb and 6–9% at 2 to 8); flatten them
+  (about 18%, a large proof refactor). Not reused yet: results that overflow one limb
+  (`wideOf`), and every other operation.
 - [ ] **Shifts of small numbers**: `mpz_mul_2exp` is 8–13× GMP's instructions at 1 to 8 limbs (about
   900 even at one limb) and the limb-level `bshl` got 14% slower at 3 to 256 limbs between
   2026-12-21 and 2026-12-23 on the Ryzen (12 limbs: 56 → 66 ns). A word path like `addW` and `mulW`

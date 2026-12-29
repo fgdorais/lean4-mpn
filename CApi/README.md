@@ -236,6 +236,11 @@ on Linux.
 
 ## Speed
 
+`scripts/bench_capi_small.sh [OTHER_CHECKOUT]` times small operations (`bench/small.c`: `add`,
+`sub`, the `_ui` forms, `mul`, `addmul` and others, at 1 to 16 limbs) against GMP's, and
+against another checkout of this repository when one is given, such as `main` in its own
+worktree.
+
 On a shared cloud x86-64 core (noisy), time of one call against GMP 6.3's:
 
 | operation | 1 limb | 4 | 16 | 256 | 4096 |
