@@ -2,9 +2,9 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "main",
- "sha": "dcea1e14310c90c4243d8c1fb9e40936e922886e",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/52404625717",
- "time": "2026-12-28T23:12:31+00:00",
+ "sha": "dc40262bd215b454b595763656246fd75155d00a",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/52419233110",
+ "time": "2026-12-29T00:54:13+00:00",
  "toolchain": "leanprover/lean4:v4.38.0-rc2",
  "packages": [
   {
@@ -89,6 +89,7 @@
   "MPN.Prime",
   "MPN.Rational",
   "MPN.Redc",
+  "MPN.Reuse",
   "MPN.Root",
   "MPN.Shift",
   "MPN.SqrtIn",
@@ -182,8 +183,8 @@
   "MPNTest.W64"
  ],
  "declarations": {
-  "count": 7725,
-  "sha256": "df09320fb77572e2f8588a4fa91784c49a9d5909815ac08de7d04c0986b6527e",
+  "count": 7880,
+  "sha256": "9d63b13a7d23f381100aa47bf3e6f57c70c484b146b73538e42c66164450024f",
   "file": "main.decls.txt"
  }
 }
