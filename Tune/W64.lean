@@ -20,6 +20,9 @@ Each threshold is found by running the same dispatcher with two configurations: 
 method starts at the size being measured, and one where it never starts. The products below that
 size use the methods below it either way, so the two differ by one step of the method, as in
 GMP's `tuneup`. The thresholds are tuned in order, each with the ones found before it.
+
+`lake exe tune64 curve [threshold…]` prints instead the cost of a grid of values of each threshold
+over the sizes it affects (see "Cost curves" below), for `scripts/tune_curves.py`.
 -/
 
 open ScalarArray MPN MPN.W64
@@ -190,11 +193,165 @@ def strTable : IO Unit := do
       row := row ++ s!" {t.toFloat / 1000}"
     IO.println row
 
+/-! ## Cost curves
+
+`tune64 curve` times the whole operation, through the library's dispatchers, for a grid of values
+of each threshold, the others at the library's values, at sizes around the grid: a curve of the
+cost of each value. Where the crossovers above compare one step of a method, a curve shows what a
+value costs over the sizes it affects, so curves from several machines can be combined into the
+value whose worst slowdown over the machines is least (`scripts/tune_curves.py`), for thresholds
+that suit every platform without its own. Each line is `curve <threshold> <size> <value> <ns>`.
+-/
+
+/-- A threshold's curve: the time of the operation with value `v` at size `n`, in nanoseconds. -/
+structure Curve where
+  name : String
+  /-- The library's value, the center of the grid. -/
+  dflt : Nat
+  /-- The least value, below which the threshold is invalid or meaningless. -/
+  least : Nat := 1
+  time : Nat → Nat → IO Nat
+
+/-- `v` rounded to a multiple of 8 from 64 on, at least `m`. -/
+def roundV (m v : Nat) : Nat := max m (if v < 64 then v else (v + 4) / 8 * 8)
+
+/-- The values of a curve: from a sixth to twice the library's value, which is one of them. -/
+def Curve.values (c : Curve) : List Nat :=
+  (([1, 2, 4, 5, 7, 9, 12].map fun k => roundV c.least (c.dflt * k / 6)).insert c.dflt
+    |>.mergeSort).eraseDups
+
+/-- Ten sizes in geometric progression from the least value to one and a half times the largest. -/
+def Curve.sizes (c : Curve) : List Nat :=
+  let vs := c.values
+  let lo := max 2 (vs.foldl min vs.head!)
+  let hi := 3 * vs.foldl max 0 / 2
+  ((List.range 10).map fun i =>
+    roundV 2 (Float.toUInt64 (lo.toFloat * (hi.toFloat / lo.toFloat) ^ (i.toFloat / 9))).toNat
+    ).eraseDups
+
+/-- The time of `f a b` for the curves: the median of seven trials of at least 4 ms. -/
+def timeC {α β : Type} (f : α → α → β) (check : β → UInt64) (a b : α) : IO Nat :=
+  timeOp f check a b (trials := 7) (minNs := 4_000_000)
+
+/-- The product of `a` and `b` by the library's dispatcher with `cfg`. -/
+def mulC (cfg : Dispatch.MulConfig) (a b : UInt64Array) : UInt64Array :=
+  Dispatch.mul cfg (UInt64Array.replicate (a.size + b.size) 0) 0 a 0 a.size b 0 b.size
+
+/-- The square of `a` by the library's dispatcher with `cfg`. -/
+def sqrC (cfg : Dispatch.MulConfig) (a _ : UInt64Array) : UInt64Array :=
+  Dispatch.sqr cfg (UInt64Array.replicate (2 * a.size) 0) 0 a 0 a.size
+
+/-- The library's thresholds of products with the one named `k` set to `v`, if it is one. -/
+def setMul (c : Dispatch.MulConfig) (k : String) (v : Nat) : Option Dispatch.MulConfig :=
+  match k with
+  | "mulKaratsuba" => some { c with mulKaratsuba := max 4 v, four_le_mulKaratsuba := by lia }
+  | "mulToom3" => some { c with mulToom3 := max 12 v, twelve_le_mulToom3 := by lia }
+  | "mulToom32" => some { c with mulToom32 := max 12 v, twelve_le_mulToom32 := by lia }
+  | "mulToom42" => some { c with mulToom42 := max 12 v, twelve_le_mulToom42 := by lia }
+  | "mulToom4" => some { c with mulToom4 := max 32 v, thirtytwo_le_mulToom4 := by lia }
+  | "mulToom43" => some { c with mulToom43 := max 32 v, thirtytwo_le_mulToom43 := by lia }
+  | "mulToom6" => some { c with mulToom6 := max 32 v, thirtytwo_le_mulToom6 := by lia }
+  | "mulToom8" => some { c with mulToom8 := max 64 v, sixtyfour_le_mulToom8 := by lia }
+  | "mulFFT" => some { c with mulFFT := v }
+  | "mulFFTUnbal" => some { c with mulFFTUnbal := v }
+  | "mulFFTMin" => some { c with mulFFTMin := v }
+  | "mulUnbalanced" => some { c with mulUnbalanced := max 1 v, one_le_mulUnbalanced := by lia }
+  | "mulChunkMax" => some { c with mulChunkMax := v }
+  | "mulNTT" => some { c with mulNTT := v }
+  | "sqrKaratsuba" => some { c with sqrKaratsuba := max 4 v, four_le_sqrKaratsuba := by lia }
+  | "sqrToom3" => some { c with sqrToom3 := max 12 v, twelve_le_sqrToom3 := by lia }
+  | "sqrToom4" => some { c with sqrToom4 := max 32 v, thirtytwo_le_sqrToom4 := by lia }
+  | "sqrToom6" => some { c with sqrToom6 := max 32 v, thirtytwo_le_sqrToom6 := by lia }
+  | "sqrToom8" => some { c with sqrToom8 := max 64 v, sixtyfour_le_sqrToom8 := by lia }
+  | "sqrFFT" => some { c with sqrFFT := v }
+  | "sqrNTT" => some { c with sqrNTT := v }
+  | _ => none
+
+/--
+A curve of a threshold of products or squares, on operands of `shape n` limbs at size `n`: by the
+dispatcher with the library's thresholds but the one named `k`, set to each value.
+-/
+def mulCurve (k : String) (dflt least : Nat) (shape : Nat → Nat × Nat) (sqr := false) : Curve :=
+  { name := k, dflt, least, time := fun v n => do
+      let some cfg := setMul config.toMulConfig k v
+        | throw (IO.userError s!"unknown threshold {k}")
+      let (m, n) := shape n
+      let (a, b) := operands m n
+      if sqr then timeC (sqrC cfg) checkArr a a else timeC (mulC cfg) checkArr a b }
+
+/-- A curve of a threshold of division at `2 n / n`, with the remainder or the quotient alone. -/
+def divCurve (k : String) (dflt least : Nat)
+    (set : Dispatch.DivConfig → Nat → Dispatch.DivConfig) (quotient := false) : Curve :=
+  { name := k, dflt, least, time := fun v n => do
+      let cfg := set config.toDivConfig v
+      let (u, d) := divOperands n
+      if quotient then
+        timeC (fun u d => Dispatch.divQN ops64B cfg divBase64 u d d.size d.size) checkArr u d
+      else
+        timeC (fun u d => (Dispatch.divN ops64B cfg divBase64 u d d.size d.size).2) checkArr u d }
+
+/-- The curves of the thresholds that suit a platform, in the order of `Config`. -/
+def curves : List Curve :=
+  let c := config
+  let sq (n : Nat) := (n, n)
+  [mulCurve "mulKaratsuba" c.mulKaratsuba 4 sq,
+   mulCurve "mulToom3" c.mulToom3 12 sq,
+   mulCurve "mulToom32" c.mulToom32 12 (fun n => (7 * n / 4, n)),
+   mulCurve "mulToom42" c.mulToom42 12 (fun n => (7 * n / 2, n)),
+   mulCurve "mulToom4" c.mulToom4 32 sq,
+   mulCurve "mulToom43" c.mulToom43 32 (fun n => (8 * n / 5, n)),
+   mulCurve "mulToom6" c.mulToom6 32 sq,
+   mulCurve "mulToom8" c.mulToom8 64 sq,
+   mulCurve "sqrKaratsuba" c.sqrKaratsuba 4 sq (sqr := true),
+   mulCurve "sqrToom3" c.sqrToom3 12 sq (sqr := true),
+   mulCurve "sqrToom4" c.sqrToom4 32 sq (sqr := true),
+   mulCurve "sqrToom6" c.sqrToom6 32 sq (sqr := true),
+   mulCurve "sqrToom8" c.sqrToom8 64 sq (sqr := true),
+   mulCurve "mulFFT" c.mulFFT 64 sq,
+   mulCurve "mulFFTUnbal" c.mulFFTUnbal 64 (fun n => (n, n / 2)),
+   mulCurve "mulFFTMin" c.mulFFTMin 1 (fun n => (4 * c.mulFFT, n)),
+   mulCurve "mulUnbalanced" c.mulUnbalanced 1 (fun n => (4 * n, n)),
+   mulCurve "mulChunkMax" c.mulChunkMax 1 (fun n => (8 * n, n)),
+   mulCurve "sqrFFT" c.sqrFFT 64 sq (sqr := true),
+   mulCurve "mulNTT" c.mulNTT 1 sq,
+   mulCurve "sqrNTT" c.sqrNTT 1 sq (sqr := true),
+   divCurve "divDC" c.divDC 4 fun d v => { d with divDC := v },
+   divCurve "divMu" c.divMu 4 fun d v => { d with divMu := v },
+   divCurve "divQMu" c.divQMu 4 (fun d v => { d with divQMu := v }) (quotient := true),
+   { name := "gcdHalf", dflt := c.gcdHalf, least := 64, time := fun v n => do
+       let (a, b) := operands n n
+       timeC (gcdWith v) checkArr a b },
+   { name := "strDC", dflt := c.strDC, least := 33, time := fun v n => do
+       let (a, _) := operands n n
+       timeC (fun a (_ : UInt64Array) => toDecimalWith v a) (·.utf8ByteSize.toUInt64) a a },
+   { name := "parseDC", dflt := c.parseDC, least := 64, time := fun v n => do
+       let s := String.ofList
+         ((List.range (19 * n)).map fun i => Char.ofNat (48 + (i * 7 + i / 3) % 10))
+       let check := fun (r : Option UInt64Array) => checkArr (r.getD (.replicate 1 0))
+       timeC (fun s (_ : String) => ofDecimalWith v s) check s s },
+   { name := "sqrtBase", dflt := c.sqrtBase, least := 2, time := fun v n => do
+       let x := sampleNat (2 * n) 1
+       timeC (fun x (_ : MPN.W64.Nat) => MPN.W64.Nat.sqrtWith c.sqrtZimmermann v x)
+         (fun r => checkArr r.limbs) x x }]
+
+/-- Prints the curves of the thresholds named in `names`, or of all of them. -/
+def printCurves (names : List String) : IO Unit := do
+  for c in curves do
+    if names.isEmpty || names.contains c.name then
+      IO.println s!"# curve {c.name} default {c.dflt} values {c.values} sizes {c.sizes}"
+      for n in c.sizes do
+        for v in c.values do
+          IO.println s!"curve {c.name} {n} {v} {← c.time v n}"
+          (← IO.getStdout).flush
+
 end Tune
 
 open Tune in
 public def main (args : List String) : IO UInt32 := do
   let log := args.contains "--verbose"
+  if args.head? == some "curve" then
+    printCurves args.tail
+    return 0
   if args.contains "strTable" then
     strTable
     return 0
