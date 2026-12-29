@@ -30,7 +30,7 @@ private theorem toNat_foldB (x : UInt64Array) (N : Nat) (hU : 2 * x.size + 2 < U
   have hr := toNat_shr x (64 * N) (by lia)
   have hrs := size_shr x (64 * N)
   have hv : (foldB x N).toNat = x.toNat % 2 ^ (64 * N) + x.toNat / 2 ^ (64 * N) := by
-    rw [foldB, toNat_add _ _ (by lia), hl, hr]
+    rw [foldB, toNat_add, hl, hr]
   refine ⟨?_, hv, by rw [foldB, size_add]; lia⟩
   rw [hv]
   have := Nat.div_add_mod x.toNat (2 ^ (64 * N))
@@ -63,7 +63,7 @@ public theorem toNat_modB (x : UInt64Array) (N : Nat) (hN : 1 ≤ N)
   dsimp only
   split
   · rename_i h
-    rw [lt_iff _ _ (by rw [size_allOnes]; lia), toNat_allOnes] at h
+    rw [lt_iff, toNat_allOnes] at h
     rw [← g₁, Nat.mod_eq_of_lt h]
   · rw [(toNat_divMod _ _ (by rw [toNat_allOnes]; exact hM)
       (by rw [size_allOnes]; lia)).2, toNat_allOnes, g₁]

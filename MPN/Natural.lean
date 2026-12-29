@@ -134,6 +134,24 @@ public class NatLimbs (A : Type) where
   ofDecimal : String → A
   ofDecimal_spec : ∀ s, s.isNat = true →
     trimmed (ofDecimal s) = true ∧ s.toNat? = some (val (ofDecimal s))
+  -- The operations below are `add`, `sub`, `mul` and `mulAddW` with one more argument, a dead
+  -- array `d` whose memory the result may reuse (`WordArray.zerosIn`), for results that replace an
+  -- old value, as in the C API. Logically `d` is ignored; the defaults ignore it at runtime too.
+  /-- `add a b`, in the memory of `d` where the instance can. -/
+  addIn : A → A → A → A := fun _ a b => add a b
+  addIn_eq : ∀ d a b, addIn d a b = add a b := by intros; rfl
+  /-- `sub a b`, in the memory of `d` where the instance can. -/
+  subIn : A → A → A → A := fun _ a b => sub a b
+  subIn_eq : ∀ d a b, subIn d a b = sub a b := by intros; rfl
+  /-- `mul a b`, in the memory of `d` where the instance can. -/
+  mulIn : A → A → A → A := fun _ a b => mul a b
+  mulIn_eq : ∀ d a b, mulIn d a b = mul a b := by intros; rfl
+  /-- `mulAddW a m v`, in the memory of `d` where the instance can. -/
+  mulAddWIn : A → A → UInt64 → UInt64 → A := fun _ a m v => mulAddW a m v
+  mulAddWIn_eq : ∀ d a m v, mulAddWIn d a m v = mulAddW a m v := by intros; rfl
+  /-- `subW a w`, in the memory of `d` where the instance can, for `w` at most `a`. -/
+  subWIn : A → A → UInt64 → A := fun _ a w => subW a w
+  subWIn_eq : ∀ d a w, w.toNat ≤ val a → subWIn d a w = subW a w := by intros; rfl
 
 /-- A natural number: a machine word below `2⁶⁴`, trimmed limbs above. -/
 public inductive GNat (A : Type) [C : NatLimbs A] where

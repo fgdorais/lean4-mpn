@@ -4,7 +4,8 @@
  *
  * GMP's mpz names over the functions that CApi/Mpz.lean exports. Each mpz_t owns one reference
  * to an immutable MPN.Int; an operation computes a new object and drops the reference that its
- * result variable held, so aliasing (mpz_add(a, a, a)) is always fine.
+ * result variable held, so aliasing (mpz_add(a, a, a)) is always fine. The most common operations
+ * build their result over the old value's memory instead, when nothing else holds it (below).
  */
 #include <lean/lean.h>
 #include <limits.h>
@@ -38,6 +39,12 @@ extern O lmpn_z_sub_u(O, uint64_t);
 extern O lmpn_z_mul_u(O, uint64_t);
 extern O lmpn_z_sub(O, O);
 extern O lmpn_z_mul(O, O);
+extern O lmpn_z_add_in(O, O, O);
+extern O lmpn_z_sub_in(O, O, O);
+extern O lmpn_z_mul_in(O, O, O);
+extern O lmpn_z_add_u_in(O, O, uint64_t);
+extern O lmpn_z_sub_u_in(O, O, uint64_t);
+extern O lmpn_z_mul_u_in(O, O, uint64_t);
 extern O lmpn_z_sqr(O);
 extern O lmpn_z_neg(O);
 extern O lmpn_z_abs(O);
@@ -160,6 +167,43 @@ static inline O u64(unsigned long n) { return lmpn_z_of_u64(n); }
 static inline O i64(long n) { return lmpn_z_of_i64((uint64_t)(int64_t)n); }
 static inline int sgn(O a) { return (int)(int32_t)lmpn_z_sgn(a); }
 static inline int cmp(O a, O b) { return (int)(int32_t)lmpn_z_cmp(a, b); }
+
+/*
+ * Results over the memory of an old value. The *_in functions take one more owned argument first,
+ * a value whose limbs the result may reuse (CApi/Mpz.lean, MPN/Reuse.lean): GMP's mpz_add(r, a, b)
+ * writes over r's limbs, and lmpn does too when r held the only reference to its value. When r is
+ * also an operand, its value is still needed, so the destination is instead a spare value, one that
+ * an earlier call of this thread dropped, and r's old value becomes a spare: an accumulator r += a
+ * alternates between two arrays, as GMP's would between its limbs and a temporary. The spares are
+ * values that no variable holds, at most two per thread (addmul needs two), kept until reused.
+ */
+static _Thread_local O spares[2];
+static _Thread_local int nspares = 0;
+
+/* A spare value, or 0 when there is none, which the result cannot reuse. */
+static inline O take_spare(void) {
+  return nspares ? spares[--nspares] : lmpn_z_zero(lean_box(0));
+}
+/* Drop the owned value o, keeping it as a spare when nothing else holds it. */
+static inline void give_spare(O o) {
+  if (nspares < 2 && lean_is_exclusive(o)) spares[nspares++] = o; else lean_dec(o);
+}
+/* The destination of a result into r over the operands a and b; r keeps its value. */
+static inline O dest_of(mpz_srcptr r, O a, O b, int *alias) {
+  O d = V(r);
+  if (d != a && d != b) { *alias = 0; return d; }
+  *alias = 1;
+  return take_spare();
+}
+/* Store the owned result n in r: r's old value went to the call as its destination, unless alias. */
+static inline void put_in(mpz_ptr r, O n, int alias) {
+  O old = V(r); r->_lmpn_obj = n;
+  if (alias) give_spare(old);
+}
+#define BIN_IN(f, r, a, b) do { int al_; O d_ = dest_of(r, V(a), V(b), &al_); \
+    put_in(r, f(d_, V(a), V(b)), al_); } while (0)
+#define UI_IN(f, r, a, n) do { int al_; O d_ = dest_of(r, V(a), V(a), &al_); \
+    put_in(r, f(d_, V(a), n), al_); } while (0)
 
 /* f(a, n) with n a temporary of an unsigned long. */
 static inline O with_u(O (*f)(O, O), O a, unsigned long n) {
@@ -566,8 +610,6 @@ size_t mpz_inp_raw(mpz_ptr r, FILE *f) {
 /* ## Arithmetic */
 
 #define BIN(name, f) void mpz_##name(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { put(r, f(V(a), V(b))); }
-BIN(add, lmpn_z_add)
-BIN(sub, lmpn_z_sub)
 BIN(tdiv_q, lmpn_z_tdiv_q)
 BIN(tdiv_r, lmpn_z_tdiv_r)
 BIN(fdiv_q, lmpn_z_fdiv_q)
@@ -583,28 +625,39 @@ BIN(ior, lmpn_z_ior)
 BIN(xor, lmpn_z_xor)
 #undef BIN
 
+void mpz_add(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { BIN_IN(lmpn_z_add_in, r, a, b); }
+void mpz_sub(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { BIN_IN(lmpn_z_sub_in, r, a, b); }
 void mpz_mul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) {
-  put(r, V(a) == V(b) ? lmpn_z_sqr(V(a)) : lmpn_z_mul(V(a), V(b)));
+  if (V(a) == V(b)) put(r, lmpn_z_sqr(V(a))); else BIN_IN(lmpn_z_mul_in, r, a, b);
 }
 
-void mpz_add_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, lmpn_z_add_u(V(a), n)); }
-void mpz_sub_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, lmpn_z_sub_u(V(a), n)); }
+void mpz_add_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { UI_IN(lmpn_z_add_u_in, r, a, n); }
+void mpz_sub_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { UI_IN(lmpn_z_sub_u_in, r, a, n); }
 void mpz_ui_sub(mpz_ptr r, unsigned long n, mpz_srcptr a) {
   O t = u64(n); put(r, lmpn_z_sub(t, V(a))); lean_dec(t);
 }
-void mpz_mul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { put(r, lmpn_z_mul_u(V(a), n)); }
+void mpz_mul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { UI_IN(lmpn_z_mul_u_in, r, a, n); }
 void mpz_mul_si(mpz_ptr r, mpz_srcptr a, long n) {
   O t = i64(n); put(r, lmpn_z_mul(V(a), t)); lean_dec(t);
 }
 
+/* r ± p for the owned product p, over spares: p and r's old value become the spares. */
 static void addmul_obj(mpz_ptr r, O p, int sub) {
-  O s = sub ? lmpn_z_sub(V(r), p) : lmpn_z_add(V(r), p);
-  lean_dec(p); put(r, s);
+  O s = (sub ? lmpn_z_sub_in : lmpn_z_add_in)(take_spare(), V(r), p);
+  give_spare(p); put_in(r, s, 1);
 }
-void mpz_addmul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { addmul_obj(r, lmpn_z_mul(V(a), V(b)), 0); }
-void mpz_submul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) { addmul_obj(r, lmpn_z_mul(V(a), V(b)), 1); }
-void mpz_addmul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { addmul_obj(r, lmpn_z_mul_u(V(a), n), 0); }
-void mpz_submul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) { addmul_obj(r, lmpn_z_mul_u(V(a), n), 1); }
+void mpz_addmul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) {
+  addmul_obj(r, V(a) == V(b) ? lmpn_z_sqr(V(a)) : lmpn_z_mul_in(take_spare(), V(a), V(b)), 0);
+}
+void mpz_submul(mpz_ptr r, mpz_srcptr a, mpz_srcptr b) {
+  addmul_obj(r, V(a) == V(b) ? lmpn_z_sqr(V(a)) : lmpn_z_mul_in(take_spare(), V(a), V(b)), 1);
+}
+void mpz_addmul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) {
+  addmul_obj(r, lmpn_z_mul_u_in(take_spare(), V(a), n), 0);
+}
+void mpz_submul_ui(mpz_ptr r, mpz_srcptr a, unsigned long n) {
+  addmul_obj(r, lmpn_z_mul_u_in(take_spare(), V(a), n), 1);
+}
 
 void mpz_mul_2exp(mpz_ptr r, mpz_srcptr a, mp_bitcnt_t n) { put(r, lmpn_z_mul_2exp(V(a), n)); }
 void mpz_neg(mpz_ptr r, mpz_srcptr a) { put(r, lmpn_z_neg(V(a))); }
