@@ -112,14 +112,12 @@ public theorem vA_eq_toNat (x : UInt64Array) : WordArray.vA x = x.toNat := (toNa
     have hU : 2 * x.size + 1 < USize.size := WordArray.lt_of_fitsU h
     rw [vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_sqr x (by lia)
   add := Num.add
-  val_add x y h := by
-    have hU : x.size + y.size + 1 < USize.size := WordArray.lt_of_fitsU h
-    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_add x y hU
+  val_add x y _ := by
+    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_add x y
   sub := Num.sub
-  val_sub x y h hle := by
-    have hU : x.size + y.size + 1 < USize.size := WordArray.lt_of_fitsU h
+  val_sub x y _ hle := by
     rw [vA_eq_toNat, vA_eq_toNat] at hle
-    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_sub x y hle (by lia) (by lia)
+    rw [vA_eq_toNat, vA_eq_toNat, vA_eq_toNat]; exact Num.toNat_sub x y hle
 
 /-- `(x / y, x mod y)` by the schoolbook division `Num.divModBase`. -/
 public def divBase64 (x y : UInt64Array) : UInt64Array × UInt64Array :=

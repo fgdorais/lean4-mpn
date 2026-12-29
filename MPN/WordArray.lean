@@ -103,6 +103,12 @@ public class WordArray (A : Type) (L : outParam Type) [LA : LimbArray A L] where
   zeros : Nat → A
   size_zeros : ∀ n, LA.size (zeros n) = n
   val_get_zeros : ∀ n i, LA.val (LA.get (zeros n) i) = 0
+  /--
+  `zeros n`, written over the memory of `d` when the instance can: for a result that replaces `d`,
+  such as the old value of a variable of the C API. Logically `d` is ignored.
+  -/
+  zerosIn : A → Nat → A := fun _ n => zeros n
+  zerosIn_eq : ∀ d n, zerosIn d n = zeros n := by intros; rfl
   /-- The limbs past the end of an array read as zero. -/
   val_get_ge : ∀ a i, LA.size a ≤ i → LA.val (LA.get a i) = 0
   /-- `a` without its top limb, in place when `a` is not shared. -/

@@ -208,38 +208,24 @@ public theorem toNat_toWord (x : UInt64Array) (h : isTrim x = true) (hv : x.toNa
   rw [toNat_eq_valAt, (size_one_iff h).2 hv, valAt_one]
   rfl
 
-/-- `a + b`. -/
-public def add (a b : UInt64Array) : UInt64Array :=
-  if fits (a.size + b.size + 1) then norm (Num.add a b) else norm (ofNat (a.toNat + b.toNat))
+/-- `a + b`. The sizes need no check: `addW` checks its bounds. -/
+public def add (a b : UInt64Array) : UInt64Array := norm (Num.add a b)
 
 public theorem toNat_add (a b : UInt64Array) : (add a b).toNat = a.toNat + b.toNat := by
-  unfold add
-  split
-  · rename_i h; rw [toNat_norm, Num.toNat_add _ _ (lt_of_fits h)]
-  · rw [toNat_norm, toNat_ofNat]
+  rw [add, toNat_norm, Num.toNat_add]
 
-/-- `a - b`, for `b ≤ a`. -/
-public def sub (a b : UInt64Array) : UInt64Array :=
-  if fits (a.size + b.size + 1) then norm (Num.sub a b) else norm (ofNat (a.toNat - b.toNat))
+/-- `a - b`, for `b ≤ a`. The sizes need no check: `subW` checks its bounds. -/
+public def sub (a b : UInt64Array) : UInt64Array := norm (Num.sub a b)
 
 public theorem toNat_sub (a b : UInt64Array) (hle : b.toNat ≤ a.toNat) :
     (sub a b).toNat = a.toNat - b.toNat := by
-  unfold sub
-  split
-  · rename_i h
-    have := lt_of_fits h
-    rw [toNat_norm, Num.toNat_sub _ _ hle (by lia) (by lia)]
-  · rw [toNat_norm, toNat_ofNat]
+  rw [sub, toNat_norm, Num.toNat_sub _ _ hle]
 
 /-- Whether `a < b`. -/
-public def lt (a b : UInt64Array) : Bool :=
-  if fits (a.size + b.size + 1) then Num.lt a b else decide (a.toNat < b.toNat)
+public def lt (a b : UInt64Array) : Bool := Num.lt a b
 
 public theorem lt_iff (a b : UInt64Array) : lt a b = true ↔ a.toNat < b.toNat := by
-  unfold lt
-  split
-  · rename_i h; exact Num.lt_iff a b (by have := lt_of_fits h; lia)
-  · exact decide_eq_true_iff
+  rw [lt, Num.lt_iff]
 
 /-- `a b`. -/
 public def mul (a b : UInt64Array) : UInt64Array :=
@@ -250,6 +236,25 @@ public theorem toNat_mul (a b : UInt64Array) : (mul a b).toNat = a.toNat * b.toN
   split
   · rename_i h; rw [toNat_norm, Num.toNat_mul _ _ (by have := lt_of_fits h; lia)]
   · rw [toNat_norm, toNat_ofNat]
+
+/-- `add a b`, in the memory of `d` when it is not shared and has room. -/
+public def addIn (d a b : UInt64Array) : UInt64Array := norm (Num.addIn d a b)
+
+public theorem addIn_eq (d a b : UInt64Array) : addIn d a b = add a b := by
+  simp only [addIn, add, Num.addIn_eq]
+
+/-- `sub a b`, in the memory of `d` when it is not shared and has room. -/
+public def subIn (d a b : UInt64Array) : UInt64Array := norm (Num.subIn d a b)
+
+public theorem subIn_eq (d a b : UInt64Array) : subIn d a b = sub a b := by
+  simp only [subIn, sub, Num.subIn_eq]
+
+/-- `mul a b`, in the memory of `d` on a few limbs when it is not shared and has room. -/
+public def mulIn (d a b : UInt64Array) : UInt64Array :=
+  if fits (a.size + b.size + 1) then norm (Num.mulIn d a b) else norm (ofNat (a.toNat * b.toNat))
+
+public theorem mulIn_eq (d a b : UInt64Array) : mulIn d a b = mul a b := by
+  simp only [mulIn, mul, Num.mulIn_eq]
 
 /-- `a²`. -/
 public def sqr (a : UInt64Array) : UInt64Array :=
@@ -284,11 +289,11 @@ public theorem toNat_div (a b : UInt64Array) : (div a b).toNat = a.toNat / b.toN
     have hU := lt_of_fits h
     split
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
+      rw [Num.lt_iff, toNat_one] at h0
       rw [show b.toNat = 0 by lia, Nat.div_zero]
       simp [zero, toNat_eq_valAt]
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
+      rw [Num.lt_iff, toNat_one] at h0
       rw [toNat_norm, Num.toNat_div _ _ (by lia) (by lia)]
   · rw [toNat_norm, toNat_ofNat]
 
@@ -310,10 +315,10 @@ public theorem toNat_mod (a b : UInt64Array) : (mod a b).toNat = a.toNat % b.toN
     have hU := lt_of_fits h
     split
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
+      rw [Num.lt_iff, toNat_one] at h0
       rw [show b.toNat = 0 by lia, Nat.mod_zero, toNat_norm]
     · rename_i h0
-      rw [Num.lt_iff _ _ (by simp only [one, UInt64Array.size_replicate]; lia), toNat_one] at h0
+      rw [Num.lt_iff, toNat_one] at h0
       rw [toNat_norm, Num.toNat_mod _ _ (by lia) (by lia)]
   · rw [toNat_norm, toNat_ofNat]
 
@@ -423,10 +428,10 @@ public instance natLimbs64 : NatLimbs UInt64Array where
   toWord := Limbs64.toWord
   val_toWord a h hv := Limbs64.toNat_toWord a h hv
   add := Limbs64.add
-  trimmed_add a b := by unfold Limbs64.add; split <;> exact Limbs64.isTrim_norm _
+  trimmed_add a b := by rw [Limbs64.add]; exact Limbs64.isTrim_norm _
   val_add := Limbs64.toNat_add
   sub := Limbs64.sub
-  trimmed_sub a b := by unfold Limbs64.sub; split <;> exact Limbs64.isTrim_norm _
+  trimmed_sub a b := by rw [Limbs64.sub]; exact Limbs64.isTrim_norm _
   val_sub a b h := Limbs64.toNat_sub a b h
   lt := Limbs64.lt
   lt_iff := Limbs64.lt_iff
@@ -478,12 +483,26 @@ public instance natLimbs64 : NatLimbs UInt64Array where
     show (Limbs64.norm _).toNat = _
     rw [Limbs64.toNat_norm, toNat_eq_valAt, toNat_eq_valAt]
     exact WordArray.mulAddSetA_spec 1 a m v
+  addIn := Limbs64.addIn
+  addIn_eq := Limbs64.addIn_eq
+  subIn := Limbs64.subIn
+  subIn_eq := Limbs64.subIn_eq
+  mulIn := Limbs64.mulIn
+  mulIn_eq := Limbs64.mulIn_eq
+  mulAddWIn d a m v := Limbs64.norm (WordArray.mulAddSetAIn d 1 a m v)
+  mulAddWIn_eq d a m v := by simp only [WordArray.mulAddSetAIn_eq]
   subW a w := Limbs64.norm (WordArray.subWordA a w)
   trimmed_subW _ _ := Limbs64.isTrim_norm _
   val_subW a w h := by
     show (Limbs64.norm _).toNat = _
     rw [Limbs64.toNat_norm, toNat_eq_valAt, toNat_eq_valAt]
     exact WordArray.subWordA_spec a w (by rw [toNat_eq_valAt] at h; exact h)
+  subWIn d a w := Limbs64.norm (Num.subWIn d a w)
+  subWIn_eq d a w h := by
+    refine Limbs64.eq_of_toNat (Limbs64.isTrim_norm _) (Limbs64.isTrim_norm _) ?_
+    rw [Limbs64.toNat_norm, Limbs64.toNat_norm, Num.toNat_subWIn d a w h, toNat_eq_valAt a,
+      toNat_eq_valAt (WordArray.subWordA a w)]
+    exact (WordArray.subWordA_spec a w (by rw [toNat_eq_valAt] at h; exact h)).symm
   shl := Limbs64.shl
   trimmed_shl a n := by unfold Limbs64.shl; split <;> exact Limbs64.isTrim_norm _
   val_shl := Limbs64.toNat_shl

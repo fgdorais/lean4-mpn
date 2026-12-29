@@ -420,4 +420,139 @@ public theorem valAt_subN (a : A) (ao al : Nat) (b : A) (bo bl : Nat)
   exact (subW_spec _ 0 a ao al b bo (min bl al) (by rw [R.size_zeros]; lia) (Nat.min_le_right _ _)
     (by rw [hb]; exact hle)).2
 
+/-! ## Over the memory of a dead array
+
+`addN` and `subN` with their result in `R.zerosIn d`, the memory of `d` where the instance can
+reuse it: the same arrays, so the same specifications.
+-/
+
+/-- `addN`, in the memory of `d`. -/
+public def addNIn (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) : A :=
+  if bl ≤ al then addW (R.zerosIn d (al + 1)) 0 a ao al b bo bl
+  else addW (R.zerosIn d (bl + 1)) 0 b bo bl a ao al
+
+public theorem addNIn_eq (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
+    addNIn d a ao al b bo bl = addN a ao al b bo bl := by
+  simp only [addNIn, addN, R.zerosIn_eq]
+
+/-- `subN`, in the memory of `d`. -/
+public def subNIn (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) : A :=
+  subW (R.zerosIn d al) 0 a ao al b bo (min bl al)
+
+public theorem subNIn_eq (d : A) (a : A) (ao al : Nat) (b : A) (bo bl : Nat) :
+    subNIn d a ao al b bo bl = subN a ao al b bo bl := by
+  simp only [subNIn, subN, R.zerosIn_eq]
+
+/-! ## Whole arrays
+
+`addW` and `subW` on whole arrays from limb `0`, with fewer checks: three on the sizes in place of
+the seven of `addOK`. The same arrays, so the same specifications.
+-/
+
+omit R F in
+private theorem addOK_full {z a b : A}
+    (h : LA.size b ≤ LA.size a ∧ LA.size a ≤ LA.size z ∧ LA.size z < 4294967295) :
+    AddOK z 0 a 0 (LA.size a) b 0 (LA.size b) :=
+  ⟨by lia, h.2.2, by lia, by lia, by lia, by lia, h.1⟩
+
+omit R F in
+private theorem addOK_full_eq {z a b : A}
+    (h : LA.size b ≤ LA.size a ∧ LA.size a ≤ LA.size z ∧ LA.size z < 4294967295) :
+    addOK z 0 a 0 (LA.size a) b 0 (LA.size b) = true := by
+  simp only [addOK, Bool.and_eq_true, decide_eq_true_eq]
+  have := h.1; have := h.2.1; have := h.2.2
+  refine ⟨⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩ <;> lia
+
+/-- `addW z 0 a 0 (size a) b 0 (size b)`, for `size b ≤ size a < size z`. -/
+public def addFull (z a b : A) : A :=
+  if h : LA.size b ≤ LA.size a ∧ LA.size a + 1 ≤ LA.size z ∧ LA.size z < 4294967295 then
+    have hb : AddOK z 0 a 0 (LA.size a) b 0 (LA.size b) :=
+      addOK_full ⟨h.1, by have := h.2.1; lia, h.2.2⟩
+    F.foldThen (LA.size b).toUSize (addNStep A a (0 : Nat).toUSize b (0 : Nat).toUSize
+        (LA.size b).toUSize hb.lba hb.lbb) z (0 : Nat).toUSize hb.lbz 0 R.zero fun z₁ e₁ c =>
+      addTail z₁ 0 a 0 (LA.size a) b 0 (LA.size b) (hb.of_size e₁)
+        (by rw [e₁]; have := h.2.1; lia) c
+  else addW z 0 a 0 (LA.size a) b 0 (LA.size b)
+
+public theorem addFull_eq (z a b : A) : addFull z a b = addW z 0 a 0 (LA.size a) b 0 (LA.size b) := by
+  unfold addFull
+  split
+  · rename_i h
+    rw [addW, dite_eq_left ⟨addOK_full_eq ⟨h.1, by have := h.2.1; lia, h.2.2⟩,
+      by have := h.2.1; lia⟩]
+  · rfl
+
+/-- `subW z 0 a 0 (size a) b 0 (size b)`, for `size b ≤ size a ≤ size z`. -/
+public def subFull (z a b : A) : A :=
+  if h : LA.size b ≤ LA.size a ∧ LA.size a ≤ LA.size z ∧ LA.size z < 4294967295 then
+    have hb : AddOK z 0 a 0 (LA.size a) b 0 (LA.size b) := addOK_full h
+    F.foldThen (LA.size b).toUSize (subNStep A a (0 : Nat).toUSize b (0 : Nat).toUSize
+        (LA.size b).toUSize hb.lba hb.lbb) z (0 : Nat).toUSize hb.lbz 0 R.zero fun z₁ e₁ c =>
+      subTail z₁ 0 a 0 (LA.size a) b 0 (LA.size b) (hb.of_size e₁) c
+  else subW z 0 a 0 (LA.size a) b 0 (LA.size b)
+
+public theorem subFull_eq (z a b : A) : subFull z a b = subW z 0 a 0 (LA.size a) b 0 (LA.size b) := by
+  unfold subFull
+  split
+  · rename_i h
+    rw [subW, dite_eq_left (addOK_full_eq h)]
+  · rfl
+
+/-- `A - w` into the `size a` limbs of `z` from `0` on, for a limb `w` at most `A`: the second pass
+of `subW` with `w` as its first borrow. -/
+public def subWordIn (z a : A) (w : L) : A :=
+  if h : LA.size a ≤ LA.size z ∧ LA.size z < 4294967295 then
+    subTail z 0 a 0 (LA.size a) a 0 0
+      ⟨by lia, h.2, by lia, by lia, by lia, by lia, Nat.zero_le _⟩ w
+  else writeNat z 0 (LA.size a) (valAt a 0 (LA.size a) - LA.val w)
+
+public theorem subWordIn_spec (z a : A) (w : L) (hz : LA.size a ≤ LA.size z)
+    (hw : LA.val w ≤ valAt a 0 (LA.size a)) :
+    LA.size (subWordIn z a w) = LA.size z ∧
+      valAt (subWordIn z a w) 0 (LA.size a) = valAt a 0 (LA.size a) - LA.val w := by
+  unfold subWordIn
+  split
+  · rename_i h
+    obtain ⟨c₂, t₁, -, t₃⟩ := subTail_spec z 0 a 0 (LA.size a) a 0 0
+      ⟨by lia, h.2, by lia, by lia, by lia, by lia, Nat.zero_le _⟩ w
+    simp only [Nat.add_zero, Nat.sub_zero] at t₃
+    refine ⟨t₁, ?_⟩
+    have hV := valAt_lt (subTail z 0 a 0 (LA.size a) a 0 0
+      ⟨by lia, h.2, by lia, by lia, by lia, by lia, Nat.zero_le _⟩ w) 0 (LA.size a)
+    generalize valAt (subTail z 0 a 0 (LA.size a) a 0 0 _ w) 0 (LA.size a) = V at t₃ hV ⊢
+    generalize 2 ^ (LA.w * LA.size a) = Q at *
+    have hc₂ : c₂ = 0 := by
+      rcases Nat.eq_zero_or_pos c₂ with e | e
+      · exact e
+      · exfalso
+        have := Nat.le_mul_of_pos_right Q e
+        lia
+    subst hc₂
+    lia
+  · refine ⟨size_writeNat .., ?_⟩
+    rw [valAt_writeNat _ _ _ _ (by rw [Nat.zero_add]; exact hz), Nat.mod_eq_of_lt]
+    exact Nat.lt_of_le_of_lt (Nat.sub_le _ _) (valAt_lt ..)
+
+/-- `addN a 0 (size a) b 0 (size b)`, in the memory of `d`. -/
+public def addFullIn (d a b : A) : A :=
+  if LA.size b ≤ LA.size a then addFull (R.zerosIn d (LA.size a + 1)) a b
+  else addFull (R.zerosIn d (LA.size b + 1)) b a
+
+public theorem addFullIn_eq (d a b : A) :
+    addFullIn d a b = addN a 0 (LA.size a) b 0 (LA.size b) := by
+  simp only [addFullIn, addN, addFull_eq, R.zerosIn_eq]
+
+/-- `subN a 0 (size a) b 0 (size b)`, in the memory of `d`. -/
+public def subFullIn (d a b : A) : A :=
+  if LA.size b ≤ LA.size a then subFull (R.zerosIn d (LA.size a)) a b
+  else subNIn d a 0 (LA.size a) b 0 (LA.size b)
+
+public theorem subFullIn_eq (d a b : A) :
+    subFullIn d a b = subN a 0 (LA.size a) b 0 (LA.size b) := by
+  unfold subFullIn
+  split
+  · rename_i h
+    rw [subFull_eq, subN, R.zerosIn_eq, Nat.min_eq_left h]
+  · exact subNIn_eq ..
+
 end MPN.WordArray

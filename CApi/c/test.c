@@ -448,6 +448,38 @@ static void test_inp(void) {
   mpz_clear(x);
 }
 
+/*
+ * Results into variables that hold the only reference to their value, the variable shared with
+ * another (mpz_set), or the same variable as an operand: lmpn then writes the result over the old
+ * value, or over a spare one (lmpn.c), which this checks against GMP over random sequences.
+ */
+static void test_reuse(void) {
+  mpz_t v[4];
+  for (int i = 0; i < 4; i++) { mpz_init(v[i]); random_z(v[i], 3); }
+  for (int step = 0; step < 4000; step++) {
+    mpz_ptr r = v[next() % 4], a = v[next() % 4], b = v[next() % 4];
+    unsigned long n = next() % 3 == 0 ? next() : next() % 1000;
+    int op = (int)(next() % 11);
+    switch (op) {
+      case 0: mpz_add(r, a, b); break;
+      case 1: mpz_sub(r, a, b); break;
+      case 2: mpz_mul(r, a, b); break;
+      case 3: mpz_add_ui(r, a, n); break;
+      case 4: mpz_sub_ui(r, a, n); break;
+      case 5: mpz_mul_ui(r, a, n); break;
+      case 6: mpz_addmul(r, a, b); break;
+      case 7: mpz_submul_ui(r, a, n); break;
+      case 8: mpz_set(r, a); break;
+      case 9: mpz_neg(r, a); break;
+      default: random_z(r, (int)(next() % 7)); break;
+    }
+    printf("reuse %d %d ", step, op); show("", r);
+    for (int i = 0; i < 4; i++)
+      if (mpz_sizeinbase(v[i], 2) > 64 * 40) random_z(v[i], 4);
+  }
+  for (int i = 0; i < 4; i++) { show("reuse end", v[i]); mpz_clear(v[i]); }
+}
+
 int main(void) {
   mpz_t a, b, c, d;
   mpz_inits(a, b, c, d, NULL);
@@ -689,6 +721,7 @@ int main(void) {
   }
   test_printf();
   test_inp();
+  test_reuse();
   printf("done\n");
   return 0;
 }
