@@ -15,6 +15,16 @@ on:
         description: "One runner image, such as macos-latest (empty: all of them)"
         required: false
         default: ""
+      mode:
+        description: "crossovers: the thresholds found; curves: the cost of each value (64-bit)"
+        required: false
+        default: "crossovers"
+        type: choice
+        options: [ "crossovers", "curves" ]
+      runs:
+        description: "Runs of the curves on each runner, whose fastest times are kept"
+        required: false
+        default: "3"
 
 permissions:
   contents: read
@@ -30,7 +40,7 @@ jobs:
           '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]') }}
         width: [ "32", "64" ]
         exclude:
-          - width: ${{ inputs.width == '64' && '32' || 'none' }}
+          - width: ${{ (inputs.width == '64' || inputs.mode == 'curves') && '32' || 'none' }}
           - width: ${{ inputs.width == '32' && '64' || 'none' }}
     runs-on: ${{ matrix.os }}
     defaults:
@@ -64,7 +74,13 @@ jobs:
             echo "Runner: ${{ matrix.os }}, $RUNNER_ARCH, $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "$NUMBER_OF_PROCESSORS") cores, $cpu"
             lean --version
           } | tee tune.txt
-          .lake/build/bin/tune${{ matrix.width }} --verbose | tee -a tune.txt
+          if [ "${{ inputs.mode }}" = curves ]; then
+            for _ in $(seq "${{ inputs.runs }}"); do
+              .lake/build/bin/tune${{ matrix.width }} curve | tee -a tune.txt
+            done
+          else
+            .lake/build/bin/tune${{ matrix.width }} --verbose | tee -a tune.txt
+          fi
           {
             echo "## Thresholds of ${{ matrix.width }}-bit limbs on ${{ matrix.os }}"
             echo
@@ -94,5 +110,12 @@ jobs:
         with:
           path: tune
 
+      # Curves: the value of each threshold whose worst slowdown over the runners is least.
       - name: compare
-        run: python3 scripts/tune_md.py tune >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          if [ "${{ inputs.mode }}" = curves ]; then
+            find tune -name tune.txt -print0 | xargs -0 python3 scripts/tune_curves.py --md \
+              >> "$GITHUB_STEP_SUMMARY"
+          else
+            python3 scripts/tune_md.py tune >> "$GITHUB_STEP_SUMMARY"
+          fi
