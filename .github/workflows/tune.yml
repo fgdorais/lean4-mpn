@@ -11,6 +11,10 @@ on:
         default: "64"
         type: choice
         options: [ "64", "32", "both" ]
+      os:
+        description: "One runner image, such as macos-latest (empty: all of them)"
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -22,8 +26,8 @@ jobs:
       matrix:
         # x86-64 and arm64 Linux, Apple silicon, Intel macOS and x86-64 Windows: the platforms
         # Lean ships toolchains for.
-        os: [ "ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "macos-15-intel",
-          "windows-latest" ]
+        os: ${{ fromJSON(inputs.os != '' && format('["{0}"]', inputs.os) ||
+          '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "macos-15-intel", "windows-latest"]') }}
         width: [ "32", "64" ]
         exclude:
           - width: ${{ inputs.width == '64' && '32' || 'none' }}
@@ -51,8 +55,8 @@ jobs:
       - name: tune
         run: |
           case "$RUNNER_OS" in
-            Linux) cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //')
-              [ -n "$cpu" ] || cpu=$(lscpu | sed -n 's/^Model name: *//p' | head -1) ;;
+            # Arm's /proc/cpuinfo has no model name; lscpu has one.
+            Linux) cpu=$(lscpu | sed -n 's/^Model name: *//p' | head -1) ;;
             macOS) cpu=$(sysctl -n machdep.cpu.brand_string) ;;
             Windows) cpu=$(powershell -NoProfile -Command "(Get-CimInstance Win32_Processor).Name") ;;
           esac
