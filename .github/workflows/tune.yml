@@ -76,7 +76,7 @@ jobs:
           } | tee tune.txt
           if [ "${{ inputs.mode }}" = curves ]; then
             for _ in $(seq "${{ inputs.runs }}"); do
-              .lake/build/bin/tune${{ matrix.width }} curve >> tune.txt
+              .lake/build/bin/tune${{ matrix.width }} curve | tee -a tune.txt
             done
           else
             .lake/build/bin/tune${{ matrix.width }} --verbose | tee -a tune.txt
