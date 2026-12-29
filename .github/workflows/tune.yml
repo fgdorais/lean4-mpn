@@ -24,10 +24,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # x86-64 and arm64 Linux, Apple silicon, Intel macOS and x86-64 Windows: the platforms
-        # Lean ships toolchains for.
+        # x86-64 and arm64 Linux, Apple silicon and x86-64 Windows: the platforms Lean ships
+        # toolchains for, but Intel macOS, which is not tuned for.
         os: ${{ fromJSON(inputs.os != '' && format('["{0}"]', inputs.os) ||
-          '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "macos-15-intel", "windows-latest"]') }}
+          '["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "windows-latest"]') }}
         width: [ "32", "64" ]
         exclude:
           - width: ${{ inputs.width == '64' && '32' || 'none' }}
