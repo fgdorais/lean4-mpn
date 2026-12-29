@@ -81,8 +81,9 @@ run them, and a history of the changes that affected speed.
 Multiplication, squaring, division, the greatest common divisor and decimal strings switch
 algorithms at size thresholds collected in `MPN64.Config`; the functions that dispatch take a
 `Config`, and the library's `MPN.W64.config` comes from its build options. The size crossovers were
-measured on one machine (Zen 3), the choices of algorithm follow GMP's; `lake exe tune64` measures
-them on yours in a few minutes and prints the options that set them. A project that depends on
+measured on Zen 3 and, for the setting `arm` (below), on an Apple M2; the choices of algorithm
+follow GMP's. `lake exe tune64` measures them on yours in a few minutes and prints the options that
+set them. A project that depends on
 this library passes them with its `require`, together with `march`, which compiles the library's C
 code for a given processor:
 
@@ -102,6 +103,43 @@ The keys are the fields of `MPN64.Config`: `mulKaratsuba`, `mulToom3`, `mulToom3
 and `parseDC`; an invalid value stops the build. Lake keeps the
 configuration it elaborated, so after changing the options, build once with `lake build -R`. In this package itself, the same
 options go on the command line: `lake build -R -K w64_mulKaratsuba=48`.
+
+### Settings for arm and x86
+
+Two sets of thresholds come with the library, chosen when it is built: `x86`, the defaults of
+`MPN64.Config`, and `arm`, which differs from them where Apple silicon measured otherwise. The
+`lakefile.lean` takes `arm` when the Lean toolchain that runs Lake targets arm64 (its
+`System.Platform.target` starts with `arm64-` or `aarch64-`: macOS, Linux and Windows on arm) and
+`x86` otherwise. The option `platform` chooses one instead, and a threshold given by its own option
+wins over both:
+
+```toml
+options = { platform = "x86" }                      # the defaults, also on arm
+options = { platform = "arm", w64_mulNTT = "448" }  # arm, but the transforms from 448 limbs
+```
+
+or `lake build -R -K platform=arm` in this package. The thresholds of `arm`
+(`platformThresholds64` in `lakefile.lean`, with their measurements):
+
+| threshold | `x86` | `arm` | on an Apple M2, `arm` against `x86` |
+|---|---:|---:|---|
+| `divMu`, `divQMu` (Barrett's division) | 2560 | 2048 | `div` −10% at 2048 limbs, −19% at 2304 |
+| `mulNTT` (products by the transforms) | 640 | 384 | `auto` −22% to −26% at 448–576 limbs |
+| `sqrNTT` (squares by the transforms) | 896 | 640 | `autosqr` −14% to −28% at 640–832 limbs |
+
+The `x86` values were measured on Zen 3 and checked on Zen 4 and Ice Lake; on Zen 3 the `arm`
+division is 14% slower at 2048 limbs. The `arm` values were measured on an M2 and checked on an M1
+and a Neoverse-V3 (within about 1% of their best). The choice depends on the toolchain, not on the
+processor: an x86 toolchain under Rosetta builds `x86`, and a build for another machine takes the
+building machine's setting unless `platform` is given. Lake keeps the setting in the configuration
+it elaborated, and elaborates it again when the toolchain's target changes. The thresholds are
+compile-time constants, which the proofs of their bounds need, so the choice cannot wait for run
+time.
+
+The Tune workflow of the repository (run by hand) runs `tune64` on GitHub's x86 and arm runners for
+Linux, macOS and Windows, or on one of them, and puts a table of every runner's thresholds against
+the defaults in the run's summary (`scripts/tune_md.py`). Shared runners are noisy: a rough check,
+not a measurement to set a default from.
 
 `MPN64.Config` imports `Lean` at compile time for its thresholds, so write the main file of a
 program as a `module` with a `public def main`: a main file that is not a module initializes
