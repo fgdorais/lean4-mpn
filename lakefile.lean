@@ -106,11 +106,11 @@ def platformName : String :=
 
 /--
 The thresholds of `MPN64` on `arm`, where they differ from the defaults of `MPN.W64.Config`, which
-are those of `x86` (measured on Zen 3, and within about 3% of the best on Zen 4 and Ice Lake by
-the cost curves of `tune64 curve`). On an M2 against the defaults, fastest of five: Barrett's
-division from 2048 limbs (`div` −10% at 2048 and −19% at 2304, where Zen 3 is 14% slower at 2048);
-products by the transforms from 384 limbs (−22 to −26% at 448–576), and squares from 640 (−14 to
-−28% at 640–832). The cost curves of a Neoverse-V3 put these values within about 1% of its best.
+are those of `x86` (measured on Zen 3, and within about 3% of the best on Zen 4 and Ice Lake). On
+an M2 against the defaults, fastest of five: Barrett's division from 2048 limbs (`div` −10% at 2048
+and −19% at 2304, where Zen 3 is 14% slower at 2048); products by the transforms from 384 limbs
+(−22 to −26% at 448–576), and squares from 640 (−14 to −28% at 640–832). On an M1 and a
+Neoverse-V3 they are within about 1% of the best. See `MPN64/README.md`, "Settings for arm and x86".
 -/
 def platformThresholds64 : List (String × String) :=
   if platformName == "arm" then
