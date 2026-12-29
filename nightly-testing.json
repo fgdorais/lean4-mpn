@@ -2,9 +2,9 @@
  "schema": 1,
  "repo": "fgdorais/lean4-mpn",
  "branch": "nightly-testing",
- "sha": "17fa886437ab632165981583e57004d25e93e648",
- "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/52438287942",
- "time": "2026-12-29T03:14:04+00:00",
+ "sha": "239ff25049f292c75ea84b5048e5e89ef6ca8021",
+ "run": "https://github.com/fgdorais/lean4-mpn/actions/runs/52456279305",
+ "time": "2026-12-29T05:33:35+00:00",
  "toolchain": "leanprover/lean4:nightly-2026-12-27",
  "packages": [
   {
@@ -183,8 +183,8 @@
   "MPNTest.W64"
  ],
  "declarations": {
-  "count": 7880,
-  "sha256": "7c0c241aec314be43420b4f0a4adfc769b21b6c5aa2b40755cf73a4207ef66cf",
+  "count": 7883,
+  "sha256": "72f5a6573a000b56de9cf6a2d11f1f352bae6ccb2befa494275dc05f25b101fb",
   "file": "nightly-testing.decls.txt"
  }
 }

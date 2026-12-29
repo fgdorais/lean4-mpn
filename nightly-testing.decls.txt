@@ -3212,10 +3212,10 @@ MPN.W64.Config.div32Recip
 MPN.W64.Config.divQTop
 MPN.W64.Config.gcdHalf
 MPN.W64.Config.mk
-MPN.W64.Config.mk.inj	10421841653325037352
-MPN.W64.Config.mk.injEq	10855685040258074367
+MPN.W64.Config.mk.inj	18289743203211244953
+MPN.W64.Config.mk.injEq	422392901979660963
 MPN.W64.Config.mk.noConfusion
-MPN.W64.Config.mk.sizeOf_spec	4349580322262112500
+MPN.W64.Config.mk.sizeOf_spec	16039395616108225808
 MPN.W64.Config.mul
 MPN.W64.Config.noConfusion
 MPN.W64.Config.noConfusionType
@@ -3223,6 +3223,7 @@ MPN.W64.Config.parseDC
 MPN.W64.Config.rec
 MPN.W64.Config.recOn
 MPN.W64.Config.sqrtRemRenorm
+MPN.W64.Config.sqrtRootBase
 MPN.W64.Config.strDC
 MPN.W64.Config.toDivConfig
 MPN.W64.Config.toMulConfig
@@ -3637,6 +3638,7 @@ MPN.W64.mpn.w64.sqrToom6	6888926142027473978
 MPN.W64.mpn.w64.sqrToom8	6888926142027473978
 MPN.W64.mpn.w64.sqrtBase	6888926142027473978
 MPN.W64.mpn.w64.sqrtRemRenorm	6888926142027473978
+MPN.W64.mpn.w64.sqrtRootBase	6888926142027473978
 MPN.W64.mpn.w64.sqrtZimmermann	6888926142027473978
 MPN.W64.mpn.w64.strDC	6888926142027473978
 MPN.W64.msWord
