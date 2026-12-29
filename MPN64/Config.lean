@@ -118,6 +118,15 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   -/
   sqrtRemRenorm : Nat := 40
   /--
+  The size of the root, in limbs, at or below which the square root without its remainder
+  (`MPN.W64.Nat.sqrt`) finishes Zimmermann's recursion in place (`SqrtIn.sqrtRemIn`), instead of
+  `sqrtBase`, which the square root with its remainder keeps (it also sets how far `sqrtRem` runs
+  in place, where a lower value costs it 8–29% from 192 to 1024 limbs on Zen 3). The cost curves
+  put 88 first on Zen 3 and an Apple M2 alike, and against 512 it takes 5–17% off the root of 96 to
+  512 limbs on Zen 3 and 9–16% on the M2, the same above; so `arm` and `x86` share it.
+  -/
+  sqrtRootBase : Nat := 88
+  /--
   The size of the smaller number from which the greatest common divisor uses half-gcd: `tune64`
   measures 1152–1280 on Zen 3 and 1280 on an Apple M2, where 1024 to 1536 are within 1%.
   -/
