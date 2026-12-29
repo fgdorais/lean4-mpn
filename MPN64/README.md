@@ -138,8 +138,31 @@ time.
 
 The Tune workflow of the repository (run by hand) runs `tune64` on GitHub's x86 and arm runners for
 Linux, macOS and Windows, or on one of them, and puts a table of every runner's thresholds against
-the defaults in the run's summary (`scripts/tune_md.py`). Shared runners are noisy: a rough check,
-not a measurement to set a default from.
+the defaults in the run's summary (`scripts/tune_md.py`), or with `mode = curves` the cost curves
+below. Shared runners are noisy: a rough check, not a measurement to set a default from.
+
+### Cost curves
+
+`tune64` finds where one step of each method starts to beat the methods below it, like GMP's
+`tuneup`. That crossover can be far from the value that is best for the whole operation, since a
+threshold also changes every larger size through the recursion. `lake exe tune64 curve
+[threshold…]` measures that instead: for each threshold, the time of the whole operation through
+the library's dispatcher for eight values, from a sixth of the library's value to twice it, at ten
+sizes from the least value to one and a half times the largest, the other thresholds at the
+library's values. It prints one line `curve <threshold> <size> <value> <ns>` a point, about two
+minutes for all of them.
+
+`scripts/tune_curves.py [--md] FILE…` combines the curves of several machines, each named by the
+first line `Runner: …` of its file (the fastest time of each point is kept over the runs in it).
+The cost of a value on a machine is the geometric mean, over the sizes, of its time over the best
+value's at each size. The script proposes for each threshold the value with the least worst cost
+over the machines, then the least mean, but keeps the library's value unless the proposal's worst
+cost is lower by more than 2% (`--margin`), which is about the noise of these slowdowns. Run it on
+the machines that share a setting, and check a change with a bench of both builds: the curves time
+one operation per threshold, and another operation can depend on it (`sqrtBase` also sets how far
+`sqrtRem` works in place, which its curve does not time). The Tune workflow does this on the
+runners with `mode = curves` (`runs` per runner, 3 by default) and puts the table in the run's
+summary.
 
 `MPN64.Config` imports `Lean` at compile time for its thresholds, so write the main file of a
 program as a `module` with a `public def main`: a main file that is not a module initializes

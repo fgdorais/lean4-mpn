@@ -66,7 +66,9 @@ public structure Config extends Dispatch.MulConfig, Dispatch.DivConfig, Dispatch
   mulFFTUnbal := 4992
   mulFFTMin := 352
   mulUnbalanced := 64
-  mulChunkMax := 1536
+  -- From the cost curves of `tune64 curve` on Zen 3, Zen 4, Ice Lake and Neoverse-V3: one product
+  -- of the whole, by the transforms, beats the pieces from 512 limbs (17–34% at 8:1 on Zen 3).
+  mulChunkMax := 512
   sqrFFT := 5120
   mulNTT := 640
   sqrNTT := 896
