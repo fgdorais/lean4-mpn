@@ -720,6 +720,115 @@ public theorem val_subMul2W (z y x₀ x₁ c₀ c₁ : UInt64) :
     Nat.mod_eq_of_lt htop]
   exact hid
 
+/-! ### Results over the memory of a dead array -/
+
+namespace ZerosIn
+
+/-- `d` with its elements `i` to `n - 1` set to zero, in place when `d` is not shared. -/
+public def zeroUpTo (d : UInt64Array) (i n : USize) (hn : n.toNat ≤ d.size) : UInt64Array :=
+  if h : i < n then
+    zeroUpTo (d.uset i 0 (by have := USize.lt_iff_toNat_lt.1 h; lia)) (i + 1) n
+      (by simp; exact hn)
+  else d
+termination_by n.toNat - i.toNat
+decreasing_by
+  have := USize.lt_iff_toNat_lt.1 h
+  have : (i + 1).toNat = i.toNat + 1 := by have := n.toNat_lt_size; grind
+  lia
+
+public theorem size_zeroUpTo (d : UInt64Array) (i n : USize) (hn) : (zeroUpTo d i n hn).size = d.size := by
+  fun_induction zeroUpTo d i n hn <;> simp_all
+
+public theorem getElem_zeroUpTo (d : UInt64Array) (i n : USize) (hn) (j : Nat)
+    (h : j < (zeroUpTo d i n hn).size) :
+    (zeroUpTo d i n hn)[j] =
+      if i.toNat ≤ j ∧ j < n.toNat then 0 else d[j]'(by rw [size_zeroUpTo] at h; exact h) := by
+  fun_induction zeroUpTo d i n hn with
+  | case1 d i hn hi ih =>
+    have hi' := USize.lt_iff_toNat_lt.1 hi
+    have e1 : (i + 1).toNat = i.toNat + 1 := by have := n.toNat_lt_size; grind
+    have e : zeroUpTo d i n hn = zeroUpTo (d.uset i 0 (by lia)) (i + 1) n (by simp; exact hn) := by
+      rw [zeroUpTo, dite_eq_left hi]
+    simp only [e] at h ⊢
+    rw [ih h]
+    simp only [e1, UInt64Array.getElem_uset]
+    by_cases e : i.toNat = j
+    · subst e; simp; intro; lia
+    · by_cases h2 : i.toNat + 1 ≤ j ∧ j < n.toNat
+      · simp [h2, show i.toNat ≤ j by lia]
+      · simp [h2, e]
+        intro h3 h4; lia
+  | case2 d i hn hi =>
+    have hi' : ¬ i.toNat < n.toNat := fun h' => hi (USize.lt_iff_toNat_lt.2 h')
+    have : ¬ (i.toNat ≤ j ∧ j < n.toNat) := by lia
+    have e : zeroUpTo d i n hn = d := by rw [zeroUpTo, dite_eq_right hi]
+    simp only [e] at h ⊢
+    simp [this]
+
+/-- `d` without its elements from `n` on, in place when `d` is not shared. -/
+public def shrinkTo (d : UInt64Array) (n : Nat) : UInt64Array :=
+  if n < d.size then shrinkTo d.pop n else d
+termination_by d.size
+decreasing_by simp; lia
+
+/-- `d` with zeros pushed until it has `n` elements. -/
+public def growZeros (d : UInt64Array) (n : Nat) : UInt64Array :=
+  if d.size < n then growZeros (d.push 0) n else d
+termination_by n - d.size
+decreasing_by simp; lia
+
+public theorem size_shrinkTo (d : UInt64Array) (n : Nat) : (shrinkTo d n).size = min d.size n := by
+  fun_induction shrinkTo d n <;> simp_all <;> lia
+
+public theorem size_growZeros (d : UInt64Array) (n : Nat) : (growZeros d n).size = max d.size n := by
+  fun_induction growZeros d n <;> simp_all <;> lia
+
+public theorem getElem_growZeros (d : UInt64Array) (n j : Nat) (h : j < (growZeros d n).size) :
+    (growZeros d n)[j] = if hj : j < d.size then d[j] else 0 := by
+  fun_induction growZeros d n with
+  | case1 d hs ih =>
+    rw [ih h]
+    by_cases hj : j < d.size
+    · simp [hj, show j < d.size + 1 by lia, UInt64Array.getElem_push]
+    · by_cases e : j = d.size
+      · subst e; simp [UInt64Array.getElem_push]
+      · simp [hj, UInt64Array.getElem_push]
+  | case2 d hs =>
+    simp_all
+
+/--
+`n` zero limbs, in the memory of `d` when `d` is not shared and has room for them (`pop`, `set`
+and `push` work in place then), and in a new array otherwise. Logically `d` is ignored
+(`zerosIn64_eq`). A result that replaces `d`, such as the new value of a variable of the C API,
+then reuses its memory instead of allocating.
+-/
+public def zerosInAux (s : UInt64Array) (n : Nat) : UInt64Array :=
+  if s.size < USize.size then growZeros (zeroUpTo s 0 s.usize (UInt64Array.toNat_usize_le s)) n
+  else UInt64Array.replicate n 0
+
+public def zerosIn64 (d : UInt64Array) (n : Nat) : UInt64Array := zerosInAux (shrinkTo d n) n
+
+public theorem zerosIn64_eq (d : UInt64Array) (n : Nat) :
+    zerosIn64 d n = UInt64Array.replicate n 0 := by
+  unfold zerosIn64 zerosInAux
+  have hs := size_shrinkTo d n
+  generalize shrinkTo d n = s at hs
+  by_cases h : s.size < USize.size
+  · rw [ite_eq_left h]
+    have hu := UInt64Array.toNat_usize_of_lt _ h
+    apply UInt64Array.ext_getElem
+    · simp [size_growZeros, size_zeroUpTo]; lia
+    · intro j h₁ h₂
+      simp only [getElem_growZeros, getElem_zeroUpTo, UInt64Array.getElem_replicate, hu]
+      split
+      · rename_i hj
+        rw [size_zeroUpTo] at hj
+        simp [hj]
+      · rfl
+  · rw [ite_eq_right h]
+
+end ZerosIn
+
 /-- The reads, writes and word operations of `UInt64Array`, for the loops of `main`. -/
 public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
   uget a i h := a.uget i h
@@ -728,6 +837,8 @@ public instance wordArray64 : MPN.WordArray UInt64Array UInt64 where
   size_uset a i v h := size_uset a i v h
   get_uset a i v h j := getElem!_uset a i v h j
   zeros n := UInt64Array.replicate n 0
+  zerosIn := ZerosIn.zerosIn64
+  zerosIn_eq := ZerosIn.zerosIn64_eq
   size_zeros n := by show (UInt64Array.replicate n 0).size = n; simp
   val_get_zeros n i := by
     show (UInt64Array.replicate n 0)[i]!.toNat = 0

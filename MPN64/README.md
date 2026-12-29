@@ -139,8 +139,7 @@ time.
 The Tune workflow of the repository (run by hand) runs `tune64` on GitHub's x86 and arm runners for
 Linux, macOS and Windows, or on one of them, and puts a table of every runner's thresholds against
 the defaults in the run's summary (`scripts/tune_md.py`), or with `mode = curves` the cost curves
-below. Shared runners are noisy: a rough check,
-not a measurement to set a default from.
+below. Shared runners are noisy: a rough check, not a measurement to set a default from.
 
 ### Cost curves
 

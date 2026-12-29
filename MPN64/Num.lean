@@ -48,7 +48,7 @@ public def add (a b : UInt64Array) : UInt64Array := WordArray.addN a 0 a.size b 
 public theorem size_add (a b : UInt64Array) : (add a b).size = max a.size b.size + 1 := by
   rw [add]; exact WordArray.size_addN a 0 a.size b 0 b.size
 
-public theorem toNat_add (a b : UInt64Array) (_ : a.size + b.size + 1 < USize.size) :
+public theorem toNat_add (a b : UInt64Array) :
     (add a b).toNat = a.toNat + b.toNat := by
   rw [toNat_eq_valAt, size_add, toNat_eq_valAt, toNat_eq_valAt]
   exact WordArray.valAt_addN ..
@@ -59,8 +59,7 @@ public def sub (a b : UInt64Array) : UInt64Array := WordArray.subN a 0 a.size b 
 public theorem size_sub (a b : UInt64Array) : (sub a b).size = a.size := by
   rw [sub]; exact WordArray.size_subN a 0 a.size b 0 b.size
 
-public theorem toNat_sub (a b : UInt64Array) (hle : b.toNat ≤ a.toNat)
-    (_ : a.size < USize.size) (_ : b.size < USize.size) :
+public theorem toNat_sub (a b : UInt64Array) (hle : b.toNat ≤ a.toNat) :
     (sub a b).toNat = a.toNat - b.toNat := by
   rw [toNat_eq_valAt, toNat_eq_valAt] at hle
   rw [toNat_eq_valAt, size_sub, toNat_eq_valAt, toNat_eq_valAt]
@@ -132,6 +131,49 @@ public theorem size_mul_le (a b : UInt64Array) : (mul a b).size ≤ a.size + b.s
     · exact Nat.le_of_eq (mulSchool_spec a b hs).2
     · rw [(mulSchool_spec b a (by lia)).2]; lia
   split <;> simp
+
+/-! ## Over the memory of a dead array
+
+`add`, `sub` and `mul` with their result in `zerosIn64 d`, the memory of `d` when it is not shared
+and has room (`MPN.WordArray.zerosIn`): the same arrays. `mul` reuses it on a few limbs only.
+-/
+
+/-- `add a b`, in the memory of `d`. -/
+public def addIn (d a b : UInt64Array) : UInt64Array := WordArray.addFullIn d a b
+
+public theorem addIn_eq (d a b : UInt64Array) : addIn d a b = add a b :=
+  WordArray.addFullIn_eq ..
+
+/-- `sub a b`, in the memory of `d`. -/
+public def subIn (d a b : UInt64Array) : UInt64Array := WordArray.subFullIn d a b
+
+public theorem subIn_eq (d a b : UInt64Array) : subIn d a b = sub a b :=
+  WordArray.subFullIn_eq ..
+
+/-- `a - w` in `a.size` limbs, for `w ≤ a`, in the memory of `d`. -/
+public def subWIn (d a : UInt64Array) (w : UInt64) : UInt64Array :=
+  WordArray.subWordIn (WordArray.zerosIn d a.size) a w
+
+public theorem toNat_subWIn (d a : UInt64Array) (w : UInt64) (hw : w.toNat ≤ a.toNat) :
+    (subWIn d a w).toNat = a.toNat - w.toNat := by
+  rw [toNat_eq_valAt] at hw
+  have hs : (WordArray.zerosIn d a.size).size = a.size := by
+    rw [WordArray.zerosIn_eq]; exact WordArray.size_zeros (A := UInt64Array) _
+  obtain ⟨s₁, s₂⟩ := WordArray.subWordIn_spec (WordArray.zerosIn d a.size) a w
+    (Nat.le_of_eq hs.symm) hw
+  have s₃ : (subWIn d a w).size = a.size := s₁.trans hs
+  rw [toNat_eq_valAt, toNat_eq_valAt, s₃]
+  exact s₂
+
+/-- `mul a b`, in the memory of `d` by rows on a few limbs. -/
+public def mulIn (d a b : UInt64Array) : UInt64Array :=
+  if a.size + b.size ≤ mulSchoolMax then
+    if b.size ≤ a.size then WordArray.mulSchoolAIn d a b else WordArray.mulSchoolAIn d b a
+  else mul a b
+
+public theorem mulIn_eq (d a b : UInt64Array) : mulIn d a b = mul a b := by
+  unfold mulIn mul
+  split <;> simp only [WordArray.mulSchoolAIn_eq, *]
 
 /-! ## Products modulo `β^N - 1` -/
 
@@ -240,7 +282,7 @@ with `uget` below `2³¹` limbs.
 -/
 public def lt (a b : UInt64Array) : Bool := WordArray.ltA a b
 
-public theorem lt_iff (a b : UInt64Array) (_hU : a.size + b.size < USize.size) :
+public theorem lt_iff (a b : UInt64Array) :
     lt a b = true ↔ a.toNat < b.toNat := by
   rw [lt, WordArray.ltA_iff, toNat_eq_valAt, toNat_eq_valAt]; rfl
 
