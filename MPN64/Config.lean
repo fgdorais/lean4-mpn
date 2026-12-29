@@ -27,8 +27,9 @@ needs, so an invalid value is rejected when the library is compiled.
 
 The defaults were measured on an AMD Ryzen 5 5600X, except where GMP chooses an algorithm on
 modern platforms whatever the size: the reciprocal steps of division and Zimmermann's square root,
-which the defaults take always, like GMP. `lake exe tune` prints the thresholds for the machine it
-runs on and the options that set them.
+which the defaults take always, like GMP. On arm64 the `lakefile.lean` sets some thresholds
+measured there instead (`platformThresholds64`): Barrett's division and the transforms.
+`lake exe tune` prints the thresholds for the machine it runs on and the options that set them.
 -/
 
 namespace MPN.W64

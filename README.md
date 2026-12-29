@@ -118,6 +118,9 @@ rev = "v1.2.0"
 then `import MPN.Default` for `MPN.Nat`, `MPN.Int` and `MPN.Rat` (or `import MPN64`; `import MPN32` only for legacy setups). The
 thresholds of each width are options of its library, with the prefix `w32_` or `w64_`, for
 example `options = { march = "native", w64_mulKaratsuba = "48" }`; `lakefile.lean` lists them.
+On 64-bit limbs the build picks one of two settings of the thresholds, `arm` or `x86`, from the
+target of the Lean toolchain; `platform = "x86"` or `"arm"` picks one instead (see
+[MPN64/README.md](MPN64/README.md#settings-for-arm-and-x86)).
 
 `#eval` and `#guard` run the libraries in any file that imports them. Their only C is
 lean4-scalar-arrays', which is built with `precompileModules`, so Lake loads it for the
