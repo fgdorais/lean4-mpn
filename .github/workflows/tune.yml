@@ -1,19 +1,37 @@
 name: Tune
 
-# Run by hand, as a rough check of the default thresholds in `MPN32.Config` and `MPN64.Config`.
+# Run by hand, as a rough check of the thresholds in `MPN32.Config` and `MPN64.Config` on each
+# platform of the runners, for the platform thresholds of `lakefile.lean` (`platformThresholds64`).
 on:
   workflow_dispatch:
+    inputs:
+      width:
+        description: "The limb widths, 64, 32 or both"
+        required: false
+        default: "64"
+        type: choice
+        options: [ "64", "32", "both" ]
 
 permissions:
   contents: read
 
 jobs:
   tune:
-    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
+        # x86-64 and arm64 Linux, Apple silicon, Intel macOS and x86-64 Windows: the platforms
+        # Lean ships toolchains for.
+        os: [ "ubuntu-latest", "ubuntu-24.04-arm", "macos-latest", "macos-15-intel",
+          "windows-latest" ]
         width: [ "32", "64" ]
+        exclude:
+          - width: ${{ inputs.width == '64' && '32' || 'none' }}
+          - width: ${{ inputs.width == '32' && '64' || 'none' }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
     steps:
 
       - name: checkout
@@ -27,15 +45,24 @@ jobs:
           build-args: "tune${{ matrix.width }}"
 
       # Shared runners are noisy and their machines vary, so the thresholds found are only a rough
-      # check of the defaults; with `--verbose` the log shows the timings at each size, so how clear
-      # each crossover is. They go into the log, the run's summary and an artifact.
+      # check; with `--verbose` the log shows the timings at each size, so how clear each crossover
+      # is. The first lines name the runner's processor and the toolchain's target (the triple that
+      # `platformThresholds64` matches). They go into the log, the run's summary and an artifact.
       - name: tune
         run: |
-          cpu="Runner: $(nproc) cores, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
-          echo "$cpu" | tee tune.txt
+          case "$RUNNER_OS" in
+            Linux) cpu=$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2 | sed 's/^ //')
+              [ -n "$cpu" ] || cpu=$(lscpu | sed -n 's/^Model name: *//p' | head -1) ;;
+            macOS) cpu=$(sysctl -n machdep.cpu.brand_string) ;;
+            Windows) cpu=$(powershell -NoProfile -Command "(Get-CimInstance Win32_Processor).Name") ;;
+          esac
+          {
+            echo "Runner: ${{ matrix.os }}, $RUNNER_ARCH, $(getconf _NPROCESSORS_ONLN 2>/dev/null || echo "$NUMBER_OF_PROCESSORS") cores, $cpu"
+            lean --version
+          } | tee tune.txt
           .lake/build/bin/tune${{ matrix.width }} --verbose | tee -a tune.txt
           {
-            echo '## Thresholds of ${{ matrix.width }}-bit limbs on the runner'
+            echo "## Thresholds of ${{ matrix.width }}-bit limbs on ${{ matrix.os }}"
             echo
             echo '```'
             cat tune.txt
@@ -45,5 +72,23 @@ jobs:
       - name: upload
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tune${{ matrix.width }}
+          name: tune${{ matrix.width }}-${{ matrix.os }}
           path: tune.txt
+
+  # One table of every platform's thresholds against the defaults, in the run's summary.
+  compare:
+    needs: tune
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: tune
+
+      - name: compare
+        run: python3 scripts/tune_md.py tune >> "$GITHUB_STEP_SUMMARY"
