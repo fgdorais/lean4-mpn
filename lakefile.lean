@@ -37,7 +37,7 @@ changing the options, build once with `-R` to reconfigure.
   `mulToom6`, `mulToom8`, `mulFFT`, `mulFFTUnbal`, `mulFFTMin`, `mulUnbalanced`, `mulChunkMax`,
   `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`, `sqrFFT`, `mulNTT`, `sqrNTT`,
   `mulModNTT`, `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`, `div32Recip`, `div2Rows`,
-  `divQTop`, `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `gcdHalf`, `strDC`, `parseDC`.
+  `divQTop`, `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `sqrtRootBase`, `gcdHalf`, `strDC`, `parseDC`.
 * `platform`: `arm` or `x86`, the setting of the thresholds of `MPN64`, by default `arm` when the
   Lean toolchain targets arm64 (`System.Platform.target`) and `x86` otherwise. `x86` keeps the
   defaults of `MPN.W64.Config`; `arm` takes the values of `platformThresholds64`. A threshold given
@@ -162,6 +162,7 @@ def thresholdOptions64 : Array LeanOption :=
     opt `sqrtZimmermann (get_config? w64_sqrtZimmermann) ++
     opt `sqrtBase (get_config? w64_sqrtBase) ++
     opt `sqrtRemRenorm (get_config? w64_sqrtRemRenorm) ++
+    opt `sqrtRootBase (get_config? w64_sqrtRootBase) ++
     opt `gcdHalf (get_config? w64_gcdHalf) ++
     opt `strDC (get_config? w64_strDC) ++
     opt `parseDC (get_config? w64_parseDC)

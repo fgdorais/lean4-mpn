@@ -1222,8 +1222,9 @@ public def sqrtWith (Z T : Nat) (n : MPN.W64.Nat) : MPN.W64.Nat :=
       (fun N _ _ _ _ _ => sqrtBaseN_spec N) _ (by
         show NatLimbs.val a ≠ 0; have := h.2; lia)) n
 
-/-- `sqrtWith` from roots of `config.sqrtZimmermann` limbs, down to `config.sqrtBase`. -/
-public def sqrt (n : MPN.W64.Nat) : MPN.W64.Nat := sqrtWith config.sqrtZimmermann config.sqrtBase n
+/-- `sqrtWith` from roots of `config.sqrtZimmermann` limbs, down to `config.sqrtRootBase`. -/
+public def sqrt (n : MPN.W64.Nat) : MPN.W64.Nat :=
+  sqrtWith config.sqrtZimmermann config.sqrtRootBase n
 
 @[simp] public theorem toNat_sqrt (n : MPN.W64.Nat) : (sqrt n).toNat = _root_.Nat.sqrt n.toNat :=
   toNat_sqrtWith ..

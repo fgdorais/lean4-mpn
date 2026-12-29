@@ -32,7 +32,7 @@ its own, and the interpreter runs it.
 | `MPN64.Arch.LinComb`, `MPN64.Gcd` | `mulSubMul` (`a x - b y` in one pass), `mulAddMul` (`a x + b y`); `Num.gcd`: Euclid's algorithm on pairs of words (`gcd2`) up to two limbs, Lehmer's algorithm, and half-gcd (`MPN`'s `Bridge.hgcd`) with Lehmer's steps at its base | `mpn_gcd_22`, `mpn_hgcd_mul_matrix1_vector`, `mpn_hgcd_matrix_mul_1`, `mpn_gcd` |
 | `MPN64.Decimal` | `Num.toDecimal`, `Num.ofDecimal?`: chunks of 19 digits, divide and conquer on long numbers | `mpn_get_str`, `mpn_set_str` |
 | `MPN64.Sqrt` | `sqrt2`: the root of a double word by Newton's iteration on words | |
-| `MPN64.Nat` (`sqrtRem`) | the square root with its remainder: on words up to 4 limbs, in place up to `2 sqrtBase` limbs (`MPN.SqrtIn`, Zimmermann's Karatsuba square root on three arrays), and above by the same recursion on numbers (`MPN.Bridge.sqrtZ`) with the in-place root as its base, from `sqrtBase = 512` limbs | `mpn_sqrtrem` |
+| `MPN64.Nat` (`sqrtRem`) | the square root with its remainder: on words up to 4 limbs, in place up to `2 sqrtBase` limbs (`MPN.SqrtIn`, Zimmermann's Karatsuba square root on three arrays), and above by the same recursion on numbers (`MPN.Bridge.sqrtZ`) with the in-place root as its base, from `sqrtBase = 512` limbs; `MPN64.Nat.sqrt`, the root alone, by the same recursion on numbers down to roots of `sqrtRootBase = 88` limbs | `mpn_sqrtrem` |
 | `MPN64.Mul.Toom` | by `MPN`'s `MPN.Toom.mulToom` and `MPN.Toom.sqrToom` on `toomOpsW`; `mulToom`: Toom-8 from `mulToom8 = 1792` limbs, Toom-6 from `mulToom6 = 768`, Toom-4 from `mulToom4 = 512` and Toom-4 by 3 from `mulToom43 = 592` limbs, Toom-3 from `mulToom3 = 368`, Toom-3 by 2 from `mulToom32 = 192` and Toom-4 by 2 from `mulToom42 = 104` limbs, by the shape; `sqrToom`: the Toom-8 square from 2816 limbs, the Toom-6 square from 1039, the Toom-4 square from 714, the Toom-3 square from 544 | `mpn_toom8h_mul`, `mpn_toom6h_mul`, `mpn_toom44_mul`, `mpn_toom43_mul`, `mpn_toom33_mul`, `mpn_toom32_mul`, `mpn_toom42_mul`, `mpn_toom8_sqr`, `mpn_toom6_sqr`, `mpn_toom4_sqr`, `mpn_toom3_sqr` |
 | `MPN.FFT.Fermat` | in place on windows of one array, modulo `2^(64 n) + 1`: `normAt`, `addModAt`, `subModAt`, `mulPow2At` | `mpn_fft_add_modF`, `mpn_fft_sub_modF`, `mpn_fft_mul_2exp_modF` |
 | `MPN.FFT.Windows` (shared) | `WinOps.fwd`, `WinOps.inv`: the transforms of length `2ᵏ`, in place, on `MPN`'s instance `winOpsW` | `mpn_fft_fft`, `mpn_fft_fftinv` |
@@ -99,8 +99,8 @@ The keys are the fields of `MPN64.Config`: `mulKaratsuba`, `mulToom3`, `mulToom3
 `mulToom43`, `mulToom4`, `mulToom6`, `mulToom8`, `mulFFT`, `mulFFTUnbal`, `mulFFTMin`,
 `mulUnbalanced`, `mulChunkMax`, `sqrKaratsuba`, `sqrToom3`, `sqrToom4`, `sqrToom6`, `sqrToom8`,
 `sqrFFT`, `mulNTT`, `sqrNTT`, `mulModNTT`, `divDC`, `divMu`, `divQMu`, `div1Recip`, `div1Unnorm`,
-`div32Recip`, `div2Rows`, `divQTop`, `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `gcdHalf`, `strDC`
-and `parseDC`; an invalid value stops the build. Lake keeps the
+`div32Recip`, `div2Rows`, `divQTop`, `sqrtZimmermann`, `sqrtBase`, `sqrtRemRenorm`, `sqrtRootBase`, `gcdHalf`,
+`strDC` and `parseDC`; an invalid value stops the build. Lake keeps the
 configuration it elaborated, so after changing the options, build once with `lake build -R`. In this package itself, the same
 options go on the command line: `lake build -R -K w64_mulKaratsuba=48`.
 
@@ -136,6 +136,10 @@ it elaborated, and elaborates it again when the toolchain's target changes. The 
 compile-time constants, which the proofs of their bounds need, so the choice cannot wait for run
 time.
 
+Every change of a threshold is measured on both settings (an Apple M2 for `arm`, Zen 3 for `x86`):
+when the best values differ, `arm` gets its own entry in `platformThresholds64`, and when they agree
+(as `sqrtRootBase` does) the default serves both.
+
 The Tune workflow of the repository (run by hand) runs `tune64` on GitHub's x86 and arm runners for
 Linux, macOS and Windows, or on one of them, and puts a table of every runner's thresholds against
 the defaults in the run's summary (`scripts/tune_md.py`), or with `mode = curves` the cost curves
@@ -160,7 +164,8 @@ over the machines, then the least mean, but keeps the library's value unless the
 cost is lower by more than 2% (`--margin`), which is about the noise of these slowdowns. Run it on
 the machines that share a setting, and check a change with a bench of both builds: the curves time
 one operation per threshold, and another operation can depend on it (`sqrtBase` also sets how far
-`sqrtRem` works in place, which its curve does not time). The Tune workflow does this on the
+`sqrtRem` works in place, which is why the root alone has its own threshold, `sqrtRootBase`, whose
+curve times it). The Tune workflow does this on the
 runners with `mode = curves` (`runs` per runner, 3 by default) and puts the table in the run's
 summary.
 

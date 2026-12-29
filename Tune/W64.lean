@@ -89,11 +89,13 @@ def sampleNat (n seed : Nat) : MPN.W64.Nat :=
   MPN.W64.Nat.ofLimbs (Limbs64.norm (sample (A := UInt64Array) n seed)) (Limbs64.isTrim_norm _)
 
 /--
-Tunes `sqrtBase`: the largest root, in limbs, that Zimmermann's recursion finishes in place
-(`SqrtIn.sqrtRemIn`), from where one level of the recursion on numbers on roots of `n` limbs, in
-place below, beats the recursion in place on the whole root.
+Tunes `sqrtRootBase`: the largest root, in limbs, that Zimmermann's recursion finishes in place
+(`SqrtIn.sqrtRemIn`) in the square root without its remainder, from where one level of the
+recursion on numbers on roots of `n` limbs, in place below, beats the recursion in place on the
+whole root. It leaves `sqrtBase` alone: that one also sets how far `sqrtRem` runs in place, which
+only its cost curve and a build of the library measure.
 -/
-def tuneSqrtBase (log : Bool) : IO Nat := medianOf 3 do
+def tuneSqrtRootBase (log : Bool) : IO Nat := medianOf 3 do
   match ← crossoverOn (fun x (_ : MPN.W64.Nat) => MPN.W64.Nat.sqrtWith 1 never x)
       (fun n x _ => MPN.W64.Nat.sqrtWith 1 (n - 1) x) (fun r => checkArr r.limbs)
       (fun n => (sampleNat (2 * n) 1, sampleNat (2 * n) 1))
@@ -329,7 +331,7 @@ def curves : List Curve :=
          ((List.range (19 * n)).map fun i => Char.ofNat (48 + (i * 7 + i / 3) % 10))
        let check := fun (r : Option UInt64Array) => checkArr (r.getD (.replicate 1 0))
        timeC (fun s (_ : String) => ofDecimalWith v s) check s s },
-   { name := "sqrtBase", dflt := c.sqrtBase, least := 2, time := fun v n => do
+   { name := "sqrtRootBase", dflt := c.sqrtRootBase, least := 2, time := fun v n => do
        let x := sampleNat (2 * n) 1
        timeC (fun x (_ : MPN.W64.Nat) => MPN.W64.Nat.sqrtWith c.sqrtZimmermann v x)
          (fun r => checkArr r.limbs) x x }]
@@ -376,8 +378,8 @@ public def main (args : List String) : IO UInt32 := do
     let m ← tuneNtt (A := UInt64Array) d.toMulConfig log
     IO.println s!"mulNTT: {m.mulNTT}, sqrNTT: {m.sqrNTT}"
     return 0
-  if args.contains "sqrtBase" then
-    IO.println s!"sqrtBase: {← tuneSqrtBase log}"
+  if args.contains "sqrtRootBase" then
+    IO.println s!"sqrtRootBase: {← tuneSqrtRootBase log}"
     return 0
   IO.println "Tuning the lean4-mpn thresholds; this takes several minutes."
   let d : Config := {}
@@ -391,10 +393,10 @@ public def main (args : List String) : IO UInt32 := do
   let div1Unnorm ← tuneDiv1Unnorm log
   IO.println "div32Recip: schoolbook steps with a reciprocal against the hardware divider"
   let div32Recip ← tuneDiv32Recip log
-  IO.println "sqrtBase: one level of Zimmermann's recursion against the recursion in place"
-  let sqrtBase ← tuneSqrtBase log
+  IO.println "sqrtRootBase: one level of Zimmermann's recursion against the recursion in place"
+  let sqrtRootBase ← tuneSqrtRootBase log
   IO.println "sqrtZimmermann: Zimmermann's recursion against Newton's iteration"
-  let sqrtZimmermann ← tuneSqrtZimmermann sqrtBase log
+  let sqrtZimmermann ← tuneSqrtZimmermann sqrtRootBase log
   IO.println "gcdHalf: half-gcd against Lehmer's algorithm"
   let gcdHalf ← tuneGcdHalf log
   IO.println "strDC: writing decimal digits by divide and conquer against the base case"
@@ -402,7 +404,7 @@ public def main (args : List String) : IO UInt32 := do
   IO.println "parseDC: reading decimal digits by divide and conquer against the base case"
   let parseDC ← tuneParseDC log
   let cfg : Config := { d with
-    toMulConfig := m, toDivConfig := dv, div1Recip, div1Unnorm, div32Recip, sqrtBase,
+    toMulConfig := m, toDivConfig := dv, div1Recip, div1Unnorm, div32Recip, sqrtRootBase,
     sqrtZimmermann, gcdHalf, strDC, parseDC }
   IO.println ""
   IO.println s!"Found:   {repr cfg}"
@@ -420,7 +422,7 @@ public def main (args : List String) : IO UInt32 := do
     ("div1Recip", cfg.div1Recip), ("div1Unnorm", cfg.div1Unnorm), ("div32Recip", cfg.div32Recip),
     ("gcdHalf", cfg.gcdHalf), ("strDC", cfg.strDC), ("parseDC", cfg.parseDC),
     ("sqrtZimmermann", cfg.sqrtZimmermann), ("sqrtBase", cfg.sqrtBase),
-    ("sqrtRemRenorm", cfg.sqrtRemRenorm)]
+    ("sqrtRemRenorm", cfg.sqrtRemRenorm), ("sqrtRootBase", cfg.sqrtRootBase)]
   IO.println "To compile these into the library, add to its `require` in lakefile.toml:"
   IO.println s!"  options = \{ {", ".intercalate (opts.map fun (k, v) => s!"w64_{k} = \"{v}\"")} }"
   IO.println "or build this package with:"
