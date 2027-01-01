@@ -213,6 +213,13 @@ public theorem isNearest_of_eq {p : Nat} {c : Cut} {f : Rat} (hf : IsFloat p f)
 
 /-! ### The kernel on natural numbers -/
 
+/-- The direction of rounding in `roundNat` when `M` has more than `p` bits. -/
+@[expose] public def roundUp (dir : Option Bool) (T L half : Nat) (sticky : Bool) : Bool :=
+  match dir with
+  | some true => L != 0 || sticky
+  | some false => false
+  | none => decide (half < L) || (L == half && (sticky || T % 2 == 1))
+
 /--
 The rounding of a magnitude in `[M 2ᴱ, (M + 1) 2ᴱ)`, above `M 2ᴱ` when `sticky`, to `p` bits:
 `(T, k, o)` with the result `T 2ᵏ` and the ternary value `o`. `dir` is `some true` to round up,
@@ -227,22 +234,9 @@ The rounding of a magnitude in `[M 2ᴱ, (M + 1) 2ᴱ)`, above `M 2ᴱ` when `st
     let s := n - p
     let T := M / 2 ^ s
     let L := M % 2 ^ s
-    let half := 2 ^ (s - 1)
-    let inexact := L != 0 || sticky
-    let up := match dir with
-      | some true => inexact
-      | some false => false
-      | none => decide (half < L) || (L == half && (sticky || T % 2 == 1))
-    if up then
+    if roundUp dir T L (2 ^ (s - 1)) sticky then
       if T + 1 = 2 ^ p then (2 ^ (p - 1), E + s + 1, .gt) else (T + 1, E + s, .gt)
-    else (T, E + s, if inexact then .lt else .eq)
-
-/-- The direction of rounding in `roundNat` when `M` has more than `p` bits. -/
-@[expose] public def roundUp (dir : Option Bool) (T L half : Nat) (sticky : Bool) : Bool :=
-  match dir with
-  | some true => L != 0 || sticky
-  | some false => false
-  | none => decide (half < L) || (L == half && (sticky || T % 2 == 1))
+    else (T, E + s, if L != 0 || sticky then .lt else .eq)
 
 public theorem roundNat_of_le {dir : Option Bool} {p M : Nat} {E : Int} {sticky : Bool}
     (h : M.log2 + 1 ≤ p) :
@@ -260,7 +254,6 @@ public theorem roundNat_of_lt {dir : Option Bool} {p M : Nat} {E : Int} {sticky 
         if T + 1 = 2 ^ p then (2 ^ (p - 1), E + s + 1, .gt) else (T + 1, E + s, .gt)
       else (T, E + s, if L != 0 || sticky then .lt else .eq) := by
   simp only [roundNat, Nat.not_le.2 h, ↓reduceIte]
-  rcases dir with _ | ⟨_ | _⟩ <;> rfl
 
 /-- The result of `PosRounds` for a direction. -/
 @[expose] public def DirRounds (dir : Option Bool) (p : Nat) (c : Cut) (f : Rat) : Prop :=
