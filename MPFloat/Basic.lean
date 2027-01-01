@@ -101,16 +101,16 @@ private theorem bne_zero_iff (L : GNat A) : (!L.isZero) = (L.toNat != 0) := by
   have := GNat.isZero_iff L
   cases h : L.isZero <;> cases h' : (L.toNat != 0) <;> simp_all
 
-@[simp] private theorem toNat_shiftLeft' (x : GNat A) (n : Nat) : (x <<< n).toNat = x.toNat * 2 ^ n :=
+@[simp] public theorem toNat_shiftLeft' (x : GNat A) (n : Nat) : (x <<< n).toNat = x.toNat * 2 ^ n :=
   GNat.toNat_shiftLeft x n
 
-@[simp] private theorem toNat_shiftRight' (x : GNat A) (n : Nat) :
+@[simp] public theorem toNat_shiftRight' (x : GNat A) (n : Nat) :
     (x >>> n).toNat = x.toNat / 2 ^ n :=
   GNat.toNat_shiftRight x n
 
-@[simp] private theorem toNat_one : (1 : GNat A).toNat = 1 := GNat.toNat_ofNat 1
+@[simp] public theorem toNat_one : (1 : GNat A).toNat = 1 := GNat.toNat_ofNat 1
 
-@[simp] private theorem toNat_two : (2 : GNat A).toNat = 2 := GNat.toNat_ofNat 2
+@[simp] public theorem toNat_two : (2 : GNat A).toNat = 2 := GNat.toNat_ofNat 2
 
 public theorem roundUpG_eq (dir : Option Bool) (T L half : GNat A) (sticky : Bool) :
     roundUpG dir T L half sticky = roundUp dir T.toNat L.toNat half.toNat sticky := by
