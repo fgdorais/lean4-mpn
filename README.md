@@ -183,6 +183,21 @@ primes from a sieve of Eratosthenes on odd numbers, and large binomial coefficie
 of their prime powers, by Legendre's formula, proved) and by doubling the index; and `GInt.remove`, GMP's
 `mpz_remove`, which divides a factor out as often as it can, proved.
 
+## Floating-point numbers (experimental)
+
+The library `MPFloat` has correctly rounded binary floating-point numbers of any precision, in the
+style of MPFR: `MPN.Float` (`MPN.W64.Float`, and `MPN.W32.Float` on 32-bit limbs) is `GFloat`
+over `MPN.Nat`, a NaN, a signed infinity, a signed zero, or `±m·2ᵉ` with an `MPN.Nat`
+significand and an unbounded `Int` exponent. Each operation takes the precision `p` in bits and a
+rounding mode (to nearest with ties to even, toward zero, up, down, away from zero), and returns
+the rounded result with its ternary value, the `Ordering` of the result against the exact one.
+`add`, `sub`, `mul`, `fma`, `div` and `sqrt`, and the conversions `ofGNat`, `ofGInt` and `ofGRat`,
+are proved to return the correct rounding of the exact result (`FloatSpec.RoundsTo`, stated over
+`Rat`) and its ternary value; `cmp` is proved too. `ofFloat` and `toFloat` convert from and to
+Lean's `Float`, and are tested against the hardware (`MPNTest/Float.lean`), like the operations
+at 53 bits. No code of MPFR was used. This library is not covered by the promise under
+[Stability](#stability) yet.
+
 ## From C
 
 [CApi/README.md](CApi/README.md): `liblmpn.a` (built by `scripts/build_capi.sh`) gives C and C++
@@ -202,6 +217,7 @@ by this promise:
 - the fields of `MPN.W32.Config` and `MPN.W64.Config`, and so the threshold options, and their
   default values;
 - which lemmas are `@[simp]` or `@[grind]`;
+- the library `MPFloat`, which is experimental;
 - the C API (`CApi/`, `liblmpn.a`, its headers and `LMPN_VERSION`), which follows GMP's
   interface, and GMP may change that interface at any time;
 - what changes in Lean, lean4-scalar-arrays or lean4-random force; the release notes say when
