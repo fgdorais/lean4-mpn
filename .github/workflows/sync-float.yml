@@ -1,0 +1,45 @@
+name: Sync Float
+
+# TEMPORARY: remove this workflow once the `float` branch has been merged into `main`.
+#
+# Merges every push to `main` into the `float` branch, which holds the experimental `MPFloat`
+# work. If the merge conflicts, the run fails and nothing is pushed: merge `main` into `float` by
+# hand then.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: sync-float
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync-float:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout float
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: float
+          fetch-depth: 0
+
+      - name: merge main into float
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "float already contains main"
+            exit 0
+          fi
+          if ! git merge --no-edit origin/main; then
+            git merge --abort
+            echo "::error::main does not merge cleanly into float; merge it by hand"
+            exit 1
+          fi
+          git push origin HEAD:float
