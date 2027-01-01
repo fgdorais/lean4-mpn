@@ -7,3 +7,4 @@ module
 public import MPFloat.Spec
 public import MPFloat.Kernel
 public import MPFloat.Basic
+public import MPFloat.Mul
