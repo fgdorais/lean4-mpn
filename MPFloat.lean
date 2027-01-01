@@ -9,3 +9,4 @@ public import MPFloat.Kernel
 public import MPFloat.Basic
 public import MPFloat.Mul
 public import MPFloat.Add
+public import MPFloat.Div
