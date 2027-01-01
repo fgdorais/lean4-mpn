@@ -231,6 +231,13 @@ after `MPN64`'s; under another name it is loaded before them, which Windows refu
 @[default_target]
 lean_lib MPN.Default where
 
+/--
+Correctly rounded binary floating-point numbers of any precision over `GNat`, in the style of
+MPFR. Experimental: not covered by the stability promise of the README.
+-/
+@[default_target]
+lean_lib MPFloat where
+
 @[default_target]
 lean_lib MPNTest where
   precompileModules := true
