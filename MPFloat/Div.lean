@@ -122,9 +122,6 @@ public theorem signed_div (a b : Bool) (q r : Rat) :
     signed a q / signed b r = signed (a ^^ b) (q / r) := by
   cases a <;> cases b <;> simp [signed, Rat.div_def, rat_inv_neg, Rat.neg_mul, Rat.mul_neg]
 
-private theorem pos_of_not_isZero' {m : GNat A} (h : ¬m.isZero = true) : 0 < m.toNat :=
-  Nat.pos_of_ne_zero fun h' => h ((GNat.isZero_iff m).2 h')
-
 public theorem divNum_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) (s : Bool) {m : GNat A}
     (hm : 0 < m.toNat) (e : Int) {n : GNat A} (hn : 0 < n.toNat) (f : Int) :
     RoundsTo mode p (Cut.ofRat (signed s ((m.toNat * pow2 e) / (n.toNat * pow2 f))))
@@ -137,7 +134,7 @@ public theorem divNum_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) (s : Bool) 
   generalize hk : p + 1 + (n.log2 + 1) - (m.log2 + 1) = k
   rw [GNat.divMod_eq]
   dsimp only
-  have hN : (m <<< k).toNat = m.toNat * 2 ^ k := toNat_shiftLeft' m k
+  have hN : (m <<< k).toNat = m.toNat * 2 ^ k := GNat.toNat_hShiftLeft m k
   generalize hQ : GNat.div (m <<< k) n = Q
   generalize hR : GNat.mod (m <<< k) n = R
   have hQn : Q.toNat = m.toNat * 2 ^ k / n.toNat := by rw [← hQ, GNat.toNat_div, hN]
@@ -225,7 +222,7 @@ public theorem div_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) {x y : GFloat 
       exact zero_spec (A := A) mode p false
     · rename_i hm
       rw [toRat_num, toRat_num, signed_div]
-      exact divNum_spec hp mode _ (pos_of_not_isZero' hm) e (pos_of_not_isZero' hn) f
+      exact divNum_spec hp mode _ (GNat.toNat_pos_of_not_isZero hm) e (GNat.toNat_pos_of_not_isZero hn) f
 
 /-! ### Square root -/
 
@@ -264,7 +261,7 @@ public theorem sqrtNum_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) {m : GNat 
     rw [← hk]; split
     · rename_i h; simpa using h
     · rename_i h; simp at h; lia
-  have hN : (m <<< k).toNat = m.toNat * 2 ^ k := toNat_shiftLeft' m k
+  have hN : (m <<< k).toNat = m.toNat * 2 ^ k := GNat.toNat_hShiftLeft m k
   generalize m <<< k = N at hN
   generalize hQ : FloatLimbs.sqrt N = Q
   have hQn : Q.toNat = Nat.sqrt N.toNat := by rw [← hQ, FloatLimbs.toNat_sqrt]
@@ -347,7 +344,7 @@ public theorem sqrt_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) {x : GFloat A
     split
     · rename_i hm; rw [toRat_num_of_zero hm]; exact hz
     · rename_i hm
-      have hm' := pos_of_not_isZero' hm
+      have hm' := GNat.toNat_pos_of_not_isZero hm
       cases s
       · exact sqrtNum_spec hp mode hm' e
       · exfalso
