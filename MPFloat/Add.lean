@@ -75,7 +75,7 @@ public theorem lt_pow2_bits (n : GNat A) (f : Int) :
 /-- `m 2ᵉ` as a multiple of `2ᴱ` for `E ≤ e`. -/
 public theorem shift_value (m : GNat A) {e E : Int} (h : E ≤ e) :
     ((m <<< (e - E).toNat).toNat : Rat) * pow2 E = m.toNat * pow2 e := by
-  rw [toNat_shiftLeft', ← natCast_mul_pow2_add, show E + ((e - E).toNat : Int) = e by lia]
+  rw [GNat.toNat_hShiftLeft, ← natCast_mul_pow2_add, show E + ((e - E).toNat : Int) = e by lia]
 
 public theorem natCast_sub_of_le {a b : Nat} (h : b ≤ a) : ((a - b : Nat) : Rat) = a - b := by
   have : a = (a - b) + b := by lia
@@ -158,7 +158,7 @@ public theorem addOrd_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) (a : Bool) 
       subst hab
       have h2p := Nat.two_pow_pos (p + 1)
       have hX1 : ((X - 1).toNat : Rat) = X.toNat - 1 := by
-        rw [GNat.toNat_hSub, toNat_one, natCast_sub_of_le (by lia), natCast_one']
+        rw [GNat.toNat_hSub, GNat.toNat_one, natCast_sub_of_le (by lia), natCast_one']
       have : signed a (m.toNat * pow2 e) + signed (!a) (n.toNat * pow2 f) =
           signed a (X.toNat * pow2 E' - n.toNat * pow2 f) := by
         rw [← hX]; cases a <;> simp [signed, Rat.sub_eq_add_neg, Rat.neg_add, Rat.neg_neg]
@@ -168,7 +168,7 @@ public theorem addOrd_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) (a : Bool) 
       refine ⟨?_, ?_, rfl, ?_⟩
       · rw [hX1, rat_sub_mul, Rat.one_mul]; grind
       · rw [Rat.natCast_add, hX1, natCast_one']; grind
-      · rw [GNat.toNat_hSub, toNat_one]; lia
+      · rw [GNat.toNat_hSub, GNat.toNat_one]; lia
   · -- Exact.
     have hX := shift_value m (Int.min_le_left e f)
     have hY := shift_value n (Int.min_le_right e f)
@@ -269,9 +269,6 @@ public theorem toRat_num_of_zero {a : Bool} {m : GNat A} (hm : m.isZero = true) 
 public theorem toRat_num (a : Bool) (m : GNat A) (e : Int) :
     (num a m e : GFloat A).toRat = signed a (m.toNat * pow2 e) := rfl
 
-private theorem pos_of_not_isZero {m : GNat A} (h : ¬m.isZero = true) : 0 < m.toNat :=
-  Nat.pos_of_ne_zero fun h' => h ((GNat.isZero_iff m).2 h')
-
 /--
 `add` is correctly rounded: for finite `x` and `y`, its result is the rounding of `x + y` to `p`
 bits in the mode `mode`, and its ternary value is the comparison of the result with `x + y`.
@@ -319,7 +316,7 @@ public theorem add_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) {x y : GFloat 
         rw [toRat_num_of_zero hn, Rat.add_zero]
         exact round_exact hp mode a m e
       · rename_i hn
-        exact addNum_spec hp mode a (pos_of_not_isZero hm) e b (pos_of_not_isZero hn) f
+        exact addNum_spec hp mode a (GNat.toNat_pos_of_not_isZero hm) e b (GNat.toNat_pos_of_not_isZero hn) f
 
 /-- `sub` is correctly rounded. -/
 public theorem sub_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) {x y : GFloat A}

@@ -120,13 +120,10 @@ private theorem cmpRat_neg_neg (a b : Rat) : cmpRat (-a) (-b) = cmpRat b a := by
   · rw [cmpRat_eq_eq] at h; rw [h]; exact cmpRat_self _
   · rw [cmpRat_eq_gt] at h; exact cmpRat_eq_gt.2 (Rat.neg_lt_neg h)
 
-private theorem pos_of_not_isZero'' {m : GNat A} (h : ¬m.isZero = true) : 0 < m.toNat :=
-  Nat.pos_of_ne_zero fun h' => h ((GNat.isZero_iff m).2 h')
-
 /-- The sign of a nonzero `num`. -/
 private theorem num_sign {a : Bool} {m : GNat A} (hm : ¬m.isZero = true) (e : Int) :
     (a = true → (num a m e : GFloat A).toRat < 0) ∧ (a = false → 0 < (num a m e : GFloat A).toRat) := by
-  have := natCast_mul_pow2_pos (pos_of_not_isZero'' hm) e
+  have := natCast_mul_pow2_pos (GNat.toNat_pos_of_not_isZero hm) e
   constructor
   · intro h; subst h; simp only [toRat, signed, ↓reduceIte]; grind
   · intro h; subst h; simpa [toRat, signed] using this
@@ -186,9 +183,9 @@ public theorem cmpFinite_eq {x y : GFloat A} (hx : x.Finite) (hy : y.Finite) :
           subst hab
           rw [toRat_num, toRat_num]
           cases a
-          · exact cmpMag_eq (pos_of_not_isZero'' hm) (pos_of_not_isZero'' hn) e f
+          · exact cmpMag_eq (GNat.toNat_pos_of_not_isZero hm) (GNat.toNat_pos_of_not_isZero hn) e f
           · simp only [signed, ↓reduceIte, cmpRat_neg_neg]
-            exact cmpMag_eq (pos_of_not_isZero'' hn) (pos_of_not_isZero'' hm) f e
+            exact cmpMag_eq (GNat.toNat_pos_of_not_isZero hn) (GNat.toNat_pos_of_not_isZero hm) f e
 
 /-- `cmp` on finite floats is the comparison of their values. -/
 public theorem cmp_spec {x y : GFloat A} (hx : x.Finite) (hy : y.Finite) :
@@ -250,7 +247,7 @@ public theorem ofGRat_spec {p : Nat} (hp : 0 < p) (mode : RoundMode) (q : GRat A
     exact zero_spec (A := A) mode p false
   · rename_i h
     have hd : 0 < q.den.toNat := Nat.pos_of_ne_zero q.den_nz
-    have := divNum_spec (A := A) hp mode q.num.isNeg (pos_of_not_isZero'' h) 0 hd 0
+    have := divNum_spec (A := A) hp mode q.num.isNeg (GNat.toNat_pos_of_not_isZero h) 0 hd 0
     rw [pow2_zero, Rat.mul_one, Rat.mul_one] at this
     rw [hq, signed_isNeg, ← signed_div_den]
     exact this

@@ -101,17 +101,6 @@ private theorem bne_zero_iff (L : GNat A) : (!L.isZero) = (L.toNat != 0) := by
   have := GNat.isZero_iff L
   cases h : L.isZero <;> cases h' : (L.toNat != 0) <;> simp_all
 
-@[simp] public theorem toNat_shiftLeft' (x : GNat A) (n : Nat) : (x <<< n).toNat = x.toNat * 2 ^ n :=
-  GNat.toNat_shiftLeft x n
-
-@[simp] public theorem toNat_shiftRight' (x : GNat A) (n : Nat) :
-    (x >>> n).toNat = x.toNat / 2 ^ n :=
-  GNat.toNat_shiftRight x n
-
-@[simp] public theorem toNat_one : (1 : GNat A).toNat = 1 := GNat.toNat_ofNat 1
-
-@[simp] public theorem toNat_two : (2 : GNat A).toNat = 2 := GNat.toNat_ofNat 2
-
 public theorem roundUpG_eq (dir : Option Bool) (T L half : GNat A) (sticky : Bool) :
     roundUpG dir T L half sticky = roundUp dir T.toNat L.toNat half.toNat sticky := by
   rcases dir with _ | ⟨_ | _⟩
@@ -122,7 +111,7 @@ public theorem roundUpG_eq (dir : Option Bool) (T L half : GNat A) (sticky : Boo
       · exact Bool.eq_iff_iff.2 (by simp [← GNat.toNat_inj])
       · congr 1
         rw [bne_zero_iff]
-        simp only [GNat.toNat_hMod, toNat_two]
+        simp only [GNat.toNat_hMod, GNat.toNat_two]
         cases Nat.mod_two_eq_zero_or_one T.toNat <;> simp_all
   · rfl
   · simp only [roundUpG, roundUp, bne_zero_iff]
@@ -135,19 +124,19 @@ public theorem roundMag_eq (dir : Option Bool) (p : Nat) (M : GNat A) (E : Int) 
   · simp
   · rename_i h
     have hT : (M >>> (M.toNat.log2 + 1 - p) : GNat A).toNat =
-        M.toNat / 2 ^ (M.toNat.log2 + 1 - p) := toNat_shiftRight' _ _
+        M.toNat / 2 ^ (M.toNat.log2 + 1 - p) := GNat.toNat_hShiftRight _ _
     have hL : (M - (M >>> (M.toNat.log2 + 1 - p)) <<< (M.toNat.log2 + 1 - p) : GNat A).toNat =
         M.toNat % 2 ^ (M.toNat.log2 + 1 - p) := by
-      simp only [GNat.toNat_hSub, toNat_shiftLeft', hT]
+      simp only [GNat.toNat_hSub, GNat.toNat_hShiftLeft, hT]
       rw [Nat.mod_eq_sub_mul_div, Nat.mul_comm]
     have hdec : ∀ T : GNat A,
         decide (T + 1 = (1 : GNat A) <<< p) = decide (T.toNat + 1 = 2 ^ p) := by
       intro T
       apply Bool.eq_iff_iff.2
-      simp only [decide_eq_true_eq, ← GNat.toNat_inj, GNat.toNat_hAdd, toNat_shiftLeft', toNat_one,
+      simp only [decide_eq_true_eq, ← GNat.toNat_inj, GNat.toNat_hAdd, GNat.toNat_hShiftLeft, GNat.toNat_one,
         Nat.one_mul]
     rw [roundUpG_eq, hT, hL]
-    simp only [hdec, hT, toNat_shiftLeft', toNat_one, Nat.one_mul, bne_zero_iff, hL]
+    simp only [hdec, hT, GNat.toNat_hShiftLeft, GNat.toNat_one, Nat.one_mul, bne_zero_iff, hL]
     split <;> (try split) <;> simp_all
 
 /-! ### Rounding with a sign -/
