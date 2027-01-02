@@ -820,9 +820,6 @@ variable {A : Type} [C : NatLimbs A]
 
 open Comb
 
-@[simp] theorem toNat_one' : (1 : GNat A).toNat = 1 := toNat_ofNat 1
-@[simp] theorem toNat_zero' : (0 : GNat A).toNat = 0 := toNat_ofNat 0
-
 /-- `acc t`, with a word `t` multiplied without making a `GNat` of it. -/
 @[inline, expose] public def mulNat (acc : GNat A) (t : Nat) : GNat A :=
   if t < 2 ^ 64 then acc.mulW t.toUInt64 else acc * ofNat t

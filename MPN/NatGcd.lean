@@ -312,6 +312,10 @@ public theorem isZero_iff (x : GNat A) : isZero x = true ↔ x.toNat = 0 := by
     show C.val a ≠ 0
     lia
 
+omit G in
+public theorem toNat_pos_of_not_isZero {x : GNat A} (h : ¬x.isZero = true) : 0 < x.toNat :=
+  Nat.pos_of_ne_zero fun h' => h ((isZero_iff x).2 h')
+
 /--
 The greatest common divisor by Lehmer's algorithm: the instance's step on `x ≥ y`, when it makes
 the second number smaller, and otherwise one step of Euclid's algorithm; on words when both
