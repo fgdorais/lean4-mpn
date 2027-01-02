@@ -387,9 +387,6 @@ public theorem toInt_inj {x y : GInt A} : x.toInt = y.toInt ↔ x = y := by
   rw [tmod, toInt_ofSign, toInt_eq_signed x, toInt_eq_signed y, GNat.toNat_hMod]
   cases x.isNeg <;> cases y.isNeg <;> simp [signed, Int.tmod_eq_emod_of_nonneg]
 
-@[simp] private theorem gnat_toNat_one : (1 : GNat A).toNat = 1 := GNat.toNat_ofNat 1
-@[simp] private theorem gnat_toNat_zero : (0 : GNat A).toNat = 0 := GNat.toNat_ofNat 0
-
 private theorem ne_zero_of_isZero {n : GNat A} (h : GNat.isZero n = false) : n.toNat ≠ 0 :=
   fun e => by rw [(GNat.isZero_iff n).2 e] at h; contradiction
 
@@ -413,7 +410,7 @@ whether `m % n = 0`.
   · have : GNat.isZero (m % n) = false := by
       rw [← Bool.not_eq_true, GNat.isZero_iff, GNat.toNat_hMod]
       exact fun e => h (Nat.dvd_of_mod_eq_zero e)
-    simp [this, h, gnat_toNat_one]
+    simp [this, h, GNat.toNat_one]
 
 private theorem neg_ediv_nat (m n : Nat) (hn : n ≠ 0) :
     -(m : Int) / n = -((m / n + if n ∣ m then 0 else 1 : Nat) : Int) := by

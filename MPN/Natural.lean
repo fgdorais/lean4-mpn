@@ -960,6 +960,15 @@ public instance : Repr (GNat A) := ⟨fun x _ => x.repr⟩
   toNat_mod x y
 @[simp] public theorem toNat_ofNat' (n : Nat) : (OfNat.ofNat n : GNat A).toNat = n :=
   toNat_ofNat n
+-- `simp` does not use `toNat_ofNat'` on the literals, which are raw numerals.
+@[simp] public theorem toNat_zero : (0 : GNat A).toNat = 0 := toNat_ofNat 0
+@[simp] public theorem toNat_one : (1 : GNat A).toNat = 1 := toNat_ofNat 1
+@[simp] public theorem toNat_two : (2 : GNat A).toNat = 2 := toNat_ofNat 2
+@[simp] public theorem toNat_hShiftLeft (x : GNat A) (n : Nat) : (x <<< n).toNat = x.toNat * 2 ^ n :=
+  toNat_shiftLeft x n
+@[simp] public theorem toNat_hShiftRight (x : GNat A) (n : Nat) :
+    (x >>> n).toNat = x.toNat / 2 ^ n :=
+  toNat_shiftRight x n
 public theorem lt_iff_toNat_lt {x y : GNat A} : x < y ↔ x.toNat < y.toNat := Iff.rfl
 public theorem le_iff_toNat_le {x y : GNat A} : x ≤ y ↔ x.toNat ≤ y.toNat := Iff.rfl
 
